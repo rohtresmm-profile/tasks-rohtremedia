@@ -3,11 +3,13 @@ import "server-only";
 // Who is signed in, and their profile. Every page and server action that
 // needs a login calls one of these; the database rules still apply on top.
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { supabaseServer } from "./supabase/server";
 
 export type Me = { id: string; email: string; name: string; isOwner: boolean };
 
-export async function getMe(): Promise<Me | null> {
+// cache(): the layout and the page share one lookup per request.
+export const getMe = cache(async function getMe(): Promise<Me | null> {
   const supabase = await supabaseServer();
   const { data } = await supabase.auth.getClaims();
   const id = data?.claims?.sub;
@@ -19,7 +21,7 @@ export async function getMe(): Promise<Me | null> {
     .maybeSingle();
   if (!profile) return null;
   return { id: profile.id, email: profile.email, name: profile.name, isOwner: profile.is_owner };
-}
+});
 
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
