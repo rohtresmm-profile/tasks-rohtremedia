@@ -1,0 +1,35 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.log
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets (only .env.example is committed)
+.env
+.env.local
+.env.*.local
+
+# Supabase CLI local state (holds connection details)
+supabase/.temp/
+supabase/.branches/
+supabase/functions/.env
+
+# internal notes kept on disk, not in git
+agent_prompt.txt
+message.txt
+
+# tools and editors
+.vercel/
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+*.pem
+
+# local-only login notes
+*.local.txt

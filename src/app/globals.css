@@ -1,0 +1,43 @@
+/* Phase 1-8: plain, functional styles only. The "Studio Desk" design
+   (PROJECT_DEVELOPMENT.md section 14) replaces this in phase 9. */
+:root {
+  color-scheme: light;
+  --paper: #f3f1ec;
+  --ink: #16150f;
+  --ink-2: #6b685f;
+  --rule: rgba(22, 21, 15, 0.12);
+  --ok: #2f6b3a;
+  --rec: #d4000f;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 720px; margin: 48px auto; padding: 0 20px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.muted { color: var(--ink-2); }
+.mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+td { padding: 8px 0; border-top: 1px solid var(--rule); vertical-align: top; }
+td:first-child { width: 40%; color: var(--ink-2); }
+.ok { color: var(--ok); }
+.bad { color: var(--rec); }
+
+/* phase 2: forms and the plain top bar */
+h2 { font-size: 16px; margin: 32px 0 8px; }
+h3 { font-size: 15px; margin: 20px 0 8px; }
+.narrow { max-width: 420px; }
+.nav { display: flex; gap: 16px; align-items: center; padding: 12px 20px; border-bottom: 1px solid var(--rule); background: #fbfaf7; }
+.nav a { color: var(--ink); text-decoration: none; }
+.nav form { margin: 0; }
+.spacer { flex: 1; }
+.stack { display: grid; gap: 12px; margin: 16px 0; }
+.stack label { display: grid; gap: 4px; color: var(--ink-2); font-size: 13px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+input, select, button { font: inherit; padding: 8px 10px; border: 1px solid var(--rule); border-radius: 4px; background: #fff; color: var(--ink); }
+button { background: var(--ink); color: #fff; border-color: var(--ink); cursor: pointer; }
+button.link { background: none; border: 0; color: var(--ink-2); padding: 0; text-decoration: underline; }
+.card { border: 1px solid var(--rule); border-radius: 4px; padding: 4px 16px 8px; margin: 16px 0; background: #fbfaf7; }

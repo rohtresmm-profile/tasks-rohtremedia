@@ -1,0 +1,561 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
+  public: {
+    Tables: {
+      activity: {
+        Row: {
+          action: string
+          actor_id: string | null
+          at: string
+          board_id: string
+          card_id: string | null
+          data: Json
+          id: number
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          at?: string
+          board_id: string
+          card_id?: string | null
+          data?: Json
+          id?: never
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          at?: string
+          board_id?: string
+          card_id?: string | null
+          data?: Json
+          id?: never
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attachments: {
+        Row: {
+          bytes: number
+          card_id: string
+          delete_reason: Database["public"]["Enums"]["delete_reason"] | null
+          deleted_at: string | null
+          duration_s: number | null
+          file_name: string
+          height: number | null
+          id: string
+          is_current: boolean
+          mime: string
+          slot: Database["public"]["Enums"]["attach_slot"]
+          storage_key: string
+          uploaded_at: string
+          uploaded_by: string | null
+          width: number | null
+        }
+        Insert: {
+          bytes: number
+          card_id: string
+          delete_reason?: Database["public"]["Enums"]["delete_reason"] | null
+          deleted_at?: string | null
+          duration_s?: number | null
+          file_name?: string
+          height?: number | null
+          id?: string
+          is_current?: boolean
+          mime: string
+          slot: Database["public"]["Enums"]["attach_slot"]
+          storage_key: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+          width?: number | null
+        }
+        Update: {
+          bytes?: number
+          card_id?: string
+          delete_reason?: Database["public"]["Enums"]["delete_reason"] | null
+          deleted_at?: string | null
+          duration_s?: number | null
+          file_name?: string
+          height?: number | null
+          id?: string
+          is_current?: boolean
+          mime?: string
+          slot?: Database["public"]["Enums"]["attach_slot"]
+          storage_key?: string
+          uploaded_at?: string
+          uploaded_by?: string | null
+          width?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attachments_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attachments_uploaded_by_fkey"
+            columns: ["uploaded_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_members: {
+        Row: {
+          added_at: string
+          board_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          board_id: string
+          role: Database["public"]["Enums"]["member_role"]
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          board_id?: string
+          role?: Database["public"]["Enums"]["member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_members_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      boards: {
+        Row: {
+          archived_at: string | null
+          card_retention_days: number
+          client_name: string
+          code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          name: string
+          next_card_number: number
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          card_retention_days?: number
+          client_name?: string
+          code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name: string
+          next_card_number?: number
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          card_retention_days?: number
+          client_name?: string
+          code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          name?: string
+          next_card_number?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "boards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cards: {
+        Row: {
+          archived_at: string | null
+          board_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          done_at: string | null
+          expires_at: string | null
+          final_render_url: string | null
+          id: string
+          keep_count: number
+          list_id: string
+          number: number
+          position: number
+          published_url: string | null
+          script: string | null
+          thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
+          title_a: string | null
+          title_b: string | null
+          title_c: string | null
+          title_chosen: Database["public"]["Enums"]["option_abc"] | null
+          trello_card_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          board_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          done_at?: string | null
+          expires_at?: string | null
+          final_render_url?: string | null
+          id?: string
+          keep_count?: number
+          list_id: string
+          number: number
+          position: number
+          published_url?: string | null
+          script?: string | null
+          thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
+          title_a?: string | null
+          title_b?: string | null
+          title_c?: string | null
+          title_chosen?: Database["public"]["Enums"]["option_abc"] | null
+          trello_card_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          board_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          done_at?: string | null
+          expires_at?: string | null
+          final_render_url?: string | null
+          id?: string
+          keep_count?: number
+          list_id?: string
+          number?: number
+          position?: number
+          published_url?: string | null
+          script?: string | null
+          thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
+          title_a?: string | null
+          title_b?: string | null
+          title_c?: string | null
+          title_chosen?: Database["public"]["Enums"]["option_abc"] | null
+          trello_card_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cards_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cards_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cards_list_id_board_id_fkey"
+            columns: ["list_id", "board_id"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      lists: {
+        Row: {
+          archived_at: string | null
+          board_id: string
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["list_kind"]
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          archived_at?: string | null
+          board_id: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["list_kind"]
+          name: string
+          position: number
+          updated_at?: string
+        }
+        Update: {
+          archived_at?: string | null
+          board_id?: string
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["list_kind"]
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lists_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      login_allowlist: {
+        Row: {
+          added_at: string
+          email: string
+        }
+        Insert: {
+          added_at?: string
+          email: string
+        }
+        Update: {
+          added_at?: string
+          email?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          is_owner: boolean
+          name: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string
+          id: string
+          is_owner?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          is_owner?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      [_ in never]: never
+    }
+    Enums: {
+      attach_slot:
+        | "thumb_a"
+        | "thumb_b"
+        | "thumb_c"
+        | "audio"
+        | "copyright"
+        | "to_sort"
+      delete_reason: "replaced" | "expired" | "manual"
+      list_kind: "normal" | "ready" | "done"
+      member_role: "manager" | "editor" | "client"
+      option_abc: "a" | "b" | "c"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      attach_slot: [
+        "thumb_a",
+        "thumb_b",
+        "thumb_c",
+        "audio",
+        "copyright",
+        "to_sort",
+      ],
+      delete_reason: ["replaced", "expired", "manual"],
+      list_kind: ["normal", "ready", "done"],
+      member_role: ["manager", "editor", "client"],
+      option_abc: ["a", "b", "c"],
+    },
+  },
+} as const

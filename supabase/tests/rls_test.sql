@@ -1,0 +1,175 @@
+-- RohTre Tasks · access-rule tests (phase 2)
+--
+-- Run it in the Supabase SQL editor AFTER both migrations are applied.
+-- It creates throwaway users and boards, checks what each role can do, and
+-- ENDS BY RAISING AN EXCEPTION that carries the results. The exception rolls
+-- everything back, so nothing is left behind.
+-- Success looks like:  ERROR: RLS TEST RESULTS: N passed, 0 failed (...)
+-- (Pattern from rohtre-vault/supabase/tests/rls_test.sql.)
+
+do $test$
+declare
+  u_owner   uuid := gen_random_uuid();
+  u_manager uuid := gen_random_uuid();
+  u_editor  uuid := gen_random_uuid();
+  u_client  uuid := gen_random_uuid();
+  u_other   uuid := gen_random_uuid();   -- editor on board B only
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid;
+  n int; ok boolean;
+  names text[] := '{}'; oks boolean[] := '{}';
+  report text := ''; passed int := 0; failed int := 0; i int;
+begin
+  -- ------------------------------------------------------------ invite-only logins
+  begin
+    insert into auth.users (id, instance_id, aud, role, email, created_at, updated_at)
+    values (gen_random_uuid(), '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'zz-stranger@test.local', now(), now());
+    ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a login for an email not on the allowlist is refused'); oks := array_append(oks, ok);
+
+  -- ------------------------------------------------------------ fixtures (as postgres)
+  insert into public.login_allowlist (email) values
+    ('zz-owner@test.local'), ('zz-manager@test.local'), ('zz-editor@test.local'),
+    ('zz-client@test.local'), ('zz-other@test.local');
+  insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
+  select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+         email, jsonb_build_object('name', nm), now(), now()
+  from (values (u_owner,   'zz-owner@test.local',   'Zz Owner'),
+               (u_manager, 'zz-manager@test.local', 'Zz Manager'),
+               (u_editor,  'zz-editor@test.local',  'Zz Editor'),
+               (u_client,  'zz-client@test.local',  'Zz Client'),
+               (u_other,   'zz-other@test.local',   'Zz Other')) as v (id, email, nm);
+
+  select count(*) into n from public.profiles where id in (u_owner, u_manager, u_editor, u_client, u_other) and name like 'Zz %';
+  names := array_append(names, format('new logins get a profile with their name (got %s, want 5)', n)); oks := array_append(oks, n = 5);
+
+  update public.profiles set is_owner = true where id = u_owner;
+
+  insert into public.boards (name, code) values ('Zz Board A', 'ZZA') returning id into b_a;
+  insert into public.boards (name, code) values ('Zz Board B', 'ZZB') returning id into b_b;
+  insert into public.lists (board_id, name, position) values (b_a, 'To do', 1) returning id into l_a;
+  insert into public.lists (board_id, name, position) values (b_b, 'To do', 1) returning id into l_b;
+  insert into public.board_members values
+    (b_a, u_manager, 'manager', now()), (b_a, u_editor, 'editor', now()),
+    (b_a, u_client, 'client', now()),   (b_b, u_other, 'editor', now());
+  insert into public.cards (board_id, list_id, number, position, title_a) values (b_a, l_a, 1, 1, 'Zz card') returning id into c_a;
+
+  -- ------------------------------------------------------------ anon
+  execute 'set local role anon';
+  begin perform 1 from public.boards limit 1; ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  execute 'reset role';
+  names := array_append(names, 'anon cannot read boards'); oks := array_append(oks, ok);
+
+  -- ------------------------------------------------------------ owner
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.boards where id in (b_a, b_b);
+  names := array_append(names, format('owner sees every board (got %s, want 2)', n)); oks := array_append(oks, n = 2);
+  begin insert into public.board_members values (b_b, u_manager, 'manager', now()); ok := true;
+  exception when insufficient_privilege then ok := false; end;
+  names := array_append(names, 'owner can add a manager'); oks := array_append(oks, ok);
+  delete from public.board_members where board_id = b_b and user_id = u_manager;
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ manager (board A)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.boards where id in (b_a, b_b);
+  names := array_append(names, format('manager sees only their board (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  begin insert into public.lists (board_id, name, position) values (b_a, 'Zz Editing', 2); ok := true;
+  exception when insufficient_privilege then ok := false; end;
+  names := array_append(names, 'manager can add a list on their board'); oks := array_append(oks, ok);
+  begin insert into public.board_members values (b_a, u_other, 'editor', now()); ok := true;
+  exception when insufficient_privilege then ok := false; end;
+  names := array_append(names, 'manager can add an editor to their board'); oks := array_append(oks, ok);
+  delete from public.board_members where board_id = b_a and user_id = u_other;
+  get diagnostics n = row_count;
+  names := array_append(names, 'manager can remove an editor from their board'); oks := array_append(oks, n = 1);
+  begin insert into public.board_members values (b_a, u_owner, 'manager', now()); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'manager cannot add another manager'); oks := array_append(oks, ok);
+  -- the old row passes USING (editor), the new row fails WITH CHECK (manager): Postgres raises an error
+  begin
+    update public.board_members set role = 'manager' where board_id = b_a and user_id = u_editor;
+    get diagnostics n = row_count; ok := (n = 0);
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'manager cannot promote an editor to manager'); oks := array_append(oks, ok);
+  begin insert into public.boards (name, code) values ('Zz new', 'ZZN'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'manager cannot create a board'); oks := array_append(oks, ok);
+  delete from public.boards where id = b_a;
+  get diagnostics n = row_count;
+  names := array_append(names, 'manager cannot delete a board'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ editor (board A)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.cards where id = c_a;
+  names := array_append(names, 'editor sees cards on their board'); oks := array_append(oks, n = 1);
+  begin insert into public.cards (board_id, list_id, number, position) values (b_a, l_a, 2, 2); ok := true;
+  exception when insufficient_privilege then ok := false; end;
+  names := array_append(names, 'editor can create a card on their board'); oks := array_append(oks, ok);
+  begin insert into public.cards (board_id, list_id, number, position) values (b_b, l_b, 1, 1); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'editor cannot create a card on another board'); oks := array_append(oks, ok);
+  begin insert into public.lists (board_id, name, position) values (b_a, 'Zz nope', 9); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'editor cannot add a list'); oks := array_append(oks, ok);
+  begin insert into public.board_members values (b_a, u_other, 'client', now()); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'editor cannot add members'); oks := array_append(oks, ok);
+  begin update public.profiles set is_owner = true where id = u_editor; ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can make themselves owner'); oks := array_append(oks, ok);
+  update public.profiles set name = 'Zz Editor Renamed' where id = u_editor;
+  get diagnostics n = row_count;
+  names := array_append(names, 'a user can change their own name'); oks := array_append(oks, n = 1);
+  update public.profiles set name = 'hacked' where id = u_manager;
+  get diagnostics n = row_count;
+  names := array_append(names, 'a user cannot change someone else''s name'); oks := array_append(oks, n = 0);
+  select count(*) into n from public.profiles where id = u_other;
+  names := array_append(names, 'editor cannot see people from other boards'); oks := array_append(oks, n = 0);
+  select count(*) into n from public.profiles where id = u_manager;
+  names := array_append(names, 'editor can see people on the same board'); oks := array_append(oks, n = 1);
+  begin insert into public.activity (board_id, card_id, actor_id, action) values (b_a, c_a, u_manager, 'zz.fake'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'activity cannot be written in someone else''s name'); oks := array_append(oks, ok);
+  insert into public.activity (board_id, card_id, actor_id, action) values (b_a, c_a, u_editor, 'zz.test');
+  begin update public.activity set action = 'zz.changed' where board_id = b_a; ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'activity cannot be changed'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ client (board A)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.cards where id = c_a;
+  names := array_append(names, 'client can read cards on their board'); oks := array_append(oks, n = 1);
+  begin insert into public.cards (board_id, list_id, number, position) values (b_a, l_a, 3, 3); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'client cannot create cards'); oks := array_append(oks, ok);
+  update public.cards set title_a = 'Zz client edit' where id = c_a;
+  get diagnostics n = row_count;
+  names := array_append(names, 'client cannot edit cards'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ other editor (board B only)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.cards where board_id = b_a;
+  names := array_append(names, 'a board B member sees nothing on board A'); oks := array_append(oks, n = 0);
+  select count(*) into n from public.activity where board_id = b_a;
+  names := array_append(names, 'a board B member sees no board A activity'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ report
+  for i in 1 .. cardinality(names) loop
+    if oks[i] then passed := passed + 1; report := report || E'\n  PASS  ' || names[i];
+    else            failed := failed + 1; report := report || E'\n  FAIL  ' || names[i];
+    end if;
+  end loop;
+  raise exception 'RLS TEST RESULTS: % passed, % failed (all test data rolled back)%', passed, failed, report;
+end
+$test$;
