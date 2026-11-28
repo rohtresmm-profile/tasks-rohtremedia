@@ -45,33 +45,15 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 
 ---
 
-# Phase 2: login and roles
+# Phase 2: login and roles (done 2026-11-28)
 
-## 5. Add the secret key (server only)
-1. Supabase Dashboard -> Settings -> **API Keys** -> **Secret keys** -> copy the key (starts with `sb_secret_`).
-   If none exists, create one there.
-2. Add a line to `.env.local` yourself:
-   `SUPABASE_SECRET_KEY=sb_secret_...`
-3. Never paste it in chat, never in a `NEXT_PUBLIC_*` name. It is only read on the server, by the owner page, to create logins.
-
-## 6. Turn off public sign-up
-Supabase Dashboard -> **Authentication** -> **Sign In / Providers** -> turn **off** "Allow new users to sign up". Keep the **Email** provider on (that is how people sign in).
-Even if this were left on, a stranger who signs up sees nothing: they are on no board.
-
-## 7. Apply the access rules
-After you say **"apply"**, Claude runs `npx supabase db push --linked` for
-`supabase/migrations/20261128130000_access_rules.sql`.
-
-## 8. Make yourself the owner (one time)
-1. Supabase Dashboard -> **Authentication** -> **Users** -> **Add user** -> **Create new user**:
-   your email, a strong password, tick **Auto Confirm User**.
-2. SQL Editor -> run (put your email in):
-   ```sql
-   update public.profiles set is_owner = true, name = 'Your Name' where email = 'you@example.com';
-   ```
-   This is the only way to become owner; the app cannot do it.
-
-## 9. Run the access test
-SQL Editor -> paste all of `supabase/tests/rls_test.sql` -> Run.
-Expected: an **error** that reads `RLS TEST RESULTS: N passed, 0 failed (all test data rolled back)`.
-The error is on purpose: it rolls back the test data.
+- **Secret key:** `SUPABASE_SECRET_KEY` is in `.env.local` (server only, git-ignored).
+- **Access rules + invite-only:** migrations `20261128130000_access_rules.sql` and
+  `20261128140000_invite_only.sql` are applied. A new login is refused by the
+  database unless its email was added by the owner page first, so public
+  sign-up is closed even if the Auth setting stays on.
+- **Owner login:** created; the first password is in `OWNER_LOGIN.local.txt`
+  (git-ignored). Change it on the Account page, then delete that file.
+- **Access test:** `npx supabase db query --linked -f supabase/tests/rls_test.sql`
+  -> expected `RLS TEST RESULTS: 30 passed, 0 failed` (shown as an error on purpose;
+  it rolls the test data back).
