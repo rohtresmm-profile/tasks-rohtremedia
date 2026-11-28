@@ -233,10 +233,11 @@ It should feel like a **studio desk**: an editing bay, slate boards, tape labels
 There are no gradients, no glow and no glass blur. Red stays rare so that it means something.
 
 ### 14.3 Type
-- **Interface:** one sturdy grotesk (proposal: *Instrument Sans*). Sizes are 13 / 15 / 20 / 28 px only.
-- **Metadata:** a monospace (proposal: *IBM Plex Mono*), for card codes, timecodes, file sizes, character counters and dates. This is where the studio character lives.
+- **Interface (decided 2026-11-28):** **Inter**, the open font that Trello's app font (Atlassian Sans) is based on. Base size 14 px, like Trello.
+- **Metadata (decided):** **JetBrains Mono** (the base of Atlassian Mono), for card codes, timecodes, file sizes, character counters and dates.
 - **Board titles:** a tight, slightly condensed heavy weight, all caps, with letter spacing. This is the tape-label feel.
-- Check each font's licence before use (both are believed to be OFL on Google Fonts: **UNVERIFIED**).
+- Both fonts are under the SIL Open Font License 1.1 (verified from their official licence files, 2026-11-28). Atlassian's own fonts are not used.
+- **The UI pass was moved earlier**: the app frame (top bar, sidebar, board tiles), sign-in and settings pages were redesigned after phase 2; phase 9 polishes the board and card screens.
 
 ### 14.4 Layout and details that make it feel hand-made
 - **Top bar:** the RohTre mark, a board switcher shown as a row of "tape labels", search, and the user. One line, 48 px.
