@@ -5,7 +5,7 @@
 // Rename, Ready/Done flags, Change list colour, Sort (once), Archive.
 // Skipped on purpose: automation rules, "set list limit", Watch.
 // Rendered in <body> so the board's scrolling never cuts it off.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { copyList, moveListTo, setListColor, setListPinned, sortList } from "@/app/(app)/b/phase46-actions";
@@ -33,7 +33,7 @@ export function ListActions({
 }) {
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>("menu");
-  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; maxHeight: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const pop = useRef<HTMLDivElement>(null);
 
@@ -43,11 +43,27 @@ export function ListActions({
   const [toBoard, setToBoard] = useState(boardId);
   const [toIndex, setToIndex] = useState(String(index));
 
-  useLayoutEffect(() => {
-    if (!open || !btn.current) return;
+  // Keep the whole menu inside the window: open under the button when it fits,
+  // otherwise slide up; if it is taller than the window it scrolls inside.
+  const place = useCallback(() => {
+    if (!btn.current) return;
     const r = btn.current.getBoundingClientRect();
-    setPos({ left: Math.min(r.left, window.innerWidth - 316), top: Math.min(r.bottom + 6, window.innerHeight - 120) });
-  }, [open]);
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const edge = 12;
+    const natural = pop.current?.scrollHeight ?? 0;
+    const height = Math.min(natural || 620, vh - edge * 2);
+    const below = r.bottom + 6;
+    const top = below + height <= vh - edge ? below : Math.max(edge, vh - edge - height);
+    setPos({ left: Math.max(edge, Math.min(r.left, vw - 300 - edge)), top, maxHeight: vh - edge - top });
+  }, []);
+  const placed = Boolean(pos);
+  useLayoutEffect(() => { if (open) place(); }, [open, view, placed, place]);
+  useEffect(() => {
+    if (!open) return;
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open, place]);
   useEffect(() => {
     if (!open) return;
     const close = (e: Event) => {
@@ -80,7 +96,7 @@ export function ListActions({
         <IconMore size={16} />
       </button>
       {open && pos && createPortal(
-        <div ref={pop} className="la" role="dialog" aria-label="List actions" style={{ left: pos.left, top: pos.top }}>
+        <div ref={pop} className="la" role="dialog" aria-label="List actions" style={{ left: pos.left, top: pos.top, maxHeight: pos.maxHeight }}>
           <header className="la-head">
             {view !== "menu"
               ? <button type="button" className="icon-btn" aria-label="Back" onClick={() => setView("menu")}><IconBack size={16} /></button>
