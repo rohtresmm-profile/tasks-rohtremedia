@@ -265,7 +265,7 @@ button { font: inherit; color: inherit; }
 .hero-art { position: relative; opacity: 0; animation: art-in 900ms var(--ease) 250ms forwards; }
 @keyframes art-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .bob { position: absolute; z-index: 7; display: grid; place-items: center; width: 84px; aspect-ratio: 16 / 9; border-radius: 9px; color: #fff; font-weight: 800; font-size: 18px; box-shadow: var(--shadow-2); animation: bob 5s ease-in-out infinite; }
-.bob-1 { left: -40px; top: 58%; rotate: -8deg; }
+.bob-1 { left: -62px; top: 30%; rotate: -8deg; }
 .bob-2 { right: -26px; bottom: 26%; rotate: 6deg; animation-delay: -2.5s; animation-duration: 6s; }
 .bob-pill {
   position: absolute; z-index: 7; left: 10%; bottom: -20px;
@@ -353,42 +353,58 @@ button { font: inherit; color: inherit; }
 @keyframes toast-1 { 0%, 35% { opacity: 0; transform: translate(-50%, 12px); } 38%, 50% { opacity: 1; transform: translate(-50%, 0); } 54%, 100% { opacity: 0; transform: translate(-50%, 12px); } }
 @keyframes toast-2 { 0%, 71% { opacity: 0; transform: translate(-50%, 12px); } 74%, 90% { opacity: 1; transform: translate(-50%, 0); } 94%, 100% { opacity: 0; transform: translate(-50%, 12px); } }
 
-/* ticker */
-.ticker { overflow: hidden; border-block: 1px solid var(--line); background: var(--surface); padding: 14px 0; }
-.ticker-track { display: flex; gap: 40px; width: max-content; animation: ticker 40s linear infinite; }
-.ticker-track span { display: inline-flex; align-items: center; gap: 10px; font-size: 12.5px; font-weight: 500; color: var(--fg-2); white-space: nowrap; }
-.ticker:hover .ticker-track { animation-play-state: paused; }
-@keyframes ticker { to { transform: translateX(-50%); } }
-
 /* section heads */
 .section-head { max-width: 760px; margin-bottom: 44px; }
 .kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; font-weight: 600; color: var(--brand); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
 .kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; }
 .section-head h2, .anatomy-copy h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
 
-/* how it works */
-.how { max-width: 1200px; margin: 0 auto; padding: 104px 24px 72px; }
-.stages-wrap { position: relative; }
-.stage-track { position: absolute; left: 3%; right: 3%; top: 31px; height: 2px; background: var(--line-strong); }
-.stage-track i { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 999px; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); animation: track 7s linear infinite; }
-@keyframes track { from { left: 0; } to { left: calc(100% - 10px); } }
-.stages { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
-.stages li {
-  display: grid; gap: 6px; align-content: start;
-  padding: 16px 14px 18px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-1);
+/* how it works: seven stage cards, lit one after another, with a rail below */
+.how { max-width: 1280px; margin: 0 auto; padding: 112px 24px 96px; --step: 1.2s; --loop: 8.4s; }
+.stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.stage {
+  position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 236px;
+  padding: 20px 18px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1);
+  animation: stage-on var(--loop) var(--ease) infinite; animation-delay: calc(var(--i) * var(--step));
 }
-.stages li.is-in:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); transition-delay: 0ms; }
-.stage-n {
-  justify-self: start; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
-  background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--fg-2);
-  animation: stage-light 7s linear infinite; animation-delay: calc(var(--i) * 1s - 0.3s);
+@keyframes stage-on {
+  0% { transform: none; box-shadow: var(--shadow-1); }
+  3%, 12% { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--brand), var(--shadow-2); }
+  16%, 100% { transform: none; box-shadow: var(--shadow-1); }
 }
-@keyframes stage-light { 0%, 12% { background: var(--brand); color: #fff; } 16%, 100% { background: var(--surface-2); color: var(--fg-2); } }
-.stages strong { font-size: 13.5px; letter-spacing: -0.02em; }
-.stages li > span:last-child { font-size: 11.5px; color: var(--fg-2); line-height: 1.5; }
-.stages li.is-gate { box-shadow: inset 0 0 0 1.5px var(--ok), var(--shadow-1); }
-.stages li.is-done { background: var(--ink); color: var(--on-dark); }
-.stages li.is-done > span:last-child { color: var(--on-dark-2); }
+.stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.stage-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--tape-soft); color: var(--ink); }
+.stage-n { font-size: 13px; font-weight: 600; color: var(--fg-3); }
+.stage strong { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+.stage p { font-size: 13.5px; line-height: 1.55; color: var(--fg-2); }
+.stage-who {
+  margin-top: auto; align-self: flex-start;
+  padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 12px; font-weight: 600;
+}
+.stage.is-gate { box-shadow: inset 0 0 0 2px var(--ok), var(--shadow-1); }
+.stage.is-gate .stage-icon { background: var(--ok-soft); color: var(--ok); }
+.stage.is-gate .stage-who { background: var(--ok-soft); color: var(--ok); }
+.stage.is-done { background: var(--ink); color: var(--on-dark); }
+.stage.is-done p { color: var(--on-dark-2); }
+.stage.is-done .stage-icon { background: rgba(255, 255, 255, 0.1); color: var(--tape); }
+.stage.is-done .stage-n { color: var(--on-dark-2); }
+.stage.is-done .stage-who { background: rgba(255, 255, 255, 0.1); color: var(--on-dark); }
+
+/* rail: a line that fills left to right, one dot under each stage */
+.stage-rail { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; margin-top: 26px; height: 16px; align-items: center; }
+.stage-rail-line { position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.stage-rail-line i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 2px; animation: rail-fill var(--loop) linear infinite; }
+@keyframes rail-fill { 0%, 7% { width: 0; } 93% { width: 100%; } 97%, 100% { width: 100%; opacity: 0; } }
+.stage-dot {
+  position: relative; justify-self: center; width: 16px; height: 16px; border-radius: 999px;
+  background: var(--surface); border: 3px solid var(--surface-3);
+  animation: dot-on var(--loop) infinite; animation-delay: calc(var(--i) * var(--step));
+}
+@keyframes dot-on {
+  0% { border-color: var(--surface-3); transform: scale(1); }
+  4%, 12% { border-color: var(--brand); background: var(--brand); transform: scale(1.3); }
+  16%, 100% { border-color: var(--surface-3); background: var(--surface); transform: scale(1); }
+}
 
 /* card anatomy */
 .anatomy {
@@ -855,7 +871,7 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
 /* ================================================================ SMALL SCREENS */
 @media (max-width: 1080px) {
   .stages { grid-template-columns: repeat(4, 1fr); }
-  .stage-track { display: none; }
+  .stage-rail { display: none; }
   .auth-deco { display: none; }
 }
 @media (max-width: 960px) {
@@ -875,7 +891,9 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
   .site-links { display: none; }
   .site-nav { gap: 12px; }
   .site-nav-end .btn-ghost { display: none; }
-  .stages, .feature-grid { grid-template-columns: 1fr; }
+  .stages { grid-template-columns: 1fr 1fr; }
+  .stage { min-height: 0; }
+  .feature-grid { grid-template-columns: 1fr; }
   .cta-band { margin: 0 16px 48px; }
   .cta-inner { padding: 32px 24px; }
   .bob, .bob-pill { display: none; }

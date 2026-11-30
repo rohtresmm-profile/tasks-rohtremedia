@@ -198,7 +198,7 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - Trello attachment download details (auth header, size) must be checked against Trello's official docs and marked `UNVERIFIED` if not confirmed.
 
 **Phase 11: Pilot and gradual move**
-- Import one internal pilot board (for example TFT Gaming) and run it **next to Trello**.
+- Import one internal pilot board (for example TFV Gaming) and run it **next to Trello**.
 - One-page editor guide `docs/editor-guide.md`.
 - Pilot checklist matching the success criteria in PROJECT_DEVELOPMENT.md §11.
 - Client-role screens: view their own board and approve title and thumbnail.

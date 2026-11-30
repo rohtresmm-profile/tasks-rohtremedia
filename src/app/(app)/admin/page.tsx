@@ -131,12 +131,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <section className="panel" id="new-board">
             <header className="panel-head">
               <h2>Create a board</h2>
-              <p>One board per client or channel. The code starts every card number, like TFT-042.</p>
+              <p>One board per client or channel. The code starts every card number, like TFV-042.</p>
             </header>
             <form action={createBoard} className="form">
-              <label className="field"><span>Board name</span><input name="name" maxLength={80} required placeholder="TFT Gaming" /></label>
+              <label className="field"><span>Board name</span><input name="name" maxLength={80} required placeholder="TFV Gaming" /></label>
               <div className="form-grid">
-                <label className="field"><span>Code</span><input name="code" maxLength={6} required placeholder="TFT" className="upper" /></label>
+                <label className="field"><span>Code</span><input name="code" maxLength={6} required placeholder="TFV" className="upper" /></label>
                 <label className="field"><span>Client (optional)</span><input name="client_name" maxLength={120} /></label>
               </div>
               <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Create board</button></div>

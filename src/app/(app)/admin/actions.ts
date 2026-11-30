@@ -79,7 +79,7 @@ export async function createBoard(formData: FormData) {
   const code = text(formData, "code").toUpperCase();
   const client_name = text(formData, "client_name");
   if (name.length < 1 || name.length > 80) back("error", "Board name must be 1 to 80 characters.");
-  if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) back("error", "Code: 2 to 6 letters or digits, starting with a letter (for example TFT).");
+  if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) back("error", "Code: 2 to 6 letters or digits, starting with a letter (for example TFV).");
 
   const supabase = await supabaseServer();
   const { error } = await supabase.from("boards").insert({ name, code, client_name, created_by: me.id });

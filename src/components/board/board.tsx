@@ -10,7 +10,7 @@ export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Aud
 export type LabelColor = "green" | "amber" | "red" | "violet" | "blue" | "teal";
 export type Thumb = { bg: string; fg: string; text: string };
 export type CardFaceData = {
-  code: string; // TFT-042
+  code: string; // TFV-042
   title: string;
   labels?: { text: string; color: LabelColor }[];
   thumb?: Thumb; // the chosen thumbnail (a real image from phase 5)

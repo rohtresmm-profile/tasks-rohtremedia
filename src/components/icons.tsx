@@ -105,3 +105,6 @@ export const IconZip = (p: P) => (
 export const IconPalette = (p: P) => (
   <Svg {...p}><rect x="2.75" y="2.75" width="6" height="6" rx="1.5" /><rect x="11.25" y="2.75" width="6" height="6" rx="1.5" /><rect x="2.75" y="11.25" width="6" height="6" rx="1.5" /><rect x="11.25" y="11.25" width="6" height="6" rx="1.5" /></Svg>
 );
+export const IconBulb = (p: P) => (
+  <Svg {...p}><path d="M7.25 13.5c-1.6-1.1-2.5-2.8-2.5-4.75a5.25 5.25 0 0 1 10.5 0c0 1.95-.9 3.65-2.5 4.75v1.75h-5.5V13.5Z" /><path d="M8 17.5h4" /></Svg>
+);

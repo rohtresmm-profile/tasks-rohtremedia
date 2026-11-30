@@ -19,8 +19,8 @@ export default async function DesignPreview({ searchParams }: { searchParams: Se
     <div className="board-page" style={{ "--board": TINTS[0] } as React.CSSProperties}>
       <div className="preview-note">Design preview · sample data · nothing here is saved</div>
       <header className="board-bar">
-        <h1>TFT Gaming</h1>
-        <span className="board-code">TFT</span>
+        <h1>TFV Gaming</h1>
+        <span className="board-code">TFV</span>
         <span className="board-bar-sep" />
         <div className="avatar-stack">
           {SAMPLE_PEOPLE.map((p) => <Avatar key={p} name={p} size={28} />)}

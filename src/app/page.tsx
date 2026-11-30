@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { APP_NAME, COMPANY, LogoMark, Wordmark } from "@/components/brand";
+import { APP_NAME, COMPANY, Wordmark } from "@/components/brand";
 import {
-  IconArrowRight, IconAudio, IconCheck, IconClock, IconFilm, IconImage, IconLock, IconPeople, IconScript,
+  IconArrowRight, IconAudio, IconBulb, IconCheck, IconClock, IconFilm, IconImage, IconLock, IconPeople, IconScript,
   IconShield, IconText, IconTitle,
 } from "@/components/icons";
 import { HeroBoard } from "@/components/landing/hero-board";
@@ -11,13 +11,13 @@ import { getMe } from "@/lib/auth";
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
 const STAGES = [
-  { name: "Ideas", text: "Drop a video idea as a card." },
-  { name: "Scripting", text: "Titles A, B, C and the script." },
-  { name: "Voice-over", text: "Audio in its own slot." },
-  { name: "Editing", text: "Thumbnails and the Frame.io link." },
-  { name: "Review", text: "Manager or client approves." },
-  { name: "Ready", text: "Only complete cards get in." },
-  { name: "Published", text: "Cleaned up 15 days later." },
+  { name: "Ideas", text: "Anyone drops a video idea as a card.", who: "Anyone", icon: <IconBulb size={22} /> },
+  { name: "Scripting", text: "Titles A, B, C and the full script.", who: "Writer", icon: <IconScript size={22} /> },
+  { name: "Voice-over", text: "The audio file goes in its own slot.", who: "Voice artist", icon: <IconAudio size={22} /> },
+  { name: "Editing", text: "Thumbnails and the Frame.io render link.", who: "Editor", icon: <IconFilm size={22} /> },
+  { name: "Review", text: "The manager or client approves.", who: "Manager · client", icon: <IconPeople size={22} /> },
+  { name: "Ready", text: "Only complete, checked cards get in.", who: "Gate check", icon: <IconShield size={22} /> },
+  { name: "Published", text: "Live on YouTube. Cleaned up 15 days later.", who: "Auto clean-up", icon: <IconClock size={22} /> },
 ];
 
 const FEATURES = [
@@ -39,7 +39,6 @@ const SECTIONS = [
   { icon: <IconShield size={16} />, name: "Copyright", note: "Screenshot" },
 ];
 
-const TICKER = ["Titles A · B · C", "Thumbnails side by side", "Frame.io links", "Voice-over", "Script", "Copyright check", "Live updates", "15-day clean-up", "Invite only"];
 
 export default async function Landing() {
   const me = await getMe();
@@ -106,30 +105,31 @@ export default async function Landing() {
         </div>
       </section>
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[...TICKER, ...TICKER].map((t, i) => (
-            <span key={i}><LogoMark size={14} /> {t}</span>
-          ))}
-        </div>
-      </div>
-
       <section className="how" id="how">
         <Reveal className="section-head">
           <p className="kicker">How it works</p>
           <h2>A card moves left to right. That&apos;s the whole system.</h2>
         </Reveal>
-        <div className="stages-wrap">
-          <div className="stage-track" aria-hidden="true"><i /></div>
-          <ol className="stages">
-            {STAGES.map((s, i) => (
-              <Reveal as="li" key={s.name} delay={i * 70} className={i === 6 ? "is-done" : i === 5 ? "is-gate" : ""}>
-                <span className="stage-n" style={{ "--i": i } as React.CSSProperties}>{String(i + 1).padStart(2, "0")}</span>
+        <ol className="stages">
+          {STAGES.map((s, i) => (
+            <Reveal as="li" key={s.name} delay={i * 70}>
+              <div className={`stage${i === 6 ? " is-done" : i === 5 ? " is-gate" : ""}`} style={{ "--i": i } as React.CSSProperties}>
+                <div className="stage-top">
+                  <span className="stage-icon">{s.icon}</span>
+                  <span className="stage-n">{String(i + 1).padStart(2, "0")}</span>
+                </div>
                 <strong>{s.name}</strong>
-                <span>{s.text}</span>
-              </Reveal>
-            ))}
-          </ol>
+                <p>{s.text}</p>
+                <span className="stage-who">{s.who}</span>
+              </div>
+            </Reveal>
+          ))}
+        </ol>
+        <div className="stage-rail" aria-hidden="true">
+          <span className="stage-rail-line"><i /></span>
+          {STAGES.map((s, i) => (
+            <span key={s.name} className="stage-dot" style={{ "--i": i } as React.CSSProperties} />
+          ))}
         </div>
       </section>
 
@@ -145,7 +145,7 @@ export default async function Landing() {
         </Reveal>
         <Reveal className="anatomy-card" delay={120}>
           <div className="ac-head">
-            <span className="ac-code">TFT-042</span>
+            <span className="ac-code">TFV-042</span>
             <span className="ac-count"><b className="ac-num" /> / 7 ready</span>
           </div>
           <p className="ac-title">Why everyone is losing with this item</p>

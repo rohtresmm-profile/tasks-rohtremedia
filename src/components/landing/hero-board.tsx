@@ -1,4 +1,4 @@
-// Landing hero: a small board where one card (TFT-042) is dragged from
+// Landing hero: a small board where one card (TFV-042) is dragged from
 // Scripting to Review to Published on a loop, with its progress filling
 // up and the team's updates popping in. Pure CSS animation (globals.css,
 // "HERO BOARD"); it stops for people who ask for reduced motion.
@@ -23,8 +23,8 @@ export function HeroBoard() {
     <div className="hb" aria-hidden="true">
       <div className="hb-top">
         <span className="hb-dots"><i /><i /><i /></span>
-        <b>TFT Gaming</b>
-        <span className="hb-code">TFT</span>
+        <b>TFV Gaming</b>
+        <span className="hb-code">TFV</span>
         <span className="hb-people">
           <Avatar name="Riya Shah" size={22} />
           <Avatar name="Kabir Das" size={22} />
@@ -42,7 +42,7 @@ export function HeroBoard() {
                 <span className="hb-thumb hb-thumb-live">STOP BUILDING THIS</span>
                 <span className="hb-title">Why everyone is losing with this item</span>
                 <span className="hb-meta">
-                  <em>TFT-042</em>
+                  <em>TFV-042</em>
                   <IconFilm size={12} className="hb-render" />
                   <span className="hb-days"><IconClock size={11} /> D-15</span>
                   <span className="hb-bar"><i className="hb-fill" /></span>
@@ -53,24 +53,24 @@ export function HeroBoard() {
               </svg>
             </div>
           </div>
-          <Still title="I played only 1-cost units for a week" code="TFT-048" done={2} />
+          <Still title="I played only 1-cost units for a week" code="TFV-048" done={2} />
         </div>
 
         <div className="hb-list">
           <p className="hb-head">Review <span>01</span></p>
           <div className="hb-slot hb-slot-2" />
-          <Still title="Best 5 comps after the patch" code="TFT-044" thumb={["#1f4685", "#fff", "TOP 5 COMPS"]} done={5} />
+          <Still title="Best 5 comps after the patch" code="TFV-044" thumb={["#1f4685", "#fff", "TOP 5 COMPS"]} done={5} />
         </div>
 
         <div className="hb-list hb-list-done">
           <p className="hb-head">Published <span>02</span> <b className="hb-flag">15-day</b></p>
           <div className="hb-slot hb-slot-3" />
-          <Still title="Five mistakes that lose games" code="TFT-037" thumb={["#2c2833", "#ffc23d", "5 MISTAKES"]} done={7} />
+          <Still title="Five mistakes that lose games" code="TFV-037" thumb={["#2c2833", "#ffc23d", "5 MISTAKES"]} done={7} />
         </div>
       </div>
 
-      <div className="hb-toast hb-toast-1"><Avatar name="Riya Shah" size={20} /> Riya moved <b>TFT-042</b> to Review</div>
-      <div className="hb-toast hb-toast-2"><IconCheck size={14} /> <b>TFT-042</b> published · cleans up in 15 days</div>
+      <div className="hb-toast hb-toast-1"><Avatar name="Riya Shah" size={20} /> Riya moved <b>TFV-042</b> to Review</div>
+      <div className="hb-toast hb-toast-2"><IconCheck size={14} /> <b>TFV-042</b> published · cleans up in 15 days</div>
     </div>
   );
 }

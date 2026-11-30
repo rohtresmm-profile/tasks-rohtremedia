@@ -30,7 +30,7 @@ Status: **plan only**, 2026-11-28. This goes with `RESEARCH_REPORT.md`, which re
 ## 3. How it works (Kanban basics)
 
 - **Workspace.** RohTre Media.
-- **Board.** One per client or channel (for example TFT Gaming).
+- **Board.** One per client or channel (for example TFV Gaming).
 - **Lists.** The stages, for example: Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published (Done).
   - Managers create and order lists.
   - One list per board is flagged **"Done list"**; that flag starts the expiry timer.
@@ -243,7 +243,7 @@ There are no gradients, no glow and no glass blur. Red stays rare so that it mea
 - **Top bar:** the RohTre mark, a board switcher shown as a row of "tape labels", search, and the user. One line, 48 px.
 - **Board:** lists are columns separated by **1 px vertical rules**, not floating rounded boxes. Each list header shows its name in caps plus a mono count, for example `EDITING · 04`.
 - **Card front ("slate"):**
-  - top-left: the card code in mono, e.g. `TFT-042`
+  - top-left: the card code in mono, e.g. `TFV-042`
   - middle: the chosen title
   - a thumbnail-A strip in 16:9
   - bottom: 7 small **slot pips** (●○), one per section, filled when valid
@@ -293,15 +293,15 @@ There are no gradients, no glow and no glass blur. Red stays rare so that it mea
 - **Name:** **Rohtrello by RohTre Media** (owner's choice). Note: the name contains "trello", a trademark of Atlassian. Fine for an internal, invite-only tool; get legal advice before selling it or marketing it publicly. UNVERIFIED: no trademark search was done.
 - **Logo:** an "R" made of the product itself: a board column (stem), a play button (bowl) and a yellow card sliding out (leg), on a RohTre-red tile. Own drawing; it does not reuse Trello or Atlassian artwork. Files: `src/app/icon.svg`, `LogoMark` in `src/components/brand.tsx`.
 - **Font:** Onest for everything (owner's choice, 2026-11-30, picked for readability; SIL OFL 1.1, verified at github.com/google/fonts/blob/main/ofl/onest/OFL.txt). Earlier picks (Inter, Parkinsans, Azeret Mono, Work Sans) and JetBrains Mono are no longer used.
-- **Landing motion:** text lines slide up on load; the hero board drags card TFT-042 from Scripting to Review to Published on a 10 s loop with live toasts; floating thumbnails; a scrolling ticker; a moving dot along the 7 stages; the 7 card sections tick one by one; sections fade in on scroll. Everything stops when the visitor's system asks for reduced motion.
+- **Landing motion:** text lines slide up on load; the hero board drags card TFV-042 from Scripting to Review to Published on a 10 s loop with live toasts; floating thumbnails; a scrolling ticker; a moving dot along the 7 stages; the 7 card sections tick one by one; sections fade in on scroll. Everything stops when the visitor's system asks for reduced motion.
 
 ### 14.6 Rough wireframe
 ```
-┌ RohTre ▌ [TFT GAMING] [CLIENT B] [CLIENT C]          /search      ● You ┐
+┌ RohTre ▌ [TFV GAMING] [CLIENT B] [CLIENT C]          /search      ● You ┐
 ├──────────────┬──────────────┬──────────────┬──────────────┬──────────────┤
 │ SCRIPTING·03 │ VOICE-OVER·02│ EDITING·04   │ REVIEW·01    │ PUBLISHED·06 │
 │┌────────────┐│┌────────────┐│┌────────────┐│              │┌────────────┐│
-││TFT-042  ●  │││TFT-039     │││TFT-037     ││              ││TFT-031 D-03││
+││TFV-042  ●  │││TFV-039     │││TFV-037     ││              ││TFV-031 D-03││
 ││Best 5 comps│││[thumb 16:9]│││[thumb 16:9]││              ││[thumb 16:9]││
 ││●●○○○○○     │││●●●●○○○     │││●●●●●●○     ││              ││●●●●●●●     ││
 │└────────────┘│└────────────┘│└────────────┘│              │└────────────┘│

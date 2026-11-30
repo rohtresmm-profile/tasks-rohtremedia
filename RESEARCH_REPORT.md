@@ -44,7 +44,7 @@ All prices and limits come from live official pages read on **2026-11-28** (sour
 - **"MP4" files.** Your brief says cards hold MP4s, but the call says all video lives on Frame.io. I assume **no MP4 is stored**, only the Frame.io link.
 - **What "upload" means** in "otherwise it can't be uploaded": posting to YouTube through upload-post, I assume.
 - **"303 hundred GB" / "300 GB" of Trello storage.** Trello's pricing page says "Unlimited storage" with a per-file cap. No 300 GB figure appears.
-- **"Ashutosh"** ("TFT Gaming board put under Ashutosh"): probably a person's name, possibly a workspace or folder.
+- **"Ashutosh"** ("TFV Gaming board put under Ashutosh"): probably a person's name, possibly a workspace or folder.
 - **When the 15-day timer starts:** when the card reaches Done, when the video is published, or after the last edit. Not stated.
 - ~~What the $15 is for~~: **resolved.** The billing page shows Standard, 8 users, $48 a month, billed monthly.
 - **Cloudinary "cache"** in the call: whether this means CDN cache or derived files. Both are covered in section 5.
