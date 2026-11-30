@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
+import { CardPanel, type PanelList } from "@/components/board/card-panel";
 import { LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
 import { cardCode } from "@/lib/card-code";
 import { BoardMenu } from "@/components/board/board-menu";
@@ -12,7 +12,7 @@ import { BoardShare, type ShareMember, type SharePerson } from "@/components/boa
 import { Avatar } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
-import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 
 type Params = Promise<{ code: string }>;
@@ -23,14 +23,6 @@ export async function generateMetadata({ params }: { params: Params }) {
   return { title: code.toUpperCase() };
 }
 
-const ACTIVITY_WORDS: Record<string, (d: Record<string, unknown>) => string> = {
-  "card.create": (d) => `created this card${d.list ? ` in ${d.list}` : ""}`,
-  "card.move": (d) => `moved this card from ${d.from ?? "?"} to ${d.to ?? "?"}`,
-  "card.rename": () => "renamed this card",
-  "card.archive": () => "archived this card",
-  "card.edit": (d) => `edited the ${d.section === "render" ? "Frame.io link" : d.section === "published" ? "YouTube link" : d.section ?? "card"}`,
-  "card.restore": () => "restored this card",
-};
 
 // One board: lists and cards (live), plus the opened card when ?card=N is set.
 // Row-level security decides what this person may see; a board they are not
@@ -141,8 +133,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       .eq("number", openNum)
       .maybeSingle();
     if (card) {
-      const [{ data: acts }, { data: author }, { data: cardFiles }, { data: openLabels }, { data: openMembers }] = await Promise.all([
-        supabase.from("activity").select("id, action, data, at, actor_id").eq("card_id", card.id).order("at", { ascending: false }).limit(30),
+      const [{ data: author }, { data: cardFiles }, { data: openLabels }, { data: openMembers }] = await Promise.all([
         card.created_by ? supabase.from("profiles").select("name, email").eq("id", card.created_by).maybeSingle() : Promise.resolve({ data: null }),
         supabase.from("attachments").select("slot").eq("card_id", card.id).eq("is_current", true).is("deleted_at", null),
         supabase.from("card_labels").select("label_id").eq("card_id", card.id),
@@ -150,17 +141,6 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ]);
       const slotsHere = new Set<string>((cardFiles ?? []).map((f) => f.slot));
       const listOfCard = lbLists.find((l) => l.id === card.list_id);
-      const actorIds = [...new Set((acts ?? []).map((a) => a.actor_id).filter((x): x is string => Boolean(x)))];
-      const { data: actors } = actorIds.length
-        ? await supabase.from("profiles").select("id, name, email").in("id", actorIds)
-        : { data: [] as { id: string; name: string; email: string }[] };
-      const nameOf = new Map((actors ?? []).map((p) => [p.id, p.name || p.email]));
-      const activity: PanelActivity[] = (acts ?? []).map((a) => ({
-        id: a.id,
-        who: (a.actor_id && nameOf.get(a.actor_id)) || "Someone",
-        text: (ACTIVITY_WORDS[a.action] ?? (() => a.action))((a.data ?? {}) as Record<string, unknown>),
-        when: fmtAgo(a.at),
-      }));
       const panelLists: PanelList[] = lbLists.map((l) => ({
         id: l.id,
         name: l.name,
@@ -202,7 +182,6 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           labels={boardLabels}
           people={cardPeople}
           lists={panelLists}
-          activity={activity}
           closeHref={`/b/${board.code}`}
           canEdit={canEdit}
           canManage={canManage}

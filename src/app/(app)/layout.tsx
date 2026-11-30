@@ -3,6 +3,7 @@ import { Avatar, LogoMark, Wordmark } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
 import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
+import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/components/search-shortcut";
 import { BoardSwitcher } from "@/components/shell/board-switcher";
 import { CreateBoard } from "@/components/shell/create-board";
@@ -82,7 +83,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </nav>
       </aside>
 
-      <main className="page">{children}</main>
+      <main className="page"><PageTransition>{children}</PageTransition></main>
       <SearchShortcut />
       <BoardSwitcher />
     </div>

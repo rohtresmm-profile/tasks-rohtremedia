@@ -1629,6 +1629,47 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
   .board-page .board-canvas { flex-wrap: wrap; }
 }
 
+/* ================================================================ SMOOTH TRANSITIONS */
+/* Page changes (src/components/page-transition.tsx): only the page content
+   animates; the rest of the screen (top bar, sidebar) swaps without moving. */
+::view-transition { pointer-events: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-group(.page-swap) { animation-duration: 260ms; animation-timing-function: cubic-bezier(0.2, 0, 0, 1); }
+::view-transition-old(.page-swap) { animation: vt-out 150ms ease-out both; }
+::view-transition-new(.page-swap) { animation: vt-in 260ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes vt-out { to { opacity: 0; } }
+@keyframes vt-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Opening a card: the dim background fades in, the card grows into place. */
+.modal-scrim { animation: vt-fade 180ms ease-out both; }
+.modal { animation: card-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+@keyframes vt-fade { from { opacity: 0; } }
+@keyframes card-in { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* Panels and menus that open in place */
+.reader { animation: vt-fade 180ms ease-out both; }
+.list-menu-pop, .menu-pop { animation: rt-pop 130ms cubic-bezier(0.2, 0, 0, 1); }
+.secret, .flash, .field-error { animation: vt-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+
+/* Buttons: a gentle press, so every click feels answered */
+.btn, .bar-btn, .dock-btn, .icon-btn, .side-link, .side-action, .menu-item, .dm-item, .qe-btn, .add-card, .add-list, .seg a, .seg button, .admin-tab, .topbar-menu, .sw-open {
+  transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease),
+              box-shadow 150ms var(--ease), transform 120ms var(--ease), opacity 150ms var(--ease);
+}
+.btn:active:not(:disabled), .bar-btn:active:not(:disabled), .dock-btn:active:not(:disabled), .icon-btn:active:not(:disabled),
+.side-link:active, .side-action:active:not(:disabled), .menu-item:active, .dm-item:active, .add-card:active, .add-list:active,
+.topbar-menu:active, .admin-tab:active, .seg a:active, .seg button:active {
+  transform: scale(0.97);
+}
+a.card { transition: box-shadow 150ms var(--ease), transform 150ms var(--ease); }
+a.card:hover { transform: translateY(-1px); }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
+  .modal, .modal-scrim, .reader, .list-menu-pop, .menu-pop, .secret, .flash, .field-error { animation: none !important; }
+  .btn:active, .bar-btn:active, .dock-btn:active, .icon-btn:active, a.card:hover { transform: none !important; }
+}
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

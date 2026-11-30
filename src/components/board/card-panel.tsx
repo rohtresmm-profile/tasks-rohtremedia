@@ -51,18 +51,16 @@ export type PanelCard = {
   cover: "a" | "b" | "c" | null;
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
-export type PanelActivity = { id: number; who: string; text: string; when: string };
 type Res = { ok: boolean; error?: string; note?: string };
 
 export function CardPanel({
-  card, lists, activity, closeHref, canEdit, canManage, boardId, labels, people,
+  card, lists, closeHref, canEdit, canManage, boardId, labels, people,
 }: {
   boardId: string;
   labels: BoardLabel[];
   people: { id: string; name: string }[];
   card: PanelCard;
   lists: PanelList[];
-  activity: PanelActivity[];
   closeHref: string;
   canEdit: boolean;
   canManage: boolean;
@@ -184,16 +182,6 @@ export function CardPanel({
             <Published value={card.publishedUrl} editable={editable} busy={pending}
               onSave={(v) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.")} />
 
-            <section className="bay">
-              <header className="bay-head"><h3>Activity</h3></header>
-              {activity.length === 0 ? (
-                <p className="muted-sm">Nothing yet.</p>
-              ) : (
-                <ol className="activity activity-wide">
-                  {activity.map((a) => <li key={a.id}><b>{a.who}</b> {a.text}<time>{a.when}</time></li>)}
-                </ol>
-              )}
-            </section>
           </div>
 
           <aside className="modal-side">
