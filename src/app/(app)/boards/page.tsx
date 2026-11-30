@@ -8,7 +8,7 @@ export const metadata = { title: "Boards" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Boards home: one tile per board you can open (row-level security decides).
-// Opening a board (lists and cards) arrives in phase 3.
+// Opening a board (lists and cards) arrives in phase 3; /design shows the look.
 export default async function BoardsPage({ searchParams }: { searchParams: Search }) {
   const me = await requireMe();
   const sp = await searchParams;
@@ -32,11 +32,14 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
           <h1>Boards</h1>
           <p className="lede">Welcome back, {firstName}. {me.isOwner ? "You can see every board." : "These are the boards you are on."}</p>
         </div>
-        {me.isOwner && (
-          <Link href="/admin#new-board" className="btn btn-primary">
-            <IconPlus size={16} /> Create board
-          </Link>
-        )}
+        <div className="page-head-actions">
+          <Link href="/design" className="btn btn-light">Preview board design</Link>
+          {me.isOwner && (
+            <Link href="/admin#new-board" className="btn btn-primary">
+              <IconPlus size={16} /> Create board
+            </Link>
+          )}
+        </div>
       </div>
 
       {(boards ?? []).length === 0 ? (

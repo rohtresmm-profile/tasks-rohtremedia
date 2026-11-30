@@ -31,11 +31,11 @@ export async function requireMe(): Promise<Me> {
 
 export async function requireOwner(): Promise<Me> {
   const me = await requireMe();
-  if (!me.isOwner) redirect("/?error=" + encodeURIComponent("Only the owner can open that page."));
+  if (!me.isOwner) redirect("/boards?error=" + encodeURIComponent("Only the owner can open that page."));
   return me;
 }
 
 /** Only same-site paths are allowed as a "next" target after login. */
 export function safeNext(next: unknown): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/boards";
 }

@@ -9,7 +9,7 @@ export async function signIn(formData: FormData) {
   const password = String(formData.get("password") ?? "");
   const next = safeNext(formData.get("next"));
   const back = (msg: string) =>
-    redirect(`/login?error=${encodeURIComponent(msg)}${next !== "/" ? `&next=${encodeURIComponent(next)}` : ""}`);
+    redirect(`/login?error=${encodeURIComponent(msg)}${next !== "/boards" ? `&next=${encodeURIComponent(next)}` : ""}`);
 
   if (!email || !password) back("Enter your email and password.");
 

@@ -1,4 +1,5 @@
-import { LogoMark } from "@/components/brand";
+import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { signIn } from "./actions";
@@ -31,57 +32,29 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const conn = await connection();
 
   return (
-    <div className="auth">
-      <section className="auth-brand" aria-hidden="true">
-        <div className="auth-brand-top">
-          <LogoMark size={36} />
-          <span>RohTre <b>Tasks</b></span>
-        </div>
-        <div className="auth-brand-copy">
-          <p className="auth-kicker">RohTre Media · Production</p>
-          <h2>Every video, from script to published, on one board.</h2>
-          <ul>
-            <li>Titles, thumbnails, script, audio and the final render, each in its own place</li>
-            <li>Links checked the moment they are pasted</li>
-            <li>Finished cards clean themselves up after 15 days</li>
-          </ul>
-        </div>
-        <div className="auth-slate">
-          <div className="auth-slate-bar" />
-          <div className="auth-slate-rows">
-            <span><em>BOARD</em> TFT</span>
-            <span><em>CARD</em> 042</span>
-            <span><em>STATUS</em> READY</span>
-          </div>
-        </div>
-      </section>
+    <AuthShell foot={<p className={`status-dot ${conn.ok ? "is-ok" : "is-bad"}`}>{conn.text}</p>}>
+      <h1>Sign in to your boards</h1>
+      <p className="auth-sub">Use the login the owner made for you.</p>
 
-      <section className="auth-form-side">
-        <div className="auth-card">
-          <div className="auth-card-logo"><LogoMark size={40} /></div>
-          <h1>Sign in</h1>
-          <p className="auth-sub">Use the login your owner created for you.</p>
+      <form action={signIn} className="form">
+        <input type="hidden" name="next" value={next} />
+        <label className="field">
+          <span>Email</span>
+          <input name="email" type="email" autoComplete="username" placeholder="you@example.com" required autoFocus />
+        </label>
+        <label className="field">
+          <span>Password</span>
+          <input name="password" type="password" autoComplete="current-password" required />
+        </label>
+        {error && (
+          <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
+        )}
+        <button type="submit" className="btn btn-primary btn-block">Sign in</button>
+      </form>
 
-          <form action={signIn} className="form">
-            <input type="hidden" name="next" value={next} />
-            <label className="field">
-              <span>Email</span>
-              <input name="email" type="email" autoComplete="username" required autoFocus />
-            </label>
-            <label className="field">
-              <span>Password</span>
-              <input name="password" type="password" autoComplete="current-password" required />
-            </label>
-            {error && (
-              <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
-            )}
-            <button type="submit" className="btn btn-primary btn-block">Sign in</button>
-          </form>
-
-          <p className="auth-note"><IconLock size={14} /> Invite only. There is no public sign-up.</p>
-        </div>
-        <p className={`status-dot ${conn.ok ? "is-ok" : "is-bad"}`}>{conn.text}</p>
-      </section>
-    </div>
+      <div className="auth-split"><span>or</span></div>
+      <Link href="/signup" className="btn btn-outline btn-block">I have an invite code</Link>
+      <p className="auth-note"><IconLock size={14} /> Invite only. There is no public sign-up. Forgot your password? Ask the owner.</p>
+    </AuthShell>
   );
 }

@@ -2,7 +2,29 @@ import { Avatar, Flash, tint } from "@/components/brand";
 import { IconPlus } from "@/components/icons";
 import { requireOwner } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
-import { addMember, createBoard, createLogin, removeMember } from "./actions";
+import { cookies } from "next/headers";
+import { supabaseAdmin } from "@/lib/supabase/admin";
+import { addMember, cancelInvite, createBoard, invitePerson, removeMember } from "./actions";
+
+type Fresh = { email: string; name: string; code: string };
+
+function readFresh(raw: string | undefined): Fresh | null {
+  if (!raw) return null;
+  try {
+    const v = JSON.parse(raw) as Partial<Fresh>;
+    return typeof v.email === "string" && typeof v.name === "string" && typeof v.code === "string" ? (v as Fresh) : null;
+  } catch {
+    return null;
+  }
+}
+
+function expiryText(iso: string | null): string {
+  if (!iso) return "no code";
+  const ms = new Date(iso).getTime() - Date.now();
+  if (ms <= 0) return "code expired";
+  const days = Math.ceil(ms / 86_400_000);
+  return `code valid ${days} more day${days === 1 ? "" : "s"}`;
+}
 
 export const metadata = { title: "People & access" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -13,6 +35,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const error = typeof sp.error === "string" ? sp.error : "";
   const ok = typeof sp.ok === "string" ? sp.ok : "";
   const supabase = await supabaseServer();
+  const fresh = readFresh((await cookies()).get("invite_once")?.value);
+  // Pending invites: the allowlist is server-only (no API grants), so read it with the secret key.
+  const { data: invites } = await supabaseAdmin()
+    .from("login_allowlist")
+    .select("email, invited_name, invite_expires_at")
+    .is("claimed_at", null)
+    .not("invited_name", "is", null)
+    .order("added_at", { ascending: false });
+  const pending = invites ?? [];
 
   const [{ data: people }, { data: boards }, { data: members }] = await Promise.all([
     supabase.from("profiles").select("id, name, email, is_owner").order("name"),
@@ -30,7 +61,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         <div>
           <p className="eyebrow">Owner</p>
           <h1>People &amp; access</h1>
-          <p className="lede">Create logins, create boards, and decide who works on which board.</p>
+          <p className="lede">Invite people, create boards, and decide who works on which board.</p>
         </div>
       </div>
 
@@ -38,7 +69,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         <section className="panel">
           <header className="panel-head">
             <h2>People <span className="count">{(people ?? []).length}</span></h2>
-            <p>Everyone with a login. Only people you create here can sign in.</p>
+            <p>Everyone with a login. Only people you invite can sign up.</p>
           </header>
           <ul className="people">
             {(people ?? []).map((p) => (
@@ -59,20 +90,42 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
         </section>
 
         <div className="stack-col">
-          <section className="panel">
+          <section className="panel" id="invite">
             <header className="panel-head">
-              <h2>Create a login</h2>
-              <p>Give the first password privately. They can change it under Account.</p>
+              <h2>Invite a person</h2>
+              <p>They get a one-time code and create their own login at /signup. The code runs out after 7 days.</p>
             </header>
-            <form action={createLogin} className="form">
-              <label className="field"><span>Name</span><input name="name" maxLength={80} required /></label>
-              <label className="field"><span>Email</span><input name="email" type="email" required /></label>
-              <label className="field">
-                <span>First password</span>
-                <input name="password" type="text" minLength={12} required autoComplete="off" placeholder="12 characters or more" />
-              </label>
-              <div className="form-actions"><button type="submit" className="btn btn-dark">Create login</button></div>
+            {fresh && (
+              <div className="invite-code" role="status">
+                <span>Send this to <b>{fresh.name}</b> ({fresh.email}) privately. It disappears from this page in a few minutes.</span>
+                <code>{fresh.code}</code>
+                <span className="muted-sm">They open <b>/signup</b>, enter their email, this code and a password.</span>
+              </div>
+            )}
+            <form action={invitePerson} className="form">
+              <div className="form-grid">
+                <label className="field"><span>Name</span><input name="name" maxLength={80} required /></label>
+                <label className="field"><span>Email</span><input name="email" type="email" required /></label>
+              </div>
+              <div className="form-actions"><button type="submit" className="btn btn-dark">Create invite code</button></div>
             </form>
+            {pending.length > 0 && (
+              <ul className="people people-pending">
+                {pending.map((p) => (
+                  <li key={p.email}>
+                    <Avatar name={p.invited_name || p.email} size={28} />
+                    <div className="people-text">
+                      <strong>{p.invited_name || p.email}</strong>
+                      <span>{p.email} · {expiryText(p.invite_expires_at)}</span>
+                    </div>
+                    <form action={cancelInvite}>
+                      <input type="hidden" name="email" value={p.email} />
+                      <button type="submit" className="btn-text">Cancel</button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
 
           <section className="panel" id="new-board">

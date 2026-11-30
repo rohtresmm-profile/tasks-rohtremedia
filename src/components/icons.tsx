@@ -49,3 +49,59 @@ export const IconAlert = (p: P) => (
 export const IconSlate = (p: P) => (
   <Svg {...p}><rect x="3" y="7.5" width="14" height="9.5" rx="1.75" /><path d="M3.4 7.4 15.8 4l.6 2.2L4 9.6" /><path d="m7 5.6 1.6 2.4M11 4.5l1.6 2.4" /></Svg>
 );
+
+// Card sections and board tools (same grid and stroke).
+export const IconArrowRight = (p: P) => (
+  <Svg {...p}><path d="M4 10h11.5M11 5.5l4.5 4.5-4.5 4.5" /></Svg>
+);
+export const IconTitle = (p: P) => (
+  <Svg {...p}><path d="M4 5h12M10 5v11M7.5 16h5" /></Svg>
+);
+export const IconImage = (p: P) => (
+  <Svg {...p}><rect x="2.75" y="4.25" width="14.5" height="11.5" rx="2" /><circle cx="7.25" cy="8.25" r="1.25" /><path d="m3.5 14 4.25-3.75 3 2.5 2.5-2 3.5 3" /></Svg>
+);
+export const IconText = (p: P) => (
+  <Svg {...p}><path d="M4 5.5h12M4 9h12M4 12.5h12M4 16h7" /></Svg>
+);
+export const IconScript = (p: P) => (
+  <Svg {...p}><path d="M6 3.25h6.5l3.5 3.5v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-12.5a1 1 0 0 1 1-1Z" /><path d="M12.25 3.5V7H16M7.75 10.5h5M7.75 13.5h3.5" /></Svg>
+);
+export const IconAudio = (p: P) => (
+  <Svg {...p}><path d="M3.5 9v2M6.5 6.5v7M9.5 4v12M12.5 7v6M15.5 8.5v3" /></Svg>
+);
+export const IconFilm = (p: P) => (
+  <Svg {...p}><rect x="2.75" y="4.75" width="10.5" height="10.5" rx="2" /><path d="m13.25 8.25 4-2.25v8l-4-2.25" /></Svg>
+);
+export const IconShield = (p: P) => (
+  <Svg {...p}><path d="M10 2.75 4 5v4.75c0 3.5 2.5 6.2 6 7.5 3.5-1.3 6-4 6-7.5V5l-6-2.25Z" /><path d="m7.25 10 2 2 3.5-3.75" /></Svg>
+);
+export const IconClock = (p: P) => (
+  <Svg {...p}><circle cx="10" cy="10" r="7.25" /><path d="M10 6v4.25l2.75 1.75" /></Svg>
+);
+export const IconLink = (p: P) => (
+  <Svg {...p}><path d="M8.5 11.5a3 3 0 0 0 4.25 0l2.5-2.5a3 3 0 0 0-4.25-4.25l-.75.75" /><path d="M11.5 8.5a3 3 0 0 0-4.25 0l-2.5 2.5a3 3 0 0 0 4.25 4.25l.75-.75" /></Svg>
+);
+export const IconMore = (p: P) => (
+  <Svg {...p}><path d="M5 10h.01M10 10h.01M15 10h.01" strokeWidth={2.5} /></Svg>
+);
+export const IconFilter = (p: P) => (
+  <Svg {...p}><path d="M3.5 5.5h13M6 10h8M8.5 14.5h3" /></Svg>
+);
+export const IconClose = (p: P) => (
+  <Svg {...p}><path d="m5.5 5.5 9 9M14.5 5.5l-9 9" /></Svg>
+);
+export const IconArchive = (p: P) => (
+  <Svg {...p}><rect x="3" y="4" width="14" height="3.5" rx="1" /><path d="M4.25 7.5v7.25a1.25 1.25 0 0 0 1.25 1.25h9a1.25 1.25 0 0 0 1.25-1.25V7.5M8 11h4" /></Svg>
+);
+export const IconKeep = (p: P) => (
+  <Svg {...p}><path d="M6 3.25h8v13.5l-4-3-4 3V3.25Z" /></Svg>
+);
+export const IconMove = (p: P) => (
+  <Svg {...p}><path d="M3.5 10h13M13 6.5l3.5 3.5-3.5 3.5M7 6.5 3.5 10 7 13.5" /></Svg>
+);
+export const IconZip = (p: P) => (
+  <Svg {...p}><path d="M5.5 2.75h9a1 1 0 0 1 1 1v12.5a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1V3.75a1 1 0 0 1 1-1Z" /><path d="M9.5 3v1.5h1V6h-1v1.5h1V9h-1v2.5h1V9" /></Svg>
+);
+export const IconPalette = (p: P) => (
+  <Svg {...p}><rect x="2.75" y="2.75" width="6" height="6" rx="1.5" /><rect x="11.25" y="2.75" width="6" height="6" rx="1.5" /><rect x="2.75" y="11.25" width="6" height="6" rx="1.5" /><rect x="11.25" y="11.25" width="6" height="6" rx="1.5" /></Svg>
+);

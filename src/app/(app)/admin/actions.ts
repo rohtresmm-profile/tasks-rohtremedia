@@ -3,11 +3,13 @@
 // Owner-only actions. Each one re-checks the owner on the server; the
 // database rules (phase-2 migration) check again for board and member writes.
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { requireOwner } from "@/lib/auth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
+import { INVITE_DAYS, hashCode, newInviteCode } from "@/lib/invite";
 
 type Role = Database["public"]["Enums"]["member_role"];
 const ROLES: Role[] = ["manager", "editor", "client"];
@@ -15,36 +17,60 @@ const ROLES: Role[] = ["manager", "editor", "client"];
 const back = (key: "error" | "ok", msg: string) => redirect(`/admin?${key}=${encodeURIComponent(msg)}`);
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
-/** Creates a login (email + first password). Uses the secret key, server only. */
-export async function createLogin(formData: FormData) {
+/**
+ * Invites a person: puts the email on the login allowlist with a one-time
+ * code (only its hash is stored) that is valid for INVITE_DAYS days.
+ * The code is shown once to the owner through a short-lived cookie, never
+ * in the URL. The person then signs up at /signup with email + code.
+ */
+export async function invitePerson(formData: FormData) {
   await requireOwner();
   const name = text(formData, "name");
   const email = text(formData, "email").toLowerCase();
-  const password = String(formData.get("password") ?? "");
   if (name.length < 1 || name.length > 80) back("error", "Name must be 1 to 80 characters.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) back("error", "That email does not look right.");
-  if (password.length < 12) back("error", "The first password must have at least 12 characters.");
 
-  let message = "";
-  try {
-    const admin = supabaseAdmin();
-    // Invite-only: the database refuses any login whose email is not on the
-    // allowlist (migration 20261128140000_invite_only.sql).
-    const { error: listError } = await admin.from("login_allowlist").upsert({ email }, { onConflict: "email" });
-    if (listError) throw new Error(`Could not allow this email: ${listError.message}`);
-    const { error } = await admin.auth.admin.createUser({
+  const admin = supabaseAdmin();
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
+  if (existing) back("error", `${email} already has a login.`);
+
+  const code = newInviteCode();
+  const { error } = await admin.from("login_allowlist").upsert(
+    {
       email,
-      password,
-      email_confirm: true, // the owner vouches for the address; no confirmation email is sent
-      user_metadata: { name },
-    });
-    if (error) message = `Could not create the login: ${error.message}`;
-  } catch (e) {
-    message = e instanceof Error ? e.message : "Could not create the login.";
-  }
-  if (message) back("error", message);
+      invited_name: name,
+      invite_code_hash: hashCode(code),
+      invite_expires_at: new Date(Date.now() + INVITE_DAYS * 86_400_000).toISOString(),
+      failed_attempts: 0,
+      claimed_at: null,
+    },
+    { onConflict: "email" },
+  );
+  if (error) back("error", `Could not create the invite: ${error.message}`);
+
+  (await cookies()).set("invite_once", JSON.stringify({ email, name, code }), {
+    httpOnly: true,
+    sameSite: "strict",
+    secure: process.env.NODE_ENV === "production",
+    path: "/admin",
+    maxAge: 300,
+  });
   revalidatePath("/admin");
-  back("ok", `Login created for ${email}. Give them the password privately; they can change it on their Account page.`);
+  redirect("/admin#invite");
+}
+
+/** Cancels an invite that has not been used yet. */
+export async function cancelInvite(formData: FormData) {
+  await requireOwner();
+  const email = text(formData, "email").toLowerCase();
+  const admin = supabaseAdmin();
+  const { data: existing } = await admin.from("profiles").select("id").eq("email", email).maybeSingle();
+  if (existing) back("error", "That invite was already used; remove the person's boards instead.");
+  const { error } = await admin.from("login_allowlist").delete().eq("email", email).is("claimed_at", null);
+  if (error) back("error", `Could not cancel the invite: ${error.message}`);
+  (await cookies()).delete({ name: "invite_once", path: "/admin" });
+  revalidatePath("/admin");
+  back("ok", `Invite for ${email} cancelled.`);
 }
 
 export async function createBoard(formData: FormData) {

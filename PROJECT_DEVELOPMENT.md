@@ -282,6 +282,13 @@ There are no gradients, no glow and no glass blur. Red stays rare so that it mea
 - identical card grids with drop shadows everywhere
 - copying Trello's blue, its layout chrome, or any other product's design
 
+### 14.5b Finalised UI (2026-11-30, replaces the colour and type tables above where they differ)
+- **Font:** Parkinsans for the whole interface (owner's choice; SIL OFL 1.1, verified at github.com/google/fonts/blob/main/ofl/parkinsans/OFL.txt). JetBrains Mono stays for card codes, counters and dates.
+- **Colours:** ink `#1B1722` (top bar, text), warm paper `#FAF7F2` / `#F3F0EA`, RohTre red `#E11D2A` for primary buttons, tape yellow `#FFC23D` as the single accent (highlights, focus ring, invite code), green `#1F8A5B` for valid sections, amber `#B86E00` for expiry. Board backgrounds: eight deep tones (crimson, forest, plum, rust, navy, teal, graphite, berry).
+- **Structure (task-board habits, our look):** landing page `/`, sign in `/login`, sign up with an invite code `/signup`, boards home `/boards`, board with lists and cards, card back as a modal with one section per slot, a section strip (7 chips) and a side column of actions.
+- **Preview:** `/design` shows the board and an opened card with made-up sample data. Phase 3 feeds real data into the same components (`src/components/board/`).
+- **Sign-up:** invite only. The owner creates a one-time code (12 characters, 7 days, 5 wrong tries) on People & access; only its SHA-256 hash is stored. The database allowlist trigger still refuses any email that was not invited.
+
 ### 14.6 Rough wireframe
 ```
 ┌ RohTre ▌ [TFT GAMING] [CLIENT B] [CLIENT C]          /search      ● You ┐

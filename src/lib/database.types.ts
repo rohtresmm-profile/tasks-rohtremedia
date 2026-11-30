@@ -359,15 +359,30 @@ export type Database = {
       login_allowlist: {
         Row: {
           added_at: string
+          claimed_at: string | null
           email: string
+          failed_attempts: number
+          invite_code_hash: string | null
+          invite_expires_at: string | null
+          invited_name: string | null
         }
         Insert: {
           added_at?: string
+          claimed_at?: string | null
           email: string
+          failed_attempts?: number
+          invite_code_hash?: string | null
+          invite_expires_at?: string | null
+          invited_name?: string | null
         }
         Update: {
           added_at?: string
+          claimed_at?: string | null
           email?: string
+          failed_attempts?: number
+          invite_code_hash?: string | null
+          invite_expires_at?: string | null
+          invited_name?: string | null
         }
         Relationships: []
       }

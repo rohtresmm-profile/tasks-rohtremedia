@@ -1,6 +1,7 @@
 // Runs before every page request (Next.js 16 "proxy", formerly middleware).
 // 1. Refreshes the Supabase session cookie (getClaims verifies the JWT).
-// 2. Sends signed-out visitors to /login. Pages and the database still check
+// 2. Sends signed-out visitors to /login (the landing page, /login and
+//    /signup are open to everyone). Pages and the database still check
 //    access themselves; this is only the fast first gate.
 // Pattern: https://supabase.com/docs/guides/auth/server-side/nextjs
 // (same as rohtre-vault/src/proxy.ts)
@@ -8,7 +9,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login"];
+// Pages anyone may open. "/" is the landing page (exact match only).
+const PUBLIC_PATHS = ["/login", "/signup"];
+const SIGNED_OUT_ONLY = ["/login", "/signup"];
 
 export async function proxy(request: NextRequest) {
   if (!SUPABASE_CONFIGURED) return NextResponse.next({ request });
@@ -28,12 +31,22 @@ export async function proxy(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims?.sub);
   const path = request.nextUrl.pathname;
-  const isPublic = PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+  const isPublic = path === "/" || PUBLIC_PATHS.some((p) => path === p || path.startsWith(`${p}/`));
+
+  // Already signed in: skip the sign-in and sign-up pages.
+  if (signedIn && SIGNED_OUT_ONLY.includes(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/boards";
+    url.search = "";
+    const redirect = NextResponse.redirect(url);
+    for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+    return redirect;
+  }
 
   if (!signedIn && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = path === "/" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+    url.search = path === "/boards" ? "" : `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     const redirect = NextResponse.redirect(url);
     for (const c of response.cookies.getAll()) redirect.cookies.set(c);
     return redirect;
