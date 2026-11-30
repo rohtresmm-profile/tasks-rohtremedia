@@ -1,48 +1,61 @@
 import Link from "next/link";
-import { TINTS, Wordmark } from "@/components/brand";
-import { BoardList, SLOT_NAMES } from "@/components/board/board";
-import { SAMPLE_LISTS } from "@/components/board/sample";
+import { APP_NAME, COMPANY, LogoMark, Wordmark } from "@/components/brand";
 import {
-  IconArrowRight, IconAudio, IconCheck, IconClock, IconFilm, IconImage, IconLock, IconPeople, IconShield, IconTitle,
+  IconArrowRight, IconAudio, IconCheck, IconClock, IconFilm, IconImage, IconLock, IconPeople, IconScript,
+  IconShield, IconText, IconTitle,
 } from "@/components/icons";
+import { HeroBoard } from "@/components/landing/hero-board";
+import { Reveal } from "@/components/reveal";
 import { getMe } from "@/lib/auth";
 
-export const metadata = { title: { absolute: "RohTre Tasks · video production boards" } };
+export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
 const STAGES = [
-  { name: "Ideas", text: "Anyone drops a video idea as a card." },
+  { name: "Ideas", text: "Drop a video idea as a card." },
   { name: "Scripting", text: "Titles A, B, C and the script." },
-  { name: "Voice-over", text: "The audio file goes in its own slot." },
-  { name: "Editing", text: "Thumbnails and the Frame.io render link." },
-  { name: "Review", text: "The manager or client approves." },
-  { name: "Ready to publish", text: "Only complete cards get in." },
+  { name: "Voice-over", text: "Audio in its own slot." },
+  { name: "Editing", text: "Thumbnails and the Frame.io link." },
+  { name: "Review", text: "Manager or client approves." },
+  { name: "Ready", text: "Only complete cards get in." },
   { name: "Published", text: "Cleaned up 15 days later." },
 ];
 
 const FEATURES = [
-  { icon: <IconTitle size={20} />, title: "A slot for every piece", text: "Titles, thumbnails, description, script, voice-over, render and the copyright check each have their own place on the card. Nothing gets lost in comments." },
-  { icon: <IconFilm size={20} />, title: "Links checked on paste", text: "Videos stay on Frame.io. Paste the share link and the card tells you right away if it is short, broken or the wrong site." },
-  { icon: <IconShield size={20} />, title: "A gate before publishing", text: "A card cannot reach Ready to publish until the title, thumbnail, description, render and copyright screenshot are all there." },
-  { icon: <IconClock size={20} />, title: "Cleans up after itself", text: "Fifteen days after a video is published the whole card is deleted, files and all, with a warning and a Keep button first." },
-  { icon: <IconPeople size={20} />, title: "Each person sees their boards", text: "One board per client or channel. Managers, editors and clients only see the boards they were added to." },
-  { icon: <IconAudio size={20} />, title: "Live for the whole team", text: "When someone moves a card, everyone sees it move. No refresh, no “which version is this?”." },
+  { icon: <IconTitle size={20} />, title: "A slot for every piece", text: "Titles, thumbnails, description, script, voice-over, render and copyright check each have their own place." },
+  { icon: <IconFilm size={20} />, title: "Links checked on paste", text: "Videos stay on Frame.io. A short or broken share link is caught the moment it is pasted." },
+  { icon: <IconShield size={20} />, title: "A gate before publishing", text: "Nothing reaches Ready to publish until every required section is there and valid." },
+  { icon: <IconClock size={20} />, title: "Cleans up after itself", text: "Fifteen days after publishing, the whole card and its files are deleted, after a warning." },
+  { icon: <IconPeople size={20} />, title: "Everyone on their boards", text: "One board per client or channel. People only see the boards they were added to." },
+  { icon: <IconAudio size={20} />, title: "Live for the whole team", text: "When someone moves a card, everyone sees it move. No refresh needed." },
 ];
+
+const SECTIONS = [
+  { icon: <IconTitle size={16} />, name: "Titles", note: "A · B · C" },
+  { icon: <IconImage size={16} />, name: "Thumbnails", note: "16:9 · 3 options" },
+  { icon: <IconText size={16} />, name: "Description", note: "5,000 bytes" },
+  { icon: <IconScript size={16} />, name: "Script", note: "1,240 words" },
+  { icon: <IconAudio size={16} />, name: "Voice-over", note: "07:52" },
+  { icon: <IconFilm size={16} />, name: "Render", note: "Frame.io" },
+  { icon: <IconShield size={16} />, name: "Copyright", note: "Screenshot" },
+];
+
+const TICKER = ["Titles A · B · C", "Thumbnails side by side", "Frame.io links", "Voice-over", "Script", "Copyright check", "Live updates", "15-day clean-up", "Invite only"];
 
 export default async function Landing() {
   const me = await getMe();
-  const heroLists = [SAMPLE_LISTS[1], SAMPLE_LISTS[4], SAMPLE_LISTS[6]];
 
   return (
     <div className="site">
       <header className="site-nav">
-        <Link href="/" className="site-logo" aria-label="RohTre Tasks"><Wordmark /></Link>
+        <Link href="/" className="site-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={32} animated /></Link>
         <nav className="site-links" aria-label="Page">
           <a href="#how">How it works</a>
+          <a href="#card">The card</a>
           <a href="#features">Features</a>
         </nav>
         <div className="site-nav-end">
           {me ? (
-            <Link href="/boards" className="btn btn-primary">Open your boards <IconArrowRight size={16} /></Link>
+            <Link href="/boards" className="btn btn-primary">Open boards <IconArrowRight size={16} /></Link>
           ) : (
             <>
               <Link href="/login" className="btn btn-ghost">Sign in</Link>
@@ -53,14 +66,24 @@ export default async function Landing() {
       </header>
 
       <section className="hero">
+        <div className="hero-bg" aria-hidden="true">
+          <span className="float-shape fs-1" />
+          <span className="float-shape fs-2" />
+          <span className="float-shape fs-3" />
+        </div>
+
         <div className="hero-copy">
-          <p className="chip"><span className="rec" /> RohTre Media · production</p>
-          <h1>Every video, from idea to published, on <mark>one board.</mark></h1>
-          <p className="hero-sub">
-            RohTre Tasks is where our team plans, makes and ships YouTube videos. One card per video, one place for every
-            title, thumbnail and file.
+          <p className="chip chip-in"><span className="rec" /> {APP_NAME} · by {COMPANY}</p>
+          <h1 className="hero-title">
+            <span className="line"><span>Every video,</span></span>
+            <span className="line"><span>idea to upload,</span></span>
+            <span className="line"><span>on <mark>one board.</mark></span></span>
+          </h1>
+          <p className="hero-sub fade-in" style={{ "--delay": "450ms" } as React.CSSProperties}>
+            {APP_NAME} is where the RohTre team plans, makes and ships YouTube videos. One card per video. One place for every title,
+            thumbnail and file.
           </p>
-          <div className="hero-cta">
+          <div className="hero-cta fade-in" style={{ "--delay": "600ms" } as React.CSSProperties}>
             {me ? (
               <Link href="/boards" className="btn btn-primary btn-lg">Open your boards <IconArrowRight size={18} /></Link>
             ) : (
@@ -70,87 +93,109 @@ export default async function Landing() {
               </>
             )}
           </div>
-          <p className="hero-note"><IconLock size={14} /> Invite only. Logins are created by the RohTre owner.</p>
+          <p className="hero-note fade-in" style={{ "--delay": "750ms" } as React.CSSProperties}>
+            <IconLock size={14} /> Invite only. Logins are created by the owner.
+          </p>
         </div>
 
-        <div className="hero-art" aria-hidden="true">
-          <div className="hero-board" style={{ "--board": TINTS[0] } as React.CSSProperties}>
-            <div className="hero-board-bar">
-              <b>TFT Gaming</b><span className="board-code">TFT</span>
-            </div>
-            <div className="hero-board-lists">
-              {heroLists.map((l) => <BoardList key={l.id} list={l} />)}
-            </div>
-          </div>
-          <div className="hero-float">
-            <span className="mono-sm">TFT-042 · sections</span>
-            <ul>
-              {SLOT_NAMES.map((n, i) => (
-                <li key={n} className={i < 6 ? "is-ok" : ""}>{i < 6 ? <IconCheck size={13} /> : <i />} {n}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="hero-art">
+          <span className="bob bob-1" aria-hidden="true" style={{ background: "#ffc23d", color: "#1b1722" }}>B</span>
+          <span className="bob bob-2" aria-hidden="true" style={{ background: "#1f4685" }}>C</span>
+          <span className="bob-pill bob-3" aria-hidden="true"><IconCheck size={14} /> Frame.io link checked</span>
+          <HeroBoard />
         </div>
       </section>
 
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[...TICKER, ...TICKER].map((t, i) => (
+            <span key={i}><LogoMark size={14} /> {t}</span>
+          ))}
+        </div>
+      </div>
+
       <section className="how" id="how">
-        <div className="section-head">
+        <Reveal className="section-head">
           <p className="kicker">How it works</p>
           <h2>A card moves left to right. That&apos;s the whole system.</h2>
+        </Reveal>
+        <div className="stages-wrap">
+          <div className="stage-track" aria-hidden="true"><i /></div>
+          <ol className="stages">
+            {STAGES.map((s, i) => (
+              <Reveal as="li" key={s.name} delay={i * 70} className={i === 6 ? "is-done" : i === 5 ? "is-gate" : ""}>
+                <span className="stage-n" style={{ "--i": i } as React.CSSProperties}>{String(i + 1).padStart(2, "0")}</span>
+                <strong>{s.name}</strong>
+                <span>{s.text}</span>
+              </Reveal>
+            ))}
+          </ol>
         </div>
-        <ol className="stages">
-          {STAGES.map((s, i) => (
-            <li key={s.name} className={i === 6 ? "is-done" : i === 5 ? "is-gate" : ""}>
-              <span className="stage-n">{String(i + 1).padStart(2, "0")}</span>
-              <strong>{s.name}</strong>
-              <span>{s.text}</span>
-            </li>
-          ))}
-        </ol>
+      </section>
+
+      <section className="anatomy" id="card">
+        <Reveal className="anatomy-copy">
+          <p className="kicker">The card</p>
+          <h2>Seven sections. Each one checks itself.</h2>
+          <p>
+            Every video card has the same seven sections, in the same order. Each turns green when it is complete and valid.
+            When all seven are green, the card may go to Ready to publish.
+          </p>
+          <Link href={me ? "/design" : "/login"} className="btn btn-dark">See a card <IconArrowRight size={16} /></Link>
+        </Reveal>
+        <Reveal className="anatomy-card" delay={120}>
+          <div className="ac-head">
+            <span className="ac-code">TFT-042</span>
+            <span className="ac-count"><b className="ac-num" /> / 7 ready</span>
+          </div>
+          <p className="ac-title">Why everyone is losing with this item</p>
+          <ul className="ac-list">
+            {SECTIONS.map((s, i) => (
+              <li key={s.name} style={{ "--i": i } as React.CSSProperties}>
+                <span className="ac-icon">{s.icon}</span>
+                <span className="ac-name">{s.name}</span>
+                <span className="ac-note">{s.note}</span>
+                <span className="ac-tick"><IconCheck size={13} /></span>
+              </li>
+            ))}
+          </ul>
+          <div className="ac-gate"><span>Ready to publish</span><b>Unlocked</b></div>
+        </Reveal>
       </section>
 
       <section className="features" id="features">
-        <div className="section-head">
+        <Reveal className="section-head">
           <p className="kicker">Built for our work</p>
-          <h2>Only the parts of a task board we actually use, done properly.</h2>
-        </div>
+          <h2>Only the parts of a task board we use. Done properly.</h2>
+        </Reveal>
         <div className="feature-grid">
-          {FEATURES.map((f) => (
-            <article key={f.title} className="feature">
+          {FEATURES.map((f, i) => (
+            <Reveal as="article" key={f.title} className="feature" delay={(i % 3) * 90}>
               <span className="feature-icon">{f.icon}</span>
               <h3>{f.title}</h3>
               <p>{f.text}</p>
-            </article>
+            </Reveal>
           ))}
-          <article className="feature feature-wide">
-            <span className="feature-icon"><IconImage size={20} /></span>
-            <div>
-              <h3>Thumbnails side by side</h3>
-              <p>Upload A, B and C, compare them like a contact sheet, and mark the one that ships.</p>
-            </div>
-            <div className="mini-sheet">
-              <span style={{ background: "#9d1621" }}>A</span>
-              <span style={{ background: "#ffc23d", color: "#1b1722" }} className="is-chosen">B</span>
-              <span style={{ background: "#1f4685" }}>C</span>
-            </div>
-          </article>
         </div>
       </section>
 
-      <section className="cta-band">
-        <div>
-          <h2>Got an invite code from the owner?</h2>
-          <p>Create your login in under a minute and you will land on your boards.</p>
+      <Reveal as="section" className="cta-band">
+        <div className="cta-stripes" aria-hidden="true" />
+        <div className="cta-inner">
+          <div>
+            <h2>Got an invite code?</h2>
+            <p>Create your login in under a minute and land straight on your boards.</p>
+          </div>
+          <div className="cta-band-actions">
+            <Link href="/signup" className="btn btn-tape btn-lg">Create my login</Link>
+            <Link href="/login" className="btn btn-ghost-dark btn-lg">Sign in</Link>
+          </div>
         </div>
-        <div className="cta-band-actions">
-          <Link href="/signup" className="btn btn-tape btn-lg">Create my login</Link>
-          <Link href="/login" className="btn btn-ghost-dark btn-lg">Sign in</Link>
-        </div>
-      </section>
+      </Reveal>
 
       <footer className="site-foot">
-        <Wordmark />
-        <span>© {new Date().getFullYear()} RohTre Media · Internal tool</span>
+        <Wordmark by size={28} />
+        <span>© {new Date().getFullYear()} {COMPANY} · internal tool · tasks.rohtremedia.com</span>
       </footer>
     </div>
   );

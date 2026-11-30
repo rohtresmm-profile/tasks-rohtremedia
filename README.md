@@ -1,4 +1,4 @@
-# RohTre Tasks
+# Rohtrello by RohTre Media (tasks.rohtremedia.com)
 
 Video task boards for RohTre Media (tasks.rohtremedia.com): boards per client,
 lists as stages, one fixed YouTube video card per video, files on Cloudflare R2,

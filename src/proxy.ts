@@ -10,7 +10,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 // Pages anyone may open. "/" is the landing page (exact match only).
-const PUBLIC_PATHS = ["/login", "/signup"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout"];
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
 
 export async function proxy(request: NextRequest) {

@@ -17,7 +17,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <div className="app">
       <header className="topbar">
-        <Link href="/boards" className="topbar-brand" aria-label="RohTre Tasks home">
+        <Link href="/boards" className="topbar-brand" aria-label="Rohtrello home">
           <Wordmark />
         </Link>
         <div className="topbar-search" aria-disabled="true" title="Search arrives with cards (phase 3)">

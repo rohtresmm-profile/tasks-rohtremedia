@@ -1,4 +1,4 @@
-// RohTre Tasks interface icons: our own drawings on one 20 px grid,
+// Rohtrello interface icons: our own drawings on one 20 px grid,
 // 1.5 px stroke, round joins. Not copied from Trello or any icon pack.
 import type { SVGProps } from "react";
 

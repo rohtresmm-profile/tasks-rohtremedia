@@ -21,7 +21,7 @@ export function AuthShell({ children, foot }: { children: React.ReactNode; foot?
         </div>
       </div>
 
-      <Link href="/" className="auth-logo" aria-label="RohTre Tasks home"><Wordmark /></Link>
+      <Link href="/" className="auth-logo" aria-label="Rohtrello home"><Wordmark by size={36} /></Link>
       <main className="auth-box">{children}</main>
       {foot}
     </div>

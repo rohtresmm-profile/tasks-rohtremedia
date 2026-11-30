@@ -1,22 +1,32 @@
-// RohTre Tasks logo (same drawing as src/app/icon.svg) and small shared bits.
+// Rohtrello logo (same drawing as src/app/icon.svg) and small shared bits.
+//
+// The mark: an "R" built from the app itself. The stem is a board column,
+// the bowl is a play button (video), and the leg is a yellow card sliding
+// out (a card moving to the next list). Red tile = RohTre Media red.
+// Our own drawing; it does not reuse Trello's or Atlassian's logo.
 
-export function LogoMark({ size = 28 }: { size?: number }) {
+export const APP_NAME = "Rohtrello";
+export const COMPANY = "RohTre Media";
+
+export function LogoMark({ size = 28, animated = false }: { size?: number; animated?: boolean }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="7" fill="#d4000f" />
-      <rect x="5" y="5" width="22" height="5.5" rx="1.5" fill="#1b1722" />
-      <path d="M9 10.5 L12.5 5 H15.5 L12 10.5 Z M15 10.5 L18.5 5 H21.5 L18 10.5 Z M21 10.5 L24.5 5 H27 V5.2 L23.8 10.5 Z" fill="#fff" />
-      <path d="M11 26.5 V14 H17.4 a3.9 3.9 0 0 1 0 7.8 H11 M16.6 21.8 L21.6 26.5" fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={animated ? "logo-anim" : undefined}>
+      <rect width="32" height="32" rx="9" fill="#e11d2a" />
+      <rect x="7.5" y="7" width="5.5" height="18" rx="2" fill="#fff" />
+      <path className="logo-play" d="M16 8.2c0-.9 1-1.5 1.8-1l6.3 3.9c.7.5.7 1.5 0 2l-6.3 3.9c-.8.5-1.8-.1-1.8-1Z" fill="#fff" />
+      <path className="logo-leg" d="M16.4 19.2h3.4c.4 0 .8.2 1 .5l3.6 4.6c.3.4 0 .9-.5.9h-3.4c-.4 0-.8-.2-1-.5l-3.6-4.6c-.3-.4 0-.9.5-.9Z" fill="#ffc23d" />
     </svg>
   );
 }
 
-export function Wordmark() {
+/** Logo + name. `by` adds the "by RohTre Media" line under the name. */
+export function Wordmark({ size = 28, by = false, animated = false }: { size?: number; by?: boolean; animated?: boolean }) {
   return (
-    <span className="wordmark">
-      <LogoMark size={26} />
-      <span>
-        RohTre <b>Tasks</b>
+    <span className={`wordmark${by ? " wordmark-by" : ""}`}>
+      <LogoMark size={size} animated={animated} />
+      <span className="wordmark-text">
+        <b>{APP_NAME}</b>
+        {by && <small>by {COMPANY}</small>}
       </span>
     </span>
   );

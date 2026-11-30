@@ -289,6 +289,12 @@ There are no gradients, no glow and no glass blur. Red stays rare so that it mea
 - **Preview:** `/design` shows the board and an opened card with made-up sample data. Phase 3 feeds real data into the same components (`src/components/board/`).
 - **Sign-up:** invite only. The owner creates a one-time code (12 characters, 7 days, 5 wrong tries) on People & access; only its SHA-256 hash is stored. The database allowlist trigger still refuses any email that was not invited.
 
+### 14.5c Name, logo, font (2026-11-30, replaces 14.5b where they differ)
+- **Name:** **Rohtrello by RohTre Media** (owner's choice). Note: the name contains "trello", a trademark of Atlassian. Fine for an internal, invite-only tool; get legal advice before selling it or marketing it publicly. UNVERIFIED: no trademark search was done.
+- **Logo:** an "R" made of the product itself: a board column (stem), a play button (bowl) and a yellow card sliding out (leg), on a RohTre-red tile. Own drawing; it does not reuse Trello or Atlassian artwork. Files: `src/app/icon.svg`, `LogoMark` in `src/components/brand.tsx`.
+- **Font:** Azeret Mono for everything (owner's choice; SIL OFL 1.1, verified at github.com/google/fonts/blob/main/ofl/azeretmono/OFL.txt). Parkinsans and JetBrains Mono are no longer used.
+- **Landing motion:** text lines slide up on load; the hero board drags card TFT-042 from Scripting to Review to Published on a 10 s loop with live toasts; floating thumbnails; a scrolling ticker; a moving dot along the 7 stages; the 7 card sections tick one by one; sections fade in on scroll. Everything stops when the visitor's system asks for reduced motion.
+
 ### 14.6 Rough wireframe
 ```
 ┌ RohTre ▌ [TFT GAMING] [CLIENT B] [CLIENT C]          /search      ● You ┐

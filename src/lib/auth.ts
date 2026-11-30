@@ -25,7 +25,9 @@ export const getMe = cache(async function getMe(): Promise<Me | null> {
 
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
-  if (!me) redirect("/login");
+  // A valid session without a profile (deleted login) must be cleared first,
+  // or the proxy would bounce between /login and /boards.
+  if (!me) redirect("/auth/signout");
   return me;
 }
 
