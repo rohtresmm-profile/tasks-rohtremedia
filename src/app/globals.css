@@ -1661,8 +1661,7 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
 .topbar-menu:active, .admin-tab:active, .seg a:active, .seg button:active {
   transform: scale(0.97);
 }
-a.card { transition: box-shadow 150ms var(--ease), transform 150ms var(--ease); }
-a.card:hover { transform: translateY(-1px); }
+a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on hover: only the ring shows */
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
