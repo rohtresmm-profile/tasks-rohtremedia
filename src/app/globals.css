@@ -515,9 +515,9 @@ html.intro-seen .site { --intro: 0s; }
 }
 html.intro-seen .intro { display: none; }
 @keyframes intro-out { to { transform: translateY(-100%); visibility: hidden; } }
-.intro-stage { display: flex; align-items: center; gap: 26px; animation: intro-shrink 500ms var(--ease) 1.85s forwards; }
+.intro-stage { display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center; animation: intro-shrink 500ms var(--ease) 1.85s forwards; }
 @keyframes intro-shrink { to { transform: scale(0.9); opacity: 0.0; } }
-.intro-logo { overflow: visible; filter: drop-shadow(0 18px 40px rgba(225, 29, 42, 0.35)); }
+.intro-logo { overflow: visible; filter: drop-shadow(0 14px 28px rgba(225, 29, 42, 0.28)); }
 .intro-logo > * { transform-box: fill-box; }
 .i-tile { transform-origin: center; animation: i-tile 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes i-tile { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -527,11 +527,11 @@ html.intro-seen .intro { display: none; }
 @keyframes i-play { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
 .i-leg { animation: i-leg 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 980ms both; }
 @keyframes i-leg { from { transform: translate(-6px, -7px); opacity: 0; } to { transform: none; opacity: 1; } }
-.intro-word { display: grid; gap: 6px; }
-.intro-word b { display: flex; font-size: clamp(40px, 6vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow: hidden; padding-bottom: 0.08em; }
+.intro-word { display: grid; justify-items: center; gap: 10px; }
+.intro-word b { display: flex; justify-content: center; font-size: clamp(40px, 6vw, 68px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow: hidden; padding-bottom: 0.08em; }
 .intro-word b span { display: inline-block; transform: translateY(110%); animation: i-letter 520ms var(--ease) both; animation-delay: calc(1050ms + var(--k) * 45ms); }
 @keyframes i-letter { to { transform: none; } }
-.intro-word small { font-size: 15px; color: var(--on-dark-2); opacity: 0; animation: fade-up 500ms var(--ease) 1.45s forwards; }
+.intro-word small { font-size: 15px; letter-spacing: 0.04em; color: var(--on-dark-2); opacity: 0; animation: fade-up 500ms var(--ease) 1.45s forwards; }
 .intro-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--brand); transform-origin: left; animation: i-bar 2s linear both; }
 @keyframes i-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
@@ -943,7 +943,7 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
   .cta-band { margin: 0 16px 48px; }
   .cta-inner { padding: 32px 24px; }
   .bob, .bob-pill { display: none; }
-  .intro-stage { flex-direction: column; gap: 18px; text-align: center; }
+  .intro-stage { gap: 18px; }
   .intro-logo { width: 96px; height: 96px; }
   .hb-lists { padding: 10px 10px 60px; }
   .auth-box { padding: 28px 22px 24px; }
