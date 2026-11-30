@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { Avatar, Flash, tint } from "@/components/brand";
+import { Avatar, Flash } from "@/components/brand";
+import { boardBg } from "@/lib/board-bg";
 import { IconPlus } from "@/components/icons";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -16,7 +17,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   const supabase = await supabaseServer();
 
   const [{ data: boards }, { data: members }, { data: people }] = await Promise.all([
-    supabase.from("boards").select("id, name, code, client_name").is("archived_at", null).order("name"),
+    supabase.from("boards").select("id, name, code, client_name, background").is("archived_at", null).order("name"),
     supabase.from("board_members").select("board_id, user_id, role"),
     supabase.from("profiles").select("id, name, email"),
   ]);
@@ -55,7 +56,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             const team = (members ?? []).filter((m) => m.board_id === b.id);
             const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
             return (
-              <Link key={b.id} href={`/b/${b.code}`} className="board-tile" style={{ "--tile": tint(b.code) } as React.CSSProperties}>
+              <Link key={b.id} href={`/b/${b.code}`} className="board-tile" style={{ "--tile": boardBg(b.background, b.code) } as React.CSSProperties}>
                 <div className="board-tile-top">
                   <span className="code">{b.code}</span>
                   {myRole && <span className="role-pill">{myRole}</span>}

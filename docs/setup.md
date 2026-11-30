@@ -88,3 +88,12 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - Until phase 5 adds uploads, no card can enter the Ready list (it needs a
   chosen thumbnail and the copyright screenshot).
 - Access test now expects `RLS TEST RESULTS: 53 passed, 0 failed`.
+
+# Board polish (2026-11-30)
+
+- Migration `20261130160000_board_background.sql` (applied): `boards.background`
+  stores a short token (colour, gradient or preset), checked by the database.
+- Backgrounds: 12 colours, 12 gradients, 8 CSS-drawn patterns (no image files),
+  plus a custom colour or gradient. Own photos come with uploads (phase 5).
+  Pinterest images are not used: they belong to their creators.
+- ☰ button hides or shows the sidebar (remembered); on phones it slides in.

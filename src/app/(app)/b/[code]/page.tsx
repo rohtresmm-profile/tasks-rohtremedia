@@ -2,7 +2,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
 import { cardCode, LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
-import { Avatar, tint } from "@/components/brand";
+import { BoardMenu } from "@/components/board/board-menu";
+import { Avatar } from "@/components/brand";
+import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -35,7 +37,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) notFound();
   const supabase = await supabaseServer();
 
-  const { data: board } = await supabase.from("boards").select("id, name, code, client_name, archived_at").eq("code", code).maybeSingle();
+  const { data: board } = await supabase.from("boards").select("id, name, code, client_name, archived_at, background").eq("code", code).maybeSingle();
   if (!board) notFound();
 
   const [{ data: lists }, { data: cards }, { data: members }] = await Promise.all([
@@ -159,7 +161,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   }
 
   return (
-    <div className="board-page" style={{ "--board": tint(board.code) } as React.CSSProperties}>
+    <div className="board-page" style={{ "--board": boardBg(board.background, board.code) } as React.CSSProperties}>
       {board.archived_at && <div className="preview-note">This board is archived. An admin can restore it in the admin panel.</div>}
       <header className="board-bar">
         <h1>{board.name}</h1>
@@ -173,6 +175,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <div className="board-bar-end">
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           {me.isOwner && <Link href={`/admin/boards/${board.id}`} className="bar-btn bar-btn-solid">Share</Link>}
+          <BoardMenu boardId={board.id} code={board.code} background={board.background} canManage={canManage} />
         </div>
       </header>
 

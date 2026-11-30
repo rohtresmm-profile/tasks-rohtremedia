@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Avatar, LogoMark, Wordmark, tint } from "@/components/brand";
+import { Avatar, LogoMark, Wordmark } from "@/components/brand";
+import { boardBg } from "@/lib/board-bg";
 import { IconBoards, IconKey, IconLogout, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
 import { SearchShortcut } from "@/components/search-shortcut";
 import { SideLink } from "@/components/side-link";
+import { SidebarToggle } from "@/components/sidebar-toggle";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -12,12 +14,13 @@ import { signOut } from "../actions";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
   const supabase = await supabaseServer();
-  const { data: boards } = await supabase.from("boards").select("id, name, code").is("archived_at", null).order("name");
+  const { data: boards } = await supabase.from("boards").select("id, name, code, background").is("archived_at", null).order("name");
   const display = me.name || me.email;
 
   return (
     <div className="app">
       <header className="topbar">
+        <SidebarToggle />
         <Link href="/boards" className="topbar-brand" aria-label="Rohtrello home">
           <Wordmark />
         </Link>
@@ -69,7 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {(boards ?? []).length === 0 && <p className="side-empty">No boards yet</p>}
           {(boards ?? []).map((b) => (
             <Link key={b.id} href={`/b/${b.code}`} className="side-board" title={b.name}>
-              <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
+              <span className="board-chip" style={{ background: boardBg(b.background, b.code) }}>{b.code.slice(0, 2)}</span>
               <span className="side-board-name">{b.name}</span>
             </Link>
           ))}

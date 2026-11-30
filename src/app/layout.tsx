@@ -10,10 +10,13 @@ import "./globals.css";
 // Codes and counters use the same font with tabular numbers (globals.css).
 const onest = Onest({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
 
-// Landing intro (src/components/landing/intro.tsx) plays once per tab session.
-// Runs before the page paints. Only "/" shows the intro; on any other page,
-// or if it was already seen, <html> gets "intro-seen" and CSS hides it.
-const INTRO_SEEN_SCRIPT = `try{var d=document.documentElement;if(location.pathname!=="/"||sessionStorage.getItem("rt-intro")){d.classList.add("intro-seen")}else{sessionStorage.setItem("rt-intro","1");setTimeout(function(){d.classList.add("intro-seen")},3200)}}catch(e){document.documentElement.classList.add("intro-seen")}`;
+// Runs before the page paints:
+// 1. Landing intro (src/components/landing/intro.tsx) plays once per tab
+//    session. Only "/" shows it; elsewhere, or once seen, <html> gets
+//    "intro-seen" and CSS hides it.
+// 2. Sidebar hidden or shown, as last chosen with the ☰ button
+//    (src/components/sidebar-toggle.tsx), so the page does not jump.
+const INTRO_SEEN_SCRIPT = `try{if(localStorage.getItem("rt-sidebar")==="closed"){document.documentElement.dataset.sidebar="closed"}}catch(e){}try{var d=document.documentElement;if(location.pathname!=="/"||sessionStorage.getItem("rt-intro")){d.classList.add("intro-seen")}else{sessionStorage.setItem("rt-intro","1");setTimeout(function(){d.classList.add("intro-seen")},3200)}}catch(e){document.documentElement.classList.add("intro-seen")}`;
 
 export const metadata: Metadata = {
   title: { default: "Rohtrello by RohTre Media", template: "%s · Rohtrello" },

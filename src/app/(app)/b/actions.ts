@@ -8,6 +8,7 @@
 // { ok: true } or { ok: false, error }.
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
+import { isBgToken } from "@/lib/board-bg";
 import { defaultListRows } from "@/lib/board-defaults";
 import { checkFrameio, checkYouTube, descriptionProblem, SCRIPT_MAX, titleProblem } from "@/lib/card-rules";
 import type { Database } from "@/lib/database.types";
@@ -264,4 +265,18 @@ export async function savePublished(cardId: string, url: string): Promise<Result
   const c = checkYouTube(url);
   if (!c.ok) return { ok: false, error: c.error };
   return patchCard(cardId, { published_url: c.url }, "published");
+}
+
+// ================================================================ board background
+/** Saves a background token (colour, gradient or preset); null = default colour. Managers and admins. */
+export async function setBoardBackground(boardId: string, token: string | null): Promise<Result> {
+  await requireMe();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  if (token !== null && !isBgToken(token)) return { ok: false, error: "That background is not available." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("boards").update({ background: token }).eq("id", boardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: say(error, "Only managers can change the background.") };
+  await logActivity(boardId, null, "board.background", { background: token ?? "default" });
+  await refresh(boardId);
+  return { ok: true };
 }

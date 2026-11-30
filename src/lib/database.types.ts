@@ -212,6 +212,7 @@ export type Database = {
       boards: {
         Row: {
           archived_at: string | null
+          background: string | null
           card_retention_days: number
           client_name: string
           code: string
@@ -224,6 +225,7 @@ export type Database = {
         }
         Insert: {
           archived_at?: string | null
+          background?: string | null
           card_retention_days?: number
           client_name?: string
           code: string
@@ -236,6 +238,7 @@ export type Database = {
         }
         Update: {
           archived_at?: string | null
+          background?: string | null
           card_retention_days?: number
           client_name?: string
           code?: string

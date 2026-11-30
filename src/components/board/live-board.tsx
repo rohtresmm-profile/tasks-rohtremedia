@@ -11,7 +11,9 @@
 //   server refuses them. The database has the final say.
 // - Live: Supabase Realtime sends list and card changes for this board
 //   (row-level security applies); the page then refetches.
-import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
+import {
+  DragDropContext, Draggable, Droppable, type DraggableStateSnapshot, type DraggingStyle, type DropResult, type NotDraggingStyle,
+} from "@hello-pangea/dnd";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
@@ -42,6 +44,20 @@ function between(prev: number | undefined, next: number | undefined): { pos: num
   if (prev === undefined) return { pos: next! / 2, tight: next! < MIN_GAP * 2 };
   if (next === undefined) return { pos: prev + STEP, tight: false };
   return { pos: (prev + next) / 2, tight: next - prev < MIN_GAP * 2 };
+}
+
+/**
+ * Drop animation: the library moves the card home with its own timing; we use
+ * a shorter, softer settle so dropping feels smooth rather than snappy.
+ */
+function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: DraggableStateSnapshot): React.CSSProperties | undefined {
+  if (!style || !snap.isDropAnimating || !snap.dropAnimation) return style;
+  const { moveTo } = snap.dropAnimation;
+  return {
+    ...style,
+    transform: `translate(${moveTo.x}px, ${moveTo.y}px)`,
+    transition: "transform 180ms cubic-bezier(0.2, 0, 0, 1)",
+  };
 }
 
 export const cardCode = (code: string, n: number) => `${code}-${String(n).padStart(3, "0")}`;
@@ -162,7 +178,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                     <section
                       ref={listDrag.innerRef}
                       {...listDrag.draggableProps}
-                      className={`list list-${list.kind}${listSnap.isDragging ? " is-dragging" : ""}`}
+                      style={dropStyle(listDrag.draggableProps.style, listSnap)}
+                      className={`list list-${list.kind}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
                       aria-label={list.name}
                     >
                       <ListHead
@@ -192,7 +209,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     ref={cardDrag.innerRef}
                                     {...cardDrag.draggableProps}
                                     {...cardDrag.dragHandleProps}
-                                    className={`card-wrap${snap.isDragging ? " is-dragging" : ""}`}
+                                    style={dropStyle(cardDrag.draggableProps.style, snap)}
+                                    className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}`}
                                   >
                                     <CardFace
                                       card={{ code: cardCode(code, card.number), title: card.title, slots: card.slots, hasRender: card.hasRender }}
@@ -204,17 +222,21 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                             ))}
                             {cardDrop.placeholder}
                             {cardsIn(list.id).length === 0 && !cardSnap.isDraggingOver && (
-                              <p className="list-empty">No cards. Drag one here.</p>
+                              <p className="list-empty">No cards yet</p>
                             )}
                           </div>
                         )}
                       </Droppable>
-                      {canEdit && list.kind === "normal" && (
+                      {canEdit && list.kind === "normal" ? (
                         <AddCard onAdd={(title) => new Promise((done) => startTransition(async () => {
                           const res = await createCard(list.id, title);
                           if (!res.ok) setError(res.error);
                           done(res.ok);
                         }))} />
+                      ) : (
+                        <p className="list-foot">
+                          {list.kind === "ready" ? "Only complete cards can enter" : list.kind === "done" ? "Managers move finished cards here" : "View only"}
+                        </p>
                       )}
                     </section>
                   )}
