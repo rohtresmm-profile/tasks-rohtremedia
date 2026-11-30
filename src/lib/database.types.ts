@@ -173,6 +173,84 @@ export type Database = {
           },
         ]
       }
+      board_invites: {
+        Row: {
+          board_id: string
+          created_at: string
+          email: string
+          invited_by: string | null
+          role: Database["public"]["Enums"]["member_role"]
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          email: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["member_role"]
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          email?: string
+          invited_by?: string | null
+          role?: Database["public"]["Enums"]["member_role"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_invites_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_invites_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      board_links: {
+        Row: {
+          board_id: string
+          created_at: string
+          created_by: string | null
+          role: Database["public"]["Enums"]["member_role"]
+          token: string
+        }
+        Insert: {
+          board_id: string
+          created_at?: string
+          created_by?: string | null
+          role?: Database["public"]["Enums"]["member_role"]
+          token: string
+        }
+        Update: {
+          board_id?: string
+          created_at?: string
+          created_by?: string | null
+          role?: Database["public"]["Enums"]["member_role"]
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_links_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: true
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_members: {
         Row: {
           added_at: string
@@ -462,6 +540,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      board_link_info: {
+        Args: { p_token: string }
+        Returns: {
+          already_member: boolean
+          board_code: string
+          board_name: string
+          role: Database["public"]["Enums"]["member_role"]
+        }[]
+      }
       card_missing: { Args: { p_card: string }; Returns: string[] }
       create_card: {
         Args: { p_list: string; p_title: string }
@@ -496,6 +583,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      join_board_by_link: { Args: { p_token: string }; Returns: string }
       move_card: {
         Args: { p_card: string; p_list: string; p_position: number }
         Returns: undefined

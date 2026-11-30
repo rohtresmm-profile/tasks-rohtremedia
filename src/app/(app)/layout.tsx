@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Avatar, LogoMark, Wordmark } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
 import { IconBoards, IconKey, IconLogout, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
+import { AppSwitcher } from "@/components/app-switcher";
 import { SearchShortcut } from "@/components/search-shortcut";
 import { SideLink } from "@/components/side-link";
 import { SidebarToggle } from "@/components/sidebar-toggle";
@@ -21,6 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="app">
       <header className="topbar">
         <SidebarToggle />
+        <AppSwitcher />
         <Link href="/boards" className="topbar-brand" aria-label="Rohtrello home">
           <Wordmark />
         </Link>

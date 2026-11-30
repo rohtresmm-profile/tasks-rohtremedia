@@ -58,7 +58,7 @@ export async function signUp(formData: FormData) {
     .select("email");
   if (!claimed || claimed.length === 0) back(NO_MATCH);
 
-  const { error } = await admin.auth.admin.createUser({
+  const { data: created, error } = await admin.auth.admin.createUser({
     email,
     password,
     email_confirm: true, // the invite code proves the person got the owner's message
@@ -69,6 +69,17 @@ export async function signUp(formData: FormData) {
     await admin.from("login_allowlist").update({ claimed_at: null, invite_code_hash: hashCode(code) }).eq("email", email);
     back("Could not create your login. Try again, or ask the owner.");
   }
+
+  // Boards the admin chose in a board's Share dialog when inviting this email.
+  const { data: pendingBoards } = await admin.from("board_invites").select("board_id, role").eq("email", email);
+  const newUserId = created?.user?.id;
+  if (newUserId && pendingBoards?.length) {
+    await admin.from("board_members").upsert(
+      pendingBoards.map((p) => ({ board_id: p.board_id, user_id: newUserId, role: p.role })),
+      { onConflict: "board_id,user_id" },
+    );
+  }
+  await admin.from("board_invites").delete().eq("email", email);
 
   const supabase = await supabaseServer();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });

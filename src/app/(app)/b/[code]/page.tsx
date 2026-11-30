@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
 import { cardCode, LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
 import { BoardMenu } from "@/components/board/board-menu";
+import { BoardShare, type ShareMember, type SharePerson } from "@/components/board/board-share";
 import { Avatar } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
@@ -60,10 +60,25 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const canManage = me.isOwner || myRole === "manager";
   const canEdit = canManage || myRole === "editor";
 
-  const { data: people } = await supabase
-    .from("profiles")
-    .select("id, name, email")
-    .in("id", (members ?? []).map((m) => m.user_id));
+  const memberIds = (members ?? []).map((m) => m.user_id);
+  const [{ data: people }, { data: visiblePeople }, { data: link }] = await Promise.all([
+    supabase.from("profiles").select("id, name, email").in("id", memberIds),
+    // Who the Share dialog can suggest: admins see everyone; managers see the
+    // people they already share a board with (row-level security decides).
+    canManage
+      ? supabase.from("profiles").select("id, name, email, is_owner, suspended_at").order("name")
+      : Promise.resolve({ data: [] as { id: string; name: string; email: string; is_owner: boolean; suspended_at: string | null }[] }),
+    canManage
+      ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ]);
+  const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
+  const shareMembers: ShareMember[] = (people ?? [])
+    .map((p) => ({ id: p.id, name: p.name, email: p.email, role: roleOf.get(p.id) ?? "client" }))
+    .sort((a, b) => ["manager", "editor", "client"].indexOf(a.role) - ["manager", "editor", "client"].indexOf(b.role) || a.name.localeCompare(b.name));
+  const sharePeople: SharePerson[] = (visiblePeople ?? [])
+    .filter((p) => !roleOf.has(p.id) && !p.suspended_at)
+    .map((p) => ({ id: p.id, name: p.name, email: p.email, isAdmin: p.is_owner }));
 
   // Seven section dots per card: titles, thumbnails, description, script, voice-over, render, copyright.
   const has = (cardId: string, slots: string[]) => (files ?? []).some((f) => f.card_id === cardId && slots.includes(f.slot));
@@ -174,7 +189,16 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         </div>
         <div className="board-bar-end">
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
-          {me.isOwner && <Link href={`/admin/boards/${board.id}`} className="bar-btn bar-btn-solid">Share</Link>}
+          <BoardShare
+            boardId={board.id}
+            boardName={board.name}
+            members={shareMembers}
+            people={sharePeople}
+            link={link ? { token: link.token, role: link.role } : null}
+            isAdmin={me.isOwner}
+            canManage={canManage && !board.archived_at}
+            meId={me.id}
+          />
           <BoardMenu boardId={board.id} code={board.code} background={board.background} canManage={canManage} />
         </div>
       </header>

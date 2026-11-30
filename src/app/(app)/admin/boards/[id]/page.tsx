@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ROLE_OPTIONS, Select } from "@/components/ui/select";
 import { notFound } from "next/navigation";
 import { Avatar, Flash, tint } from "@/components/brand";
 import { requireAdmin } from "@/lib/auth";
@@ -74,11 +75,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
                       <input type="hidden" name="board_id" value={board.id} />
                       <input type="hidden" name="user_id" value={p.id} />
                       <input type="hidden" name="back" value={back} />
-                      <select name="role" defaultValue={m.role} aria-label={`Role of ${p.name || p.email}`}>
-                        <option value="manager">Manager</option>
-                        <option value="editor">Editor</option>
-                        <option value="client">Client</option>
-                      </select>
+                      <Select name="role" defaultValue={m.role} ariaLabel={`Role of ${p.name || p.email}`} options={ROLE_OPTIONS} size="sm" />
                       <button type="submit" className="btn btn-light btn-sm">Save</button>
                     </form>
                     <form action={removeMember}>
@@ -96,15 +93,9 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
             <form action={addMember} className="inline-form inline-form-flat">
               <input type="hidden" name="board_id" value={board.id} />
               <input type="hidden" name="back" value={back} />
-              <select name="user_id" required defaultValue="" aria-label="Person">
-                <option value="" disabled>Add a person…</option>
-                {free.map((p) => <option key={p.id} value={p.id}>{p.name || p.email}{p.is_owner ? " (admin)" : ""}</option>)}
-              </select>
-              <select name="role" defaultValue="editor" aria-label="Role">
-                <option value="manager">Manager</option>
-                <option value="editor">Editor</option>
-                <option value="client">Client</option>
-              </select>
+              <Select name="user_id" placeholder="Add a person…" ariaLabel="Person" className="rt-grow"
+                options={free.map((p) => ({ value: p.id, label: p.name || p.email, hint: p.is_owner ? "Admin" : p.email }))} />
+              <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
               <button type="submit" className="btn btn-light">Add</button>
             </form>
           )}

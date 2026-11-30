@@ -117,3 +117,9 @@ export const IconEyeOff = (p: P) => (
 export const IconMenu = (p: P) => (
   <Svg {...p}><path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" /></Svg>
 );
+export const IconApps = (p: P) => (
+  <Svg {...p}><rect x="3.5" y="3.5" width="5" height="5" rx="1.25" /><rect x="11.5" y="3.5" width="5" height="5" rx="1.25" /><rect x="3.5" y="11.5" width="5" height="5" rx="1.25" /><rect x="11.5" y="11.5" width="5" height="5" rx="1.25" /></Svg>
+);
+export const IconExternal = (p: P) => (
+  <Svg {...p}><path d="M11 4.25h4.75V9M15.5 4.5 9 11" /><path d="M14.5 12v3a1.25 1.25 0 0 1-1.25 1.25h-8A1.25 1.25 0 0 1 4 15V7a1.25 1.25 0 0 1 1.25-1.25h3" /></Svg>
+);

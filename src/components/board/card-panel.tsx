@@ -5,6 +5,7 @@
 // database. File slots (thumbnails, voice-over, copyright screenshot) get
 // their uploads in phase 5.
 import Link from "next/link";
+import { Select } from "@/components/ui/select";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -157,18 +158,23 @@ export function CardPanel({
             {editable && (
               <>
                 <p className="side-label">Move to</p>
-                <select className="side-select" aria-label="Move to list" value="" disabled={pending}
-                  onChange={(e) => {
-                    const to = lists.find((l) => l.id === e.target.value);
+                <Select
+                  ariaLabel="Move to list"
+                  placeholder="Pick a list…"
+                  value=""
+                  disabled={pending}
+                  className="rt-block"
+                  options={lists.map((l) => ({
+                    value: l.id,
+                    label: l.name,
+                    hint: l.id === card.listId ? "Here now" : !canManage && l.kind === "done" ? "Managers only" : l.kind === "ready" ? "Complete cards only" : undefined,
+                    disabled: !canMoveTo(l),
+                  }))}
+                  onChange={(v) => {
+                    const to = lists.find((l) => l.id === v);
                     if (to) act(() => moveCard(card.id, to.id, to.lastPosition + 1024), `Moved to ${to.name}.`);
-                  }}>
-                  <option value="" disabled>Pick a list…</option>
-                  {lists.map((l) => (
-                    <option key={l.id} value={l.id} disabled={!canMoveTo(l)}>
-                      {l.name}{l.id === card.listId ? " (here)" : ""}{!canManage && l.kind === "done" ? " (managers)" : ""}
-                    </option>
-                  ))}
-                </select>
+                  }}
+                />
                 <p className="side-label">Actions</p>
                 <button type="button" className="side-action" disabled={pending}
                   onClick={() => act(() => setCardArchived(card.id, true), "Card archived.", () => router.push(closeHref, { scroll: false }))}>

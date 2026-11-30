@@ -96,6 +96,7 @@ export async function cancelInvite(formData: FormData) {
   if (existing) go("/admin/invites", "error", "That invite was already used.");
   const { error } = await admin.from("login_allowlist").delete().eq("email", email).is("claimed_at", null);
   if (error) go("/admin/invites", "error", `Could not cancel the invite: ${error.message}`);
+  await admin.from("board_invites").delete().eq("email", email);
   await audit(me, "invite.cancel", email);
   refresh();
   go("/admin/invites", "ok", `Invite for ${email} cancelled.`);

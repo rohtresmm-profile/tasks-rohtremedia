@@ -1,4 +1,4 @@
--- Rohtrello · access-rule tests (phase 2, admin panel, phases 3 and 4)
+-- Rohtrello · access-rule tests (phase 2, admin panel, phases 3 and 4, sharing)
 --
 -- Run it in the Supabase SQL editor AFTER both migrations are applied.
 -- It creates throwaway users and boards, checks what each role can do, and
@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[];
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text;
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -247,6 +247,43 @@ begin
   begin update public.cards set description = null where id = c_a; ok := false;
   exception when raise_exception then ok := true; end;
   names := array_append(names, 'a card in Ready cannot lose a required section'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ sharing: invite links
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.board_links (board_id, token, role, created_by) values (b_a, 'ZzTestToken0123456789abcdefGHIJK', 'editor', u_manager);
+  begin update public.board_links set role = 'manager' where board_id = b_a; ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'an invite link can never give the manager role'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.board_links where board_id = b_a;
+  names := array_append(names, 'a client cannot see the invite link'); oks := array_append(oks, n = 0);
+  begin perform 1 from public.board_invites limit 1; ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'pending board invites are server only'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.board_link_info('ZzTestToken0123456789abcdefGHIJK') where board_code = 'ZZA' and not already_member;
+  names := array_append(names, 'the join page can read what a link points to'); oks := array_append(oks, n = 1);
+  v_code := public.join_board_by_link('ZzTestToken0123456789abcdefGHIJK');
+  select count(*) into n from public.board_members where board_id = b_a and user_id = u_other and role = 'editor';
+  names := array_append(names, format('joining by link adds the person with the link role (board %s)', v_code)); oks := array_append(oks, n = 1 and v_code = 'ZZA');
+  begin perform public.join_board_by_link('ZzWrongToken0123456789abcdefGHIJ'); ok := false;
+  exception when no_data_found then ok := true; end;
+  names := array_append(names, 'a wrong link token is refused'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.join_board_by_link('ZzTestToken0123456789abcdefGHIJK');
+  select count(*) into n from public.board_members where board_id = b_a and user_id = u_manager and role = 'manager';
+  names := array_append(names, 'joining by link never lowers an existing role'); oks := array_append(oks, n = 1);
   execute 'reset role';
 
   -- ------------------------------------------------------------ admin panel

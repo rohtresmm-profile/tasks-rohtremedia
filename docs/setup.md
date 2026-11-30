@@ -55,7 +55,7 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - **Owner login:** created; the first password is in `OWNER_LOGIN.local.txt`
   (git-ignored). Change it on the Account page, then delete that file.
 - **Access test:** `npx supabase db query --linked -f supabase/tests/rls_test.sql`
-  -> expected `RLS TEST RESULTS: 53 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
+  -> expected `RLS TEST RESULTS: 60 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
   it rolls the test data back).
 
 # Admin panel (done 2026-11-30)
@@ -97,3 +97,16 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
   plus a custom colour or gradient. Own photos come with uploads (phase 5).
   Pinterest images are not used: they belong to their creators.
 - ☰ button hides or shows the sidebar (remembered); on phones it slides in.
+
+# Sharing, dropdowns, app switcher (2026-11-30)
+
+- Migration `20261130170000_board_sharing.sql` (applied): `board_links` (one invite
+  link per board, editor or client only), `board_invites` (server only), and the
+  functions `board_link_info` and `join_board_by_link`. RLS tests: 60 passed.
+- Board "Share" dialog: add people by name, invite a new email (admin), create /
+  copy / delete the invite link, change roles, remove people.
+- Invite links look like `/invite/b/<32-char token>/<board-name>`; a signed-in
+  person confirms on a "Join board" page. Links never create logins.
+- Themed dropdown `src/components/ui/select.tsx` replaces every native select.
+- App switcher (four squares): rohtremedia.com, vault.rohtremedia.com,
+  seller.rohtremedia.com, with their own icons in `public/apps/`.
