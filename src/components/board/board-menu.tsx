@@ -6,6 +6,7 @@
 // it; only managers and admins can save (the database checks again).
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
+import { createPortal } from "react-dom";
 import { setBoardBackground } from "@/app/(app)/b/actions";
 import { IconClose, IconMore, IconPalette } from "@/components/icons";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
@@ -73,7 +74,9 @@ export function BoardMenu({ boardId, code, background, canManage }: Props) {
       <button type="button" className="bar-btn bar-btn-icon" aria-label="Board menu" aria-expanded={open} onClick={() => setOpen(true)}>
         <IconMore size={16} />
       </button>
-      {open && (
+      {/* Rendered into <body>: the board bar uses backdrop-filter, which would
+          otherwise trap this fixed panel inside the bar's 70 px height. */}
+      {open && createPortal(
         <>
           <button type="button" className="drawer-scrim" aria-label="Close menu" onClick={() => setOpen(false)} />
           <aside className="drawer" role="dialog" aria-label="Board menu">
@@ -126,7 +129,8 @@ export function BoardMenu({ boardId, code, background, canManage }: Props) {
               <p className="hint">Your own photo as a background arrives with file uploads (phase 5).</p>
             </div>
           </aside>
-        </>
+        </>,
+        document.body,
       )}
     </>
   );
