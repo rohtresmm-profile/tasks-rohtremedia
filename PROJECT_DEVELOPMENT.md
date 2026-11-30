@@ -107,6 +107,10 @@ Status: **plan only**, 2026-11-28. This goes with `RESEARCH_REPORT.md`, which re
      - `thumbnail_url`: a signed link to the chosen thumbnail only
   4. On success it calls `/cards/{id}/published`.
 - **Rate limiting** per key. Idempotency key on POSTs.
+- **IDs for automation (added 2026-11-30, owner request).** Like Trello, every board, list, card, person and file has a permanent ID (a UUID that never changes when things are renamed or moved); cards also have a readable code such as TFV-042.
+  - Admins (and managers, if agreed) can see and copy them: "Copy ID" in menus, a "Developer info" box on boards and cards, and `data-board-id` / `data-list-id` / `data-card-id` attributes in the page.
+  - `/b/{CODE}.json` returns the whole board as JSON (board, lists, cards with every field, members, recent activity), like Trello's board `.json`, for a signed-in admin.
+  - n8n and later custom code use these IDs with the API and webhooks above (for example "when a card enters list <id>").
 - **Docs:** a simple OpenAPI file.
 
 ## 7. Data model sketch (Postgres)
@@ -191,7 +195,7 @@ Each phase ends with a short report, a manual test checklist, and a stop for you
 | 4 | Typed card and validation | All sections from section 4; inline errors; "Ready to publish" gate |
 | 5 | Media slots on R2 | Presigned uploads, signed viewing, replace and delete, size and type checks, ZIP export |
 | 6 | Expiry | done_at and expires_at; day-12 warning; keep and extend; scheduled deletion job; lifecycle rule (set by you in Cloudflare); activity log |
-| 7 | Public API and webhooks | API keys, `/api/v1`, OpenAPI file, signed webhooks with retries and a delivery log |
+| 7 | Public API, webhooks and IDs | API keys, `/api/v1`, OpenAPI file, signed webhooks with retries and a delivery log, visible "Copy ID" and developer info, `/b/{CODE}.json` board export |
 | 8 | Automations | upload-post worker on "Ready to publish"; text-to-speech writes the audio slot; dry-run mode first |
 | 9 | UI pass | "Studio Desk" design (section 14): paper and ink palette, RohTre red used sparingly, grotesk + mono type, slate cards, edit-bay card view, keyboard shortcuts; responsive layout; notification digest |
 | 10 | Trello importer | Read-only import of active boards, lists and cards, one board at a time, dry run first; attachments land in a "To sort" tray for an editor to confirm; no duplicates on re-run |

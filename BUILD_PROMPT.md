@@ -152,12 +152,17 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - Guide for me to add the 45-day R2 lifecycle rule.
 - Test guide: how to fake dates safely on a test card.
 
-**Phase 7: Public API and webhooks**
+**Phase 7: Public API, webhooks and IDs for automation**
 - Tables: api_keys (stored hashed, scoped to boards and actions, revocable), webhooks, webhook_deliveries.
 - `/api/v1` routes from PROJECT_DEVELOPMENT.md §6, returning typed card JSON.
-- HMAC-SHA256 signed webhooks: `card.ready_to_publish`, `card.published`, `card.expiring`, `card.expired`, `card.moved`.
+- HMAC-SHA256 signed webhooks: `card.created`, `card.moved`, `card.ready_to_publish`, `card.published`, `card.expiring`, `card.expired`.
 - Retries with backoff; delivery log.
 - `docs/api.md` plus an OpenAPI file.
+- **Visible IDs (added 2026-11-30, owner request; Trello-style, for n8n and later custom code):**
+  - "Copy ID" in the board, list and card menus; a "Developer info" box on boards and cards (board ID, list ID, card ID, card code, created/updated times).
+  - The same IDs as data attributes in the page (`data-board-id`, `data-list-id`, `data-card-id`), like Trello's `data-list-id`.
+  - Shown to admins (and managers, if the owner agrees); not to editors or clients.
+- **Board JSON export (added 2026-11-30):** `/b/{CODE}.json` for a signed-in admin, like Trello's board `.json`: board, lists (IDs, order, type), cards (every field, file slots, list ID, position), members and recent activity, in one document. Same JSON shapes as `/api/v1`.
 
 **Phase 8: Automations**
 - upload-post worker triggered by `card.ready_to_publish`:
