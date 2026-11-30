@@ -16,6 +16,6 @@ cards deleted 15 days after Done, and an API for our automations.
 | 1-2 | Foundation, invite-only logins, roles | Done |
 | 3 | Live boards, lists, cards, drag and drop, search | Done |
 | 4 | The video card and the Ready gate | Done |
-| 4.5 | Trello-style shell: dock, Switch boards, Create board, board menu, card quick-edit, labels, members, due dates, Inbox, Planner | Built (4.5A live; 4.5B-D migration awaiting approval) |
+| 4.5 | Trello-style shell: dock, Switch boards, Create board, board menu, card quick-edit, labels, members, due dates, Inbox, Planner | Built, migrations applied; awaiting manual test |
 | 5 | File uploads (Cloudflare R2) | Next |
 | 6-11 | 15-day clean-up, API and webhooks, automations, UI polish, Trello importer, pilot | Later |
