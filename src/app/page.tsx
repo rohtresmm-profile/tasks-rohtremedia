@@ -12,13 +12,13 @@ import { getMe } from "@/lib/auth";
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
 const STAGES = [
-  { name: "Ideas", text: "Drop a video idea as a card." },
-  { name: "Scripting", text: "Titles A, B, C and the script." },
-  { name: "Voice-over", text: "Audio in its own slot." },
-  { name: "Editing", text: "Thumbnails and the Frame.io link." },
-  { name: "Review", text: "Manager or client approves." },
-  { name: "Ready", text: "Only complete cards get in." },
-  { name: "Published", text: "Cleaned up 15 days later." },
+  { name: "Ideas", text: "Anyone drops a video idea onto the board as a card." },
+  { name: "Scripting", text: "Titles A, B and C are written, then the full script." },
+  { name: "Voice-over", text: "The audio file goes into its own slot on the card." },
+  { name: "Editing", text: "Thumbnails A, B, C and the Frame.io render link are added." },
+  { name: "Review", text: "The manager or the client checks it and approves." },
+  { name: "Ready to publish", text: "Only cards with every section complete can enter." },
+  { name: "Published", text: "Live on YouTube. The card cleans itself up 15 days later." },
 ];
 
 const FEATURES = [
@@ -112,18 +112,37 @@ export default async function Landing() {
           <p className="kicker">How it works</p>
           <h2>A card moves left to right. That&apos;s the whole system.</h2>
         </Reveal>
-        <div className="stages-wrap">
-          <div className="stage-track" aria-hidden="true"><i /></div>
-          <ol className="stages">
+        {/* Drawn like a video editor: a viewer on top, a 7-clip timeline below and a
+            red playhead sweeping across. The clip under the playhead is the stage shown. */}
+        <Reveal className="tl" >
+          <div className="tl-top" aria-hidden="true">
+            <span className="tl-dots"><i /><i /><i /></span>
+            <span className="tl-file">TFV-042 · Why everyone is losing with this item</span>
+            <span className="tl-tc">STAGE <b className="tl-num" /> / 07</span>
+          </div>
+          <ol className="tl-viewer">
             {STAGES.map((s, i) => (
-              <Reveal as="li" key={s.name} delay={i * 70} className={i === 6 ? "is-done" : i === 5 ? "is-gate" : ""}>
-                <span className="stage-n" style={{ "--i": i } as React.CSSProperties}>{String(i + 1).padStart(2, "0")}</span>
+              <li key={s.name} style={{ "--i": i } as React.CSSProperties}>
+                <span className="tl-kicker">{String(i + 1).padStart(2, "0")}</span>
                 <strong>{s.name}</strong>
-                <span>{s.text}</span>
-              </Reveal>
+                <p>{s.text}</p>
+              </li>
             ))}
           </ol>
-        </div>
+          <div className="tl-edit" aria-hidden="true">
+            <div className="tl-ruler">
+              {STAGES.map((s, i) => <span key={s.name}>{`0${i}:00`}</span>)}
+            </div>
+            <div className="tl-track">
+              {STAGES.map((s, i) => (
+                <span key={s.name} className="tl-clip" style={{ "--i": i } as React.CSSProperties}>
+                  <b>{String(i + 1).padStart(2, "0")}</b> {s.name}
+                </span>
+              ))}
+            </div>
+            <span className="tl-head" />
+          </div>
+        </Reveal>
       </section>
 
       <section className="anatomy" id="card">

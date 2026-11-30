@@ -360,30 +360,63 @@ html.intro-seen .site { --intro: 0s; }
 .kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; }
 .section-head h2, .anatomy-copy h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
 
-/* how it works: seven small cards; a red dot runs along the line and each
-   card's number lights up red in turn (original design, restored 2026-11-30) */
-.how { max-width: 1200px; margin: 0 auto; padding: 104px 24px 72px; }
-.stages-wrap { position: relative; }
-.stage-track { position: absolute; left: 3%; right: 3%; top: 31px; height: 2px; background: var(--line-strong); }
-.stage-track i { position: absolute; top: -4px; left: 0; width: 10px; height: 10px; border-radius: 999px; background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); animation: track 7s linear infinite; }
-@keyframes track { from { left: 0; } to { left: calc(100% - 10px); } }
-.stages { position: relative; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; }
-.stages li {
-  display: grid; gap: 6px; align-content: start;
-  padding: 16px 14px 18px; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-1);
+/* how it works: a video-editor timeline. Viewer on top shows the current stage,
+   7 clips on one track below, a red playhead sweeping left to right (1.5 s per clip). */
+.how { max-width: 1200px; margin: 0 auto; padding: 104px 24px 88px; }
+.tl {
+  --loop: 10.5s; --step: 1.5s;
+  background: var(--ink); color: var(--on-dark); border-radius: 20px; overflow: hidden;
+  box-shadow: 0 30px 60px -30px rgba(27, 23, 34, 0.55);
 }
-.stages li.is-in:hover { transform: translateY(-4px); box-shadow: var(--shadow-2); transition-delay: 0ms; }
-.stage-n {
-  justify-self: start; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
-  background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--fg-2);
-  animation: stage-light 7s linear infinite; animation-delay: calc(var(--i) * 1s - 0.3s);
+.tl-top { display: flex; align-items: center; gap: 14px; height: 44px; padding: 0 18px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 12.5px; color: var(--on-dark-2); }
+.tl-dots { display: flex; gap: 6px; }
+.tl-dots i { width: 9px; height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); }
+.tl-file { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-tc { margin-left: auto; font-size: 11.5px; letter-spacing: 0.08em; }
+.tl-tc b { color: #fff; }
+@property --st { syntax: "<integer>"; inherits: false; initial-value: 1; }
+.tl-num { counter-reset: st var(--st); animation: tl-num var(--loop) steps(1) infinite; }
+.tl-num::after { content: "0" counter(st); }
+@keyframes tl-num { 0% { --st: 1; } 14.29% { --st: 2; } 28.57% { --st: 3; } 42.86% { --st: 4; } 57.14% { --st: 5; } 71.43% { --st: 6; } 85.71%, 100% { --st: 7; } }
+
+/* viewer: all seven stages stacked in one spot, each shown during its clip */
+.tl-viewer { position: relative; list-style: none; margin: 0; padding: 0; height: 190px; }
+.tl-viewer li {
+  position: absolute; inset: 0; padding: 38px 40px 0; max-width: 760px;
+  opacity: 0; animation: tl-show var(--loop) var(--ease) infinite; animation-delay: calc(var(--i) * var(--step));
 }
-@keyframes stage-light { 0%, 12% { background: var(--brand); color: #fff; } 16%, 100% { background: var(--surface-2); color: var(--fg-2); } }
-.stages strong { font-size: 15px; letter-spacing: -0.02em; }
-.stages li > span:last-child { font-size: 12.5px; color: var(--fg-2); line-height: 1.5; }
-.stages li.is-gate { box-shadow: inset 0 0 0 1.5px var(--ok), var(--shadow-1); }
-.stages li.is-done { background: var(--ink); color: var(--on-dark); }
-.stages li.is-done > span:last-child { color: var(--on-dark-2); }
+@keyframes tl-show { 0% { opacity: 0; transform: translateY(10px); } 2%, 13% { opacity: 1; transform: none; } 14.29%, 100% { opacity: 0; transform: translateY(-6px); } }
+.tl-kicker { display: block; font-size: 12px; font-weight: 600; color: var(--brand); letter-spacing: 0.08em; }
+.tl-viewer strong { display: block; margin-top: 8px; font-size: clamp(28px, 3.4vw, 44px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; color: #fff; }
+.tl-viewer p { margin-top: 12px; font-size: 15px; line-height: 1.6; color: var(--on-dark-2); }
+
+/* edit area: ruler, track and playhead share one width */
+.tl-edit { position: relative; margin: 0 18px 20px; padding-top: 4px; }
+.tl-ruler {
+  display: grid; grid-template-columns: repeat(7, 1fr); height: 22px; align-items: end;
+  font-size: 10.5px; color: rgba(255, 255, 255, 0.4);
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px calc(100% / 28)) bottom / 100% 6px no-repeat;
+}
+.tl-ruler span { padding: 0 0 8px 4px; border-left: 1px solid rgba(255, 255, 255, 0.28); line-height: 1; }
+.tl-track { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 8px; padding: 6px 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+.tl-clip {
+  position: relative; overflow: hidden; height: 54px; padding: 8px 10px; border-radius: 7px;
+  background: #2e2838; color: var(--on-dark-2); font-size: 12px; font-weight: 500; white-space: nowrap; text-overflow: ellipsis;
+  animation: tl-clip var(--loop) infinite; animation-delay: calc(var(--i) * var(--step));
+}
+/* a faint waveform along the bottom of every clip */
+.tl-clip::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: 9px; height: 8px; opacity: 0.3;
+  background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px);
+}
+.tl-clip b { font-weight: 600; opacity: 0.6; margin-right: 4px; }
+@keyframes tl-clip { 0%, 13.5% { background: #4a3f58; color: #fff; } 14.29%, 100% { background: #2e2838; color: var(--on-dark-2); } }
+.tl-clip:last-child { box-shadow: inset 0 -3px 0 var(--brand); }
+.tl-clip:nth-child(6) { box-shadow: inset 0 -3px 0 var(--ok); }
+
+.tl-head { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--brand); animation: tl-head var(--loop) linear infinite; }
+.tl-head::before { content: ""; position: absolute; top: -2px; left: -6px; width: 14px; height: 12px; background: var(--brand); clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%); }
+@keyframes tl-head { from { left: 0; } to { left: 100%; } }
 
 /* card anatomy */
 .anatomy {
@@ -515,6 +548,8 @@ html.intro-seen .intro { display: none; }
   .hero-title .line > span, .hero-title mark::before { transform: none !important; }
   .hb-days, .hb-render { opacity: 1 !important; }
   .hb-fill { width: 100% !important; }
+  .tl-viewer li:first-child { opacity: 1 !important; }
+  .tl-head { display: none; }
 }
 
 /* ================================================================ SIGN IN / SIGN UP */
@@ -879,8 +914,8 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
 
 /* ================================================================ SMALL SCREENS */
 @media (max-width: 1080px) {
-  .stages { grid-template-columns: repeat(4, 1fr); }
-  .stage-track { display: none; }
+  .tl-clip { font-size: 0; }
+  .tl-clip b { font-size: 12px; opacity: 1; }
   .auth-deco { display: none; }
 }
 @media (max-width: 960px) {
@@ -900,7 +935,10 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
   .site-links { display: none; }
   .site-nav { gap: 12px; }
   .site-nav-end .btn-ghost { display: none; }
-  .stages { grid-template-columns: 1fr; }
+  .tl-viewer { height: 230px; }
+  .tl-viewer li { padding: 28px 22px 0; }
+  .tl-ruler span { font-size: 0; }
+  .tl-file { display: none; }
   .feature-grid { grid-template-columns: 1fr; }
   .cta-band { margin: 0 16px 48px; }
   .cta-inner { padding: 32px 24px; }
