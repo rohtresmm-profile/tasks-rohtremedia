@@ -28,20 +28,28 @@ export function InboxPanel() {
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
 
-  const announce = (v: boolean) => window.dispatchEvent(new CustomEvent(INBOX_STATE, { detail: v }));
-  const setOpenSaved = useCallback((v: boolean) => {
-    setOpen(v);
-    announce(v);
-    try { localStorage.setItem(OPEN_KEY, v ? "1" : "0"); } catch {}
-  }, []);
+  // Open state: changed by the dock or the close button. Telling the dock and
+  // saving the choice happen in an effect after the change, never during a
+  // state update (React forbids updating another component while rendering).
+  const setOpenSaved = useCallback((v: boolean) => setOpen(v), []);
+  const loaded = useRef(false);
+  useEffect(() => {
+    if (!loaded.current) return;
+    window.dispatchEvent(new CustomEvent(INBOX_STATE, { detail: open }));
+    try { localStorage.setItem(OPEN_KEY, open ? "1" : "0"); } catch {}
+  }, [open]);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(OPEN_KEY) === "1") { setOpen(true); announce(true); }
+      if (localStorage.getItem(OPEN_KEY) === "1") setOpen(true);
       const s = localStorage.getItem(SORT_KEY);
       if (s === "old" || s === "az" || s === "new") setSort(s);
     } catch {}
-    const onToggle = () => setOpen((v) => { const n = !v; announce(n); try { localStorage.setItem(OPEN_KEY, n ? "1" : "0"); } catch {} return n; });
+    loaded.current = true;
+    let wasOpen = false;
+    try { wasOpen = localStorage.getItem(OPEN_KEY) === "1"; } catch {}
+    window.dispatchEvent(new CustomEvent(INBOX_STATE, { detail: wasOpen }));
+    const onToggle = () => setOpen((v) => !v);
     window.addEventListener(TOGGLE_INBOX, onToggle);
     return () => window.removeEventListener(TOGGLE_INBOX, onToggle);
   }, []);

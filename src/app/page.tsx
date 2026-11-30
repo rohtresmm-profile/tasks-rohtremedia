@@ -8,6 +8,7 @@ import { HeroBoard } from "@/components/landing/hero-board";
 import { Intro } from "@/components/landing/intro";
 import { Reveal } from "@/components/reveal";
 import { getMe } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
@@ -43,10 +44,12 @@ const SECTIONS = [
 
 export default async function Landing() {
   const me = await getMe();
+  // The logo intro plays once per browser session ("rt-intro" session cookie, set by the intro itself).
+  const introSeen = (await cookies()).get("rt-intro")?.value === "1";
 
   return (
-    <div className="site">
-      <Intro />
+    <div className={`site${introSeen ? " intro-seen" : ""}`}>
+      {!introSeen && <Intro />}
       <header className="site-nav">
         <Link href="/" className="site-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={32} animated /></Link>
         <nav className="site-links" aria-label="Page">

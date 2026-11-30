@@ -1,8 +1,8 @@
 "use client";
 
 // The ☰ button in the top bar. On wide screens it hides or shows the left
-// sidebar and remembers the choice (localStorage "rt-sidebar"; the root
-// layout applies it before the page paints, so there is no flicker). On
+// sidebar and remembers the choice (cookie "rt-sidebar"; the root layout
+// reads it on the server, so there is no flicker). On
 // phones it slides the sidebar in over the page and closes it after you
 // pick a page.
 import { usePathname } from "next/navigation";
@@ -29,9 +29,8 @@ export function SidebarToggle() {
     const closed = d.dataset.sidebar === "closed";
     if (closed) delete d.dataset.sidebar;
     else d.dataset.sidebar = "closed";
-    try {
-      localStorage.setItem("rt-sidebar", closed ? "open" : "closed");
-    } catch {}
+    // Remembered in a cookie so the server renders the same state next time.
+    document.cookie = `rt-sidebar=${closed ? "open" : "closed"}; path=/; max-age=31536000; samesite=lax`;
   }
 
   return (

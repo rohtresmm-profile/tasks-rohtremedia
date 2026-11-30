@@ -2,11 +2,11 @@
 // column, play button, yellow card), the name appears, then the curtain
 // lifts to show the landing page. About 2.6 s, pure CSS (globals.css, "INTRO").
 //
-// It plays once per browser tab session. The "seen" check runs before the
-// page paints, from INTRO_SEEN_SCRIPT in src/app/layout.tsx (next/script,
-// beforeInteractive): if the intro was already seen it marks <html> with
-// "intro-seen" and CSS hides the intro. Skipped for reduced motion.
+// It plays once per browser session: IntroSeen sets the "rt-intro" session
+// cookie, and src/app/page.tsx skips the intro when that cookie is there.
+// Skipped for reduced motion.
 import { APP_NAME, COMPANY } from "@/components/brand";
+import { IntroSeen } from "./intro-seen";
 
 export function Intro() {
   const letters = APP_NAME.split("");
@@ -29,6 +29,7 @@ export function Intro() {
           </div>
         </div>
         <span className="intro-bar" />
+        <IntroSeen />
     </div>
   );
 }

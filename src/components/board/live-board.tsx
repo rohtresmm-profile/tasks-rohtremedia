@@ -23,6 +23,7 @@ import { IconClose, IconCollapse, IconMore, IconPencil, IconPlus } from "@/compo
 import { dueShort, dueState } from "@/lib/due";
 import type { BoardLabel } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
+import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 
@@ -68,7 +69,7 @@ function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: Dr
   };
 }
 
-export const cardCode = (code: string, n: number) => `${code}-${String(n).padStart(3, "0")}`;
+// cardCode lives in src/lib/card-code.ts so server pages can use it too.
 
 export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people }: Props) {
   const router = useRouter();

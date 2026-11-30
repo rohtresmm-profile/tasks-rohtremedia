@@ -169,9 +169,4 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   );
 }
 
-/** The three board roles, with the words people see. */
-export const ROLE_OPTIONS: Option[] = [
-  { value: "manager", label: "Manager", hint: "Runs the board, adds people" },
-  { value: "editor", label: "Editor", hint: "Adds and moves cards" },
-  { value: "client", label: "Client", hint: "Views only" },
-];
+// ROLE_OPTIONS lives in src/lib/roles.ts so server pages can use it.

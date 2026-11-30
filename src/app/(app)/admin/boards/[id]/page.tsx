@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ROLE_OPTIONS, Select } from "@/components/ui/select";
+import { Select } from "@/components/ui/select";
+import { ROLE_OPTIONS } from "@/lib/roles";
 import { notFound } from "next/navigation";
 import { Avatar, Flash, tint } from "@/components/brand";
 import { requireAdmin } from "@/lib/auth";

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
-import { cardCode, LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
+import { LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
+import { cardCode } from "@/lib/card-code";
 import { BoardMenu } from "@/components/board/board-menu";
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";

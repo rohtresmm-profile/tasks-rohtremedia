@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { tint } from "@/components/brand";
-import { cardCode } from "@/components/board/live-board";
+import { cardCode } from "@/lib/card-code";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 
