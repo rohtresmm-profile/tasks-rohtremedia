@@ -19,7 +19,9 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
-import { IconClose, IconCollapse, IconMore, IconPencil, IconPlus } from "@/components/icons";
+import { IconArchive, IconClose, IconCollapse, IconPencil, IconPlus } from "@/components/icons";
+import { setCardArchived } from "@/app/(app)/b/actions";
+import { ListActions } from "./list-actions";
 import { dueShort, dueState } from "@/lib/due";
 import type { BoardLabel } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
@@ -27,10 +29,12 @@ import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 
-export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number };
+export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number; color: string | null; pinned: boolean };
 export type LBCard = {
   id: string; number: number; title: string; titleA: string; listId: string; position: number; slots: boolean[]; hasRender: boolean;
   labelIds: string[]; memberIds: string[]; due: string | null; cover: "a" | "b" | "c" | null; // phase 4.5C
+  complete: boolean; template: boolean; // phase 4.6
+  counts: { videos: number; shorts: number; script: boolean; checks: [number, number] };
 };
 
 type Props = {
@@ -77,6 +81,33 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   const [cards, setCards] = useState(serverCards);
   const [error, setError] = useState("");
   const [quick, setQuick] = useState<{ card: LBCard; rect: DOMRect } | null>(null);
+  const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+
+  // Archive a card (hover button or "c"), with Undo, like Trello. An archived
+  // card keeps its place in the 15-day clean-up.
+  function archiveCard(card: LBCard) {
+    const before = cards;
+    setCards(cards.filter((c) => c.id !== card.id));
+    startTransition(async () => {
+      const r = await setCardArchived(card.id, true);
+      if (!r.ok) { setCards(before); setError(r.error); return; }
+      setNotice({
+        text: `${cardCode(code, card.number)} archived.`,
+        undo: () => startTransition(async () => {
+          setNotice(null);
+          const u = await setCardArchived(card.id, false);
+          if (!u.ok) setError(u.error);
+          router.refresh();
+        }),
+      });
+      router.refresh();
+    });
+  }
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 7000);
+    return () => clearTimeout(t);
+  }, [notice]);
   const hovered = useRef<{ card: LBCard; el: HTMLElement } | null>(null);
   const collapseKey = `rt-collapsed-${boardId}`;
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
@@ -112,16 +143,27 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (e.key !== "e" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "c" && canEdit && hovered.current && !document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap, .la")
+          && !(t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)))) {
+        e.preventDefault();
+        const card = hovered.current.card;
+        hovered.current = null;
+        archiveRef.current(card);
+        return;
+      }
+      if (e.key !== "e") return;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-      if (!hovered.current || document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap")) return;
+      if (!hovered.current || document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap, .la")) return;
       e.preventDefault();
       setQuick({ card: hovered.current.card, rect: hovered.current.el.getBoundingClientRect() });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [canEdit]);
 
+  const archiveRef = useRef(archiveCard);
+  archiveRef.current = archiveCard;
   const labelById = new Map(labels.map((l) => [l.id, l]));
   const personById = new Map(people.map((p) => [p.id, p.name]));
   const [, startTransition] = useTransition();
@@ -146,6 +188,9 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       // These two have no board column; row-level security limits events to boards this person can open.
       .on("postgres_changes", { event: "*", schema: "public", table: "card_labels" }, soon)
       .on("postgres_changes", { event: "*", schema: "public", table: "card_members" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "card_links" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "checklists" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "checklist_items" }, soon)
       .subscribe();
     return () => {
       clearTimeout(timer);
@@ -256,10 +301,20 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       ref={listDrag.innerRef}
                       {...listDrag.draggableProps}
                       style={dropStyle(listDrag.draggableProps.style, listSnap)}
-                      className={`list list-${list.kind}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
+                      className={`list list-${list.kind}${list.color ? ` list-c-${list.color}` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
                       aria-label={list.name}
                     >
                       <ListHead
+                        boardId={boardId}
+                        index={li}
+                        canEdit={canEdit}
+                        run={(fn, okText) => startTransition(async () => {
+                          const r = await fn();
+                          if (!r.ok) setError(r.error ?? "Something went wrong.");
+                          else if (okText) setNotice({ text: okText });
+                          router.refresh();
+                        })}
+                        onAddCard={() => window.dispatchEvent(new CustomEvent("rt:add-card", { detail: list.id }))}
                         onCollapse={() => toggleCollapsed(list.id)}
                         list={list}
                         count={cardsIn(list.id).length}
@@ -300,7 +355,10 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         hasRender: card.hasRender,
                                         labels: card.labelIds.map((id) => labelById.get(id)).filter((l): l is BoardLabel => Boolean(l)).map((l) => ({ text: l.name, color: l.color })),
                                         people: card.memberIds.map((id) => personById.get(id)).filter((n): n is string => Boolean(n)),
-                                        due: card.due ? { text: dueShort(card.due), state: dueState(card.due, list.kind === "done") } : undefined,
+                                        due: card.due ? { text: dueShort(card.due), state: card.complete ? "done" : dueState(card.due, list.kind === "done") } : undefined,
+                                        complete: card.complete,
+                                        template: card.template,
+                                        counts: card.counts,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
                                     />
@@ -318,6 +376,17 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     >
                                       <IconPencil size={14} />
                                     </button>
+                                    {canEdit && (
+                                      <button
+                                        type="button"
+                                        className="card-quick card-archive"
+                                        aria-label={`Archive ${cardCode(code, card.number)}`}
+                                        title="Archive card (c)"
+                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); archiveCard(card); }}
+                                      >
+                                        <IconArchive size={14} />
+                                      </button>
+                                    )}
                                   </div>
                                 )}
                               </Draggable>
@@ -330,7 +399,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                         )}
                       </Droppable>
                       {canEdit && list.kind === "normal" ? (
-                        <AddCard onAdd={(title) => new Promise((done) => startTransition(async () => {
+                        <AddCard listId={list.id} onAdd={(title) => new Promise((done) => startTransition(async () => {
                           const res = await createCard(list.id, title);
                           if (!res.ok) setError(res.error);
                           done(res.ok);
@@ -351,6 +420,13 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           )}
         </Droppable>
       </DragDropContext>
+      {notice && (
+        <div className="board-toast board-toast-ok" role="status">
+          {notice.text}
+          {notice.undo && <button type="button" className="btn btn-tape btn-sm" onClick={notice.undo}>Undo</button>}
+          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setNotice(null)}><IconClose size={14} /></button>
+        </div>
+      )}
       {quick && (
         <QuickEdit
           card={{
@@ -378,8 +454,13 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
 
 // ---------------------------------------------------------------- list header
 function ListHead({
-  list, count, canManage, dragHandle, onRename, onKind, onArchive, onCollapse,
+  list, count, canManage, dragHandle, onRename, onKind, onArchive, onCollapse, boardId, index, canEdit, run, onAddCard,
 }: {
+  boardId: string;
+  index: number;
+  canEdit: boolean;
+  run: (fn: () => Promise<{ ok: boolean; error?: string }>, okText?: string) => void;
+  onAddCard: () => void;
   onCollapse: () => void;
   list: LBList;
   count: number;
@@ -390,8 +471,6 @@ function ListHead({
   onArchive: () => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const menu = useRef<HTMLDetailsElement>(null);
-  const close = () => menu.current?.removeAttribute("open");
 
   return (
     <header className="list-head" {...(dragHandle ?? {})}>
@@ -427,25 +506,34 @@ function ListHead({
       </button>
       {list.kind === "done" && <span className="list-flag" title="Finished cards. Only managers move cards in or out.">Done</span>}
       {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards may enter: chosen title and thumbnail, description, Frame.io link and copyright screenshot">Ready</span>}
-      {canManage && (
-        <details className="list-menu" ref={menu}>
-          <summary className="icon-btn" aria-label={`${list.name} list actions`}><IconMore size={16} /></summary>
-          <div className="list-menu-pop">
-            <button type="button" onClick={() => { close(); setEditing(true); }}>Rename list</button>
-            {list.kind !== "ready" && <button type="button" onClick={() => { close(); onKind("ready"); }}>Make this the Ready list</button>}
-            {list.kind !== "done" && <button type="button" onClick={() => { close(); onKind("done"); }}>Make this the Done list</button>}
-            {list.kind !== "normal" && <button type="button" onClick={() => { close(); onKind("normal"); }}>Make it a normal list</button>}
-            <button type="button" className="is-danger" onClick={() => { close(); onArchive(); }}>Archive list</button>
-          </div>
-        </details>
-      )}
+      {list.pinned && <span className="list-pin" title="Pinned: stays at the left">Pinned</span>}
+      <span className="list-menu">
+        <ListActions
+          list={list}
+          boardId={boardId}
+          index={index}
+          canManage={canManage}
+          canEdit={canEdit}
+          onAddCard={onAddCard}
+          onRename={() => setEditing(true)}
+          onKind={onKind}
+          onArchive={onArchive}
+          run={run}
+        />
+      </span>
     </header>
   );
 }
 
 // ---------------------------------------------------------------- composers
-function AddCard({ onAdd }: { onAdd: (title: string) => Promise<boolean> }) {
+function AddCard({ listId, onAdd }: { listId: string; onAdd: (title: string) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
+  // "Add card" in the list actions menu opens this composer.
+  useEffect(() => {
+    const onOpen = (e: Event) => { if ((e as CustomEvent<string>).detail === listId) setOpen(true); };
+    window.addEventListener("rt:add-card", onOpen);
+    return () => window.removeEventListener("rt:add-card", onOpen);
+  }, [listId]);
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLTextAreaElement>(null);
 

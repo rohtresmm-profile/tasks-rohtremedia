@@ -156,3 +156,21 @@ export const IconPencil = (p: P) => (
 export const IconCollapse = (p: P) => (
   <Svg {...p}><path d="m4 5.5 4.5 4.5L4 14.5M16 5.5 11.5 10l4.5 4.5" /></Svg>
 );
+export const IconCheckBox = (p: P) => (
+  <Svg {...p}><rect x="3.25" y="3.25" width="13.5" height="13.5" rx="2.5" /><path d="m6.75 10.25 2.25 2.25 4.25-4.75" /></Svg>
+);
+export const IconShort = (p: P) => (
+  <Svg {...p}><rect x="6" y="2.75" width="8" height="14.5" rx="2" /><path d="m9 8 3 2-3 2V8Z" /></Svg>
+);
+export const IconUpload = (p: P) => (
+  <Svg {...p}><path d="M10 13V3.75M6.25 7.5 10 3.75l3.75 3.75" /><path d="M3.75 12.5v2.75a1.5 1.5 0 0 0 1.5 1.5h9.5a1.5 1.5 0 0 0 1.5-1.5V12.5" /></Svg>
+);
+export const IconDownload = (p: P) => (
+  <Svg {...p}><path d="M10 3.75V13M6.25 9.25 10 13l3.75-3.75" /><path d="M3.75 12.5v2.75a1.5 1.5 0 0 0 1.5 1.5h9.5a1.5 1.5 0 0 0 1.5-1.5V12.5" /></Svg>
+);
+export const IconCopy = (p: P) => (
+  <Svg {...p}><rect x="6.75" y="6.75" width="10" height="10" rx="2" /><path d="M13.25 6.75v-1.5a2 2 0 0 0-2-2h-6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h1.5" /></Svg>
+);
+export const IconShare = (p: P) => (
+  <Svg {...p}><circle cx="14.5" cy="5" r="2.25" /><circle cx="5.5" cy="10" r="2.25" /><circle cx="14.5" cy="15" r="2.25" /><path d="m7.5 8.9 5-2.8M7.5 11.1l5 2.8" /></Svg>
+);

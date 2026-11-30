@@ -17,5 +17,6 @@ cards deleted 15 days after Done, and an API for our automations.
 | 3 | Live boards, lists, cards, drag and drop, search | Done |
 | 4 | The video card and the Ready gate | Done |
 | 4.5 | Trello-style shell: dock, Switch boards, Create board, board menu, card quick-edit, labels, members, due dates, Inbox, Planner | Built, migrations applied; awaiting manual test |
+| 4.6 | Trello-style cards and lists: Videos and Shorts (Frame.io links), Audio (UI), Script versions, checklists, list menu (colour, pin, sort, copy, move), card header and ⋯ menu, archive with Undo | Built; migration `20261130200000_cards_lists_checklists.sql` waiting for approval |
 | 5 | File uploads (Cloudflare R2) | Next |
 | 6-11 | 15-day clean-up, API and webhooks, automations, UI polish, Trello importer, pilot | Later |

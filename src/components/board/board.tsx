@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconClock, IconFilm, IconMore, IconPlus } from "@/components/icons";
+import { IconCheck, IconCheckBox, IconClock, IconFilm, IconMore, IconPlus, IconScript, IconShort } from "@/components/icons";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
@@ -20,6 +20,9 @@ export type CardFaceData = {
   editingBy?: string; // someone has the card open right now
   hasRender?: boolean;
   due?: { text: string; state: "overdue" | "soon" | "later" | "done" }; // due date badge (phase 4.5C)
+  complete?: boolean; // phase 4.6: complete tick
+  template?: boolean;
+  counts?: { videos: number; shorts: number; script: boolean; checks: [number, number] };
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
@@ -57,10 +60,22 @@ export function CardFace({ card, href }: { card: CardFaceData; href?: string }) 
             ))}
           </div>
         )}
-        <p className="card-title">{card.title}</p>
+        {card.template && <span className="card-template">Template</span>}
+        <p className={`card-title${card.complete ? " is-complete" : ""}`}>
+          {card.complete && <span className="card-done-tick" aria-label="Complete"><IconCheck size={11} /></span>}
+          {card.title}
+        </p>
         <div className="card-meta">
           <span className="card-code">{card.code}</span>
           {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
+          {card.counts && card.counts.videos > 0 && <span className="badge" title={`${card.counts.videos} video link${card.counts.videos === 1 ? "" : "s"}`}><IconFilm size={13} /> {card.counts.videos}</span>}
+          {card.counts && card.counts.shorts > 0 && <span className="badge" title={`${card.counts.shorts} short${card.counts.shorts === 1 ? "" : "s"}`}><IconShort size={13} /> {card.counts.shorts}</span>}
+          {card.counts?.script && <span className="badge" title="Script added"><IconScript size={13} /></span>}
+          {card.counts && card.counts.checks[1] > 0 && (
+            <span className={`badge badge-check${card.counts.checks[0] === card.counts.checks[1] ? " is-full" : ""}`} title="Checklist items done">
+              <IconCheckBox size={13} /> {card.counts.checks[0]}/{card.counts.checks[1]}
+            </span>
+          )}
           {card.due && (
             <span className={`badge badge-due is-${card.due.state}`} title={card.due.state === "overdue" ? "Overdue" : card.due.state === "soon" ? "Due within a day" : "Due date"}>
               <IconClock size={13} /> {card.due.text}

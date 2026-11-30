@@ -143,6 +143,13 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - 4.5D: private Inbox panel (add, sort, archive, move to a board) and a month Planner of due dates (drag to change the date).
 - Rules: copies never include files or expiry dates; Archive keeps a card in the 15-day clean-up; Close hides a board and deletes nothing; expiry (phase 6) deletes permanently after a warning, and the board export is offered first.
 
+**Phase 4.6: Trello-style cards and lists (added 2026-11-30, owner request; built, migration awaiting approval)**
+- 4.6A: cards scroll inside each list; card hover buttons (edit, archive) and the C key archives with Undo; card badges (videos, shorts, script, checklist x/y, complete, template); list menu: add card, copy, move (position or another board), pin to the left, 10 colours, sort once (name, due, created), workflow, archive.
+- 4.6B: card header with a list dropdown, cover, a ⋯ menu (Join, Move, Copy, Make template, Share link, Archive), a complete tick, and a toolbar (Labels, Checklist, Members, Dates, Videos and Shorts, Audio, Script). No comments, no activity on the card.
+- 4.6C: attachments split into three sections. Videos and Shorts: Frame.io links only, never uploads. Audio: MP3 section, uploads switch on in Phase 5. Script: paste or `.txt` upload stored as text; current plus 3 old versions, reader, copy, download, restore.
+- 4.6D: checklists with progress, hide checked, reorder, and per item a date, an assignee and a menu (Convert to card below the original with Undo, Delete with Undo).
+- Skipped on purpose: list automations, list limits, Watch, Jira, Mirror, comments.
+
 **Phase 5: Media on R2**
 - Step-by-step guide for me to create the R2 bucket, CORS rule and API token.
 - Server route that checks role, slot, type and size, then returns a presigned PUT URL (Content-Type locked).

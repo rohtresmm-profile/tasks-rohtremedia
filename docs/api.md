@@ -55,3 +55,25 @@ Webhooks (Phase 7): `card.labels_changed`, `card.members_changed`, `card.due_cha
 | GET | `/api/v1/planner?from=&to=` | Cards with a due date in a range | members |
 
 Inbox items are private and are never sent in webhooks.
+
+## Phase 4.6 (cards, lists, checklists)
+
+| Method | Path | What it does | Who |
+|---|---|---|---|
+| GET, POST | `/api/v1/cards/{id}/links` | Videos and Shorts: list / add `{ kind: "video"\|"short", title, url }`. Frame.io share links only; other hosts are refused | members / editors and up |
+| PATCH, DELETE | `/api/v1/links/{id}` | Change `{ kind, title }` or remove | editors and up |
+| GET, POST | `/api/v1/cards/{id}/scripts` | Script versions, newest first / add `{ body, source: "paste"\|"upload", file_name }` (`.txt` only). Current plus 3 old are kept | members / editors and up |
+| POST | `/api/v1/scripts/{id}/restore` | Make an old version current again | editors and up |
+| GET, POST | `/api/v1/cards/{id}/checklists` | Checklists with items / add `{ title }` | members / editors and up |
+| PATCH, DELETE | `/api/v1/checklists/{id}` | `{ title, hide_checked }` or delete | editors and up |
+| POST | `/api/v1/checklists/{id}/items` | `{ text }` | editors and up |
+| PATCH, DELETE | `/api/v1/checklist-items/{id}` | `{ text, done, position, due_at, assignee_id }` (assignee must be on the board) or delete | editors and up |
+| POST | `/api/v1/checklist-items/{id}/to-card` | Convert to a card placed right below its card; keeps the due date and assignee | editors and up |
+| PATCH | `/api/v1/cards/{id}` | Also `{ completed: bool, is_template: bool }` | editors and up |
+| PUT, DELETE | `/api/v1/cards/{id}/members/me` | Join or leave a card | editors and up |
+| PATCH | `/api/v1/lists/{id}` | Also `{ color, pinned }` (10 colours or null) | managers |
+| POST | `/api/v1/lists/{id}/sort` | `{ by: "name"\|"due"\|"created" }`, one-off | editors and up |
+| POST | `/api/v1/lists/{id}/copy` | `{ name }`: copies cards (text and checklists only) | managers |
+| POST | `/api/v1/lists/{id}/move` | `{ board_id, index }`: within the board or to another board you manage | managers |
+
+Audio uploads are not here yet: they arrive with file storage (Phase 5). Webhooks (Phase 7): `card.completed`, `card.link_added`, `card.script_changed`, `checklist.item_changed`.

@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int;
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int; cl_a uuid;
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -303,6 +303,32 @@ begin
   select count(*) into n from public.board_stars where user_id = u_editor;
   select n + count(*) into n from public.board_visits where user_id = u_editor;
   names := array_append(names, 'stars and recent visits are private to each person'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ 4.6: links, scripts, checklists
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'short', 'Zz short', 'https://f.io/rAblpNlu');
+  begin insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'video', 'Zz', 'https://youtube.com/watch?v=abcdefghijk'); ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'videos and shorts only take Frame.io links'); oks := array_append(oks, ok);
+  insert into public.script_versions (card_id, body, source) values (c_new2.id, 'Zz script text', 'paste');
+  insert into public.checklists (card_id, title) values (c_new2.id, 'Zz list') returning id into cl_a;
+  insert into public.checklist_items (checklist_id, text, assignee_id) values (cl_a, 'Zz item', u_client);
+  select count(*) into n from public.checklist_items where checklist_id = cl_a;
+  names := array_append(names, 'an editor can add a checklist item assigned to a board member'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.script_versions where card_id = c_new2.id;
+  names := array_append(names, 'a client can read scripts on their board'); oks := array_append(oks, n = 1);
+  begin insert into public.checklist_items (checklist_id, text) values (cl_a, 'Zz client item'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot add checklist items'); oks := array_append(oks, ok);
+  begin insert into public.card_links (card_id, kind, url) values (c_new2.id, 'video', 'https://f.io/rAblpNlu'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot add video links'); oks := array_append(oks, ok);
   execute 'reset role';
 
   -- ------------------------------------------------------------ 4.5B/C/D: labels, members, copy, move, inbox

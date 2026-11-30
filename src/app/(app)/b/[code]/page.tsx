@@ -39,10 +39,10 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (!board) notFound();
 
   const [{ data: lists }, { data: cards }, { data: members }] = await Promise.all([
-    supabase.from("lists").select("id, name, kind, position").eq("board_id", board.id).is("archived_at", null).order("position"),
+    supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, due_at")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, due_at, completed_at, is_template")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -51,14 +51,26 @@ export default async function BoardPage({ params, searchParams }: { params: Para
 
   const cardIds = (cards ?? []).map((c) => c.id);
   const none = <T,>() => Promise.resolve({ data: [] as T[] });
-  const [{ data: files }, { data: cardLabelRows }, { data: cardMemberRows }, { data: labelRows }] = await Promise.all([
+  const [{ data: files }, { data: cardLabelRows }, { data: cardMemberRows }, { data: labelRows }, { data: linkRows }, { data: checklistRows }] = await Promise.all([
     cardIds.length
       ? supabase.from("attachments").select("card_id, slot").in("card_id", cardIds).eq("is_current", true).is("deleted_at", null)
       : none<{ card_id: string; slot: string }>(),
     cardIds.length ? supabase.from("card_labels").select("card_id, label_id").in("card_id", cardIds) : none<{ card_id: string; label_id: string }>(),
     cardIds.length ? supabase.from("card_members").select("card_id, user_id").in("card_id", cardIds) : none<{ card_id: string; user_id: string }>(),
     supabase.from("board_labels").select("id, name, color").eq("board_id", board.id).order("position"),
+    cardIds.length ? supabase.from("card_links").select("card_id, kind").in("card_id", cardIds) : none<{ card_id: string; kind: string }>(),
+    cardIds.length ? supabase.from("checklists").select("id, card_id").in("card_id", cardIds) : none<{ id: string; card_id: string }>(),
   ]);
+  const checklistIds = (checklistRows ?? []).map((c) => c.id);
+  const { data: itemRows } = checklistIds.length
+    ? await supabase.from("checklist_items").select("checklist_id, done").in("checklist_id", checklistIds)
+    : { data: [] as { checklist_id: string; done: boolean }[] };
+  const cardOfChecklist = new Map((checklistRows ?? []).map((c) => [c.id, c.card_id]));
+  const checksOf = (cardId: string): [number, number] => {
+    const mine = (itemRows ?? []).filter((i) => cardOfChecklist.get(i.checklist_id) === cardId);
+    return [mine.filter((i) => i.done).length, mine.length];
+  };
+  const linksOf = (cardId: string, kind: string) => (linkRows ?? []).filter((l) => l.card_id === cardId && l.kind === kind).length;
   const boardLabels: BoardLabel[] = (labelRows ?? []).map((l) => ({ id: l.id, name: l.name, color: l.color as LabelColor }));
   const labelsOf = (cardId: string) => (cardLabelRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.label_id);
   const membersOf = (cardId: string) => (cardMemberRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.user_id);
@@ -101,6 +113,9 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       memberIds: membersOf(c.id),
       due: c.due_at,
       cover: c.thumbnail_chosen,
+      complete: Boolean(c.completed_at),
+      template: c.is_template,
+      counts: { videos: linksOf(c.id, "video"), shorts: linksOf(c.id, "short"), script: Boolean(c.script?.trim()), checks: checksOf(c.id) },
       listId: c.list_id,
       position: c.position,
       hasRender: Boolean(c.final_render_url),
@@ -115,7 +130,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ],
     };
   });
-  const lbLists: LBList[] = (lists ?? []).map((l) => ({ id: l.id, name: l.name, kind: l.kind, position: l.position }));
+  const lbLists: LBList[] = (lists ?? []).map((l) => ({ id: l.id, name: l.name, kind: l.kind, position: l.position, color: l.color, pinned: l.pinned }));
   // People who can be put on a card: the board's members, plus you if you are an admin.
   const cardPeople = [
     ...(people ?? []).map((p) => ({ id: p.id, name: p.name || p.email })),
@@ -128,17 +143,29 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (Number.isInteger(openNum) && openNum > 0) {
     const { data: card } = await supabase
       .from("cards")
-      .select("id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, archived_at, created_at, created_by")
+      .select("id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template, archived_at, created_at, created_by")
       .eq("board_id", board.id)
       .eq("number", openNum)
       .maybeSingle();
     if (card) {
-      const [{ data: author }, { data: cardFiles }, { data: openLabels }, { data: openMembers }] = await Promise.all([
+      const [{ data: author }, { data: cardFiles }, { data: openLabels }, { data: openMembers }, { data: openLinks }, { data: openScripts }, { data: openChecklists }] = await Promise.all([
         card.created_by ? supabase.from("profiles").select("name, email").eq("id", card.created_by).maybeSingle() : Promise.resolve({ data: null }),
         supabase.from("attachments").select("slot").eq("card_id", card.id).eq("is_current", true).is("deleted_at", null),
         supabase.from("card_labels").select("label_id").eq("card_id", card.id),
         supabase.from("card_members").select("user_id").eq("card_id", card.id),
+        supabase.from("card_links").select("id, kind, title, url, created_at").eq("card_id", card.id).order("position"),
+        supabase.from("script_versions").select("id, body, source, file_name, created_at, created_by").eq("card_id", card.id).order("created_at", { ascending: false }),
+        supabase.from("checklists").select("id, title, hide_checked, position").eq("card_id", card.id).order("position"),
       ]);
+      const openChecklistIds = (openChecklists ?? []).map((c) => c.id);
+      const { data: openItems } = openChecklistIds.length
+        ? await supabase.from("checklist_items").select("id, checklist_id, text, done, position, due_at, assignee_id").in("checklist_id", openChecklistIds).order("position")
+        : { data: [] as { id: string; checklist_id: string; text: string; done: boolean; position: number; due_at: string | null; assignee_id: string | null }[] };
+      const scriptAuthorIds = [...new Set((openScripts ?? []).map((v) => v.created_by).filter((x): x is string => Boolean(x)))];
+      const { data: scriptAuthors } = scriptAuthorIds.length
+        ? await supabase.from("profiles").select("id, name, email").in("id", scriptAuthorIds)
+        : { data: [] as { id: string; name: string; email: string }[] };
+      const authorName = new Map((scriptAuthors ?? []).map((p) => [p.id, p.name || p.email]));
       const slotsHere = new Set<string>((cardFiles ?? []).map((f) => f.slot));
       const listOfCard = lbLists.find((l) => l.id === card.list_id);
       const panelLists: PanelList[] = lbLists.map((l) => ({
@@ -177,7 +204,20 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             memberIds: (openMembers ?? []).map((r) => r.user_id),
             due: card.due_at,
             cover: card.thumbnail_chosen,
+            complete: Boolean(card.completed_at),
+            template: card.is_template,
+            links: (openLinks ?? []).map((l) => ({ id: l.id, kind: l.kind as "video" | "short", title: l.title, url: l.url, createdAt: l.created_at })),
+            scripts: (openScripts ?? []).map((v) => ({
+              id: v.id, body: v.body, source: v.source as "paste" | "upload", fileName: v.file_name,
+              createdAt: v.created_at, by: (v.created_by && authorName.get(v.created_by)) || "Someone",
+            })),
+            checklists: (openChecklists ?? []).map((cl) => ({
+              id: cl.id, title: cl.title, hideChecked: cl.hide_checked,
+              items: (openItems ?? []).filter((i) => i.checklist_id === cl.id).map((i) => ({ id: i.id, text: i.text, done: i.done, position: i.position, due: i.due_at, assignee: i.assignee_id })),
+            })),
           }}
+          boardCode={board.code}
+          meId={me.id}
           boardId={board.id}
           labels={boardLabels}
           people={cardPeople}

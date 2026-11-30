@@ -5,6 +5,7 @@
 // the SQL functions move_card_to_board / copy_card decide what is allowed.
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
+import { copyChecklists } from "./phase46-actions";
 import type { Database } from "@/lib/database.types";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -103,6 +104,7 @@ export async function copyCardTo(cardId: string, listId: string, title: string):
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("copy_card", { p_card: cardId, p_list: listId, p_title: t });
   if (error || !data) return { ok: false, error: say(error, "Could not copy the card.") };
+  await copyChecklists(cardId, data.id); // checklists travel with the copy (text only)
   const b = await cardBoard(data.id);
   if (b) revalidatePath(`/b/${b.code}`);
   return { ok: true, code: b?.code ?? "", number: data.number };
