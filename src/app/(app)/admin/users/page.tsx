@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Avatar, Flash } from "@/components/brand";
-import { IconSearch } from "@/components/icons";
+import { IconChevron, IconSearch } from "@/components/icons";
 import { authInfo } from "@/lib/admin-tools";
 import { fmtAgo, fmtDate } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -72,14 +72,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
               <th>Last sign-in</th>
               <th>Joined</th>
               <th>Status</th>
+              <th aria-label="Open" />
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={6} className="table-empty">Nobody matches. Try another search or filter.</td></tr>
+              <tr><td colSpan={7} className="table-empty">Nobody matches. Try another search or filter.</td></tr>
             )}
             {rows.map((p) => (
-              <tr key={p.id}>
+              <tr key={p.id} className="row-link">
                 <td>
                   <Link href={`/admin/users/${p.id}`} className="person-cell">
                     <Avatar name={p.name || p.email} size={32} />
@@ -89,11 +90,12 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
                     </span>
                   </Link>
                 </td>
-                <td>{p.is_owner ? <span className="role-pill role-pill-dark">Admin</span> : <span className="muted-sm">Member</span>}</td>
-                <td>{p.is_owner ? <span className="muted-sm">All</span> : boardCount.get(p.id) ?? 0}</td>
-                <td className="muted-sm">{fmtAgo(auth.get(p.id)?.lastSignIn)}</td>
-                <td className="muted-sm">{fmtDate(p.created_at)}</td>
+                <td>{p.is_owner ? <span className="role-pill role-pill-dark">Admin</span> : <span className="role-pill role-pill-soft">Member</span>}</td>
+                <td className="cell-text">{p.is_owner ? "All" : boardCount.get(p.id) ?? 0}</td>
+                <td className="cell-text">{fmtAgo(auth.get(p.id)?.lastSignIn)}</td>
+                <td className="cell-text">{fmtDate(p.created_at)}</td>
                 <td>{p.suspended_at ? <span className="status status-bad">Suspended</span> : <span className="status status-ok">Active</span>}</td>
+                <td className="cell-go"><IconChevron size={16} /></td>
               </tr>
             ))}
           </tbody>

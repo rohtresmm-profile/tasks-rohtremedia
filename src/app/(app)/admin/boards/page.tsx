@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Flash, tint } from "@/components/brand";
-import { IconPlus } from "@/components/icons";
+import { IconChevron, IconPlus } from "@/components/icons";
 import { requireAdmin } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -25,21 +25,22 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
     <div className="table-wrap">
       <table className="table">
         <thead>
-          <tr><th>Board</th><th>Client</th><th>Managers</th><th>People</th><th>Created</th></tr>
+          <tr><th>Board</th><th>Client</th><th>Managers</th><th>People</th><th>Created</th><th aria-label="Open" /></tr>
         </thead>
         <tbody>
           {rows.map((b) => (
-            <tr key={b.id}>
+            <tr key={b.id} className="row-link">
               <td>
                 <Link href={`/admin/boards/${b.id}`} className="person-cell">
                   <span className="board-chip board-chip-lg" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
                   <span><strong>{b.name}</strong><em>{b.code}</em></span>
                 </Link>
               </td>
-              <td className="muted-sm">{b.client_name || "—"}</td>
-              <td>{count(b.id, "manager") || <span className="status status-bad">None</span>}</td>
-              <td>{count(b.id)}</td>
-              <td className="muted-sm">{fmtDate(b.created_at)}</td>
+              <td className="cell-text">{b.client_name || "—"}</td>
+              <td className="cell-text">{count(b.id, "manager") || <span className="status status-bad">None</span>}</td>
+              <td className="cell-text">{count(b.id)}</td>
+              <td className="cell-text">{fmtDate(b.created_at)}</td>
+              <td className="cell-go"><IconChevron size={16} /></td>
             </tr>
           ))}
         </tbody>
