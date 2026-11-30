@@ -7,9 +7,10 @@
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
-import { Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
+import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
 import { IconCheckBox, IconPaperclip } from "@/components/icons";
 import { CompleteTick } from "./board";
+import { Popover } from "@/components/ui/popover";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconClock, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
@@ -79,20 +80,25 @@ export function CardPanel({
   const router = useRouter();
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string; undo?: () => void } | null>(null);
   const notify: Notify = (kind, text, undo) => setMsg({ kind, text, undo });
-  const [signals, setSignals] = useState({ attach: 0, checklist: 0 });
+  const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
+  const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
   const [complete, setComplete] = useState(card.complete);
   useEffect(() => setComplete(card.complete), [card.complete]);
-  const go = (id: string, key?: keyof typeof signals) => {
-    if (key) setSignals((x) => ({ ...x, [key]: x[key] + 1 }));
-    setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
-  };
+
   useEffect(() => {
     if (!msg) return;
     const t = setTimeout(() => setMsg(null), msg.undo ? 8000 : 5000);
     return () => clearTimeout(t);
   }, [msg]);
   const [pending, start] = useTransition();
-  const [pick, setPick] = useState<null | "labels" | "members" | "dates" | "cover" | "move" | "copy">(null);
+  type PickKey = "labels" | "members" | "dates" | "cover" | "move" | "copy";
+  const [pickState, setPickState] = useState<{ key: PickKey; el: HTMLElement } | null>(null);
+  const pick = pickState?.key ?? null;
+  // Toggle a picker anchored to the clicked button (like Trello's popovers).
+  const openPick = (key: PickKey, el: HTMLElement | null) =>
+    setPickState((cur) => (cur?.key === key || !el ? null : { key, el }));
+  const setPick = (key: null) => { if (key === null) setPickState(null); };
+  const PICK_TITLE: Record<PickKey, string> = { labels: "Labels", members: "Members", dates: "Dates", cover: "Cover", move: "Move card", copy: "Copy card" };
   const pickDone = (text: string) => { setMsg({ kind: "ok", text }); };
   const pickFail = (text: string) => { setMsg({ kind: "bad", text }); };
   const cardLabels = card.labelIds.map((id) => labels.find((l) => l.id === id)).filter((l): l is BoardLabel => Boolean(l));
@@ -164,7 +170,7 @@ export function CardPanel({
           )}
           <span className="modal-top-end">
             {editable && (
-              <button type="button" className="icon-btn modal-tool" aria-label="Change cover" title="Cover" onClick={() => setPick(pick === "cover" ? null : "cover")}><IconImage size={18} /></button>
+              <button type="button" className="icon-btn modal-tool" aria-label="Change cover" title="Cover" onClick={(e) => openPick("cover", e.currentTarget)}><IconImage size={18} /></button>
             )}
             <CardMenu
               cardId={card.id}
@@ -173,8 +179,8 @@ export function CardPanel({
               joined={card.memberIds.includes(meId)}
               template={card.template}
               canEdit={editable}
-              onOpenMove={() => setPick("move")}
-              onOpenCopy={() => setPick("copy")}
+              onOpenMove={(el) => openPick("move", el)}
+              onOpenCopy={(el) => openPick("copy", el)}
               notify={notify}
               onArchived={() => router.push(closeHref, { scroll: false })}
             />
@@ -202,23 +208,24 @@ export function CardPanel({
           {card.archived && <p><span className="status status-bad archived-pill">Archived</span></p>}
           {editable && (
             <div className="card-toolbar" role="toolbar" aria-label="Add to this card">
-              <button type="button" className={pick === "labels" ? "is-on" : ""} onClick={() => setPick(pick === "labels" ? null : "labels")}><IconTag size={15} /> Labels</button>
-              <button type="button" onClick={() => go("sec-checklists", "checklist")}><IconCheckBox size={15} /> Checklist</button>
-              <button type="button" className={pick === "members" ? "is-on" : ""} onClick={() => setPick(pick === "members" ? null : "members")}><IconPeople size={15} /> Members</button>
-              <button type="button" className={pick === "dates" ? "is-on" : ""} onClick={() => setPick(pick === "dates" ? null : "dates")}><IconCalendar size={15} /> Dates</button>
-              <button type="button" onClick={() => go("sec-attachments", "attach")}><IconPaperclip size={15} /> Attachment</button>
+              <button type="button" className={pick === "labels" ? "is-on" : ""} onClick={(e) => openPick("labels", e.currentTarget)}><IconTag size={15} /> Labels</button>
+              <button type="button" className={tool?.key === "checklist" ? "is-on" : ""} onClick={(e) => openTool("checklist", e.currentTarget)}><IconCheckBox size={15} /> Checklist</button>
+              <button type="button" className={pick === "members" ? "is-on" : ""} onClick={(e) => openPick("members", e.currentTarget)}><IconPeople size={15} /> Members</button>
+              <button type="button" className={pick === "dates" ? "is-on" : ""} onClick={(e) => openPick("dates", e.currentTarget)}><IconCalendar size={15} /> Dates</button>
+              <button type="button" className={tool?.key === "attach" ? "is-on" : ""} onClick={(e) => openTool("attach", e.currentTarget)}><IconPaperclip size={15} /> Attachment</button>
             </div>
           )}
-          {pick && (
-            <div className="toolbar-pick">
+          {tool?.key === "attach" && <AttachPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
+          {tool?.key === "checklist" && <AddChecklistPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
+          {pickState && (
+            <Popover anchor={pickState.el} title={PICK_TITLE[pickState.key]} onClose={() => setPickState(null)} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
               {pick === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={pickDone} onFail={pickFail} />}
               {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
               {pick === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
               {pick === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setPick(null)}>Close</button>
-            </div>
+            </Popover>
           )}
           {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || card.cover) && (
             <div className="card-chips">
@@ -269,9 +276,9 @@ export function CardPanel({
             <Description value={card.description} editable={editable} busy={pending}
               onSave={(v) => act(() => saveDescription(card.id, v), "Description saved.")} />
 
-            <Checklists cardId={card.id} checklists={card.checklists} people={people} editable={editable} notify={notify} openSignal={signals.checklist} />
+            <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
 
-            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} openSignal={signals.attach} />
+            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} />
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
               onSave={(v) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.")} />

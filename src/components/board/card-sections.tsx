@@ -22,6 +22,7 @@ import { scriptStats } from "@/lib/card-rules";
 import { detectLink, PROVIDER_NAME, providerOf } from "@/lib/link-kind";
 import { dueShort, dueState } from "@/lib/due";
 import { DateCalendar } from "@/components/ui/date-calendar";
+import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
@@ -57,21 +58,16 @@ function Head({ icon, title, note, children }: { icon: React.ReactNode; title: s
 
 /** A small menu that opens under its ⋯ button and closes on outside click or Esc. */
 function MiniMenu({ label, children }: { label: string; children: (close: () => void) => React.ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLSpanElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey, true);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
-  }, [open]);
+  const [el, setEl] = useState<HTMLElement | null>(null);
   return (
-    <span className="mm" ref={box}>
-      <button type="button" className="icon-btn mm-btn" aria-label={label} aria-expanded={open} onClick={() => setOpen((v) => !v)}><IconMore size={16} /></button>
-      {open && <span className="mm-pop" role="menu">{children(() => setOpen(false))}</span>}
-    </span>
+    <>
+      <button type="button" className="icon-btn mm-btn" aria-label={label} aria-expanded={Boolean(el)} onClick={(e) => setEl(el ? null : e.currentTarget)}><IconMore size={16} /></button>
+      {el && (
+        <Popover anchor={el} onClose={() => setEl(null)} width={210} align="end">
+          <div className="mm-list" role="menu">{children(() => setEl(null))}</div>
+        </Popover>
+      )}
+    </>
   );
 }
 
@@ -110,65 +106,73 @@ export function ProviderLogo({ url, size = 22 }: { url: string; size?: number })
 
 const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
 
-function AttachPop({ cardId, onFiles, onClose, notify }: { cardId: string; onFiles: (f: FileList | null) => void; onClose: () => void; notify: Notify }) {
+type Run = (fn: () => Promise<{ ok: boolean; error?: string }>, okText?: string, after?: () => void) => void;
+
+/** .txt files become script versions; images and MP3 wait for file storage. */
+async function attachFiles(cardId: string, list: FileList | null, notify: Notify, run: Run) {
+  for (const f of Array.from(list ?? [])) {
+    if (/\.txt$/i.test(f.name)) {
+      if (f.size > 1_000_000) { notify("bad", `${f.name} is too large (1 MB at most).`); continue; }
+      const body = await f.text();
+      if (!body.trim()) { notify("bad", `${f.name} is empty.`); continue; }
+      run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} attached as the current script.`);
+    } else if (FILE_LATER.test(f.name)) {
+      notify("bad", `${f.name}: images and MP3 files can be attached once file storage is switched on (the next phase).`);
+    } else {
+      notify("bad", `${f.name}: attach .txt, .mp3, .jpg or .png files, or paste a link.`);
+    }
+  }
+}
+
+export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: string; anchor: HTMLElement; onClose: () => void; notify: Notify }) {
   const { pending, run } = useRun(notify);
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
-  const box = useRef<HTMLDivElement>(null);
   const info = url.trim() ? detectLink(url) : null;
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) onClose(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey, true);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
-  }, [onClose]);
   const insert = () => { if (info?.ok) run(() => addAttachmentLink(cardId, url, text), "Attached.", onClose); };
   return (
-    <div className="ap" ref={box} role="dialog" aria-label="Attach">
-      <div className="ap-head">
-        <span />
-        <h4>Attach</h4>
-        <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
-      </div>
-      <p className="ap-label">Attach a file from your computer</p>
-      <p className="ap-help">You can also drag and drop files onto the Attachments section.</p>
-      <label className="btn btn-light btn-sm ap-file">
-        Choose a file
-        <input type="file" hidden multiple accept=".txt,text/plain,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.webp" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; onClose(); }} />
-      </label>
-      <p className="ap-help">Text (.txt) scripts attach now. Images and MP3 files arrive with file storage.</p>
-      <hr className="ap-sep" />
-      <label className="ap-label" htmlFor="ap-url">Paste a link <span className="req">*</span></label>
-      <div className={`ap-input${info && !info.ok ? " is-bad" : ""}`}>
-        {info?.ok ? <ProviderLogo url={info.url} size={18} /> : <IconLink size={16} />}
-        <input id="ap-url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="YouTube, Frame.io or any link" inputMode="url" spellCheck={false}
+    <Popover anchor={anchor} onClose={onClose} title="Attach" width={340} align="end">
+      <div className="ap">
+        <p className="ap-label">Attach a file from your computer</p>
+        <p className="ap-help">You can also drag and drop files onto the Attachments section.</p>
+        <label className="btn btn-light btn-sm ap-file">
+          Choose a file
+          <input type="file" hidden multiple accept=".txt,text/plain,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.webp"
+            onChange={(e) => { const files = e.target.files; void attachFiles(cardId, files, notify, run); onClose(); }} />
+        </label>
+        <p className="ap-help">Text (.txt) scripts attach now. Images and MP3 files arrive with file storage.</p>
+        <hr className="ap-sep" />
+        <label className="ap-label" htmlFor="ap-url">Paste a link <span className="req">*</span></label>
+        <div className={`ap-input${info && !info.ok ? " is-bad" : ""}`}>
+          {info?.ok ? <ProviderLogo url={info.url} size={18} /> : <IconLink size={16} />}
+          <input id="ap-url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="YouTube, Frame.io or any link" inputMode="url" spellCheck={false}
+            onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+        </div>
+        {info && !info.ok && <p className="field-msg">{info.error}</p>}
+        {info?.ok && (
+          <p className="ap-detect">
+            {info.provider === "youtube" ? (info.kind === "short" ? "YouTube Short" : "YouTube video") : info.provider === "frameio" ? "Frame.io video" : `Link to ${info.host.replace(/^www\./, "")}`}
+            {info.provider !== "other" && !text.trim() && " · the title is filled in for you"}
+          </p>
+        )}
+        <label className="ap-label" htmlFor="ap-text">Display text (optional)</label>
+        <input id="ap-text" className="pk-search" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Text to display"
           onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+        <p className="ap-help">Give this link a title or description.</p>
+        <div className="ap-foot">
+          <button type="button" className="btn-text btn-text-plain" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-dark btn-sm" disabled={pending || !info?.ok} onClick={insert}>{pending ? "Adding…" : "Insert"}</button>
+        </div>
       </div>
-      {info && !info.ok && <p className="field-msg">{info.error}</p>}
-      {info?.ok && (
-        <p className="ap-detect">
-          {info.provider === "youtube" ? (info.kind === "short" ? "YouTube Short" : "YouTube video") : info.provider === "frameio" ? "Frame.io video" : `Link to ${info.host.replace(/^www\./, "")}`}
-          {info.provider !== "other" && !text.trim() && " · the title is filled in for you"}
-        </p>
-      )}
-      <label className="ap-label" htmlFor="ap-text">Display text (optional)</label>
-      <input id="ap-text" className="pk-search" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Text to display"
-        onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
-      <p className="ap-help">Give this link a title or description.</p>
-      <div className="ap-foot">
-        <button type="button" className="btn-text btn-text-plain" onClick={onClose}>Cancel</button>
-        <button type="button" className="btn btn-dark btn-sm" disabled={pending || !info?.ok} onClick={insert}>{pending ? "Adding…" : "Insert"}</button>
-      </div>
-    </div>
+    </Popover>
   );
 }
 
-export function Attachments({ cardId, code, links, scripts, editable, notify, openSignal }: {
-  cardId: string; code: string; links: CardLink[]; scripts: ScriptVersion[]; editable: boolean; notify: Notify; openSignal: number;
+export function Attachments({ cardId, code, links, scripts, editable, notify }: {
+  cardId: string; code: string; links: CardLink[]; scripts: ScriptVersion[]; editable: boolean; notify: Notify;
 }) {
   const { pending, run } = useRun(notify);
-  const [adding, setAdding] = useState(false);
+  const [addEl, setAddEl] = useState<HTMLElement | null>(null);
   const [allLinks, setAllLinks] = useState(false);
   const [allFiles, setAllFiles] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
@@ -178,7 +182,6 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, op
   const [reading, setReading] = useState<ScriptVersion | null>(null);
   const [dropping, setDropping] = useState(false);
   const current = scripts[0];
-  useEffect(() => { if (openSignal && editable) setAdding(true); }, [openSignal, editable]);
   useEffect(() => {
     if (!reading) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setReading(null); } };
@@ -186,20 +189,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, op
     return () => window.removeEventListener("keydown", onKey, true);
   }, [reading]);
 
-  async function addFiles(list: FileList | null) {
-    for (const f of Array.from(list ?? [])) {
-      if (/\.txt$/i.test(f.name)) {
-        if (f.size > 1_000_000) { notify("bad", `${f.name} is too large (1 MB at most).`); continue; }
-        const body = await f.text();
-        if (!body.trim()) { notify("bad", `${f.name} is empty.`); continue; }
-        run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} attached as the current script.`);
-      } else if (FILE_LATER.test(f.name)) {
-        notify("bad", `${f.name}: images and MP3 files can be attached once file storage is switched on (the next phase).`);
-      } else {
-        notify("bad", `${f.name}: attach .txt, .mp3, .jpg or .png files, or paste a link.`);
-      }
-    }
-  }
+  const addFiles = (list: FileList | null) => attachFiles(cardId, list, notify, run);
 
   function download(v: ScriptVersion) {
     const a = document.createElement("a");
@@ -222,10 +212,10 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, op
     >
       <Head icon={<IconPaperclip size={18} />} title="Attachments">
         {editable && (
-          <span className="ap-anchor">
-            <button type="button" className="btn btn-light btn-sm bay-add" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>Add</button>
-            {adding && <AttachPop cardId={cardId} notify={notify} onFiles={(f) => void addFiles(f)} onClose={() => setAdding(false)} />}
-          </span>
+          <>
+            <button type="button" className="btn btn-light btn-sm bay-add" aria-expanded={Boolean(addEl)} onClick={(e) => setAddEl(addEl ? null : e.currentTarget)}>Add</button>
+            {addEl && <AttachPopover cardId={cardId} anchor={addEl} notify={notify} onClose={() => setAddEl(null)} />}
+          </>
         )}
       </Head>
 
@@ -351,30 +341,32 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, op
 }
 
 // ================================================================ Checklists
-export function Checklists({ cardId, checklists, people, editable, notify, openSignal }: {
-  cardId: string; checklists: Checklist[]; people: Person[]; editable: boolean; notify: Notify; openSignal: number;
+export function Checklists({ checklists, people, editable, notify }: {
+  checklists: Checklist[]; people: Person[]; editable: boolean; notify: Notify;
 }) {
-  const { pending, run } = useRun(notify);
-  const [naming, setNaming] = useState(false);
-  const [name, setName] = useState("Checklist");
-  useEffect(() => { if (openSignal && editable) setNaming(true); }, [openSignal, editable]);
   return (
-    <div id="sec-checklists">
+    <div id="sec-checklists" className="cl-stack">
       {checklists.map((cl) => <ChecklistBlock key={cl.id} list={cl} people={people} editable={editable} notify={notify} />)}
-      {naming && editable && (
-        <section className="bay">
-          <Head icon={<IconCheckBox size={18} />} title="New checklist" />
-          <div className="att-form">
-            <input className="pk-search" value={name} maxLength={120} autoFocus onChange={(e) => setName(e.target.value)} aria-label="Checklist title"
-              onKeyDown={(e) => { if (e.key === "Enter") run(() => addChecklist(cardId, name), "Checklist added.", () => { setNaming(false); setName("Checklist"); }); }} />
-            <div className="bay-actions">
-              <button type="button" className="btn btn-dark btn-sm" disabled={pending} onClick={() => run(() => addChecklist(cardId, name), "Checklist added.", () => { setNaming(false); setName("Checklist"); })}>Add checklist</button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setNaming(false)}>Cancel</button>
-            </div>
-          </div>
-        </section>
-      )}
     </div>
+  );
+}
+
+export function AddChecklistPopover({ cardId, anchor, onClose, notify }: { cardId: string; anchor: HTMLElement; onClose: () => void; notify: Notify }) {
+  const { pending, run } = useRun(notify);
+  const [name, setName] = useState("Checklist");
+  const add = () => run(() => addChecklist(cardId, name), "Checklist added.", () => {
+    onClose();
+    setTimeout(() => document.getElementById("sec-checklists")?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "center" }), 300);
+  });
+  return (
+    <Popover anchor={anchor} onClose={onClose} title="Add checklist" width={304}>
+      <div className="ap">
+        <label className="ap-label" htmlFor="cl-name">Title</label>
+        <input id="cl-name" className="pk-search" value={name} maxLength={120} autoFocus onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && name.trim()) add(); }} />
+        <button type="button" className="btn btn-dark btn-sm dc-save" disabled={pending || !name.trim()} onClick={add}>Add</button>
+      </div>
+    </Popover>
   );
 }
 
@@ -496,24 +488,15 @@ function ChecklistRow({
   onDelete: () => void; onConvert: () => void;
 }) {
   const [editing, setEditing] = useState(false);
-  const [pop, setPop] = useState<null | "date" | "member" | "menu">(null);
-  const box = useRef<HTMLLIElement>(null);
+  const [popState, setPopState] = useState<{ kind: "date" | "member" | "menu"; el: HTMLElement } | null>(null);
+  const pop = popState?.kind ?? null;
+  const setPop = (v: null) => { if (v === null) setPopState(null); };
+  const openPop = (kind: "date" | "member" | "menu", el: HTMLElement) => setPopState((cur) => (cur?.kind === kind ? null : { kind, el }));
   const [q, setQ] = useState("");
   const assignee = people.find((p) => p.id === item.assignee);
 
-  useEffect(() => {
-    if (!pop) return;
-    // Clicks inside the time dropdown (rendered at the page root) do not close the popup.
-    const onDown = (e: MouseEvent) => { const t = e.target as Element; if (!box.current?.contains(t) && !t.closest?.(".rt-options")) setPop(null); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setPop(null); } };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey, true);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
-  }, [pop]);
-
   return (
     <li
-      ref={box}
       className={`cl-row${item.done ? " is-done" : ""}${dragging ? " is-dragging" : ""}${pop ? " has-pop" : ""}`}
       draggable={editable && !editing}
       onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; onDragStart(); }}
@@ -547,24 +530,22 @@ function ChecklistRow({
       </span>
       {editable && (
         <span className="cl-icons">
-          <button type="button" className="icon-btn" aria-label="Set a date" title="Date" onClick={() => setPop(pop === "date" ? null : "date")}><IconClock size={15} /></button>
-          <button type="button" className="icon-btn" aria-label="Assign a member" title="Assign" onClick={() => setPop(pop === "member" ? null : "member")}><IconPeople size={15} /></button>
-          <button type="button" className="icon-btn" aria-label="Item actions" title="Actions" onClick={() => setPop(pop === "menu" ? null : "menu")}><IconMore size={15} /></button>
+          <button type="button" className="icon-btn" aria-label="Set a date" title="Date" onClick={(e) => openPop("date", e.currentTarget)}><IconClock size={15} /></button>
+          <button type="button" className="icon-btn" aria-label="Assign a member" title="Assign" onClick={(e) => openPop("member", e.currentTarget)}><IconPeople size={15} /></button>
+          <button type="button" className="icon-btn" aria-label="Item actions" title="Actions" onClick={(e) => openPop("menu", e.currentTarget)}><IconMore size={15} /></button>
         </span>
       )}
-      {pop === "date" && (
-        <div className="cl-pop pk pk-dc" role="dialog" aria-label="Item date">
-          <p className="pk-title">Dates</p>
+      {popState?.kind === "date" && (
+        <Popover anchor={popState.el} onClose={() => setPop(null)} title="Dates" align="end">
           <DateCalendar
             value={item.due}
             onSave={(iso) => { onDue(iso); setPop(null); }}
             onRemove={() => { onDue(null); setPop(null); }}
           />
-        </div>
+        </Popover>
       )}
-      {pop === "member" && (
-        <div className="cl-pop pk" role="dialog" aria-label="Assign a member">
-          <p className="pk-title">Assign</p>
+      {popState?.kind === "member" && (
+        <Popover anchor={popState.el} onClose={() => setPop(null)} title="Assign" width={280} align="end">
           <input className="pk-search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Search board members" aria-label="Search board members" />
           <ul className="pk-people">
             {people.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase())).map((p) => (
@@ -577,13 +558,15 @@ function ChecklistRow({
             ))}
             {people.length === 0 && <li className="pk-empty">Nobody is on this board yet.</li>}
           </ul>
-        </div>
+        </Popover>
       )}
-      {pop === "menu" && (
-        <div className="cl-pop cl-menu" role="menu">
-          <button type="button" role="menuitem" onClick={() => { setPop(null); onConvert(); }}>Convert to card</button>
-          <button type="button" role="menuitem" className="is-danger" onClick={() => { setPop(null); onDelete(); }}>Delete</button>
-        </div>
+      {popState?.kind === "menu" && (
+        <Popover anchor={popState.el} onClose={() => setPop(null)} title="Item actions" width={240} align="end">
+          <div className="mm-list" role="menu">
+            <button type="button" role="menuitem" onClick={() => { setPop(null); onConvert(); }}>Convert to card</button>
+            <button type="button" role="menuitem" className="is-danger" onClick={() => { setPop(null); onDelete(); }}>Delete</button>
+          </div>
+        </Popover>
       )}
     </li>
   );
@@ -592,32 +575,24 @@ function ChecklistRow({
 // ================================================================ card ⋯ menu
 export function CardMenu({ cardId, code, number, joined, template, canEdit, onOpenMove, onOpenCopy, notify, onArchived }: {
   cardId: string; code: string; number: number; joined: boolean; template: boolean; canEdit: boolean;
-  onOpenMove: () => void; onOpenCopy: () => void; notify: Notify; onArchived: () => void;
+  onOpenMove: (el: HTMLElement | null) => void; onOpenCopy: (el: HTMLElement | null) => void; notify: Notify; onArchived: () => void;
 }) {
   const { run, start, router } = useRun(notify);
+  const btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("keydown", onKey, true);
-    setTimeout(() => box.current?.querySelector<HTMLElement>(".cm-pop button")?.focus(), 0);
-    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
-  }, [open]);
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${code}?card=${number}` : "";
   const item = (icon: React.ReactNode, label: string, onClick: () => void, cls = "") => (
     <button type="button" role="menuitem" className={cls} onClick={() => { setOpen(false); onClick(); }}>{icon} {label}</button>
   );
   return (
-    <div className="cm" ref={box}>
-      <button type="button" className="icon-btn modal-tool" aria-label="Card actions" aria-expanded={open} onClick={() => setOpen((v) => !v)}><IconMore size={18} /></button>
+    <>
+      <button ref={btn} type="button" className="icon-btn modal-tool" aria-label="Card actions" aria-expanded={open} onClick={() => setOpen((v) => !v)}><IconMore size={18} /></button>
       {open && (
-        <div className="cm-pop" role="menu">
+        <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Card actions" width={250} align="end">
+        <div className="cm-list" role="menu">
           {canEdit && item(<IconPeople size={16} />, joined ? "Leave" : "Join", () => run(() => joinCard(cardId, !joined), joined ? "You left the card." : "You joined the card."))}
-          {canEdit && item(<IconMove size={16} />, "Move", onOpenMove)}
-          {canEdit && item(<IconCopy size={16} />, "Copy", onOpenCopy)}
+          {canEdit && item(<IconMove size={16} />, "Move", () => onOpenMove(btn.current))}
+          {canEdit && item(<IconCopy size={16} />, "Copy", () => onOpenCopy(btn.current))}
           {canEdit && item(<IconCheckBox size={16} />, template ? "Stop using as template" : "Make template", () => run(() => setCardTemplate(cardId, !template), template ? "No longer a template." : "This card is now a template: copy it to start new cards."))}
           <span className="cm-sep" />
           {item(<IconShare size={16} />, "Share (copy link)", async () => { try { await navigator.clipboard.writeText(link); notify("ok", "Card link copied. Only people on this board can open it."); } catch { notify("bad", "Could not copy the link."); } })}
@@ -628,7 +603,8 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, onOp
             router.refresh();
           }), "is-danger")}
         </div>
+        </Popover>
       )}
-    </div>
+    </>
   );
 }
