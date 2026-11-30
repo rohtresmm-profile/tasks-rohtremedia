@@ -12,11 +12,11 @@ import { getMe } from "@/lib/auth";
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
 const STAGES = [
-  { name: "Ideas", text: "Anyone drops a video idea as a card." },
+  { name: "Ideas", text: "Drop a video idea as a card." },
   { name: "Scripting", text: "Titles A, B, C and the script." },
-  { name: "Voice-over", text: "The audio file in its own slot." },
+  { name: "Voice-over", text: "Audio in its own slot." },
   { name: "Editing", text: "Thumbnails and the Frame.io link." },
-  { name: "Review", text: "The manager or client approves." },
+  { name: "Review", text: "Manager or client approves." },
   { name: "Ready", text: "Only complete cards get in." },
   { name: "Published", text: "Cleaned up 15 days later." },
 ];
@@ -112,25 +112,18 @@ export default async function Landing() {
           <p className="kicker">How it works</p>
           <h2>A card moves left to right. That&apos;s the whole system.</h2>
         </Reveal>
-        {/* Like a real board: seven columns, one card hopping from column to column. */}
-        <Reveal className="flow">
-          <div className="flow-track" aria-hidden="true">
-            <div className="flow-card">
-              <span className="flow-code">TFV-042</span>
-              <span className="flow-title">Why everyone is losing with this item</span>
-              <span className="flow-pips">{STAGES.map((s) => <i key={s.name} />)}</span>
-            </div>
-          </div>
-          <ol className="flow-cols">
+        <div className="stages-wrap">
+          <div className="stage-track" aria-hidden="true"><i /></div>
+          <ol className="stages">
             {STAGES.map((s, i) => (
-              <li key={s.name} style={{ "--i": i } as React.CSSProperties}>
-                <span className="flow-n">{String(i + 1).padStart(2, "0")}</span>
+              <Reveal as="li" key={s.name} delay={i * 70} className={i === 6 ? "is-done" : i === 5 ? "is-gate" : ""}>
+                <span className="stage-n" style={{ "--i": i } as React.CSSProperties}>{String(i + 1).padStart(2, "0")}</span>
                 <strong>{s.name}</strong>
-                <p>{s.text}</p>
-              </li>
+                <span>{s.text}</span>
+              </Reveal>
             ))}
           </ol>
-        </Reveal>
+        </div>
       </section>
 
       <section className="anatomy" id="card">
