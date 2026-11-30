@@ -136,6 +136,13 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - The "Ready to publish" gate, enforced **in the database or API too**, not only in the UI.
 - Slot-completeness count on the card front.
 
+**Phase 4.5: Trello-style board shell (added 2026-11-30, owner request; built)**
+- 4.5A: bottom dock (Inbox, Planner, Board, Switch boards), Switch boards overlay (search, Starred, Recent, b key), Create board panel (background, title, code, visibility, template), stars and recent visits.
+- 4.5B: board menu drawer: Share, About (description), Visibility, Print/export (JSON, CSV), Star, Change background, Labels, Activity, Archived items (restore, delete for good), Collapse/expand all lists, Copy board, Make template, Close/reopen board.
+- 4.5C: card quick-edit (pencil or e): edit title, labels, members, cover (chosen thumbnail), due date, move to any board, copy (text only), copy link, archive.
+- 4.5D: private Inbox panel (add, sort, archive, move to a board) and a month Planner of due dates (drag to change the date).
+- Rules: copies never include files or expiry dates; Archive keeps a card in the 15-day clean-up; Close hides a board and deletes nothing; expiry (phase 6) deletes permanently after a warning, and the board export is offered first.
+
 **Phase 5: Media on R2**
 - Step-by-step guide for me to create the R2 bucket, CORS rule and API token.
 - Server route that checks role, slot, type and size, then returns a presigned PUT URL (Content-Type locked).

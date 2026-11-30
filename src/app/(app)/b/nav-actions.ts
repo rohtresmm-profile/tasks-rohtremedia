@@ -67,7 +67,8 @@ export async function recordVisit(boardId: string): Promise<void> {
     .upsert({ user_id: me.id, board_id: boardId, visited_at: new Date().toISOString() }, { onConflict: "user_id,board_id" });
 }
 
-export type NewBoard = { name: string; code: string; client: string; background: string | null; template: "pipeline" | "empty" };
+/** template: "pipeline" (the usual 7 lists), "empty", or the id of a board marked as a template (phase 4.5B). */
+export type NewBoard = { name: string; code: string; client: string; background: string | null; template: string };
 
 /** "Create board" panel. Admins only (as in the admin panel). */
 export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true; code: string } | { ok: false; error: string; field?: "name" | "code" }> {
@@ -91,7 +92,17 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
       ? { ok: false, error: `The code ${code} is already used by another board.`, field: "code" }
       : { ok: false, error: "Could not create the board." };
   }
-  if (input.template === "pipeline") await supabase.from("lists").insert(defaultListRows(data.id));
+  if (input.template === "pipeline") {
+    await supabase.from("lists").insert(defaultListRows(data.id));
+  } else if (UUID.test(input.template)) {
+    // Start from a template board: copy its lists (with Ready/Done flags) and labels; never cards or files.
+    const [{ data: tl }, { data: tlab }] = await Promise.all([
+      supabase.from("lists").select("name, kind, position").eq("board_id", input.template).is("archived_at", null).order("position"),
+      supabase.from("board_labels").select("name, color, position").eq("board_id", input.template).order("position"),
+    ]);
+    if (tl?.length) await supabase.from("lists").insert(tl.map((l) => ({ board_id: data.id, name: l.name, kind: l.kind, position: l.position })));
+    if (tlab?.length) await supabase.from("board_labels").insert(tlab.map((l) => ({ board_id: data.id, name: l.name, color: l.color, position: l.position })));
+  }
   await supabase.from("board_visits").upsert({ user_id: me.id, board_id: data.id }, { onConflict: "user_id,board_id" });
   await audit(me, "board.create", `${code} · ${name}`, { template: input.template });
   revalidatePath("/boards");

@@ -7,7 +7,7 @@ import { IconClock, IconFilm, IconMore, IconPlus } from "@/components/icons";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
-export type LabelColor = "green" | "amber" | "red" | "violet" | "blue" | "teal";
+export type LabelColor = "green" | "amber" | "orange" | "red" | "pink" | "violet" | "blue" | "teal" | "lime" | "slate";
 export type Thumb = { bg: string; fg: string; text: string };
 export type CardFaceData = {
   code: string; // TFV-042
@@ -19,6 +19,7 @@ export type CardFaceData = {
   daysLeft?: number; // only for cards in the Done list
   editingBy?: string; // someone has the card open right now
   hasRender?: boolean;
+  due?: { text: string; state: "overdue" | "soon" | "later" | "done" }; // due date badge (phase 4.5C)
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
@@ -52,7 +53,7 @@ export function CardFace({ card, href }: { card: CardFaceData; href?: string }) 
         {card.labels && card.labels.length > 0 && (
           <div className="labels">
             {card.labels.map((l) => (
-              <span key={l.text} className={`label label-${l.color}`}>{l.text}</span>
+              <span key={`${l.color}-${l.text}`} className={`label label-${l.color}${l.text ? "" : " label-bar"}`} title={l.text || undefined}>{l.text}</span>
             ))}
           </div>
         )}
@@ -60,6 +61,11 @@ export function CardFace({ card, href }: { card: CardFaceData; href?: string }) 
         <div className="card-meta">
           <span className="card-code">{card.code}</span>
           {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
+          {card.due && (
+            <span className={`badge badge-due is-${card.due.state}`} title={card.due.state === "overdue" ? "Overdue" : card.due.state === "soon" ? "Due within a day" : "Due date"}>
+              <IconClock size={13} /> {card.due.text}
+            </span>
+          )}
           {card.daysLeft !== undefined && (
             <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={`Deleted in ${card.daysLeft} days`}>
               <IconClock size={13} /> D-{String(card.daysLeft).padStart(2, "0")}

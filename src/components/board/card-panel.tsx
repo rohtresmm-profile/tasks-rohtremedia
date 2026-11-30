@@ -6,6 +6,12 @@
 // their uploads in phase 5.
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
+import { Avatar } from "@/components/brand";
+import { IconCalendar, IconClock, IconPeople, IconSwitch, IconTag } from "@/components/icons";
+import { dueState } from "@/lib/due";
+import { fmtDateTime } from "@/lib/format";
+import type { BoardLabel } from "@/lib/labels";
+import { CopyPicker, CoverPicker, DuePicker, LabelPicker, MemberPicker, MovePicker } from "./card-pickers";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -37,14 +43,23 @@ export type PanelCard = {
   archived: boolean;
   createdBy: string;
   createdAt: string;
+  // phase 4.5C
+  number: number;
+  labelIds: string[];
+  memberIds: string[];
+  due: string | null;
+  cover: "a" | "b" | "c" | null;
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 export type PanelActivity = { id: number; who: string; text: string; when: string };
 type Res = { ok: boolean; error?: string; note?: string };
 
 export function CardPanel({
-  card, lists, activity, closeHref, canEdit, canManage,
+  card, lists, activity, closeHref, canEdit, canManage, boardId, labels, people,
 }: {
+  boardId: string;
+  labels: BoardLabel[];
+  people: { id: string; name: string }[];
   card: PanelCard;
   lists: PanelList[];
   activity: PanelActivity[];
@@ -56,6 +71,11 @@ export function CardPanel({
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
   const [reading, setReading] = useState(false);
+  const [pick, setPick] = useState<null | "labels" | "members" | "dates" | "cover" | "move" | "copy">(null);
+  const pickDone = (text: string) => { setMsg({ kind: "ok", text }); };
+  const pickFail = (text: string) => { setMsg({ kind: "bad", text }); };
+  const cardLabels = card.labelIds.map((id) => labels.find((l) => l.id === id)).filter((l): l is BoardLabel => Boolean(l));
+  const cardPeople = card.memberIds.map((id) => people.find((p) => p.id === id)).filter((p): p is { id: string; name: string } => Boolean(p));
   const editable = canEdit && !card.archived;
   const current = lists.find((l) => l.id === card.listId);
 
@@ -105,6 +125,28 @@ export function CardPanel({
           <span className="card-code">{card.code}</span>
           <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
           <p>in list <b>{card.listName}</b>{card.archived && <span className="status status-bad archived-pill">Archived</span>}</p>
+          {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || card.cover) && (
+            <div className="card-chips">
+              {cardPeople.length > 0 && (
+                <div className="chip-group"><span className="chip-label">Members</span>
+                  <span className="avatar-stack">{cardPeople.map((p) => <Avatar key={p.id} name={p.name} size={26} />)}</span>
+                </div>
+              )}
+              {cardLabels.length > 0 && (
+                <div className="chip-group"><span className="chip-label">Labels</span>
+                  <span className="labels">{cardLabels.map((l) => <span key={l.id} className={`label label-${l.color}`}>{l.name || "\u00a0\u00a0\u00a0"}</span>)}</span>
+                </div>
+              )}
+              {card.due && (
+                <div className="chip-group"><span className="chip-label">Due</span>
+                  <span className={`badge badge-due is-${dueState(card.due, card.listKind === "done")}`}><IconClock size={13} /> {fmtDateTime(card.due)}</span>
+                </div>
+              )}
+              {card.cover && (
+                <div className="chip-group"><span className="chip-label">Cover</span><span className="badge">Thumbnail {card.cover.toUpperCase()}</span></div>
+              )}
+            </div>
+          )}
         </header>
 
         <div className={`gate ${missing.length ? "gate-open" : "gate-ok"}`}>
@@ -186,6 +228,33 @@ export function CardPanel({
               <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
                 <IconMove size={16} /> Restore to the board
               </button>
+            )}
+            {editable && (
+              <>
+                <p className="side-label">Card</p>
+                {([
+                  ["labels", "Labels", <IconTag key="i" size={16} />],
+                  ["members", "Members", <IconPeople key="i" size={16} />],
+                  ["dates", "Dates", <IconCalendar key="i" size={16} />],
+                  ["cover", "Cover", <IconImage key="i" size={16} />],
+                  ["move", "Move anywhere", <IconMove key="i" size={16} />],
+                  ["copy", "Copy", <IconSwitch key="i" size={16} />],
+                ] as const).map(([k, label, icon]) => (
+                  <button key={k} type="button" className={`side-action${pick === k ? " is-on" : ""}`} onClick={() => setPick(pick === k ? null : k)}>
+                    {icon} {label}
+                  </button>
+                ))}
+                {pick && (
+                  <div className="side-pick">
+                    {pick === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={pickDone} onFail={pickFail} />}
+                    {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
+                    {pick === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
+                    {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
+                    {pick === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
+                    {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
+                  </div>
+                )}
+              </>
             )}
             <p className="side-label">Sections</p>
             <ul className="side-checks">

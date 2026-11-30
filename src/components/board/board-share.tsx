@@ -60,6 +60,13 @@ export function BoardShare({ boardId, boardName, members, people, link, isAdmin,
     return people.filter((p) => `${p.name} ${p.email}`.toLowerCase().includes(q)).slice(0, 6);
   }, [people, query]);
 
+  // The board menu's "Share" item opens this dialog.
+  useEffect(() => {
+    const onOpen = () => setOpen(true);
+    window.addEventListener("rt:open-share", onOpen);
+    return () => window.removeEventListener("rt:open-share", onOpen);
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

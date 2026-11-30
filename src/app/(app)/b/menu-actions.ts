@@ -1,0 +1,273 @@
+"use server";
+
+// Phase 4.5B: board menu actions. They run as the signed-in person, so the
+// database rules decide (managers and admins change the board; editors may
+// manage labels; copying a board and templates are admin-only because only
+// admins create boards).
+import { revalidatePath } from "next/cache";
+import { audit } from "@/lib/admin-tools";
+import { requireAdmin, requireMe } from "@/lib/auth";
+import { fmtAgo } from "@/lib/format";
+import { isLabelColor, type BoardLabel, type LabelColor } from "@/lib/labels";
+import { supabaseServer } from "@/lib/supabase/server";
+
+type Result = { ok: true } | { ok: false; error: string };
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
+
+async function pathOf(boardId: string) {
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("boards").select("code").eq("id", boardId).maybeSingle();
+  return data ? `/b/${data.code}` : null;
+}
+async function refresh(boardId: string) {
+  const p = await pathOf(boardId);
+  if (p) revalidatePath(p);
+  revalidatePath("/boards");
+}
+async function log(boardId: string, action: string, data: Record<string, string> = {}, cardId: string | null = null) {
+  const me = await requireMe();
+  const supabase = await supabaseServer();
+  await supabase.from("activity").insert({ board_id: boardId, card_id: cardId, actor_id: me.id, action, data });
+}
+
+// ---------------------------------------------------------------- about
+export async function saveAbout(boardId: string, name: string, description: string): Promise<Result> {
+  await requireMe();
+  const n = name.replace(/\s+/g, " ").trim();
+  const d = description.replace(/\r\n/g, "\n").trim();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  if (n.length < 1 || n.length > 80) return { ok: false, error: "The board name needs 1 to 80 characters." };
+  if (d.length > 2000) return { ok: false, error: "The description can have up to 2,000 characters." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("boards").update({ name: n, description: d }).eq("id", boardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: "Only managers can change the board details." };
+  await log(boardId, "board.about");
+  await refresh(boardId);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- labels
+export async function createLabel(boardId: string, name: string, color: LabelColor): Promise<{ ok: true; label: BoardLabel } | { ok: false; error: string }> {
+  await requireMe();
+  const n = name.replace(/\s+/g, " ").trim();
+  if (!isId(boardId) || !isLabelColor(color)) return { ok: false, error: "Pick a colour." };
+  if (n.length > 40) return { ok: false, error: "Label names can have up to 40 characters." };
+  const supabase = await supabaseServer();
+  const { count } = await supabase.from("board_labels").select("id", { count: "exact", head: true }).eq("board_id", boardId);
+  const { data, error } = await supabase
+    .from("board_labels").insert({ board_id: boardId, name: n, color, position: count ?? 0 }).select("id, name, color").single();
+  if (error || !data) return { ok: false, error: "Clients cannot create labels." };
+  await refresh(boardId);
+  return { ok: true, label: { id: data.id, name: data.name, color: data.color as LabelColor } };
+}
+
+export async function updateLabel(labelId: string, name: string, color: LabelColor): Promise<Result> {
+  await requireMe();
+  const n = name.replace(/\s+/g, " ").trim();
+  if (!isId(labelId) || !isLabelColor(color)) return { ok: false, error: "Pick a colour." };
+  if (n.length > 40) return { ok: false, error: "Label names can have up to 40 characters." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("board_labels").update({ name: n, color }).eq("id", labelId).select("board_id").maybeSingle();
+  if (error || !data) return { ok: false, error: "You cannot change this label." };
+  await refresh(data.board_id);
+  return { ok: true };
+}
+
+export async function deleteLabel(labelId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(labelId)) return { ok: false, error: "Unknown label." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("board_labels").delete().eq("id", labelId).select("board_id").maybeSingle();
+  if (error || !data) return { ok: false, error: "You cannot delete this label." };
+  await refresh(data.board_id);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- activity
+const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
+  "card.create": (d) => `added a card${d.list ? ` to ${d.list}` : ""}`,
+  "card.move": (d) => `moved a card from ${d.from} to ${d.to}`,
+  "card.move_board": (d) => `moved a card here from ${d.from_board}`,
+  "card.copy": (d) => `copied a card from ${d.from_board}-${String(d.from_number ?? "").padStart(3, "0")}`,
+  "card.rename": () => "renamed a card",
+  "card.edit": (d) => `edited the ${d.section ?? "card"} of a card`,
+  "card.archive": () => "archived a card",
+  "card.restore": () => "restored a card",
+  "card.delete": (d) => `deleted the card ${d.code ?? ""}`,
+  "card.labels": () => "changed the labels of a card",
+  "card.members": () => "changed the members of a card",
+  "card.due": (d) => (d.due ? "set a due date" : "removed a due date"),
+  "card.cover": () => "changed a card cover",
+  "list.create": (d) => `added the list ${d.list}`,
+  "list.kind": (d) => `made ${d.list} the ${d.kind === "normal" ? "normal" : d.kind} list`,
+  "list.archive": (d) => `archived the list ${d.list}`,
+  "list.restore": (d) => `restored the list ${d.list}`,
+  "list.defaults": () => "added the usual lists",
+  "board.background": () => "changed the background",
+  "board.about": () => "edited the board details",
+  "board.member_set": (d) => `changed a member's role${d.role ? ` to ${d.role}` : ""}`,
+  "board.member_remove": () => "removed a member",
+  "board.join_link": () => "joined with the invite link",
+  "board.link_create": () => "created the invite link",
+  "board.link_delete": () => "deleted the invite link",
+  "board.close": () => "closed the board",
+  "board.reopen": () => "reopened the board",
+};
+
+export type BoardActivity = { id: number; who: string; text: string; when: string; cardNumber: number | null };
+
+export async function loadActivity(boardId: string): Promise<BoardActivity[]> {
+  await requireMe();
+  if (!isId(boardId)) return [];
+  const supabase = await supabaseServer();
+  const { data: rows } = await supabase
+    .from("activity").select("id, action, data, at, actor_id, card_id").eq("board_id", boardId).order("at", { ascending: false }).limit(60);
+  const actorIds = [...new Set((rows ?? []).map((r) => r.actor_id).filter((x): x is string => Boolean(x)))];
+  const cardIds = [...new Set((rows ?? []).map((r) => r.card_id).filter((x): x is string => Boolean(x)))];
+  const [{ data: people }, { data: cards }] = await Promise.all([
+    actorIds.length ? supabase.from("profiles").select("id, name, email").in("id", actorIds) : Promise.resolve({ data: [] as { id: string; name: string; email: string }[] }),
+    cardIds.length ? supabase.from("cards").select("id, number").in("id", cardIds) : Promise.resolve({ data: [] as { id: string; number: number }[] }),
+  ]);
+  const who = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
+  const num = new Map((cards ?? []).map((c) => [c.id, c.number]));
+  return (rows ?? []).map((r) => ({
+    id: r.id,
+    who: (r.actor_id && who.get(r.actor_id)) || "Someone",
+    text: (WORDS[r.action] ?? (() => r.action))((r.data ?? {}) as Record<string, unknown>),
+    when: fmtAgo(r.at),
+    cardNumber: r.card_id ? num.get(r.card_id) ?? null : null,
+  }));
+}
+
+// ---------------------------------------------------------------- archived items
+export type ArchivedItems = {
+  cards: { id: string; number: number; title: string; when: string }[];
+  lists: { id: string; name: string; when: string }[];
+};
+
+export async function loadArchived(boardId: string): Promise<ArchivedItems> {
+  await requireMe();
+  if (!isId(boardId)) return { cards: [], lists: [] };
+  const supabase = await supabaseServer();
+  const [{ data: cards }, { data: lists }] = await Promise.all([
+    supabase.from("cards").select("id, number, title_a, archived_at").eq("board_id", boardId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(200),
+    supabase.from("lists").select("id, name, archived_at").eq("board_id", boardId).not("archived_at", "is", null).order("archived_at", { ascending: false }),
+  ]);
+  return {
+    cards: (cards ?? []).map((c) => ({ id: c.id, number: c.number, title: c.title_a ?? "Untitled", when: fmtAgo(c.archived_at) })),
+    lists: (lists ?? []).map((l) => ({ id: l.id, name: l.name, when: fmtAgo(l.archived_at) })),
+  };
+}
+
+export async function restoreList(listId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(listId)) return { ok: false, error: "Unknown list." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("lists").update({ archived_at: null }).eq("id", listId).select("board_id, name").maybeSingle();
+  if (error || !data) return { ok: false, error: "Only managers can restore lists." };
+  await log(data.board_id, "list.restore", { list: data.name });
+  await refresh(data.board_id);
+  return { ok: true };
+}
+
+/** Deletes an archived card for good (managers and admins). Its files go too once uploads exist. */
+export async function deleteCardForever(cardId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const supabase = await supabaseServer();
+  const { data: card } = await supabase.from("cards").select("board_id, number, archived_at, boards(code)").eq("id", cardId).maybeSingle();
+  if (!card) return { ok: false, error: "That card no longer exists." };
+  if (!card.archived_at) return { ok: false, error: "Archive the card first; only archived cards can be deleted." };
+  const { data, error } = await supabase.from("cards").delete().eq("id", cardId).select("id");
+  if (error || !data?.length) return { ok: false, error: "Only managers can delete cards." };
+  const code = (card.boards as { code: string } | null)?.code ?? "";
+  await log(card.board_id, "card.delete", { code: `${code}-${String(card.number).padStart(3, "0")}` });
+  await refresh(card.board_id);
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- close / reopen
+export async function setBoardClosed(boardId: string, closed: boolean): Promise<Result> {
+  await requireMe();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase
+    .from("boards").update({ archived_at: closed ? new Date().toISOString() : null }).eq("id", boardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: "Only managers can close or reopen the board." };
+  await log(boardId, closed ? "board.close" : "board.reopen");
+  await refresh(boardId);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
+// ---------------------------------------------------------------- copy board, templates (admins)
+/**
+ * Copies a board: lists (and their Ready/Done flags), labels, and optionally
+ * the cards of normal lists (titles, description, script, due date, labels).
+ * Never copies files, links, members, publish state or expiry dates.
+ */
+export async function copyBoard(boardId: string, name: string, code: string, withCards: boolean): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  const me = await requireAdmin();
+  const n = name.replace(/\s+/g, " ").trim();
+  const c = code.trim().toUpperCase();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  if (n.length < 1 || n.length > 80) return { ok: false, error: "The new board needs a name." };
+  if (!/^[A-Z][A-Z0-9]{1,5}$/.test(c)) return { ok: false, error: "Code: 2 to 6 letters or digits, starting with a letter." };
+  const supabase = await supabaseServer();
+  const { data: src } = await supabase.from("boards").select("name, code, client_name, background, description").eq("id", boardId).maybeSingle();
+  if (!src) return { ok: false, error: "That board no longer exists." };
+
+  const { data: nb, error } = await supabase
+    .from("boards")
+    .insert({ name: n, code: c, client_name: src.client_name, background: src.background, description: src.description, created_by: me.id })
+    .select("id").single();
+  if (error || !nb) return { ok: false, error: error?.code === "23505" ? `The code ${c} is already used.` : "Could not copy the board." };
+
+  const [{ data: lists }, { data: labels }] = await Promise.all([
+    supabase.from("lists").select("id, name, kind, position").eq("board_id", boardId).is("archived_at", null).order("position"),
+    supabase.from("board_labels").select("id, name, color, position").eq("board_id", boardId).order("position"),
+  ]);
+  const listMap = new Map<string, string>();
+  for (const l of lists ?? []) {
+    const { data: nl } = await supabase.from("lists").insert({ board_id: nb.id, name: l.name, kind: l.kind, position: l.position }).select("id").single();
+    if (nl) listMap.set(l.id, nl.id);
+  }
+  const labelMap = new Map<string, string>();
+  for (const lb of labels ?? []) {
+    const { data: nlb } = await supabase.from("board_labels").insert({ board_id: nb.id, name: lb.name, color: lb.color, position: lb.position }).select("id").single();
+    if (nlb) labelMap.set(lb.id, nlb.id);
+  }
+
+  let copied = 0;
+  if (withCards) {
+    const normal = new Set((lists ?? []).filter((l) => l.kind === "normal").map((l) => l.id));
+    const { data: cards } = await supabase
+      .from("cards")
+      .select("id, list_id, position, title_a, title_b, title_c, title_chosen, description, script, due_at")
+      .eq("board_id", boardId).is("archived_at", null).order("position");
+    for (const card of (cards ?? []).filter((x) => normal.has(x.list_id))) {
+      const { data: nc } = await supabase.rpc("copy_card", { p_card: card.id, p_list: listMap.get(card.list_id)!, p_title: card.title_a ?? "" });
+      if (nc) {
+        copied++;
+        const { data: cls } = await supabase.from("card_labels").select("label_id").eq("card_id", card.id);
+        const rows = (cls ?? []).map((x) => labelMap.get(x.label_id)).filter((x): x is string => Boolean(x)).map((label_id) => ({ card_id: nc.id, label_id }));
+        if (rows.length) await supabase.from("card_labels").insert(rows);
+      }
+    }
+  }
+  await audit(me, "board.create", `${c} · ${n}`, { copied_from: src.code, cards: copied });
+  revalidatePath("/boards");
+  return { ok: true, code: c };
+}
+
+/** Marks a board as a template: it then appears under "Start with" when creating a board. */
+export async function setTemplate(boardId: string, isTemplate: boolean): Promise<Result> {
+  await requireAdmin();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("boards").update({ is_template: isTemplate }).eq("id", boardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: "Could not change the template setting." };
+  await refresh(boardId);
+  return { ok: true };
+}

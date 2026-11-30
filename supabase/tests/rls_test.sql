@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text;
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int;
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -304,6 +304,48 @@ begin
   select n + count(*) into n from public.board_visits where user_id = u_editor;
   names := array_append(names, 'stars and recent visits are private to each person'); oks := array_append(oks, n = 0);
   execute 'reset role';
+
+  -- ------------------------------------------------------------ 4.5B/C/D: labels, members, copy, move, inbox
+  insert into public.board_labels (board_id, name, color) values (b_b, 'Zz other board', 'blue') returning id into lab_b;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.board_labels (board_id, name, color) values (b_a, 'Zz label', 'green') returning id into lab_a;
+  insert into public.card_labels (card_id, label_id) values (c_new2.id, lab_a);
+  begin insert into public.card_labels (card_id, label_id) values (c_new2.id, lab_b); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a label of another board cannot go on a card'); oks := array_append(oks, ok);
+  insert into public.card_members (card_id, user_id) values (c_new2.id, u_client);
+  select count(*) into n from public.card_members where card_id = c_new2.id;
+  names := array_append(names, 'an editor can put a board member on a card'); oks := array_append(oks, n = 1);
+  c_copy := public.copy_card(c_new2.id, l_a, 'Zz copy');
+  select count(*) into n from public.card_labels where card_id = c_copy.id;
+  names := array_append(names, format('a copy gets a new number and keeps labels on the same board (number %s)', c_copy.number));
+  oks := array_append(oks, c_copy.number = 102 and n = 1 and c_copy.title_a = 'Zz copy');
+  insert into public.inbox_items (title) values ('Zz private note');
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.inbox_items;
+  names := array_append(names, 'an inbox is private to its owner'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.copy_card(c_new2.id, l_a, null); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot copy cards'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  v_num := public.move_card_to_board(c_copy.id, l_b, 1);
+  execute 'reset role';
+  select count(*) into n from public.cards where id = c_copy.id and board_id = b_b and number = v_num;
+  names := array_append(names, format('moving a card to another board gives it that board''s next number (%s)', v_num));
+  oks := array_append(oks, n = 1 and v_num = 1);
+  select count(*) into n from public.card_labels where card_id = c_copy.id;
+  names := array_append(names, 'a card moved to another board drops the old board''s labels'); oks := array_append(oks, n = 0);
 
   -- ------------------------------------------------------------ admin panel
   insert into public.admin_audit (actor_id, action, target_label) values (u_owner, 'user.suspend', 'zz');

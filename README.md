@@ -7,3 +7,15 @@ cards deleted 15 days after Done, and an API for our automations.
 - Plan: `RESEARCH_REPORT.md`, `PROJECT_DEVELOPMENT.md`, `BUILD_PROMPT.md`
 - Setup: `docs/setup.md`
 - Stack: Next.js 16 · Supabase · Cloudflare R2 · Vercel
+- API (planned endpoints, built in Phase 7): `docs/api.md`
+
+## Status (2026-11-30)
+
+| Phase | What | Status |
+|---|---|---|
+| 1-2 | Foundation, invite-only logins, roles | Done |
+| 3 | Live boards, lists, cards, drag and drop, search | Done |
+| 4 | The video card and the Ready gate | Done |
+| 4.5 | Trello-style shell: dock, Switch boards, Create board, board menu, card quick-edit, labels, members, due dates, Inbox, Planner | Built (4.5A live; 4.5B-D migration awaiting approval) |
+| 5 | File uploads (Cloudflare R2) | Next |
+| 6-11 | 15-day clean-up, API and webhooks, automations, UI polish, Trello importer, pilot | Later |

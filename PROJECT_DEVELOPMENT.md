@@ -195,6 +195,7 @@ Each phase ends with a short report, a manual test checklist, and a stop for you
 | 4 | Typed card and validation | All sections from section 4; inline errors; "Ready to publish" gate |
 | 5 | Media slots on R2 | Presigned uploads, signed viewing, replace and delete, size and type checks, ZIP export |
 | 6 | Expiry | done_at and expires_at; day-12 warning; keep and extend; scheduled deletion job; lifecycle rule (set by you in Cloudflare); activity log |
+| 4.5 | Trello-style board shell (owner request, 2026-11-30) | Dock, Switch boards, Create board panel, board menu (about, labels, activity, archived, export, copy, template, close), card quick-edit (labels, members, cover, due date, move, copy), private Inbox, month Planner |
 | 7 | Public API, webhooks and IDs | API keys, `/api/v1`, OpenAPI file, signed webhooks with retries and a delivery log, visible "Copy ID" and developer info, `/b/{CODE}.json` board export |
 | 8 | Automations | upload-post worker on "Ready to publish"; text-to-speech writes the audio slot; dry-run mode first |
 | 9 | UI pass | "Studio Desk" design (section 14): paper and ink palette, RohTre red used sparingly, grotesk + mono type, slate cards, edit-bay card view, keyboard shortcuts; responsive layout; notification digest |

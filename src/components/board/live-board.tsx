@@ -19,12 +19,18 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
-import { IconClose, IconMore, IconPlus } from "@/components/icons";
+import { IconClose, IconCollapse, IconMore, IconPencil, IconPlus } from "@/components/icons";
+import { dueShort, dueState } from "@/lib/due";
+import type { BoardLabel } from "@/lib/labels";
+import { QuickEdit } from "./quick-edit";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 
 export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number };
-export type LBCard = { id: string; number: number; title: string; listId: string; position: number; slots: boolean[]; hasRender: boolean };
+export type LBCard = {
+  id: string; number: number; title: string; titleA: string; listId: string; position: number; slots: boolean[]; hasRender: boolean;
+  labelIds: string[]; memberIds: string[]; due: string | null; cover: "a" | "b" | "c" | null; // phase 4.5C
+};
 
 type Props = {
   boardId: string;
@@ -33,6 +39,8 @@ type Props = {
   cards: LBCard[];
   canEdit: boolean;
   canManage: boolean;
+  labels: BoardLabel[];
+  people: { id: string; name: string }[];
 };
 
 const STEP = 1024;
@@ -62,11 +70,59 @@ function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: Dr
 
 export const cardCode = (code: string, n: number) => `${code}-${String(n).padStart(3, "0")}`;
 
-export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage }: Props) {
+export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people }: Props) {
   const router = useRouter();
   const [lists, setLists] = useState(serverLists);
   const [cards, setCards] = useState(serverCards);
   const [error, setError] = useState("");
+  const [quick, setQuick] = useState<{ card: LBCard; rect: DOMRect } | null>(null);
+  const hovered = useRef<{ card: LBCard; el: HTMLElement } | null>(null);
+  const collapseKey = `rt-collapsed-${boardId}`;
+  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+
+  // Collapsed lists are remembered per board in this browser (board menu: "Collapse all lists").
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(collapseKey);
+      if (raw) setCollapsed(new Set(JSON.parse(raw) as string[]));
+    } catch {}
+  }, [collapseKey]);
+  const saveCollapsed = (next: Set<string>) => {
+    setCollapsed(next);
+    try { localStorage.setItem(collapseKey, JSON.stringify([...next])); } catch {}
+  };
+  const toggleCollapsed = (id: string) => {
+    const next = new Set(collapsed);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    saveCollapsed(next);
+  };
+  useEffect(() => {
+    const onAll = (e: Event) => {
+      const d = (e as CustomEvent<{ boardId: string; collapse: boolean }>).detail;
+      if (d?.boardId !== boardId) return;
+      saveCollapsed(d.collapse ? new Set(lists.map((l) => l.id)) : new Set());
+    };
+    window.addEventListener("rt:collapse-all", onAll);
+    return () => window.removeEventListener("rt:collapse-all", onAll);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardId, lists, collapseKey]);
+
+  // "e" on a hovered card opens quick edit, like Trello.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (e.key !== "e" || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
+      if (!hovered.current || document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap")) return;
+      e.preventDefault();
+      setQuick({ card: hovered.current.card, rect: hovered.current.el.getBoundingClientRect() });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const labelById = new Map(labels.map((l) => [l.id, l]));
+  const personById = new Map(people.map((p) => [p.id, p.name]));
   const [, startTransition] = useTransition();
 
   // New data from the server (after a refresh) replaces the local copy.
@@ -85,6 +141,10 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       .channel(`board-${boardId}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "cards", filter: `board_id=eq.${boardId}` }, soon)
       .on("postgres_changes", { event: "*", schema: "public", table: "lists", filter: `board_id=eq.${boardId}` }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "board_labels", filter: `board_id=eq.${boardId}` }, soon)
+      // These two have no board column; row-level security limits events to boards this person can open.
+      .on("postgres_changes", { event: "*", schema: "public", table: "card_labels" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "card_members" }, soon)
       .subscribe();
     return () => {
       clearTimeout(timer);
@@ -175,6 +235,22 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
               {sortedLists.map((list, li) => (
                 <Draggable key={list.id} draggableId={list.id} index={li} isDragDisabled={!canManage}>
                   {(listDrag, listSnap) => (
+                    collapsed.has(list.id) ? (
+                    <section
+                      ref={listDrag.innerRef}
+                      {...listDrag.draggableProps}
+                      {...(listDrag.dragHandleProps ?? {})}
+                      style={dropStyle(listDrag.draggableProps.style, listSnap)}
+                      className={`list list-collapsed list-${list.kind}`}
+                      aria-label={`${list.name} (collapsed)`}
+                    >
+                      <button type="button" className="list-expand" onClick={() => toggleCollapsed(list.id)} aria-label={`Expand ${list.name}`} title="Expand list">
+                        <IconCollapse size={16} />
+                        <span className="list-vname">{list.name}</span>
+                        <span className="list-count">{String(cardsIn(list.id).length).padStart(2, "0")}</span>
+                      </button>
+                    </section>
+                    ) : (
                     <section
                       ref={listDrag.innerRef}
                       {...listDrag.draggableProps}
@@ -183,6 +259,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       aria-label={list.name}
                     >
                       <ListHead
+                        onCollapse={() => toggleCollapsed(list.id)}
                         list={list}
                         count={cardsIn(list.id).length}
                         canManage={canManage}
@@ -211,11 +288,35 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     {...cardDrag.dragHandleProps}
                                     style={dropStyle(cardDrag.draggableProps.style, snap)}
                                     className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}`}
+                                    onMouseEnter={(e) => { hovered.current = { card, el: e.currentTarget }; }}
+                                    onMouseLeave={() => { if (hovered.current?.card.id === card.id) hovered.current = null; }}
                                   >
                                     <CardFace
-                                      card={{ code: cardCode(code, card.number), title: card.title, slots: card.slots, hasRender: card.hasRender }}
+                                      card={{
+                                        code: cardCode(code, card.number),
+                                        title: card.title,
+                                        slots: card.slots,
+                                        hasRender: card.hasRender,
+                                        labels: card.labelIds.map((id) => labelById.get(id)).filter((l): l is BoardLabel => Boolean(l)).map((l) => ({ text: l.name, color: l.color })),
+                                        people: card.memberIds.map((id) => personById.get(id)).filter((n): n is string => Boolean(n)),
+                                        due: card.due ? { text: dueShort(card.due), state: dueState(card.due, list.kind === "done") } : undefined,
+                                      }}
                                       href={`/b/${code}?card=${card.number}`}
                                     />
+                                    <button
+                                      type="button"
+                                      className="card-quick"
+                                      aria-label={`Quick edit ${cardCode(code, card.number)}`}
+                                      title="Quick edit (e)"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        e.stopPropagation();
+                                        const el = (e.currentTarget.parentElement as HTMLElement) ?? e.currentTarget;
+                                        setQuick({ card, rect: el.getBoundingClientRect() });
+                                      }}
+                                    >
+                                      <IconPencil size={14} />
+                                    </button>
                                   </div>
                                 )}
                               </Draggable>
@@ -239,6 +340,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                         </p>
                       )}
                     </section>
+                    )
                   )}
                 </Draggable>
               ))}
@@ -248,14 +350,36 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           )}
         </Droppable>
       </DragDropContext>
+      {quick && (
+        <QuickEdit
+          card={{
+            id: quick.card.id,
+            number: quick.card.number,
+            code: cardCode(code, quick.card.number),
+            title: quick.card.titleA,
+            labelIds: quick.card.labelIds,
+            memberIds: quick.card.memberIds,
+            due: quick.card.due,
+            cover: quick.card.cover,
+          }}
+          rect={quick.rect}
+          boardId={boardId}
+          boardCode={code}
+          labels={labels}
+          people={people}
+          canEdit={canEdit}
+          onClose={() => setQuick(null)}
+        />
+      )}
     </>
   );
 }
 
 // ---------------------------------------------------------------- list header
 function ListHead({
-  list, count, canManage, dragHandle, onRename, onKind, onArchive,
+  list, count, canManage, dragHandle, onRename, onKind, onArchive, onCollapse,
 }: {
+  onCollapse: () => void;
   list: LBList;
   count: number;
   canManage: boolean;
@@ -297,6 +421,9 @@ function ListHead({
         </h3>
       )}
       <span className="list-count">{String(count).padStart(2, "0")}</span>
+      <button type="button" className="icon-btn list-collapse" onClick={onCollapse} aria-label={`Collapse ${list.name}`} title="Collapse list">
+        <IconCollapse size={15} />
+      </button>
       {list.kind === "done" && <span className="list-flag" title="Finished cards. Only managers move cards in or out.">Done</span>}
       {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards may enter: chosen title and thumbnail, description, Frame.io link and copyright screenshot">Ready</span>}
       {canManage && (

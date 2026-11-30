@@ -27,7 +27,7 @@ function suggestCode(title: string): string {
   return /^[A-Z][A-Z0-9]{1,5}$/.test(code) ? code : "";
 }
 
-export function CreateBoard() {
+export function CreateBoard({ templates = [] }: { templates?: { id: string; name: string }[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"main" | "bg">("main");
@@ -37,7 +37,7 @@ export function CreateBoard() {
   const [code, setCode] = useState("");
   const [codeEdited, setCodeEdited] = useState(false);
   const [client, setClient] = useState("");
-  const [template, setTemplate] = useState<"pipeline" | "empty">("pipeline");
+  const [template, setTemplate] = useState<string>("pipeline");
   const [error, setError] = useState<{ text: string; field?: string } | null>(null);
   const [pending, start] = useTransition();
   const box = useRef<HTMLDivElement>(null);
@@ -163,10 +163,11 @@ export function CreateBoard() {
 
               <div className="cb-field">
                 <span className="cb-label">Start with</span>
-                <Select ariaLabel="Start with" value={template} className="rt-block" onChange={(v) => setTemplate(v as "pipeline" | "empty")}
+                <Select ariaLabel="Start with" value={template} className="rt-block" onChange={setTemplate}
                   options={[
                     { value: "pipeline", label: "Video pipeline template", hint: "Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published" },
                     { value: "empty", label: "Empty board", hint: "No lists; add your own" },
+                    ...templates.map((t) => ({ value: t.id, label: t.name, hint: "Your template: its lists and labels" })),
                   ]} />
               </div>
 

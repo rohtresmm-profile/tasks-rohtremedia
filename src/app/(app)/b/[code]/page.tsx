@@ -5,6 +5,8 @@ import { BoardMenu } from "@/components/board/board-menu";
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";
 import { BottomDock } from "@/components/shell/bottom-dock";
+import { InboxPanel } from "@/components/shell/inbox-panel";
+import type { BoardLabel, LabelColor } from "@/lib/labels";
 import { BoardShare, type ShareMember, type SharePerson } from "@/components/board/board-share";
 import { Avatar } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
@@ -40,14 +42,14 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) notFound();
   const supabase = await supabaseServer();
 
-  const { data: board } = await supabase.from("boards").select("id, name, code, client_name, archived_at, background").eq("code", code).maybeSingle();
+  const { data: board } = await supabase.from("boards").select("id, name, code, client_name, archived_at, background, description, is_template").eq("code", code).maybeSingle();
   if (!board) notFound();
 
   const [{ data: lists }, { data: cards }, { data: members }] = await Promise.all([
     supabase.from("lists").select("id, name, kind, position").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, description, script, final_render_url")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, due_at")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -55,9 +57,18 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   ]);
 
   const cardIds = (cards ?? []).map((c) => c.id);
-  const { data: files } = cardIds.length
-    ? await supabase.from("attachments").select("card_id, slot").in("card_id", cardIds).eq("is_current", true).is("deleted_at", null)
-    : { data: [] as { card_id: string; slot: string }[] };
+  const none = <T,>() => Promise.resolve({ data: [] as T[] });
+  const [{ data: files }, { data: cardLabelRows }, { data: cardMemberRows }, { data: labelRows }] = await Promise.all([
+    cardIds.length
+      ? supabase.from("attachments").select("card_id, slot").in("card_id", cardIds).eq("is_current", true).is("deleted_at", null)
+      : none<{ card_id: string; slot: string }>(),
+    cardIds.length ? supabase.from("card_labels").select("card_id, label_id").in("card_id", cardIds) : none<{ card_id: string; label_id: string }>(),
+    cardIds.length ? supabase.from("card_members").select("card_id, user_id").in("card_id", cardIds) : none<{ card_id: string; user_id: string }>(),
+    supabase.from("board_labels").select("id, name, color").eq("board_id", board.id).order("position"),
+  ]);
+  const boardLabels: BoardLabel[] = (labelRows ?? []).map((l) => ({ id: l.id, name: l.name, color: l.color as LabelColor }));
+  const labelsOf = (cardId: string) => (cardLabelRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.label_id);
+  const membersOf = (cardId: string) => (cardMemberRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.user_id);
 
   const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
   const canManage = me.isOwner || myRole === "manager";
@@ -92,6 +103,11 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       id: c.id,
       number: c.number,
       title: chosen || c.title_a || "Untitled",
+      titleA: c.title_a ?? "",
+      labelIds: labelsOf(c.id),
+      memberIds: membersOf(c.id),
+      due: c.due_at,
+      cover: c.thumbnail_chosen,
       listId: c.list_id,
       position: c.position,
       hasRender: Boolean(c.final_render_url),
@@ -107,6 +123,11 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     };
   });
   const lbLists: LBList[] = (lists ?? []).map((l) => ({ id: l.id, name: l.name, kind: l.kind, position: l.position }));
+  // People who can be put on a card: the board's members, plus you if you are an admin.
+  const cardPeople = [
+    ...(people ?? []).map((p) => ({ id: p.id, name: p.name || p.email })),
+    ...(me.isOwner && !(people ?? []).some((p) => p.id === me.id) ? [{ id: me.id, name: me.name || me.email }] : []),
+  ];
 
   // ---------------------------------------------------------------- opened card
   const openNum = typeof sp.card === "string" ? Number.parseInt(sp.card, 10) : NaN;
@@ -114,15 +135,17 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (Number.isInteger(openNum) && openNum > 0) {
     const { data: card } = await supabase
       .from("cards")
-      .select("id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, archived_at, created_at, created_by")
+      .select("id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, archived_at, created_at, created_by")
       .eq("board_id", board.id)
       .eq("number", openNum)
       .maybeSingle();
     if (card) {
-      const [{ data: acts }, { data: author }, { data: cardFiles }] = await Promise.all([
+      const [{ data: acts }, { data: author }, { data: cardFiles }, { data: openLabels }, { data: openMembers }] = await Promise.all([
         supabase.from("activity").select("id, action, data, at, actor_id").eq("card_id", card.id).order("at", { ascending: false }).limit(30),
         card.created_by ? supabase.from("profiles").select("name, email").eq("id", card.created_by).maybeSingle() : Promise.resolve({ data: null }),
         supabase.from("attachments").select("slot").eq("card_id", card.id).eq("is_current", true).is("deleted_at", null),
+        supabase.from("card_labels").select("label_id").eq("card_id", card.id),
+        supabase.from("card_members").select("user_id").eq("card_id", card.id),
       ]);
       const slotsHere = new Set<string>((cardFiles ?? []).map((f) => f.slot));
       const listOfCard = lbLists.find((l) => l.id === card.list_id);
@@ -168,7 +191,15 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             archived: Boolean(card.archived_at),
             createdBy: author?.name || author?.email || "Someone",
             createdAt: fmtDateTime(card.created_at),
+            number: card.number,
+            labelIds: (openLabels ?? []).map((r) => r.label_id),
+            memberIds: (openMembers ?? []).map((r) => r.user_id),
+            due: card.due_at,
+            cover: card.thumbnail_chosen,
           }}
+          boardId={board.id}
+          labels={boardLabels}
+          people={cardPeople}
           lists={panelLists}
           activity={activity}
           closeHref={`/b/${board.code}`}
@@ -181,7 +212,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
 
   return (
     <div className="board-page" style={{ "--board": boardBg(board.background, board.code) } as React.CSSProperties}>
-      {board.archived_at && <div className="preview-note">This board is archived. An admin can restore it in the admin panel.</div>}
+      {board.archived_at && <div className="preview-note">This board is closed: nobody can change it. A manager can reopen it from the board menu.</div>}
       <header className="board-bar">
         <h1>{board.name}</h1>
         <span className="board-code">{board.code}</span>
@@ -204,15 +235,40 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             canManage={canManage && !board.archived_at}
             meId={me.id}
           />
-          <BoardMenu boardId={board.id} code={board.code} background={board.background} canManage={canManage} />
+          <BoardMenu
+            boardId={board.id}
+            code={board.code}
+            name={board.name}
+            description={board.description}
+            background={board.background}
+            labels={boardLabels}
+            starred={Boolean(myStar)}
+            isTemplate={board.is_template}
+            closed={Boolean(board.archived_at)}
+            isAdmin={me.isOwner}
+            canManage={canManage}
+            canEdit={canEdit}
+          />
         </div>
       </header>
 
-      <LiveBoard boardId={board.id} code={board.code} lists={lbLists} cards={lbCards} canEdit={canEdit && !board.archived_at} canManage={canManage && !board.archived_at} />
+      <div className="board-main">
+        <InboxPanel />
+        <LiveBoard
+          boardId={board.id}
+          code={board.code}
+          lists={lbLists}
+          cards={lbCards}
+          canEdit={canEdit && !board.archived_at}
+          canManage={canManage && !board.archived_at}
+          labels={boardLabels}
+          people={cardPeople}
+        />
+      </div>
 
       {panel}
       <BoardVisit boardId={board.id} />
-      <BottomDock />
+      <BottomDock active="board" boardHref={`/b/${board.code}`} />
     </div>
   );
 }

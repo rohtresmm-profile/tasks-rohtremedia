@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Avatar, LogoMark, Wordmark } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
-import { IconBoards, IconKey, IconLogout, IconPeople, IconSearch, IconUser } from "@/components/icons";
+import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { SearchShortcut } from "@/components/search-shortcut";
 import { BoardSwitcher } from "@/components/shell/board-switcher";
@@ -17,7 +17,7 @@ import { signOut } from "../actions";
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
   const supabase = await supabaseServer();
-  const { data: boards } = await supabase.from("boards").select("id, name, code, background").is("archived_at", null).order("name");
+  const { data: boards } = await supabase.from("boards").select("id, name, code, background, is_template").is("archived_at", null).order("name");
   const display = me.name || me.email;
 
   return (
@@ -33,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
           <kbd>/</kbd>
         </form>
-        {me.isOwner && <CreateBoard />}
+        {me.isOwner && <CreateBoard templates={(boards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />}
         <div className="topbar-right">
           <details className="menu">
             <summary aria-label="Account menu">
@@ -66,6 +66,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
         <nav className="side-nav" aria-label="Main">
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
+          <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>
           {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
           <SideLink href="/account"><IconKey size={18} /> Account</SideLink>
         </nav>
