@@ -148,6 +148,7 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - 4.6B: card header with a list dropdown, cover, a ⋯ menu (Join, Move, Copy, Make template, Share link, Archive), a complete tick, and a toolbar (Labels, Checklist, Members, Dates, Videos and Shorts, Audio, Script). No comments, no activity on the card.
 - 4.6C: attachments split into three sections. Videos and Shorts: Frame.io links only, never uploads. Audio: MP3 section, uploads switch on in Phase 5. Script: paste or `.txt` upload stored as text; current plus 3 old versions, reader, copy, download, restore.
 - 4.6D: checklists with progress, hide checked, reorder, and per item a date, an assignee and a menu (Convert to card below the original with Undo, Delete with Undo).
+- 4.6E (owner change): the three sections became one Trello-style Attachments section. Links of any site, detected automatically; YouTube and Frame.io show their logo and real title. Files: .txt scripts now (current + 3 old); images and MP3 with Phase 5. Show more past 4 items. Drag and drop onto the section.
 - Skipped on purpose: list automations, list limits, Watch, Jira, Mirror, comments.
 
 **Phase 5: Media on R2**

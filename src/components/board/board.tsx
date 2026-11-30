@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheckBox, IconClock, IconFilm, IconMore, IconPlus, IconScript, IconShort } from "@/components/icons";
+import { IconCheckBox, IconClock, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
@@ -22,7 +22,7 @@ export type CardFaceData = {
   due?: { text: string; state: "overdue" | "soon" | "later" | "done" }; // due date badge (phase 4.5C)
   complete?: boolean; // phase 4.6: complete tick
   template?: boolean;
-  counts?: { videos: number; shorts: number; script: boolean; checks: [number, number] };
+  counts?: { attachments: number; checks: [number, number] };
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
@@ -51,12 +51,12 @@ export function ThumbArt({ thumb, label }: { thumb: Thumb; label?: string }) {
 /** Round "mark complete" tick before the title. Hidden until the card is
  *  hovered (it slides in and pushes the title over); once complete it stays,
  *  filled green, and the tick draws itself. */
-function CompleteTick({ on, onToggle }: { on: boolean; onToggle?: () => void }) {
+export function CompleteTick({ on, onToggle, large = false }: { on: boolean; onToggle?: () => void; large?: boolean }) {
   if (!on && !onToggle) return null;
   const toggle = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); onToggle?.(); };
   return (
     <span
-      className={`ct${on ? " is-on" : ""}${onToggle ? "" : " is-static"}`}
+      className={`ct${large ? " ct-lg" : ""}${on ? " is-on" : ""}${onToggle ? "" : " is-static"}`}
       role={onToggle ? "checkbox" : undefined}
       aria-checked={onToggle ? on : undefined}
       aria-label={on ? "Complete" : "Mark complete"}
@@ -90,9 +90,9 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
         <div className="card-meta">
           <span className="card-code">{card.code}</span>
           {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
-          {card.counts && card.counts.videos > 0 && <span className="badge" title={`${card.counts.videos} video link${card.counts.videos === 1 ? "" : "s"}`}><IconFilm size={13} /> {card.counts.videos}</span>}
-          {card.counts && card.counts.shorts > 0 && <span className="badge" title={`${card.counts.shorts} short${card.counts.shorts === 1 ? "" : "s"}`}><IconShort size={13} /> {card.counts.shorts}</span>}
-          {card.counts?.script && <span className="badge" title="Script added"><IconScript size={13} /></span>}
+          {card.counts && card.counts.attachments > 0 && (
+            <span className="badge" title={`${card.counts.attachments} attachment${card.counts.attachments === 1 ? "" : "s"}`}><IconPaperclip size={13} /> {card.counts.attachments}</span>
+          )}
           {card.counts && card.counts.checks[1] > 0 && (
             <span className={`badge badge-check${card.counts.checks[0] === card.counts.checks[1] ? " is-full" : ""}`} title="Checklist items done">
               <IconCheckBox size={13} /> {card.counts.checks[0]}/{card.counts.checks[1]}

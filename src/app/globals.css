@@ -1765,13 +1765,6 @@ a.card:hover { transform: translateY(-1px); }
 .modal-cover-band small { font-size: 12px; }
 .modal .modal-head { padding-top: 14px; }
 .modal-title-row { display: flex; gap: 12px; align-items: flex-start; }
-.complete-tick {
-  flex: none; display: grid; place-items: center; width: 24px; height: 24px; margin-top: 22px; border-radius: 999px;
-  border: 2px solid var(--line-strong); background: var(--surface); color: transparent; cursor: pointer;
-  transition: background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
-}
-.complete-tick:hover:not(:disabled) { border-color: var(--ok); color: var(--ok); }
-.complete-tick.is-on { background: var(--ok); border-color: var(--ok); color: #fff; }
 .card-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
 .card-toolbar button {
   display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px;
@@ -1870,6 +1863,53 @@ label.btn { cursor: pointer; }
   .cl-pop { right: auto; left: 0; width: min(270px, 90vw); }
   .board-page .list { max-height: calc(100vh - var(--topbar-h) - 170px); }
 }
+
+
+/* ---- 4.6E: one Attachments section (Trello-style) */
+.attachments { position: relative; }
+.attachments.is-drop { box-shadow: 0 0 0 2px var(--tape); border-radius: 12px; }
+.att-drop {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; border-radius: 12px;
+  background: rgba(255, 194, 61, 0.16); border: 2px dashed var(--tape); font-weight: 700; color: var(--fg); pointer-events: none;
+}
+.plogo { flex: none; display: block; }
+.plogo-link { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--surface-2); color: var(--fg-2); }
+.att-links .att-row { padding: 8px 8px 8px 12px; }
+.att-tile {
+  display: grid; place-items: center; width: 44px; height: 32px; flex: none; border: 0; border-radius: 6px;
+  background: var(--surface-2); color: var(--fg-2); font: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; cursor: pointer;
+}
+.att-tile:hover { background: var(--surface-3); }
+.att-more { margin-top: 8px; }
+.att-edit .bay-actions { width: 100%; }
+
+.ap-anchor { position: relative; margin-left: auto; }
+.ap {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: 340px; max-width: calc(100vw - 32px);
+  display: grid; gap: 6px; padding: 10px 14px 14px; background: var(--surface); color: var(--fg); border-radius: 12px;
+  box-shadow: var(--shadow-pop), 0 0 0 1px rgba(27, 23, 34, 0.06); animation: rt-pop 130ms cubic-bezier(0.2, 0, 0, 1); text-align: left;
+}
+.ap-head { display: grid; grid-template-columns: 30px 1fr 30px; align-items: center; margin-bottom: 4px; }
+.ap-head h4 { text-align: center; font-size: 14px; font-weight: 700; }
+.ap-label { font-size: 13px; font-weight: 700; margin-top: 4px; }
+.ap-label .req { color: var(--bad); }
+.ap-help { font-size: 12px; color: var(--fg-3); }
+.ap-file { justify-self: start; }
+.ap-sep { border: 0; border-top: 1px solid var(--line); margin: 8px 0 2px; }
+.ap-input { display: flex; align-items: center; gap: 8px; padding: 0 10px; height: 38px; border-radius: 8px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--fg-3); }
+.ap-input:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px var(--tape-soft); }
+.ap-input.is-bad { border-color: var(--bad); }
+.ap-input input { flex: 1; min-width: 0; border: 0; outline: none; background: none; font: inherit; font-size: 13.5px; color: var(--fg); }
+.ap-detect { font-size: 12px; font-weight: 600; color: var(--ok); }
+.ap-foot { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 6px; }
+@media (max-width: 760px) { .ap { position: fixed; left: 16px; right: 16px; top: 80px; width: auto; } }
+
+/* modal: big round complete tick, aligned with the title */
+.modal .modal-title-row { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+.ct.ct-lg { width: 24px; height: 24px; margin: 0; opacity: 1; vertical-align: middle; flex: none; }
+.ct.ct-lg svg { width: 24px; height: 24px; }
+.ct.ct-lg circle { stroke-width: 1.4; }
+.ct.ct-lg:hover:not(.is-on) circle { stroke: var(--ok); fill: var(--ok-soft); }
 
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }

@@ -7,10 +7,11 @@
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
-import { AudioSection, CardMenu, Checklists, ScriptSection, VideosShorts, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconCheckBox } from "@/components/icons";
+import { Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
+import { IconCheckBox, IconPaperclip } from "@/components/icons";
+import { CompleteTick } from "./board";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconClock, IconPeople, IconSwitch, IconTag } from "@/components/icons";
+import { IconCalendar, IconClock, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
 import type { BoardLabel } from "@/lib/labels";
@@ -21,11 +22,10 @@ import {
   moveCard, saveDescription, savePublished, saveRender, saveTitles, setCardArchived,
 } from "@/app/(app)/b/actions";
 import {
-  IconAlert, IconArchive, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconScript,
-  IconShield, IconText, IconTitle,
+  IconAlert, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
 } from "@/components/icons";
 import {
-  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing, scriptStats, TITLE_MAX, titleProblem,
+  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing, TITLE_MAX, titleProblem,
 } from "@/lib/card-rules";
 
 export type PanelCard = {
@@ -79,7 +79,9 @@ export function CardPanel({
   const router = useRouter();
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string; undo?: () => void } | null>(null);
   const notify: Notify = (kind, text, undo) => setMsg({ kind, text, undo });
-  const [signals, setSignals] = useState({ videos: 0, script: 0, checklist: 0 });
+  const [signals, setSignals] = useState({ attach: 0, checklist: 0 });
+  const [complete, setComplete] = useState(card.complete);
+  useEffect(() => setComplete(card.complete), [card.complete]);
   const go = (id: string, key?: keyof typeof signals) => {
     if (key) setSignals((x) => ({ ...x, [key]: x[key] + 1 }));
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -111,11 +113,11 @@ export function CardPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [router, closeHref]);
 
-  function act(fn: () => Promise<Res>, okText: string, after?: () => void) {
+  function act(fn: () => Promise<Res>, okText: string, after?: () => void, undoOnFail?: () => void) {
     setMsg(null);
     start(async () => {
       const r = await fn();
-      if (!r.ok) setMsg({ kind: "bad", text: r.error ?? "Something went wrong." });
+      if (!r.ok) { setMsg({ kind: "bad", text: r.error ?? "Something went wrong." }); undoOnFail?.(); }
       else {
         setMsg({ kind: "ok", text: r.note ?? okText });
         after?.();
@@ -184,22 +186,18 @@ export function CardPanel({
         )}
 
         <header className="modal-head">
+          <span className="card-code">{card.code}{card.template ? " · Template" : ""}</span>
           <div className="modal-title-row">
-            <button
-              type="button"
-              className={`complete-tick${card.complete ? " is-on" : ""}`}
-              aria-pressed={card.complete}
-              aria-label={card.complete ? "Mark as not complete" : "Mark complete"}
-              title={card.complete ? "Complete" : "Mark complete"}
-              disabled={!editable || pending}
-              onClick={() => act(() => setCardComplete(card.id, !card.complete), card.complete ? "Marked not complete." : "Marked complete.")}
-            >
-              <IconCheck size={14} />
-            </button>
-            <div>
-              <span className="card-code">{card.code}{card.template ? " · Template" : ""}</span>
-              <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
-            </div>
+            <CompleteTick
+              large
+              on={complete}
+              onToggle={editable ? () => {
+                const next = !complete;
+                setComplete(next);
+                act(() => setCardComplete(card.id, next), next ? "Marked complete." : "Marked not complete.", undefined, () => setComplete(!next));
+              } : undefined}
+            />
+            <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
           </div>
           {card.archived && <p><span className="status status-bad archived-pill">Archived</span></p>}
           {editable && (
@@ -208,9 +206,7 @@ export function CardPanel({
               <button type="button" onClick={() => go("sec-checklists", "checklist")}><IconCheckBox size={15} /> Checklist</button>
               <button type="button" className={pick === "members" ? "is-on" : ""} onClick={() => setPick(pick === "members" ? null : "members")}><IconPeople size={15} /> Members</button>
               <button type="button" className={pick === "dates" ? "is-on" : ""} onClick={() => setPick(pick === "dates" ? null : "dates")}><IconCalendar size={15} /> Dates</button>
-              <button type="button" onClick={() => go("sec-videos", "videos")}><IconFilm size={15} /> Videos and Shorts</button>
-              <button type="button" onClick={() => go("sec-audio")}><IconAudio size={15} /> Audio</button>
-              <button type="button" onClick={() => go("sec-script", "script")}><IconScript size={15} /> Script</button>
+              <button type="button" onClick={() => go("sec-attachments", "attach")}><IconPaperclip size={15} /> Attachment</button>
             </div>
           )}
           {pick && (
@@ -275,11 +271,7 @@ export function CardPanel({
 
             <Checklists cardId={card.id} checklists={card.checklists} people={people} editable={editable} notify={notify} openSignal={signals.checklist} />
 
-            <VideosShorts cardId={card.id} links={card.links} editable={editable} notify={notify} openSignal={signals.videos} />
-
-            <AudioSection />
-
-            <ScriptSection cardId={card.id} code={card.code} versions={card.scripts} editable={editable} notify={notify} openSignal={signals.script} />
+            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} openSignal={signals.attach} />
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
               onSave={(v) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.")} />

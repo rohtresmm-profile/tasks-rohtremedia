@@ -6,7 +6,7 @@
 // 20261130200000_cards_lists_checklists.sql decides what is allowed.
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
-import { checkFrameio } from "@/lib/card-rules";
+import { detectLink, type LinkProvider } from "@/lib/link-kind";
 import { supabaseServer } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -53,28 +53,84 @@ async function itemCard(itemId: string) {
   return data ? checklistCard(data.checklist_id) : null;
 }
 
-// ================================================================ Videos and Shorts (Frame.io links)
-export async function addCardLink(cardId: string, kind: "video" | "short", title: string, url: string): Promise<Result> {
+// ================================================================ Attachments: links
+// Any web link. YouTube and Frame.io links get their real title looked up
+// (unless the person typed display text). Only those two known hosts are ever
+// fetched by the server, never an arbitrary address.
+
+const decodeEntities = (t: string) =>
+  t.replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
+
+async function youtubeTitle(url: string): Promise<string> {
+  try {
+    const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(url)}`, { signal: AbortSignal.timeout(4000), cache: "no-store" });
+    if (!r.ok) return "";
+    const j = (await r.json()) as { title?: unknown };
+    return typeof j.title === "string" ? j.title : "";
+  } catch { return ""; }
+}
+
+async function frameioTitle(url: string): Promise<string> {
+  try {
+    let next = url;
+    for (let hop = 0; hop < 4; hop++) {
+      const u = new URL(next);
+      const h = u.hostname.toLowerCase();
+      if (u.protocol !== "https:" || !(h === "f.io" || h === "frame.io" || h.endsWith(".frame.io"))) return "";
+      const r = await fetch(u.href, { redirect: "manual", signal: AbortSignal.timeout(5000), cache: "no-store", headers: { accept: "text/html" } });
+      if (r.status >= 300 && r.status < 400) {
+        const loc = r.headers.get("location");
+        if (!loc) return "";
+        next = new URL(loc, u.href).href;
+        continue;
+      }
+      if (!r.ok) return "";
+      const html = (await r.text()).slice(0, 300_000);
+      const og = html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)["']/i)
+        ?? html.match(/<meta[^>]+content=["']([^"']+)["'][^>]*property=["']og:title["']/i);
+      const title = og?.[1] ?? html.match(/<title[^>]*>([^<]+)<\/title>/i)?.[1] ?? "";
+      const clean = decodeEntities(title).replace(/\s+/g, " ").trim();
+      return /^frame\.io$/i.test(clean) ? "" : clean;
+    }
+    return "";
+  } catch { return ""; }
+}
+
+async function titleFor(info: { url: string; provider: LinkProvider; host: string }): Promise<string> {
+  const found = info.provider === "youtube" ? await youtubeTitle(info.url) : info.provider === "frameio" ? await frameioTitle(info.url) : "";
+  if (found) return found.slice(0, 300);
+  if (info.provider === "frameio") return "Frame.io video";
+  if (info.provider === "youtube") return "YouTube video";
+  return info.host.replace(/^www\./, "");
+}
+
+export async function addAttachmentLink(cardId: string, url: string, displayText: string): Promise<Result> {
   const me = await requireMe();
-  if (!isId(cardId) || !["video", "short"].includes(kind)) return { ok: false, error: "Pick Video or Short." };
-  const t = title.replace(/\s+/g, " ").trim();
-  if (t.length > 120) return { ok: false, error: "Titles can have up to 120 characters." };
-  const c = checkFrameio(url);
-  if (!c.ok) return { ok: false, error: c.error };
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const info = detectLink(url);
+  if (!info.ok) return { ok: false, error: info.error };
+  const typed = displayText.replace(/\s+/g, " ").trim();
+  if (typed.length > 300) return { ok: false, error: "Display text can have up to 300 characters." };
+  const title = typed || (await titleFor(info));
   const supabase = await supabaseServer();
-  const { error } = await supabase.from("card_links").insert({ card_id: cardId, kind, title: t, url: c.url, position: Date.now(), created_by: me.id });
-  if (error) return { ok: false, error: say(error, "Clients cannot add links.") };
-  await refreshCard(cardId, "card.edit", { section: kind === "short" ? "shorts" : "videos" });
+  const { error } = await supabase.from("card_links").insert({ card_id: cardId, kind: info.kind, title, url: info.url, position: Date.now(), created_by: me.id });
+  if (error) return { ok: false, error: say(error, "Clients cannot add attachments.") };
+  await refreshCard(cardId, "card.edit", { section: "attachments" });
   return { ok: true };
 }
 
-export async function updateCardLink(linkId: string, kind: "video" | "short", title: string): Promise<Result> {
+/** Edit a link: new address and/or display text. Empty text looks the title up again. */
+export async function updateCardLink(linkId: string, url: string, displayText: string): Promise<Result> {
   await requireMe();
-  if (!isId(linkId) || !["video", "short"].includes(kind)) return { ok: false, error: "Pick Video or Short." };
-  const t = title.replace(/\s+/g, " ").trim();
-  if (t.length > 120) return { ok: false, error: "Titles can have up to 120 characters." };
+  if (!isId(linkId)) return { ok: false, error: "Unknown link." };
+  const info = detectLink(url);
+  if (!info.ok) return { ok: false, error: info.error };
+  const typed = displayText.replace(/\s+/g, " ").trim();
+  if (typed.length > 300) return { ok: false, error: "Display text can have up to 300 characters." };
+  const title = typed || (await titleFor(info));
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.from("card_links").update({ kind, title: t }).eq("id", linkId).select("card_id").maybeSingle();
+  const { data, error } = await supabase.from("card_links").update({ kind: info.kind, title, url: info.url }).eq("id", linkId).select("card_id").maybeSingle();
   if (error || !data) return { ok: false, error: "You cannot change this link." };
   await refreshCard(data.card_id);
   return { ok: true };
@@ -86,7 +142,7 @@ export async function deleteCardLink(linkId: string): Promise<Result> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("card_links").delete().eq("id", linkId).select("card_id").maybeSingle();
   if (error || !data) return { ok: false, error: "You cannot remove this link." };
-  await refreshCard(data.card_id, "card.edit", { section: "videos" });
+  await refreshCard(data.card_id, "card.edit", { section: "attachments" });
   return { ok: true };
 }
 
@@ -120,6 +176,19 @@ export async function restoreScriptVersion(versionId: string): Promise<Result> {
   const { data } = await supabase.from("script_versions").select("card_id, body, file_name").eq("id", versionId).maybeSingle();
   if (!data) return { ok: false, error: "That version is gone." };
   return saveScriptVersion(data.card_id, data.body, "paste", data.file_name);
+}
+
+/** Removes one script file. If it was the current one, the next newest becomes current. */
+export async function deleteScriptVersion(versionId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(versionId)) return { ok: false, error: "Unknown file." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("script_versions").delete().eq("id", versionId).select("card_id").maybeSingle();
+  if (error || !data) return { ok: false, error: "You cannot remove this file." };
+  const { data: newest } = await supabase.from("script_versions").select("body").eq("card_id", data.card_id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  await supabase.from("cards").update({ script: newest?.body ?? "" }).eq("id", data.card_id);
+  await refreshCard(data.card_id, "card.edit", { section: "script" });
+  return { ok: true };
 }
 
 // ================================================================ checklists

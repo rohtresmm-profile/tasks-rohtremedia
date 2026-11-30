@@ -309,9 +309,10 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'short', 'Zz short', 'https://f.io/rAblpNlu');
-  begin insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'video', 'Zz', 'https://youtube.com/watch?v=abcdefghijk'); ok := false;
+  insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'video', 'Zz yt', 'https://www.youtube.com/watch?v=abcdefghijk');
+  begin insert into public.card_links (card_id, kind, title, url) values (c_new2.id, 'link', 'Zz', 'javascript:alert(1)'); ok := false;
   exception when check_violation then ok := true; end;
-  names := array_append(names, 'videos and shorts only take Frame.io links'); oks := array_append(oks, ok);
+  names := array_append(names, 'attachment links must be web addresses'); oks := array_append(oks, ok);
   insert into public.script_versions (card_id, body, source) values (c_new2.id, 'Zz script text', 'paste');
   insert into public.checklists (card_id, title) values (c_new2.id, 'Zz list') returning id into cl_a;
   insert into public.checklist_items (checklist_id, text, assignee_id) values (cl_a, 'Zz item', u_client);

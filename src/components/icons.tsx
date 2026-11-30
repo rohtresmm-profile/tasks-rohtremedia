@@ -174,3 +174,6 @@ export const IconCopy = (p: P) => (
 export const IconShare = (p: P) => (
   <Svg {...p}><circle cx="14.5" cy="5" r="2.25" /><circle cx="5.5" cy="10" r="2.25" /><circle cx="14.5" cy="15" r="2.25" /><path d="m7.5 8.9 5-2.8M7.5 11.1l5 2.8" /></Svg>
 );
+export const IconPaperclip = (p: P) => (
+  <Svg {...p}><path d="m15.5 9.25-5.6 5.6a3.25 3.25 0 0 1-4.6-4.6l6.1-6.1a2.25 2.25 0 0 1 3.2 3.2l-6 6a1.25 1.25 0 0 1-1.77-1.77l5.42-5.42" /></Svg>
+);

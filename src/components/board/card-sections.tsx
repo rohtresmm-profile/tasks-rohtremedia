@@ -1,32 +1,29 @@
 "use client";
 
 // Phase 4.6 card sections, used inside the opened card (card-panel.tsx):
-//   VideosShorts  Frame.io links only, typed Video or Short (never uploads)
-//   AudioSection  MP3 files; uploads switch on with file storage (phase 5)
-//   ScriptSection paste text or upload a .txt; versions (Current + 3 old)
+//   Attachments   links (YouTube, Frame.io, any site) and files (.txt scripts now;
+//                 images and MP3 with file storage), detected automatically
 //   Checklists    items with due date, assignee and a menu (Convert to card, Delete)
 //   CardMenu      the ⋯ in the card header: Join, Move, Copy, Make template, Share, Archive
-// Each section only accepts its own kind of content, so automations always
-// read the right field.
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import {
-  addCardLink, addChecklist, addChecklistItem, convertItemToCard, deleteCardLink, deleteChecklist, deleteChecklistItem,
+  addAttachmentLink, addChecklist, addChecklistItem, convertItemToCard, deleteCardLink, deleteChecklist, deleteChecklistItem, deleteScriptVersion,
   joinCard, restoreChecklistItem, restoreScriptVersion, saveScriptVersion, setCardTemplate, updateCardLink, updateChecklist,
   updateChecklistItem,
 } from "@/app/(app)/b/phase46-actions";
 import { Avatar } from "@/components/brand";
 import {
-  IconArchive, IconAudio, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconExternal, IconFilm, IconLink,
-  IconMore, IconMove, IconPeople, IconScript, IconShare, IconShort, IconUpload,
+  IconArchive, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
+  IconMore, IconMove, IconPaperclip, IconPeople, IconShare,
 } from "@/components/icons";
-import { Select } from "@/components/ui/select";
-import { checkFrameio, scriptStats } from "@/lib/card-rules";
+import { scriptStats } from "@/lib/card-rules";
+import { detectLink, PROVIDER_NAME, providerOf } from "@/lib/link-kind";
 import { dueShort, dueState, istParts, istToIso } from "@/lib/due";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
-export type CardLink = { id: string; kind: "video" | "short"; title: string; url: string; createdAt: string };
+export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
 export type ScriptVersion = { id: string; body: string; source: "paste" | "upload"; fileName: string; createdAt: string; by: string };
 export type ChecklistItem = { id: string; text: string; done: boolean; position: number; due: string | null; assignee: string | null };
 export type Checklist = { id: string; title: string; hideChecked: boolean; items: ChecklistItem[] };
@@ -77,136 +74,110 @@ function MiniMenu({ label, children }: { label: string; children: (close: () => 
   );
 }
 
-// ================================================================ Videos and Shorts
-export function VideosShorts({ cardId, links, editable, notify, openSignal }: {
-  cardId: string; links: CardLink[]; editable: boolean; notify: Notify; openSignal: number;
+// ================================================================ Attachments
+// One section, like Trello: links (any site) and files. The type is detected
+// automatically. YouTube and Frame.io links show their logo and real title.
+// Files: .txt scripts are stored as text now (the newest is the current
+// script, 3 older ones are kept). Images and MP3 need file storage (phase 5).
+
+const SHOW_FIRST = 4;
+const FILE_LATER = /\.(mp3|wav|m4a|jpe?g|png|webp)$/i;
+
+export function ProviderLogo({ url, size = 22 }: { url: string; size?: number }) {
+  const p = providerOf(url);
+  if (p === "youtube") {
+    return (
+      <svg className="plogo" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="YouTube">
+        <rect x="1.5" y="5" width="21" height="14" rx="4.2" fill="#FF0000" />
+        <path d="M10 9.1v5.8l5-2.9-5-2.9Z" fill="#fff" />
+      </svg>
+    );
+  }
+  if (p === "frameio") {
+    return (
+      <svg className="plogo" width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Frame.io">
+        <g fill="#6A5CFF">
+          <rect x="4" y="4.5" width="3" height="15" rx="1.5" />
+          <rect x="9.5" y="7" width="3" height="10" rx="1.5" />
+          <rect x="15" y="9.25" width="3" height="5.5" rx="1.5" />
+        </g>
+      </svg>
+    );
+  }
+  return <span className="plogo plogo-link" aria-hidden="true"><IconLink size={Math.round(size * 0.7)} /></span>;
+}
+
+const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^www\./, ""); } catch { return ""; } };
+
+function AttachPop({ cardId, onFiles, onClose, notify }: { cardId: string; onFiles: (f: FileList | null) => void; onClose: () => void; notify: Notify }) {
+  const { pending, run } = useRun(notify);
+  const [url, setUrl] = useState("");
+  const [text, setText] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+  const info = url.trim() ? detectLink(url) : null;
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) onClose(); };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey, true);
+    return () => { document.removeEventListener("mousedown", onDown); window.removeEventListener("keydown", onKey, true); };
+  }, [onClose]);
+  const insert = () => { if (info?.ok) run(() => addAttachmentLink(cardId, url, text), "Attached.", onClose); };
+  return (
+    <div className="ap" ref={box} role="dialog" aria-label="Attach">
+      <div className="ap-head">
+        <span />
+        <h4>Attach</h4>
+        <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
+      </div>
+      <p className="ap-label">Attach a file from your computer</p>
+      <p className="ap-help">You can also drag and drop files onto the Attachments section.</p>
+      <label className="btn btn-light btn-sm ap-file">
+        Choose a file
+        <input type="file" hidden multiple accept=".txt,text/plain,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.webp" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; onClose(); }} />
+      </label>
+      <p className="ap-help">Text (.txt) scripts attach now. Images and MP3 files arrive with file storage.</p>
+      <hr className="ap-sep" />
+      <label className="ap-label" htmlFor="ap-url">Paste a link <span className="req">*</span></label>
+      <div className={`ap-input${info && !info.ok ? " is-bad" : ""}`}>
+        {info?.ok ? <ProviderLogo url={info.url} size={18} /> : <IconLink size={16} />}
+        <input id="ap-url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="YouTube, Frame.io or any link" inputMode="url" spellCheck={false}
+          onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+      </div>
+      {info && !info.ok && <p className="field-msg">{info.error}</p>}
+      {info?.ok && (
+        <p className="ap-detect">
+          {info.provider === "youtube" ? (info.kind === "short" ? "YouTube Short" : "YouTube video") : info.provider === "frameio" ? "Frame.io video" : `Link to ${info.host.replace(/^www\./, "")}`}
+          {info.provider !== "other" && !text.trim() && " · the title is filled in for you"}
+        </p>
+      )}
+      <label className="ap-label" htmlFor="ap-text">Display text (optional)</label>
+      <input id="ap-text" className="pk-search" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Text to display"
+        onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+      <p className="ap-help">Give this link a title or description.</p>
+      <div className="ap-foot">
+        <button type="button" className="btn-text btn-text-plain" onClick={onClose}>Cancel</button>
+        <button type="button" className="btn btn-dark btn-sm" disabled={pending || !info?.ok} onClick={insert}>{pending ? "Adding…" : "Insert"}</button>
+      </div>
+    </div>
+  );
+}
+
+export function Attachments({ cardId, code, links, scripts, editable, notify, openSignal }: {
+  cardId: string; code: string; links: CardLink[]; scripts: ScriptVersion[]; editable: boolean; notify: Notify; openSignal: number;
 }) {
   const { pending, run } = useRun(notify);
   const [adding, setAdding] = useState(false);
-  const [kind, setKind] = useState<"video" | "short">("video");
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
+  const [allLinks, setAllLinks] = useState(false);
+  const [allFiles, setAllFiles] = useState(false);
   const [editing, setEditing] = useState<string | null>(null);
-  const [editTitle, setEditTitle] = useState("");
-  const [editKind, setEditKind] = useState<"video" | "short">("video");
+  const [editUrl, setEditUrl] = useState("");
+  const [editText, setEditText] = useState("");
   const [confirm, setConfirm] = useState<string | null>(null);
-  const check = url.trim() ? checkFrameio(url) : null;
-  useEffect(() => { if (openSignal && editable) setAdding(true); }, [openSignal, editable]);
-
-  const groups: { kind: "video" | "short"; label: string; icon: React.ReactNode }[] = [
-    { kind: "video", label: "Videos", icon: <IconFilm size={15} /> },
-    { kind: "short", label: "Shorts", icon: <IconShort size={15} /> },
-  ];
-
-  return (
-    <section className="bay" id="sec-videos">
-      <Head icon={<IconFilm size={18} />} title="Videos and Shorts" note="Frame.io share links only">
-        {editable && !adding && <button type="button" className="btn btn-light btn-sm bay-add" onClick={() => setAdding(true)}>Add</button>}
-      </Head>
-      {groups.map((g) => {
-        const list = links.filter((l) => l.kind === g.kind);
-        return (
-          <div key={g.kind} className="att-group">
-            <p className="att-title">{g.icon} {g.label} <em>{list.length}</em></p>
-            {list.length === 0 ? <p className="att-empty">No {g.label.toLowerCase()} yet.</p> : (
-              <ul className="att-list">
-                {list.map((l) => (
-                  <li key={l.id} className="att-row">
-                    {editing === l.id ? (
-                      <div className="att-edit">
-                        <input className="pk-search" value={editTitle} maxLength={120} onChange={(e) => setEditTitle(e.target.value)} aria-label="Title" placeholder="Title" />
-                        <Select ariaLabel="Type" size="sm" value={editKind} onChange={(v) => setEditKind(v as "video" | "short")}
-                          options={[{ value: "video", label: "Video" }, { value: "short", label: "Short" }]} />
-                        <button type="button" className="btn btn-dark btn-sm" disabled={pending}
-                          onClick={() => run(() => updateCardLink(l.id, editKind, editTitle), "Saved.", () => setEditing(null))}>Save</button>
-                        <button type="button" className="btn-text btn-text-plain" onClick={() => setEditing(null)}>Cancel</button>
-                      </div>
-                    ) : (
-                      <>
-                        <span className="att-icon">{g.kind === "short" ? <IconShort size={16} /> : <IconFilm size={16} />}</span>
-                        <span className="att-text">
-                          <a href={l.url} target="_blank" rel="noopener noreferrer">{l.title || (g.kind === "short" ? "Short" : "Video")}</a>
-                          <small>{new URL(l.url).host} · added {fmtAgo(l.createdAt)}</small>
-                        </span>
-                        <a className="icon-btn" href={l.url} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab"><IconExternal size={15} /></a>
-                        <MiniMenu label={`Actions for ${l.title || "link"}`}>
-                          {(close) => (
-                            <>
-                              <button type="button" role="menuitem" disabled={!editable} onClick={() => { close(); setEditing(l.id); setEditTitle(l.title); setEditKind(l.kind); }}>Edit</button>
-                              <button type="button" role="menuitem" onClick={async () => { close(); try { await navigator.clipboard.writeText(l.url); notify("ok", "Link copied."); } catch { notify("bad", "Could not copy."); } }}>Copy link</button>
-                              <button type="button" role="menuitem" className="is-danger" disabled={!editable} onClick={() => { close(); setConfirm(l.id); }}>Remove</button>
-                            </>
-                          )}
-                        </MiniMenu>
-                      </>
-                    )}
-                    {confirm === l.id && (
-                      <div className="att-confirm">
-                        <span>Remove this link from the card?</span>
-                        <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteCardLink(l.id), "Link removed."); }}>Remove</button>
-                        <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(null)}>Cancel</button>
-                      </div>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        );
-      })}
-      {adding && editable && (
-        <div className="att-form">
-          <div className="seg seg-sm" role="tablist" aria-label="Type">
-            <button type="button" className={kind === "video" ? "is-on" : ""} onClick={() => setKind("video")}>Video</button>
-            <button type="button" className={kind === "short" ? "is-on" : ""} onClick={() => setKind("short")}>Short</button>
-          </div>
-          <input className="pk-search" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "short" ? "Title, for example Short 1" : "Title, for example Final video"} aria-label="Title" />
-          <div className={`link-input${check && !check.ok ? " is-bad" : ""}`}>
-            <IconLink size={16} />
-            <input value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://f.io/…" aria-label="Frame.io share link" inputMode="url" spellCheck={false} />
-          </div>
-          {check && !check.ok && <p className="field-msg">{check.error}</p>}
-          <div className="bay-actions">
-            <button type="button" className="btn btn-dark btn-sm" disabled={pending || !check?.ok}
-              onClick={() => run(() => addCardLink(cardId, kind, title, url), `${kind === "short" ? "Short" : "Video"} added.`, () => { setTitle(""); setUrl(""); })}>
-              Add {kind === "short" ? "short" : "video"}
-            </button>
-            <button type="button" className="btn-text btn-text-plain" onClick={() => setAdding(false)}>Close</button>
-          </div>
-        </div>
-      )}
-    </section>
-  );
-}
-
-// ================================================================ Audio
-export function AudioSection() {
-  return (
-    <section className="bay" id="sec-audio">
-      <Head icon={<IconAudio size={18} />} title="Audio" note="MP3 · up to 30 MB · deleted 15 days after Published" />
-      <div className="att-group">
-        <p className="att-title"><IconAudio size={15} /> Voice-over files <em>0</em></p>
-        <div className="dropzone dropzone-soon" aria-disabled="true">
-          <IconUpload size={18} /> MP3 uploads switch on with file storage (the next phase). The player, rename, replace, download and expiry date appear here then.
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ================================================================ Script
-export function ScriptSection({ cardId, code, versions, editable, notify, openSignal }: {
-  cardId: string; code: string; versions: ScriptVersion[]; editable: boolean; notify: Notify; openSignal: number;
-}) {
-  const { pending, run } = useRun(notify);
-  const [writing, setWriting] = useState(false);
-  const [text, setText] = useState("");
   const [reading, setReading] = useState<ScriptVersion | null>(null);
-  const file = useRef<HTMLInputElement>(null);
-  const current = versions[0];
-  const old = versions.slice(1);
-  useEffect(() => { if (openSignal && editable) setWriting(true); }, [openSignal, editable]);
-  // Esc closes the reader first (before the card itself).
+  const [dropping, setDropping] = useState(false);
+  const current = scripts[0];
+  useEffect(() => { if (openSignal && editable) setAdding(true); }, [openSignal, editable]);
   useEffect(() => {
     if (!reading) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setReading(null); } };
@@ -214,83 +185,159 @@ export function ScriptSection({ cardId, code, versions, editable, notify, openSi
     return () => window.removeEventListener("keydown", onKey, true);
   }, [reading]);
 
-  async function upload(f: File | undefined) {
-    if (!f) return;
-    if (!/\.txt$/i.test(f.name) || (f.type && f.type !== "text/plain")) return notify("bad", "Only .txt files can be added as a script. Audio goes in Audio, videos in Videos and Shorts.");
-    if (f.size > 1_000_000) return notify("bad", "That text file is too large (1 MB at most).");
-    const body = await f.text();
-    if (!body.trim()) return notify("bad", "That file is empty.");
-    run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} is now the current script.`);
-    if (file.current) file.current.value = "";
+  async function addFiles(list: FileList | null) {
+    for (const f of Array.from(list ?? [])) {
+      if (/\.txt$/i.test(f.name)) {
+        if (f.size > 1_000_000) { notify("bad", `${f.name} is too large (1 MB at most).`); continue; }
+        const body = await f.text();
+        if (!body.trim()) { notify("bad", `${f.name} is empty.`); continue; }
+        run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} attached as the current script.`);
+      } else if (FILE_LATER.test(f.name)) {
+        notify("bad", `${f.name}: images and MP3 files can be attached once file storage is switched on (the next phase).`);
+      } else {
+        notify("bad", `${f.name}: attach .txt, .mp3, .jpg or .png files, or paste a link.`);
+      }
+    }
   }
 
   function download(v: ScriptVersion) {
-    const blob = new Blob([v.body], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([v.body], { type: "text/plain;charset=utf-8" }));
     a.download = v.fileName || `${code}-script.txt`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
 
-  const Row = ({ v, isCurrent }: { v: ScriptVersion; isCurrent: boolean }) => {
-    const s = scriptStats(v.body);
-    return (
-      <li className="att-row">
-        <span className="att-icon att-txt">TXT</span>
-        <span className="att-text">
-          <button type="button" className="att-link" onClick={() => setReading(v)}>{v.fileName || (isCurrent ? "Script" : "Earlier script")}</button>
-          <small>{isCurrent ? <b className="tag-current">Current</b> : <b className="tag-old">Old</b>} {s.words.toLocaleString("en-IN")} words · {v.by} · {fmtAgo(v.createdAt)}</small>
-        </span>
-        <MiniMenu label="Script actions">
-          {(close) => (
-            <>
-              <button type="button" role="menuitem" onClick={() => { close(); setReading(v); }}>Read</button>
-              <button type="button" role="menuitem" onClick={() => { close(); download(v); }}>Download .txt</button>
-              {!isCurrent && editable && <button type="button" role="menuitem" onClick={() => { close(); run(() => restoreScriptVersion(v.id), "That version is current again."); }}>Make current</button>}
-            </>
-          )}
-        </MiniMenu>
-      </li>
-    );
-  };
+  const shownLinks = allLinks ? links : links.slice(0, SHOW_FIRST);
+  const shownFiles = allFiles ? scripts : scripts.slice(0, SHOW_FIRST);
 
   return (
-    <section className="bay" id="sec-script">
-      <Head icon={<IconScript size={18} />} title="Script" note={current ? `${scriptStats(current.body).words.toLocaleString("en-IN")} words · about ${scriptStats(current.body).minutes} min read aloud` : ".txt upload or paste"}>
-        {editable && !writing && <button type="button" className="btn btn-light btn-sm bay-add" onClick={() => setWriting(true)}>Add</button>}
+    <section
+      className={`bay attachments${dropping ? " is-drop" : ""}`}
+      id="sec-attachments"
+      onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDropping(false); }}
+      onDrop={(e) => { if (!editable) return; e.preventDefault(); setDropping(false); void addFiles(e.dataTransfer.files); }}
+    >
+      <Head icon={<IconPaperclip size={18} />} title="Attachments">
+        {editable && (
+          <span className="ap-anchor">
+            <button type="button" className="btn btn-light btn-sm bay-add" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>Add</button>
+            {adding && <AttachPop cardId={cardId} notify={notify} onFiles={(f) => void addFiles(f)} onClose={() => setAdding(false)} />}
+          </span>
+        )}
       </Head>
-      {versions.length === 0 && !writing && <p className="att-empty">No script yet.</p>}
-      {versions.length > 0 && (
-        <ul className="att-list">
-          <Row v={current} isCurrent />
-          {old.map((v) => <Row key={v.id} v={v} isCurrent={false} />)}
-        </ul>
-      )}
-      {current && <button type="button" className="btn btn-light btn-sm script-read" onClick={() => setReading(current)}>View whole script</button>}
 
-      {writing && editable && (
-        <div className="att-form">
-          <textarea className="area area-script" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder="Paste or write the script here" aria-label="Script text" />
-          <div className="bay-actions">
-            <button type="button" className="btn btn-dark btn-sm" disabled={pending || !text.trim()}
-              onClick={() => run(() => saveScriptVersion(cardId, text, "paste", ""), "Saved as the current script.", () => { setText(""); setWriting(false); })}>Save as current</button>
-            <label className="btn btn-light btn-sm">
-              <IconUpload size={15} /> Upload .txt
-              <input ref={file} type="file" accept=".txt,text/plain" hidden onChange={(e) => void upload(e.target.files?.[0])} />
-            </label>
-            <button type="button" className="btn-text btn-text-plain" onClick={() => setWriting(false)}>Close</button>
-          </div>
-          <p className="pk-note">The newest script is the current one; the 3 before it stay as Old versions.</p>
+      {links.length === 0 && scripts.length === 0 && (
+        <p className="att-empty">Nothing attached yet. Paste YouTube, Frame.io or any link, or drop a .txt script here.</p>
+      )}
+
+      {links.length > 0 && (
+        <div className="att-group">
+          <p className="att-title">Links</p>
+          <ul className="att-list att-links">
+            {shownLinks.map((l) => (
+              <li key={l.id} className="att-row">
+                {editing === l.id ? (
+                  <div className="att-edit">
+                    <input className="pk-search" value={editUrl} onChange={(e) => setEditUrl(e.target.value)} aria-label="Link" placeholder="Link" spellCheck={false} />
+                    <input className="pk-search" value={editText} maxLength={300} onChange={(e) => setEditText(e.target.value)} aria-label="Display text" placeholder="Display text (empty: look the title up)" />
+                    <div className="bay-actions">
+                      <button type="button" className="btn btn-dark btn-sm" disabled={pending}
+                        onClick={() => run(() => updateCardLink(l.id, editUrl, editText), "Saved.", () => setEditing(null))}>Save</button>
+                      <button type="button" className="btn-text btn-text-plain" onClick={() => setEditing(null)}>Cancel</button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <ProviderLogo url={l.url} />
+                    <span className="att-text">
+                      <a href={l.url} target="_blank" rel="noopener noreferrer" title={l.url}>{l.title || hostOf(l.url)}</a>
+                      <small>{l.kind === "short" ? "Short · " : ""}{PROVIDER_NAME[providerOf(l.url)] === "Link" ? hostOf(l.url) : PROVIDER_NAME[providerOf(l.url)]} · added {fmtAgo(l.createdAt)}</small>
+                    </span>
+                    <MiniMenu label={`Actions for ${l.title || "link"}`}>
+                      {(close) => (
+                        <>
+                          {editable && <button type="button" role="menuitem" onClick={() => { close(); setEditing(l.id); setEditUrl(l.url); setEditText(l.title); }}>Edit</button>}
+                          <button type="button" role="menuitem" onClick={async () => { close(); try { await navigator.clipboard.writeText(l.url); notify("ok", "Link copied."); } catch { notify("bad", "Could not copy."); } }}>Copy link</button>
+                          {editable && <button type="button" role="menuitem" className="is-danger" onClick={() => { close(); setConfirm(l.id); }}>Remove</button>}
+                        </>
+                      )}
+                    </MiniMenu>
+                  </>
+                )}
+                {confirm === l.id && (
+                  <div className="att-confirm">
+                    <span>Remove this link from the card?</span>
+                    <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteCardLink(l.id), "Link removed."); }}>Remove</button>
+                    <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(null)}>Cancel</button>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+          {links.length > SHOW_FIRST && (
+            <button type="button" className="btn btn-light btn-sm att-more" onClick={() => setAllLinks((v) => !v)}>
+              {allLinks ? "Show fewer links" : `Show ${links.length - SHOW_FIRST} more link${links.length - SHOW_FIRST === 1 ? "" : "s"}`}
+            </button>
+          )}
         </div>
       )}
+
+      {scripts.length > 0 && (
+        <div className="att-group">
+          <p className="att-title">Files</p>
+          <ul className="att-list">
+            {shownFiles.map((v) => {
+              const isCurrent = v.id === current?.id;
+              const words = scriptStats(v.body).words;
+              return (
+                <li key={v.id} className="att-row">
+                  <button type="button" className="att-tile" onClick={() => setReading(v)} aria-label={`Read ${v.fileName || "script"}`}>TXT</button>
+                  <span className="att-text">
+                    <button type="button" className="att-link" onClick={() => setReading(v)}>{v.fileName || "Script (pasted)"}</button>
+                    <small>
+                      {isCurrent ? <b className="tag-current">Current script</b> : <b className="tag-old">Old version</b>}
+                      {" "}{words.toLocaleString("en-IN")} words · {v.by} · {fmtAgo(v.createdAt)}
+                    </small>
+                  </span>
+                  <MiniMenu label={`Actions for ${v.fileName || "script"}`}>
+                    {(close) => (
+                      <>
+                        <button type="button" role="menuitem" onClick={() => { close(); setReading(v); }}>Read</button>
+                        <button type="button" role="menuitem" onClick={() => { close(); download(v); }}>Download</button>
+                        {!isCurrent && editable && <button type="button" role="menuitem" onClick={() => { close(); run(() => restoreScriptVersion(v.id), "That version is the current script again."); }}>Make current</button>}
+                        {editable && <button type="button" role="menuitem" className="is-danger" onClick={() => { close(); setConfirm(v.id); }}>Remove</button>}
+                      </>
+                    )}
+                  </MiniMenu>
+                  {confirm === v.id && (
+                    <div className="att-confirm">
+                      <span>Remove this file?{isCurrent && scripts.length > 1 ? " The next newest becomes the current script." : ""}</span>
+                      <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteScriptVersion(v.id), "File removed."); }}>Remove</button>
+                      <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(null)}>Cancel</button>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {scripts.length > SHOW_FIRST && (
+            <button type="button" className="btn btn-light btn-sm att-more" onClick={() => setAllFiles((v) => !v)}>
+              {allFiles ? "Show fewer files" : `Show ${scripts.length - SHOW_FIRST} more file${scripts.length - SHOW_FIRST === 1 ? "" : "s"}`}
+            </button>
+          )}
+        </div>
+      )}
+
+      {dropping && <div className="att-drop">Drop to attach</div>}
 
       {reading && (
         <div className="reader" role="dialog" aria-modal="true" aria-label="Script">
           <div className="reader-bar">
             <span className="card-code">{code}</span>
-            <b>{reading.fileName || "Script"}{reading.id === current?.id ? " · Current" : " · Old"}</b>
-            <span className="muted-sm">{scriptStats(reading.body).words.toLocaleString("en-IN")} words · {fmtDateTime(reading.createdAt)}</span>
+            <b>{reading.fileName || "Script"}{reading.id === current?.id ? " · Current" : " · Old version"}</b>
+            <span className="muted-sm">{scriptStats(reading.body).words.toLocaleString("en-IN")} words · about {scriptStats(reading.body).minutes} min read aloud · {fmtDateTime(reading.createdAt)}</span>
             <button type="button" className="btn btn-light btn-sm" onClick={async () => { try { await navigator.clipboard.writeText(reading.body); notify("ok", "Script copied."); } catch { notify("bad", "Could not copy."); } }}><IconCopy size={15} /> Copy</button>
             <button type="button" className="btn btn-light btn-sm" onClick={() => download(reading)}><IconDownload size={15} /> Download</button>
             <button type="button" className="icon-btn" aria-label="Close" onClick={() => setReading(null)}><IconClose size={18} /></button>

@@ -35,7 +35,7 @@ export type LBCard = {
   id: string; number: number; title: string; titleA: string; listId: string; position: number; slots: boolean[]; hasRender: boolean;
   labelIds: string[]; memberIds: string[]; due: string | null; cover: "a" | "b" | "c" | null; // phase 4.5C
   complete: boolean; template: boolean; // phase 4.6
-  counts: { videos: number; shorts: number; script: boolean; checks: [number, number] };
+  counts: { attachments: number; checks: [number, number] };
 };
 
 type Props = {
