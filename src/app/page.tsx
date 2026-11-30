@@ -5,19 +5,21 @@ import {
   IconShield, IconText, IconTitle,
 } from "@/components/icons";
 import { HeroBoard } from "@/components/landing/hero-board";
+import { Intro } from "@/components/landing/intro";
 import { Reveal } from "@/components/reveal";
 import { getMe } from "@/lib/auth";
 
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
+// Each stage has its own colour; the stage lights up in it when the loop reaches it.
 const STAGES = [
-  { name: "Ideas", text: "Anyone drops a video idea as a card.", who: "Anyone", icon: <IconBulb size={22} /> },
-  { name: "Scripting", text: "Titles A, B, C and the full script.", who: "Writer", icon: <IconScript size={22} /> },
-  { name: "Voice-over", text: "The audio file goes in its own slot.", who: "Voice artist", icon: <IconAudio size={22} /> },
-  { name: "Editing", text: "Thumbnails and the Frame.io render link.", who: "Editor", icon: <IconFilm size={22} /> },
-  { name: "Review", text: "The manager or client approves.", who: "Manager · client", icon: <IconPeople size={22} /> },
-  { name: "Ready", text: "Only complete, checked cards get in.", who: "Gate check", icon: <IconShield size={22} /> },
-  { name: "Published", text: "Live on YouTube. Cleaned up 15 days later.", who: "Auto clean-up", icon: <IconClock size={22} /> },
+  { name: "Ideas", text: "Anyone drops a video idea as a card.", who: "Anyone", icon: <IconBulb size={22} />, c: "#f2a900", on: "#1b1722" },
+  { name: "Scripting", text: "Titles A, B, C and the full script.", who: "Writer", icon: <IconScript size={22} />, c: "#6d4ad1", on: "#fff" },
+  { name: "Voice-over", text: "The audio file goes in its own slot.", who: "Voice artist", icon: <IconAudio size={22} />, c: "#0f7a73", on: "#fff" },
+  { name: "Editing", text: "Thumbnails and the Frame.io render link.", who: "Editor", icon: <IconFilm size={22} />, c: "#1f57c9", on: "#fff" },
+  { name: "Review", text: "The manager or client approves.", who: "Manager · client", icon: <IconPeople size={22} />, c: "#c2410c", on: "#fff" },
+  { name: "Ready", text: "Only complete, checked cards get in.", who: "Gate check", icon: <IconShield size={22} />, c: "#1f8a5b", on: "#fff" },
+  { name: "Published", text: "Live on YouTube. Cleaned up 15 days later.", who: "Auto clean-up", icon: <IconClock size={22} />, c: "#e11d2a", on: "#fff" },
 ];
 
 const FEATURES = [
@@ -45,6 +47,7 @@ export default async function Landing() {
 
   return (
     <div className="site">
+      <Intro />
       <header className="site-nav">
         <Link href="/" className="site-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={32} animated /></Link>
         <nav className="site-links" aria-label="Page">
@@ -113,7 +116,7 @@ export default async function Landing() {
         <ol className="stages">
           {STAGES.map((s, i) => (
             <Reveal as="li" key={s.name} delay={i * 70}>
-              <div className={`stage${i === 6 ? " is-done" : i === 5 ? " is-gate" : ""}`} style={{ "--i": i } as React.CSSProperties}>
+              <div className="stage" style={{ "--i": i, "--c": s.c, "--on": s.on } as React.CSSProperties}>
                 <div className="stage-top">
                   <span className="stage-icon">{s.icon}</span>
                   <span className="stage-n">{String(i + 1).padStart(2, "0")}</span>
@@ -128,7 +131,7 @@ export default async function Landing() {
         <div className="stage-rail" aria-hidden="true">
           <span className="stage-rail-line"><i /></span>
           {STAGES.map((s, i) => (
-            <span key={s.name} className="stage-dot" style={{ "--i": i } as React.CSSProperties} />
+            <span key={s.name} className="stage-dot" style={{ "--i": i, "--c": s.c } as React.CSSProperties} />
           ))}
         </div>
       </section>

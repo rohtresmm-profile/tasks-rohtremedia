@@ -193,7 +193,8 @@ button { font: inherit; color: inherit; }
 .role-client { background: var(--surface-2); color: var(--fg-2); }
 
 /* ================================================================ LANDING */
-.site { background: var(--paper); min-height: 100vh; overflow-x: clip; }
+.site { background: var(--paper); min-height: 100vh; overflow-x: clip; --intro: 2.3s; }
+html.intro-seen .site { --intro: 0s; }
 .site-nav {
   position: sticky; top: 0; z-index: 40;
   display: flex; align-items: center; gap: 32px;
@@ -211,19 +212,19 @@ button { font: inherit; color: inherit; }
 .site-nav-end { margin-left: auto; display: flex; gap: 8px; }
 
 /* entrance */
-.fade-in { opacity: 0; animation: fade-up 700ms var(--ease) var(--delay, 0ms) forwards; }
-.chip-in { opacity: 0; animation: fade-up 600ms var(--ease) 50ms forwards; }
+.fade-in { opacity: 0; animation: fade-up 700ms var(--ease) calc(var(--intro) + var(--delay, 0ms)) forwards; }
+.chip-in { opacity: 0; animation: fade-up 600ms var(--ease) calc(var(--intro) + 50ms) forwards; }
 @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .hero-title .line { display: block; overflow: hidden; padding-bottom: 0.08em; }
-.hero-title .line > span { display: inline-block; transform: translateY(105%); animation: line-up 800ms var(--ease) forwards; }
-.hero-title .line:nth-child(2) > span { animation-delay: 110ms; }
-.hero-title .line:nth-child(3) > span { animation-delay: 220ms; }
+.hero-title .line > span { display: inline-block; transform: translateY(105%); animation: line-up 800ms var(--ease) var(--intro) forwards; }
+.hero-title .line:nth-child(2) > span { animation-delay: calc(var(--intro) + 110ms); }
+.hero-title .line:nth-child(3) > span { animation-delay: calc(var(--intro) + 220ms); }
 @keyframes line-up { to { transform: none; } }
 .hero-title mark { position: relative; z-index: 0; background: none; color: inherit; padding: 0 2px; }
 .hero-title mark::before {
   content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0.08em; height: 0.36em;
   background: var(--tape); border-radius: 3px; transform: scaleX(0); transform-origin: left;
-  animation: mark-in 600ms var(--ease) 900ms forwards;
+  animation: mark-in 600ms var(--ease) calc(var(--intro) + 900ms) forwards;
 }
 @keyframes mark-in { to { transform: scaleX(1); } }
 
@@ -262,7 +263,7 @@ button { font: inherit; color: inherit; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
 .hero-note { display: flex; align-items: center; gap: 6px; margin-top: 18px; font-size: 12px; color: var(--fg-3); }
 
-.hero-art { position: relative; opacity: 0; animation: art-in 900ms var(--ease) 250ms forwards; }
+.hero-art { position: relative; opacity: 0; animation: art-in 900ms var(--ease) calc(var(--intro) + 250ms) forwards; }
 @keyframes art-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
 .bob { position: absolute; z-index: 7; display: grid; place-items: center; width: 84px; aspect-ratio: 16 / 9; border-radius: 9px; color: #fff; font-weight: 800; font-size: 18px; box-shadow: var(--shadow-2); animation: bob 5s ease-in-out infinite; }
 .bob-1 { left: -62px; top: 30%; rotate: -8deg; }
@@ -359,50 +360,58 @@ button { font: inherit; color: inherit; }
 .kicker::before { content: ""; width: 18px; height: 2px; background: currentColor; }
 .section-head h2, .anatomy-copy h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.12; font-weight: 700; letter-spacing: -0.03em; }
 
-/* how it works: seven stage cards, lit one after another, with a rail below */
+/* how it works: seven stage cards. Each stage has its own colour (--c, text --on).
+   At rest a card shows its colour as a top stripe and icon tint; when the loop
+   reaches it the whole card fills with its colour, then hands over to the next. */
 .how { max-width: 1280px; margin: 0 auto; padding: 112px 24px 96px; --step: 1.2s; --loop: 8.4s; }
 .stages { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.stages > li { display: flex; }
 .stage {
-  position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 236px;
-  padding: 20px 18px 18px; border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-1);
+  position: relative; overflow: hidden; flex: 1;
+  display: flex; flex-direction: column; gap: 10px; min-height: 240px;
+  padding: 22px 18px 18px; border-radius: 16px;
+  background: var(--surface); color: var(--fg); box-shadow: var(--shadow-1);
   animation: stage-on var(--loop) var(--ease) infinite; animation-delay: calc(var(--i) * var(--step));
 }
+.stage::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 4px; background: var(--c); }
 @keyframes stage-on {
-  0% { transform: none; box-shadow: var(--shadow-1); }
-  3%, 12% { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--brand), var(--shadow-2); }
-  16%, 100% { transform: none; box-shadow: var(--shadow-1); }
+  0% { background: var(--surface); color: var(--fg); transform: none; box-shadow: var(--shadow-1); }
+  3%, 12% { background: var(--c); color: var(--on); transform: translateY(-10px); box-shadow: 0 18px 36px -12px color-mix(in srgb, var(--c) 70%, transparent); }
+  16%, 100% { background: var(--surface); color: var(--fg); transform: none; box-shadow: var(--shadow-1); }
 }
-.stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-.stage-icon { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--tape-soft); color: var(--ink); }
-.stage-n { font-size: 13px; font-weight: 600; color: var(--fg-3); }
+.stage-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.stage-icon {
+  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px;
+  background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c);
+  animation: stage-icon var(--loop) var(--ease) infinite; animation-delay: calc(var(--i) * var(--step));
+}
+@keyframes stage-icon {
+  0%, 100% { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); transform: none; }
+  3%, 12% { background: rgba(255, 255, 255, 0.2); color: var(--on); transform: rotate(-8deg) scale(1.08); }
+  16% { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); transform: none; }
+}
+.stage-n { font-size: 13px; font-weight: 600; opacity: 0.55; }
 .stage strong { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
-.stage p { font-size: 13.5px; line-height: 1.55; color: var(--fg-2); }
+.stage p { font-size: 13.5px; line-height: 1.55; opacity: 0.78; }
 .stage-who {
   margin-top: auto; align-self: flex-start;
-  padding: 4px 10px; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 12px; font-weight: 600;
+  padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: color-mix(in srgb, currentColor 9%, transparent);
 }
-.stage.is-gate { box-shadow: inset 0 0 0 2px var(--ok), var(--shadow-1); }
-.stage.is-gate .stage-icon { background: var(--ok-soft); color: var(--ok); }
-.stage.is-gate .stage-who { background: var(--ok-soft); color: var(--ok); }
-.stage.is-done { background: var(--ink); color: var(--on-dark); }
-.stage.is-done p { color: var(--on-dark-2); }
-.stage.is-done .stage-icon { background: rgba(255, 255, 255, 0.1); color: var(--tape); }
-.stage.is-done .stage-n { color: var(--on-dark-2); }
-.stage.is-done .stage-who { background: rgba(255, 255, 255, 0.1); color: var(--on-dark); }
 
-/* rail: a line that fills left to right, one dot under each stage */
-.stage-rail { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; margin-top: 26px; height: 16px; align-items: center; }
+/* rail: a line that fills left to right; each dot lights in its stage colour */
+.stage-rail { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; margin-top: 28px; height: 18px; align-items: center; }
 .stage-rail-line { position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
-.stage-rail-line i { display: block; height: 100%; width: 0; background: var(--brand); border-radius: 2px; animation: rail-fill var(--loop) linear infinite; }
-@keyframes rail-fill { 0%, 7% { width: 0; } 93% { width: 100%; } 97%, 100% { width: 100%; opacity: 0; } }
+.stage-rail-line i { display: block; height: 100%; width: 0; background: var(--ink); border-radius: 2px; animation: rail-fill var(--loop) linear infinite; }
+@keyframes rail-fill { 0%, 7% { width: 0; opacity: 1; } 93% { width: 100%; opacity: 1; } 97%, 100% { width: 100%; opacity: 0; } }
 .stage-dot {
-  position: relative; justify-self: center; width: 16px; height: 16px; border-radius: 999px;
+  position: relative; justify-self: center; width: 18px; height: 18px; border-radius: 999px;
   background: var(--surface); border: 3px solid var(--surface-3);
   animation: dot-on var(--loop) infinite; animation-delay: calc(var(--i) * var(--step));
 }
 @keyframes dot-on {
-  0% { border-color: var(--surface-3); transform: scale(1); }
-  4%, 12% { border-color: var(--brand); background: var(--brand); transform: scale(1.3); }
+  0% { border-color: var(--surface-3); background: var(--surface); transform: scale(1); }
+  4%, 12% { border-color: var(--c); background: var(--c); transform: scale(1.35); }
   16%, 100% { border-color: var(--surface-3); background: var(--surface); transform: scale(1); }
 }
 
@@ -494,6 +503,35 @@ button { font: inherit; color: inherit; }
   color: var(--fg-3); font-size: 11.5px;
 }
 
+/* ------------------------------------------------ INTRO (big logo, then the page) */
+.intro {
+  position: fixed; inset: 0; z-index: 100;
+  display: grid; place-items: center;
+  background: var(--ink); color: #fff;
+  animation: intro-out 650ms cubic-bezier(0.7, 0, 0.2, 1) 2.05s forwards;
+}
+html.intro-seen .intro { display: none; }
+@keyframes intro-out { to { transform: translateY(-100%); visibility: hidden; } }
+.intro-stage { display: flex; align-items: center; gap: 26px; animation: intro-shrink 500ms var(--ease) 1.85s forwards; }
+@keyframes intro-shrink { to { transform: scale(0.9); opacity: 0.0; } }
+.intro-logo { overflow: visible; filter: drop-shadow(0 18px 40px rgba(225, 29, 42, 0.35)); }
+.intro-logo > * { transform-box: fill-box; }
+.i-tile { transform-origin: center; animation: i-tile 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes i-tile { from { transform: scale(0.2) rotate(-25deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.i-stem { transform-origin: bottom; animation: i-stem 420ms var(--ease) 380ms both; }
+@keyframes i-stem { from { transform: scaleY(0); } to { transform: none; } }
+.i-play { transform-origin: left center; animation: i-play 460ms cubic-bezier(0.34, 1.56, 0.64, 1) 680ms both; }
+@keyframes i-play { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+.i-leg { animation: i-leg 520ms cubic-bezier(0.34, 1.56, 0.64, 1) 980ms both; }
+@keyframes i-leg { from { transform: translate(-6px, -7px); opacity: 0; } to { transform: none; opacity: 1; } }
+.intro-word { display: grid; gap: 6px; }
+.intro-word b { display: flex; font-size: clamp(40px, 6vw, 72px); font-weight: 800; letter-spacing: -0.04em; line-height: 1; overflow: hidden; padding-bottom: 0.08em; }
+.intro-word b span { display: inline-block; transform: translateY(110%); animation: i-letter 520ms var(--ease) both; animation-delay: calc(1050ms + var(--k) * 45ms); }
+@keyframes i-letter { to { transform: none; } }
+.intro-word small { font-size: 15px; color: var(--on-dark-2); opacity: 0; animation: fade-up 500ms var(--ease) 1.45s forwards; }
+.intro-bar { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: var(--brand); transform-origin: left; animation: i-bar 2s linear both; }
+@keyframes i-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
 /* logo motion: the yellow card slides out, the play button nudges */
 .logo-anim .logo-leg { animation: logo-leg 4s var(--ease) infinite; transform-box: fill-box; }
 .logo-anim .logo-play { animation: logo-play 4s var(--ease) infinite; transform-box: fill-box; transform-origin: center; }
@@ -501,6 +539,7 @@ button { font: inherit; color: inherit; }
 @keyframes logo-play { 0%, 72%, 100% { transform: none; } 80% { transform: scale(1.12); } }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro { display: none !important; }
   .site *, .site *::before, .site *::after { animation: none !important; transition: none !important; }
   .fade-in, .chip-in, .hero-art, .reveal { opacity: 1 !important; transform: none !important; }
   .hero-title .line > span, .hero-title mark::before { transform: none !important; }
@@ -897,6 +936,8 @@ a.card:hover { box-shadow: 0 0 0 2px var(--ink), var(--shadow-card); }
   .cta-band { margin: 0 16px 48px; }
   .cta-inner { padding: 32px 24px; }
   .bob, .bob-pill { display: none; }
+  .intro-stage { flex-direction: column; gap: 18px; text-align: center; }
+  .intro-logo { width: 96px; height: 96px; }
   .hb-lists { padding: 10px 10px 60px; }
   .auth-box { padding: 28px 22px 24px; }
   .contact-sheet { grid-template-columns: 1fr 1fr; }
