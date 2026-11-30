@@ -2,20 +2,16 @@
 // column, play button, yellow card), the name appears, then the curtain
 // lifts to show the landing page. About 2.6 s, pure CSS (globals.css, "INTRO").
 //
-// It plays once per browser tab session. The small inline script runs before
-// the page paints: if the intro was already seen it marks <html> with
-// "intro-seen" (CSS then hides it); otherwise it remembers it and adds the
-// mark after the intro has finished. Skipped for reduced motion.
+// It plays once per browser tab session. The "seen" check runs before the
+// page paints, from INTRO_SEEN_SCRIPT in src/app/layout.tsx (next/script,
+// beforeInteractive): if the intro was already seen it marks <html> with
+// "intro-seen" and CSS hides the intro. Skipped for reduced motion.
 import { APP_NAME, COMPANY } from "@/components/brand";
-
-const SEEN_SCRIPT = `try{var d=document.documentElement;if(sessionStorage.getItem("rt-intro")){d.classList.add("intro-seen")}else{sessionStorage.setItem("rt-intro","1");setTimeout(function(){d.classList.add("intro-seen")},3200)}}catch(e){document.documentElement.classList.add("intro-seen")}`;
 
 export function Intro() {
   const letters = APP_NAME.split("");
   return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: SEEN_SCRIPT }} />
-      <div className="intro" aria-hidden="true">
+    <div className="intro" aria-hidden="true">
         <div className="intro-stage">
           <svg className="intro-logo" viewBox="0 0 32 32" width="132" height="132">
             <rect className="i-tile" width="32" height="32" rx="9" fill="#e11d2a" />
@@ -33,7 +29,6 @@ export function Intro() {
           </div>
         </div>
         <span className="intro-bar" />
-      </div>
-    </>
+    </div>
   );
 }

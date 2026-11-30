@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 // Font (decided 2026-11-30 by the owner): Onest for the whole app,
@@ -8,6 +9,11 @@ import "./globals.css";
 // next/font downloads it at build time and serves it from this app.
 // Codes and counters use the same font with tabular numbers (globals.css).
 const onest = Onest({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+
+// Landing intro (src/components/landing/intro.tsx) plays once per tab session.
+// Runs before the page paints. Only "/" shows the intro; on any other page,
+// or if it was already seen, <html> gets "intro-seen" and CSS hides it.
+const INTRO_SEEN_SCRIPT = `try{var d=document.documentElement;if(location.pathname!=="/"||sessionStorage.getItem("rt-intro")){d.classList.add("intro-seen")}else{sessionStorage.setItem("rt-intro","1");setTimeout(function(){d.classList.add("intro-seen")},3200)}}catch(e){document.documentElement.classList.add("intro-seen")}`;
 
 export const metadata: Metadata = {
   title: { default: "Rohtrello by RohTre Media", template: "%s · Rohtrello" },
@@ -22,7 +28,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={onest.variable} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>
+        <Script id="intro-seen" strategy="beforeInteractive">{INTRO_SEEN_SCRIPT}</Script>
+        {children}
+      </body>
     </html>
   );
 }

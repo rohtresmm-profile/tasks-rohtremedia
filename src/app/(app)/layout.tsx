@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Avatar, Wordmark, tint } from "@/components/brand";
+import { Avatar, LogoMark, Wordmark, tint } from "@/components/brand";
 import { IconBoards, IconKey, IconLogout, IconPalette, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
 import { SideLink } from "@/components/side-link";
 import { requireMe } from "@/lib/auth";
@@ -52,7 +52,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <aside className="sidebar">
         <div className="workspace">
-          <span className="workspace-badge">R</span>
+          <LogoMark size={34} />
           <div>
             <strong>RohTre Media</strong>
             <span>{me.isOwner ? "Owner" : "Workspace"}</span>
