@@ -26,7 +26,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <kbd>/</kbd>
         </div>
         {me.isOwner && (
-          <Link href="/admin#new-board" className="btn btn-primary btn-sm topbar-create"><IconPlus size={15} /> Create</Link>
+          <Link href="/admin/boards#new-board" className="btn btn-primary btn-sm topbar-create"><IconPlus size={15} /> Create</Link>
         )}
         <div className="topbar-right">
           <details className="menu">
@@ -55,13 +55,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <LogoMark size={34} />
           <div>
             <strong>RohTre Media</strong>
-            <span>{me.isOwner ? "Owner" : "Workspace"}</span>
+            <span>{me.isOwner ? "Admin" : "Workspace"}</span>
           </div>
         </div>
         <nav className="side-nav" aria-label="Main">
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
           <SideLink href="/design"><IconPalette size={18} /> Board design</SideLink>
-          {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> People &amp; access</SideLink>}
+          {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
           <SideLink href="/account"><IconKey size={18} /> Account</SideLink>
         </nav>
         <div className="side-section">Your boards</div>

@@ -66,6 +66,44 @@ export type Database = {
           },
         ]
       }
+      admin_audit: {
+        Row: {
+          action: string
+          actor_id: string | null
+          actor_label: string
+          at: string
+          details: Json
+          id: number
+          target_label: string
+        }
+        Insert: {
+          action: string
+          actor_id?: string | null
+          actor_label?: string
+          at?: string
+          details?: Json
+          id?: never
+          target_label?: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          actor_label?: string
+          at?: string
+          details?: Json
+          id?: never
+          target_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_audit_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attachments: {
         Row: {
           bytes: number
@@ -393,6 +431,7 @@ export type Database = {
           id: string
           is_owner: boolean
           name: string
+          suspended_at: string | null
           updated_at: string
         }
         Insert: {
@@ -401,6 +440,7 @@ export type Database = {
           id: string
           is_owner?: boolean
           name?: string
+          suspended_at?: string | null
           updated_at?: string
         }
         Update: {
@@ -409,6 +449,7 @@ export type Database = {
           id?: string
           is_owner?: boolean
           name?: string
+          suspended_at?: string | null
           updated_at?: string
         }
         Relationships: []

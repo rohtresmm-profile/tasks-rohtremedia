@@ -26,7 +26,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
         <div>
           <strong>{me.name || "No name yet"}</strong>
           <span className="mono-sm">{me.email}</span>
-          {me.isOwner && <span className="role-pill role-pill-dark">owner</span>}
+          {me.isOwner && <span className="role-pill role-pill-dark">Admin</span>}
         </div>
       </section>
 

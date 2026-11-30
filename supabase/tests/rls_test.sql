@@ -1,4 +1,4 @@
--- RohTre Tasks · access-rule tests (phase 2)
+-- Rohtrello · access-rule tests (phase 2 + admin panel)
 --
 -- Run it in the Supabase SQL editor AFTER both migrations are applied.
 -- It creates throwaway users and boards, checks what each role can do, and
@@ -162,6 +162,38 @@ begin
   names := array_append(names, 'a board B member sees nothing on board A'); oks := array_append(oks, n = 0);
   select count(*) into n from public.activity where board_id = b_a;
   names := array_append(names, 'a board B member sees no board A activity'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ admin panel
+  insert into public.admin_audit (actor_id, action, target_label) values (u_owner, 'user.suspend', 'zz');
+  -- an editor cannot read the audit log
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.admin_audit;
+  names := array_append(names, 'a non-admin sees no audit log'); oks := array_append(oks, n = 0);
+  begin insert into public.admin_audit (action) values ('user.fake'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can write the audit log through the API'); oks := array_append(oks, ok);
+  execute 'reset role';
+  -- the admin can read it
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.admin_audit where target_label = 'zz';
+  names := array_append(names, 'an admin can read the audit log'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+  -- a suspended editor loses access at once
+  update public.profiles set suspended_at = now() where id = u_editor;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.cards where board_id = b_a;
+  names := array_append(names, format('a suspended editor sees no cards (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  execute 'reset role';
+  -- a suspended admin loses admin rights
+  update public.profiles set suspended_at = now() where id = u_owner;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.boards where id in (b_a, b_b);
+  names := array_append(names, format('a suspended admin sees no boards (got %s, want 0)', n)); oks := array_append(oks, n = 0);
   execute 'reset role';
 
   -- ------------------------------------------------------------ report

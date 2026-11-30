@@ -16,26 +16,30 @@ export const getMe = cache(async function getMe(): Promise<Me | null> {
   if (!id) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, name, is_owner")
+    .select("id, email, name, is_owner, suspended_at")
     .eq("id", id)
     .maybeSingle();
-  if (!profile) return null;
+  // No profile (deleted) or suspended by an admin: treat as signed out.
+  if (!profile || profile.suspended_at) return null;
   return { id: profile.id, email: profile.email, name: profile.name, isOwner: profile.is_owner };
 });
 
 export async function requireMe(): Promise<Me> {
   const me = await getMe();
-  // A valid session without a profile (deleted login) must be cleared first,
+  // A valid session without a usable profile (deleted or suspended) must be cleared first,
   // or the proxy would bounce between /login and /boards.
   if (!me) redirect("/auth/signout");
   return me;
 }
 
-export async function requireOwner(): Promise<Me> {
+/** Admins (profiles.is_owner in the database) manage people, invites and boards. */
+export async function requireAdmin(): Promise<Me> {
   const me = await requireMe();
-  if (!me.isOwner) redirect("/boards?error=" + encodeURIComponent("Only the owner can open that page."));
+  if (!me.isOwner) redirect("/boards?error=" + encodeURIComponent("Only an admin can open that page."));
   return me;
 }
+/** Older name, kept so existing imports keep working. */
+export const requireOwner = requireAdmin;
 
 /** Only same-site paths are allowed as a "next" target after login. */
 export function safeNext(next: unknown): string {

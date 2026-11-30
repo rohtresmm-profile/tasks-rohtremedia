@@ -35,7 +35,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
         <div className="page-head-actions">
           <Link href="/design" className="btn btn-light">Preview board design</Link>
           {me.isOwner && (
-            <Link href="/admin#new-board" className="btn btn-primary">
+            <Link href="/admin/boards#new-board" className="btn btn-primary">
               <IconPlus size={16} /> Create board
             </Link>
           )}
@@ -47,14 +47,14 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
           <h2>No boards yet</h2>
           <p>{me.isOwner ? "Create the first board for a client or channel." : "Ask the owner to add you to a board."}</p>
           {me.isOwner && (
-            <Link href="/admin#new-board" className="btn btn-primary"><IconPlus size={16} /> Create board</Link>
+            <Link href="/admin/boards#new-board" className="btn btn-primary"><IconPlus size={16} /> Create board</Link>
           )}
         </div>
       ) : (
         <div className="board-grid">
           {(boards ?? []).map((b) => {
             const team = (members ?? []).filter((m) => m.board_id === b.id);
-            const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "owner" : "");
+            const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
             return (
               <article key={b.id} className="board-tile" style={{ "--tile": tint(b.code) } as React.CSSProperties}>
                 <div className="board-tile-top">
@@ -76,7 +76,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             );
           })}
           {me.isOwner && (
-            <Link href="/admin#new-board" className="board-tile board-tile-new">
+            <Link href="/admin/boards#new-board" className="board-tile board-tile-new">
               <IconPlus size={22} />
               <span>Create new board</span>
             </Link>

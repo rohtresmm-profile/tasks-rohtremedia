@@ -7,7 +7,7 @@ export const metadata = { title: "Create your login" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Sign-up for invited people only: the owner gives each person a one-time
-// code (People & access → Invite a person). Without a matching code no login
+// code (Admin panel → Invites). Without a matching code no login
 // is created, and the database refuses any email that was not invited.
 export default async function SignupPage({ searchParams }: { searchParams: Search }) {
   const sp = await searchParams;
@@ -49,7 +49,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         )}
         <button type="submit" className="btn btn-primary btn-block">Create login</button>
       </form>
-      <p className="auth-note"><IconLock size={14} /> No code? Ask the owner to invite you from People &amp; access.</p>
+      <p className="auth-note"><IconLock size={14} /> No code? Ask an admin to invite you from the admin panel.</p>
     </AuthShell>
   );
 }
