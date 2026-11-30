@@ -1973,6 +1973,23 @@ label.btn { cursor: pointer; }
 .cl-stack { display: grid; gap: 22px; }
 .cl-stack:empty { display: none; }
 
+
+/* ---- links in text shown as chips (logo + title), like Trello smart links */
+.desc-view { white-space: pre-wrap; word-break: break-word; line-height: 1.7; }
+.desc-view.is-editable { cursor: text; transition: box-shadow 120ms ease; }
+.desc-view.is-editable:hover { box-shadow: 0 0 0 1.5px var(--line-strong); }
+.desc-view.is-editable:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--tape); }
+.lchip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 1px 0; padding: 1px 8px 1px 6px;
+  border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
+  color: #1d5bd6; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+  vertical-align: baseline; white-space: normal; cursor: pointer; transition: background 120ms ease, border-color 120ms ease;
+}
+.lchip:hover { background: var(--surface-2); border-color: #1d5bd6; }
+.lchip .plogo { flex: none; }
+.lchip .plogo-link { width: 16px; height: 16px; }
+.lchip span { overflow-wrap: anywhere; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

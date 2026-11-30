@@ -11,6 +11,7 @@ import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, 
 import { IconCheckBox, IconPaperclip } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
+import { LinkedText } from "./linked-text";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconClock, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
@@ -376,21 +377,36 @@ function Titles({ card, editable, busy, onSave }: {
 
 function Description({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
   const [v, setV] = useState(value);
+  // Shown with link chips; click the text (not a link) to edit, like Trello.
+  const [editing, setEditing] = useState(false);
+  useEffect(() => { if (!editing) setV(value); }, [value, editing]);
   const bytes = useMemo(() => byteLength(v), [v]);
   const over = v.length > DESCRIPTION_MAX || bytes > DESCRIPTION_MAX;
+  const showEditor = editable && (editing || !value.trim());
   return (
     <Bay icon={<IconText size={18} />} title="Description"
       note={<span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span>}>
-      {editable ? (
-        <textarea className="area" rows={6} value={v} onChange={(e) => setV(e.target.value)} placeholder="The YouTube description" aria-label="Description" />
+      {showEditor ? (
+        <textarea className="area" rows={6} value={v} autoFocus={editing} onChange={(e) => setV(e.target.value)} placeholder="The YouTube description" aria-label="Description"
+          onFocus={() => setEditing(true)}
+          onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setV(value); setEditing(false); } }} />
       ) : (
-        <div className="textbox">{v || <em className="muted-sm">No description yet.</em>}</div>
+        <div
+          className={`textbox desc-view${editable ? " is-editable" : ""}`}
+          role={editable ? "button" : undefined}
+          tabIndex={editable ? 0 : undefined}
+          title={editable ? "Click to edit" : undefined}
+          onClick={() => editable && setEditing(true)}
+          onKeyDown={(e) => { if (editable && e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); setEditing(true); } }}
+        >
+          {value ? <LinkedText text={value} /> : <em className="muted-sm">No description yet.</em>}
+        </div>
       )}
       {over && <p className="field-msg">YouTube allows 5,000 characters and 5,000 bytes. Emoji and some letters use 2 to 4 bytes each.</p>}
-      {editable && v !== value && (
+      {showEditor && (editing || v !== value) && (
         <div className="bay-actions">
-          <button type="button" className="btn btn-dark btn-sm" disabled={over || busy} onClick={() => onSave(v)}>Save description</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo changes</button>
+          <button type="button" className="btn btn-dark btn-sm" disabled={over || busy || v === value} onClick={() => { onSave(v); setEditing(false); }}>Save description</button>
+          <button type="button" className="btn-text btn-text-plain" onClick={() => { setV(value); setEditing(false); }}>Cancel</button>
         </div>
       )}
     </Bay>

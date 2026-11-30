@@ -105,6 +105,21 @@ async function titleFor(info: { url: string; provider: LinkProvider; host: strin
   return info.host.replace(/^www\./, "");
 }
 
+/** Real titles for YouTube and Frame.io links found in text (for link chips).
+ *  Other sites are never fetched. At most 20 links per call. */
+export async function lookupLinkTitles(urls: string[]): Promise<Record<string, string>> {
+  await requireMe();
+  const out: Record<string, string> = {};
+  const unique = [...new Set((Array.isArray(urls) ? urls : []).filter((u) => typeof u === "string"))].slice(0, 20);
+  await Promise.all(unique.map(async (u) => {
+    const info = detectLink(u);
+    if (!info.ok || info.provider === "other") return;
+    const t = info.provider === "youtube" ? await youtubeTitle(info.url) : await frameioTitle(info.url);
+    if (t) out[u] = t.slice(0, 300);
+  }));
+  return out;
+}
+
 export async function addAttachmentLink(cardId: string, url: string, displayText: string): Promise<Result> {
   const me = await requireMe();
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };
