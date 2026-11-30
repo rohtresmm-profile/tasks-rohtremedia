@@ -1705,7 +1705,7 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
 .badge-check.is-full { background: var(--ok-soft); color: var(--ok); padding: 1px 6px; border-radius: 4px; }
 .card-template { align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--tape-soft); color: #7a5200; }
 .card-title { transition: color 260ms ease, opacity 260ms ease; }
-.card-title.is-complete { color: var(--fg-3); opacity: 0.72; } /* done cards: title slightly hazed */
+.card-title.is-complete { color: var(--fg-3); } /* done cards: title text hazes to grey; the tick keeps its own colour */
 /* card hover ring (like Trello) */
 .card-wrap:hover .card, .card-wrap:focus-within .card { box-shadow: 0 0 0 2px var(--tape), var(--shadow-card); }
 .card-wrap.is-dragging .card { box-shadow: 0 14px 28px -8px rgba(27, 23, 34, 0.45), 0 0 0 2px var(--tape); }
@@ -1717,7 +1717,6 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
   transition: width 180ms cubic-bezier(0.2, 0, 0, 1), margin-right 180ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
 }
 .card-wrap:hover .ct, .ct:focus-visible, .ct.is-on { width: 16px; margin-right: 6px; opacity: 1; overflow: visible; }
-.card-title.is-complete .ct { opacity: 1; } /* the tick stays crisp while the text hazes */
 .ct-burst line { stroke: var(--ok); stroke-width: 1.4; stroke-linecap: round; }
 .ct-burst { opacity: 0; transform-origin: 8px 8px; transform-box: view-box; }
 .ct.is-burst .ct-burst { animation: ct-burst 520ms cubic-bezier(0.2, 0, 0, 1); }
