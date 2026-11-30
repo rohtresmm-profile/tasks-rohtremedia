@@ -474,6 +474,54 @@ export type Database = {
           },
         ]
       }
+      card_links: {
+        Row: {
+          card_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          position: number
+          title: string
+          url: string
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind: string
+          position?: number
+          title?: string
+          url: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          position?: number
+          title?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_links_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_links_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       card_members: {
         Row: {
           added_at: string
@@ -511,6 +559,7 @@ export type Database = {
         Row: {
           archived_at: string | null
           board_id: string
+          completed_at: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -519,6 +568,7 @@ export type Database = {
           expires_at: string | null
           final_render_url: string | null
           id: string
+          is_template: boolean
           keep_count: number
           list_id: string
           number: number
@@ -536,6 +586,7 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           board_id: string
+          completed_at?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -544,6 +595,7 @@ export type Database = {
           expires_at?: string | null
           final_render_url?: string | null
           id?: string
+          is_template?: boolean
           keep_count?: number
           list_id: string
           number: number
@@ -561,6 +613,7 @@ export type Database = {
         Update: {
           archived_at?: string | null
           board_id?: string
+          completed_at?: string | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -569,6 +622,7 @@ export type Database = {
           expires_at?: string | null
           final_render_url?: string | null
           id?: string
+          is_template?: boolean
           keep_count?: number
           list_id?: string
           number?: number
@@ -604,6 +658,89 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lists"
             referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      checklist_items: {
+        Row: {
+          assignee_id: string | null
+          checklist_id: string
+          created_at: string
+          done: boolean
+          due_at: string | null
+          id: string
+          position: number
+          text: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          checklist_id: string
+          created_at?: string
+          done?: boolean
+          due_at?: string | null
+          id?: string
+          position?: number
+          text: string
+        }
+        Update: {
+          assignee_id?: string | null
+          checklist_id?: string
+          created_at?: string
+          done?: boolean
+          due_at?: string | null
+          id?: string
+          position?: number
+          text?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklist_items_assignee_id_fkey"
+            columns: ["assignee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "checklist_items_checklist_id_fkey"
+            columns: ["checklist_id"]
+            isOneToOne: false
+            referencedRelation: "checklists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      checklists: {
+        Row: {
+          card_id: string
+          created_at: string
+          hide_checked: boolean
+          id: string
+          position: number
+          title: string
+        }
+        Insert: {
+          card_id: string
+          created_at?: string
+          hide_checked?: boolean
+          id?: string
+          position?: number
+          title?: string
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          hide_checked?: boolean
+          id?: string
+          position?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "checklists_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -643,30 +780,36 @@ export type Database = {
         Row: {
           archived_at: string | null
           board_id: string
+          color: string | null
           created_at: string
           id: string
           kind: Database["public"]["Enums"]["list_kind"]
           name: string
+          pinned: boolean
           position: number
           updated_at: string
         }
         Insert: {
           archived_at?: string | null
           board_id: string
+          color?: string | null
           created_at?: string
           id?: string
           kind?: Database["public"]["Enums"]["list_kind"]
           name: string
+          pinned?: boolean
           position: number
           updated_at?: string
         }
         Update: {
           archived_at?: string | null
           board_id?: string
+          color?: string | null
           created_at?: string
           id?: string
           kind?: Database["public"]["Enums"]["list_kind"]
           name?: string
+          pinned?: boolean
           position?: number
           updated_at?: string
         }
@@ -740,6 +883,51 @@ export type Database = {
         }
         Relationships: []
       }
+      script_versions: {
+        Row: {
+          body: string
+          card_id: string
+          created_at: string
+          created_by: string | null
+          file_name: string
+          id: string
+          source: string
+        }
+        Insert: {
+          body: string
+          card_id: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string
+          id?: string
+          source: string
+        }
+        Update: {
+          body?: string
+          card_id?: string
+          created_at?: string
+          created_by?: string | null
+          file_name?: string
+          id?: string
+          source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "script_versions_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "script_versions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -760,6 +948,7 @@ export type Database = {
         Returns: {
           archived_at: string | null
           board_id: string
+          completed_at: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -768,6 +957,7 @@ export type Database = {
           expires_at: string | null
           final_render_url: string | null
           id: string
+          is_template: boolean
           keep_count: number
           list_id: string
           number: number
@@ -794,6 +984,7 @@ export type Database = {
         Returns: {
           archived_at: string | null
           board_id: string
+          completed_at: string | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -802,6 +993,7 @@ export type Database = {
           expires_at: string | null
           final_render_url: string | null
           id: string
+          is_template: boolean
           keep_count: number
           list_id: string
           number: number
