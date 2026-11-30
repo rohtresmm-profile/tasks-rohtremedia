@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { signUp } from "./actions";
@@ -36,11 +37,11 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         <div className="form-grid">
           <label className="field">
             <span>Password</span>
-            <input name="password" type="password" autoComplete="new-password" minLength={12} required />
+            <PasswordInput name="password" autoComplete="new-password" minLength={12} required />
           </label>
           <label className="field">
             <span>Repeat it</span>
-            <input name="repeat" type="password" autoComplete="new-password" minLength={12} required />
+            <PasswordInput name="repeat" autoComplete="new-password" minLength={12} required />
           </label>
         </div>
         <p className="field-hint">At least 12 characters. The code works once and runs out after 7 days.</p>

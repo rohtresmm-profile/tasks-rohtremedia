@@ -1,4 +1,5 @@
 import { Avatar, Flash } from "@/components/brand";
+import { PasswordInput } from "@/components/password-input";
 import { requireMe } from "@/lib/auth";
 import { changePassword, updateName } from "./actions";
 
@@ -55,11 +56,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
           <div className="form-grid">
             <label className="field">
               <span>New password</span>
-              <input name="password" type="password" autoComplete="new-password" minLength={12} required />
+              <PasswordInput name="password" autoComplete="new-password" minLength={12} required />
             </label>
             <label className="field">
               <span>Repeat it</span>
-              <input name="repeat" type="password" autoComplete="new-password" minLength={12} required />
+              <PasswordInput name="repeat" autoComplete="new-password" minLength={12} required />
             </label>
           </div>
           <div className="form-actions">

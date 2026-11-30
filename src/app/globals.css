@@ -153,6 +153,19 @@ button { font: inherit; color: inherit; }
   border-color: var(--ink);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 55%, transparent);
 }
+/* password box with a show/hide eye button */
+.pw-field { position: relative; display: block; }
+.pw-field input { width: 100%; padding-right: 46px !important; }
+.pw-field input::-ms-reveal, .pw-field input::-ms-clear { display: none; } /* Edge's own eye: we have ours */
+.pw-toggle {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border: 0; border-radius: 7px; background: transparent; color: var(--fg-3); cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.pw-toggle:hover { color: var(--fg); background: var(--surface-2); }
+.pw-toggle:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; }
+.pw-toggle[aria-pressed="true"] { color: var(--fg); }
 .code-input { font-family: var(--font-mono), monospace !important; letter-spacing: 0.12em; text-transform: uppercase; }
 .field-hint { color: var(--fg-3); font-size: 12px; margin-top: -4px; }
 .field-error { display: flex; align-items: center; gap: 6px; margin: 0; padding: 10px 12px; border-radius: var(--r-sm); background: var(--bad-soft); color: var(--bad); font-size: 13px; font-weight: 500; }
