@@ -20,6 +20,7 @@ const ACTIVITY_WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "card.move": (d) => `moved this card from ${d.from ?? "?"} to ${d.to ?? "?"}`,
   "card.rename": () => "renamed this card",
   "card.archive": () => "archived this card",
+  "card.edit": (d) => `edited the ${d.section === "render" ? "Frame.io link" : d.section === "published" ? "YouTube link" : d.section ?? "card"}`,
   "card.restore": () => "restored this card",
 };
 
@@ -92,15 +93,18 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   if (Number.isInteger(openNum) && openNum > 0) {
     const { data: card } = await supabase
       .from("cards")
-      .select("id, number, list_id, title_a, archived_at, created_at, created_by")
+      .select("id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, archived_at, created_at, created_by")
       .eq("board_id", board.id)
       .eq("number", openNum)
       .maybeSingle();
     if (card) {
-      const [{ data: acts }, { data: author }] = await Promise.all([
+      const [{ data: acts }, { data: author }, { data: cardFiles }] = await Promise.all([
         supabase.from("activity").select("id, action, data, at, actor_id").eq("card_id", card.id).order("at", { ascending: false }).limit(30),
         card.created_by ? supabase.from("profiles").select("name, email").eq("id", card.created_by).maybeSingle() : Promise.resolve({ data: null }),
+        supabase.from("attachments").select("slot").eq("card_id", card.id).eq("is_current", true).is("deleted_at", null),
       ]);
+      const slotsHere = new Set<string>((cardFiles ?? []).map((f) => f.slot));
+      const listOfCard = lbLists.find((l) => l.id === card.list_id);
       const actorIds = [...new Set((acts ?? []).map((a) => a.actor_id).filter((x): x is string => Boolean(x)))];
       const { data: actors } = actorIds.length
         ? await supabase.from("profiles").select("id, name, email").in("id", actorIds)
@@ -124,9 +128,22 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           card={{
             id: card.id,
             code: cardCode(board.code, card.number),
-            title: card.title_a ?? "Untitled",
+            titleA: card.title_a ?? "",
+            titleB: card.title_b ?? "",
+            titleC: card.title_c ?? "",
+            chosen: card.title_chosen,
+            description: card.description ?? "",
+            script: card.script ?? "",
+            renderUrl: card.final_render_url ?? "",
+            publishedUrl: card.published_url ?? "",
+            files: {
+              thumbChosen: Boolean(card.thumbnail_chosen && slotsHere.has(`thumb_${card.thumbnail_chosen}`)),
+              audio: slotsHere.has("audio"),
+              copyright: slotsHere.has("copyright"),
+            },
             listId: card.list_id,
-            listName: lbLists.find((l) => l.id === card.list_id)?.name ?? "an archived list",
+            listName: listOfCard?.name ?? "an archived list",
+            listKind: listOfCard?.kind ?? "normal",
             archived: Boolean(card.archived_at),
             createdBy: author?.name || author?.email || "Someone",
             createdAt: fmtDateTime(card.created_at),

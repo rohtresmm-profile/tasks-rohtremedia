@@ -55,7 +55,7 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - **Owner login:** created; the first password is in `OWNER_LOGIN.local.txt`
   (git-ignored). Change it on the Account page, then delete that file.
 - **Access test:** `npx supabase db query --linked -f supabase/tests/rls_test.sql`
-  -> expected `RLS TEST RESULTS: 44 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
+  -> expected `RLS TEST RESULTS: 53 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
   it rolls the test data back).
 
 # Admin panel (done 2026-11-30)
@@ -74,4 +74,17 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - Library: `@hello-pangea/dnd` 18.0.1 (Apache-2.0) for drag and drop.
 - Boards open at `/b/CODE` (for example `/b/TFV`); a card opens with `?card=42`.
 - Search at `/search` (titles A/B/C or a code like TFV-042); press `/` anywhere.
-- Access test now expects `RLS TEST RESULTS: 44 passed, 0 failed`.
+- Access test expected `RLS TEST RESULTS: 44 passed` at the end of phase 3.
+
+# Phase 4: the video card (done 2026-11-30)
+
+- Migrations `20261130150000_video_card.sql` and `20261130151000_fix_card_missing.sql`
+  (applied): Frame.io and YouTube link rules, "chosen title must be filled",
+  `card_missing()` and the Ready gate trigger.
+- Frame.io link forms accepted (seen 2026-11-30 on the owner's real link
+  https://f.io/rAblpNlu): `https://f.io/<code>` and
+  `https://next.frame.io/share/<uuid>[/view/<uuid>]`. Saving also asks Frame.io
+  whether the share exists.
+- Until phase 5 adds uploads, no card can enter the Ready list (it needs a
+  chosen thumbnail and the copyright screenshot).
+- Access test now expects `RLS TEST RESULTS: 53 passed, 0 failed`.

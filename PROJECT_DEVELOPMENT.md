@@ -48,7 +48,7 @@ Status: **plan only**, 2026-11-28. This goes with `RESEARCH_REPORT.md`, which re
 | Description | long text | up to 5,000 characters (counted in **bytes** too, because the API limit is 5,000 bytes) | YouTube help and API |
 | Script | long text | no limit; "Open full script" view; word count and estimated read time | — |
 | Audio (voice-over) | audio slot | MP3, WAV or M4A; **size cap proposed 30 MB** (15–20 MB is typical); duration shown; replace keeps 1 previous version | brief |
-| Final render | link | must be `https://`; domain must be Frame.io (**exact patterns to be fixed after collecting 5 real share links**, since Frame.io docs did not state them); reject short, partial or unknown links with "Paste the full Frame.io share link, otherwise it can't be posted"; optional reachability check | brief, Frame.io help |
+| Final render | link | must be `https://`; accepted forms (seen 2026-11-30 on a real share link): `https://f.io/<code>` and `https://next.frame.io/share/<uuid>[/view/<uuid>]`; other forms are refused until a real example shows them; reject short, partial or unknown links with "Paste the full Frame.io share link, otherwise it can't be posted"; optional reachability check | brief, Frame.io help |
 | Copyright check | image slot | JPG or PNG; required before the card can enter "Ready to publish"; **never** offered to automation as a thumbnail | brief |
 | Status fields | system | published URL (YouTube link format), published at, done at, media expires at | — |
 

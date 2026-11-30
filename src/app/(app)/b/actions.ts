@@ -9,6 +9,7 @@
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
 import { defaultListRows } from "@/lib/board-defaults";
+import { checkFrameio, checkYouTube, descriptionProblem, SCRIPT_MAX, titleProblem } from "@/lib/card-rules";
 import type { Database } from "@/lib/database.types";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -27,7 +28,7 @@ function cleanTitle(v: unknown, max: number): string | null {
 /** Database errors in words a person can act on. */
 function say(e: { code?: string; message?: string } | null, fallback: string): string {
   if (!e) return fallback;
-  if (e.code === "42501" || e.code === "P0002" || e.code === "22023") return e.message ?? fallback; // our own messages
+  if (e.code === "42501" || e.code === "P0002" || e.code === "22023" || e.code === "P0001") return e.message ?? fallback; // our own messages
   if (e.code === "23514") return "That text is not allowed here (check the length and remove < or >).";
   if (e.code === "23505") return "There can only be one Ready list and one Done list per board.";
   return fallback;
@@ -192,3 +193,75 @@ export async function addDefaultLists(boardId: string): Promise<Result> {
   return { ok: true };
 }
 
+
+// ================================================================ video card sections (phase 4)
+type Abc = Database["public"]["Enums"]["option_abc"];
+type CardPatch = Database["public"]["Tables"]["cards"]["Update"];
+
+async function patchCard(cardId: string, patch: CardPatch, section: string): Promise<Result> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("cards").update(patch).eq("id", cardId).select("board_id").maybeSingle();
+  if (error || !data) return { ok: false, error: say(error, "You cannot edit this card.") };
+  await logActivity(data.board_id, cardId, "card.edit", { section });
+  await refresh(data.board_id);
+  return { ok: true };
+}
+
+export async function saveTitles(cardId: string, a: string, b: string, c: string, chosen: Abc): Promise<Result> {
+  const t = { a: a.replace(/\s+/g, " ").trim(), b: b.replace(/\s+/g, " ").trim(), c: c.replace(/\s+/g, " ").trim() };
+  if (!t.a) return { ok: false, error: "Title A is required." };
+  for (const [k, v] of Object.entries(t)) {
+    const p = titleProblem(v);
+    if (p) return { ok: false, error: `Title ${k.toUpperCase()}: ${p}` };
+  }
+  if (!["a", "b", "c"].includes(chosen) || !t[chosen]) return { ok: false, error: "Pick a title that is filled in." };
+  return patchCard(cardId, { title_a: t.a, title_b: t.b || null, title_c: t.c || null, title_chosen: chosen }, "titles");
+}
+
+export async function saveDescription(cardId: string, text: string): Promise<Result> {
+  const v = typeof text === "string" ? text.replace(/\r\n/g, "\n") : "";
+  const p = descriptionProblem(v);
+  if (p) return { ok: false, error: p };
+  return patchCard(cardId, { description: v.trim() ? v : null }, "description");
+}
+
+export async function saveScript(cardId: string, text: string): Promise<Result> {
+  const v = typeof text === "string" ? text.replace(/\r\n/g, "\n") : "";
+  if (v.length > SCRIPT_MAX) return { ok: false, error: "The script is too long (200,000 characters at most)." };
+  return patchCard(cardId, { script: v.trim() ? v : null }, "script");
+}
+
+/**
+ * Saves the Frame.io render link after two checks: the link form (only the
+ * verified Frame.io share-link forms), then a quick request to Frame.io to
+ * see that the share exists. Only f.io and next.frame.io can be requested,
+ * because checkFrameio refuses every other host.
+ */
+export async function saveRender(cardId: string, url: string): Promise<Result & { note?: string }> {
+  if (!url.trim()) return patchCard(cardId, { final_render_url: null }, "render");
+  const c = checkFrameio(url);
+  if (!c.ok) return { ok: false, error: c.error };
+  let note: string | undefined;
+  try {
+    const res = await fetch(c.url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(6000), cache: "no-store" });
+    const loc = res.headers.get("location") ?? "";
+    const alive = c.url.startsWith("https://f.io/")
+      ? res.status >= 300 && res.status < 400 && loc.startsWith("https://next.frame.io/share/")
+      : res.status < 400;
+    if (!alive) return { ok: false, error: "Frame.io does not know this link (it may be deleted or mistyped). Copy the share link again." };
+    await res.body?.cancel();
+  } catch {
+    note = "Saved, but Frame.io could not be reached to double-check the link.";
+  }
+  const r = await patchCard(cardId, { final_render_url: c.url }, "render");
+  return r.ok && note ? { ...r, note } : r;
+}
+
+export async function savePublished(cardId: string, url: string): Promise<Result> {
+  if (!url.trim()) return patchCard(cardId, { published_url: null }, "published");
+  const c = checkYouTube(url);
+  if (!c.ok) return { ok: false, error: c.error };
+  return patchCard(cardId, { published_url: c.url }, "published");
+}

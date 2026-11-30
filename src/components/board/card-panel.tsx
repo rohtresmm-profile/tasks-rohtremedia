@@ -1,27 +1,45 @@
 "use client";
 
-// The opened card (phase 3): title, move to another list, archive or restore,
-// and the card's activity. The video sections (titles A/B/C, thumbnails,
-// description, script, voice-over, Frame.io render, copyright check) are
-// added to this panel in phase 4.
+// The opened card (phase 4): every section of a video with live checks.
+// Each section saves on its own; the server checks again and so does the
+// database. File slots (thumbnails, voice-over, copyright screenshot) get
+// their uploads in phase 5.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
-import { moveCard, renameCard, setCardArchived } from "@/app/(app)/b/actions";
-import { IconArchive, IconClose, IconMove } from "@/components/icons";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import {
+  moveCard, saveDescription, savePublished, saveRender, saveScript, saveTitles, setCardArchived,
+} from "@/app/(app)/b/actions";
+import {
+  IconAlert, IconArchive, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconScript,
+  IconShield, IconText, IconTitle,
+} from "@/components/icons";
+import {
+  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing, scriptStats, TITLE_MAX, titleProblem,
+} from "@/lib/card-rules";
 
 export type PanelCard = {
   id: string;
   code: string;
-  title: string;
+  titleA: string;
+  titleB: string;
+  titleC: string;
+  chosen: "a" | "b" | "c" | null;
+  description: string;
+  script: string;
+  renderUrl: string;
+  publishedUrl: string;
+  files: { thumbChosen: boolean; audio: boolean; copyright: boolean };
   listId: string;
   listName: string;
+  listKind: "normal" | "ready" | "done";
   archived: boolean;
   createdBy: string;
   createdAt: string;
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 export type PanelActivity = { id: number; who: string; text: string; when: string };
+type Res = { ok: boolean; error?: string; note?: string };
 
 export function CardPanel({
   card, lists, activity, closeHref, canEdit, canManage,
@@ -34,75 +52,94 @@ export function CardPanel({
   canManage: boolean;
 }) {
   const router = useRouter();
-  const [error, setError] = useState("");
-  const [saved, setSaved] = useState("");
+  const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [reading, setReading] = useState(false);
+  const editable = canEdit && !card.archived;
   const current = lists.find((l) => l.id === card.listId);
 
-  // Esc closes the card, like Trello.
+  // Esc closes the reading view first, then the card (like Trello).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
-        router.push(closeHref, { scroll: false });
-      }
+      if (e.key !== "Escape") return;
+      if (reading) return setReading(false);
+      const t = e.target as HTMLElement | null;
+      if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+      router.push(closeHref, { scroll: false });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router, closeHref]);
+  }, [router, closeHref, reading]);
 
-  function act(fn: () => Promise<{ ok: boolean; error?: string }>, okText: string, after?: () => void) {
-    setError("");
-    setSaved("");
+  function act(fn: () => Promise<Res>, okText: string, after?: () => void) {
+    setMsg(null);
     start(async () => {
       const r = await fn();
-      if (!r.ok) setError(r.error ?? "Something went wrong.");
+      if (!r.ok) setMsg({ kind: "bad", text: r.error ?? "Something went wrong." });
       else {
-        setSaved(okText);
+        setMsg({ kind: "ok", text: r.note ?? okText });
         after?.();
         router.refresh();
       }
     });
   }
 
-  const canMoveTo = (l: PanelList) =>
-    l.id !== card.listId && (canManage || (l.kind !== "done" && current?.kind !== "done"));
+  const missing = readyMissing({
+    titleChosen: Boolean(card.chosen),
+    thumbnailChosen: card.files.thumbChosen,
+    description: Boolean(card.description.trim()),
+    render: Boolean(card.renderUrl),
+    copyright: card.files.copyright,
+  });
+  const canMoveTo = (l: PanelList) => l.id !== card.listId && (canManage || (l.kind !== "done" && current?.kind !== "done"));
+  const chosenTitle = card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA;
 
   return (
     <div className="modal-wrap">
       <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} />
-      <article className="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="card-title">
+      <article className="modal" role="dialog" aria-modal="true" aria-labelledby="card-title">
         <Link href={closeHref} className="modal-close icon-btn" aria-label="Close card" scroll={false}><IconClose size={18} /></Link>
 
         <header className="modal-head">
           <span className="card-code">{card.code}</span>
-          {canEdit && !card.archived ? (
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                const v = String(new FormData(e.currentTarget).get("title") ?? "").trim();
-                if (v && v !== card.title) act(() => renameCard(card.id, v), "Title saved.");
-              }}
-            >
-              <input id="card-title" name="title" className="title-input" defaultValue={card.title} maxLength={100} aria-label="Card title"
-                onBlur={(e) => e.currentTarget.form?.requestSubmit()} />
-            </form>
-          ) : (
-            <h2 id="card-title">{card.title}</h2>
-          )}
+          <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
           <p>in list <b>{card.listName}</b>{card.archived && <span className="status status-bad archived-pill">Archived</span>}</p>
         </header>
 
-        {(error || saved) && <p className={error ? "field-error panel-msg" : "flash flash-ok panel-msg"} role={error ? "alert" : "status"}>{error || saved}</p>}
+        <div className={`gate ${missing.length ? "gate-open" : "gate-ok"}`}>
+          {missing.length ? <IconAlert size={16} /> : <IconCheck size={16} />}
+          {missing.length
+            ? <span><b>Not ready to publish yet.</b> Missing: {missing.join(", ")}.</span>
+            : <span><b>Ready to publish.</b> Every required section is complete.</span>}
+        </div>
+
+        {msg && <p className={msg.kind === "bad" ? "field-error panel-msg" : "flash flash-ok panel-msg"} role={msg.kind === "bad" ? "alert" : "status"}>{msg.text}</p>}
 
         <div className="modal-grid">
           <div className="modal-main">
-            <section className="bay">
-              <header className="bay-head"><h3>Video sections</h3></header>
-              <p className="textbox muted-sm">
-                Titles A/B/C, thumbnails, description, script, voice-over, the Frame.io render and the copyright check are added to every card in
-                the next phase. For now a card holds its title (title A).
-              </p>
-            </section>
+            <Titles card={card} editable={editable} busy={pending}
+              onSave={(a, b, c, chosen) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.")} />
+
+            <FileSlot icon={<IconImage size={18} />} title="Thumbnails" note="JPG or PNG · at least 640 px wide · 16:9 · up to 10 MB"
+              text="Upload thumbnails A, B and C and pick the one that ships. Uploads arrive in the next phase (file storage)." />
+
+            <Description value={card.description} editable={editable} busy={pending}
+              onSave={(v) => act(() => saveDescription(card.id, v), "Description saved.")} />
+
+            <Script value={card.script} editable={editable} busy={pending} onRead={() => setReading(true)}
+              onSave={(v) => act(() => saveScript(card.id, v), "Script saved.")} />
+
+            <FileSlot icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV or M4A · up to 30 MB"
+              text="The voice-over file goes here. Uploads arrive in the next phase." />
+
+            <Render value={card.renderUrl} editable={editable} busy={pending}
+              onSave={(v) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.")} />
+
+            <FileSlot icon={<IconShield size={18} />} title="Copyright check" note="Screenshot · needed before Ready to publish"
+              text="Upload the copyright-check screenshot. It is never used as a thumbnail. Uploads arrive in the next phase." />
+
+            <Published value={card.publishedUrl} editable={editable} busy={pending}
+              onSave={(v) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.")} />
 
             <section className="bay">
               <header className="bay-head"><h3>Activity</h3></header>
@@ -110,32 +147,25 @@ export function CardPanel({
                 <p className="muted-sm">Nothing yet.</p>
               ) : (
                 <ol className="activity activity-wide">
-                  {activity.map((a) => (
-                    <li key={a.id}><b>{a.who}</b> {a.text}<time>{a.when}</time></li>
-                  ))}
+                  {activity.map((a) => <li key={a.id}><b>{a.who}</b> {a.text}<time>{a.when}</time></li>)}
                 </ol>
               )}
             </section>
           </div>
 
           <aside className="modal-side">
-            {canEdit && !card.archived && (
+            {editable && (
               <>
                 <p className="side-label">Move to</p>
-                <select
-                  className="side-select"
-                  aria-label="Move to list"
-                  value=""
-                  disabled={pending}
+                <select className="side-select" aria-label="Move to list" value="" disabled={pending}
                   onChange={(e) => {
                     const to = lists.find((l) => l.id === e.target.value);
                     if (to) act(() => moveCard(card.id, to.id, to.lastPosition + 1024), `Moved to ${to.name}.`);
-                  }}
-                >
+                  }}>
                   <option value="" disabled>Pick a list…</option>
                   {lists.map((l) => (
                     <option key={l.id} value={l.id} disabled={!canMoveTo(l)}>
-                      {l.name}{l.id === card.listId ? " (here)" : ""}{!canManage && (l.kind === "done") ? " (managers)" : ""}
+                      {l.name}{l.id === card.listId ? " (here)" : ""}{!canManage && l.kind === "done" ? " (managers)" : ""}
                     </option>
                   ))}
                 </select>
@@ -151,11 +181,209 @@ export function CardPanel({
                 <IconMove size={16} /> Restore to the board
               </button>
             )}
+            <p className="side-label">Sections</p>
+            <ul className="side-checks">
+              <li className={card.chosen ? "is-ok" : ""}>Titles</li>
+              <li className={card.files.thumbChosen ? "is-ok" : ""}>Thumbnail</li>
+              <li className={card.description.trim() ? "is-ok" : ""}>Description</li>
+              <li className={card.script.trim() ? "is-ok" : ""}>Script</li>
+              <li className={card.files.audio ? "is-ok" : ""}>Voice-over</li>
+              <li className={card.renderUrl ? "is-ok" : ""}>Render</li>
+              <li className={card.files.copyright ? "is-ok" : ""}>Copyright</li>
+            </ul>
             <p className="side-label">Created</p>
             <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
           </aside>
         </div>
       </article>
+
+      {reading && (
+        <div className="reader" role="dialog" aria-modal="true" aria-label="Script">
+          <div className="reader-bar">
+            <span className="card-code">{card.code}</span>
+            <b>{chosenTitle || card.titleA}</b>
+            <span className="muted-sm">{scriptStats(card.script).words.toLocaleString("en-IN")} words · about {scriptStats(card.script).minutes} min</span>
+            <button type="button" className="icon-btn" aria-label="Close reading view" onClick={() => setReading(false)}><IconClose size={18} /></button>
+          </div>
+          <div className="reader-text">{card.script || "No script yet."}</div>
+        </div>
+      )}
     </div>
+  );
+}
+
+// ---------------------------------------------------------------- sections
+function Bay({ icon, title, note, children }: { icon: React.ReactNode; title: string; note?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <section className="bay">
+      <header className="bay-head">
+        <span className="bay-icon">{icon}</span>
+        <h3>{title}</h3>
+        {note && <span className="bay-note">{note}</span>}
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function Titles({ card, editable, busy, onSave }: {
+  card: PanelCard; editable: boolean; busy: boolean;
+  onSave: (a: string, b: string, c: string, chosen: "a" | "b" | "c") => void;
+}) {
+  const [t, setT] = useState({ a: card.titleA, b: card.titleB, c: card.titleC });
+  const [chosen, setChosen] = useState<"a" | "b" | "c">(card.chosen ?? "a");
+  const problems = { a: titleProblem(t.a) ?? (t.a.trim() ? null : "Title A is required."), b: titleProblem(t.b), c: titleProblem(t.c) };
+  const dirty = t.a !== card.titleA || t.b !== card.titleB || t.c !== card.titleC || chosen !== (card.chosen ?? "a");
+  const chosenEmpty = !t[chosen].trim();
+  const valid = !problems.a && !problems.b && !problems.c && !chosenEmpty;
+
+  return (
+    <Bay icon={<IconTitle size={18} />} title="Titles" note={`Pick one · up to ${TITLE_MAX} characters · no < or >`}>
+      <div className="title-opts">
+        {(["a", "b", "c"] as const).map((k) => (
+          <div key={k}>
+            <label className={`title-opt${chosen === k ? " is-chosen" : ""}`}>
+              <input type="radio" name="chosen-title" checked={chosen === k} disabled={!editable} onChange={() => setChosen(k)}
+                aria-label={`Use title ${k.toUpperCase()}`} />
+              <span className="opt">{k.toUpperCase()}</span>
+              {editable ? (
+                <input className="title-field" value={t[k]} maxLength={TITLE_MAX + 20} placeholder={k === "a" ? "Title A (required)" : `Title ${k.toUpperCase()} (optional)`}
+                  onChange={(e) => setT({ ...t, [k]: e.target.value })} aria-label={`Title ${k.toUpperCase()}`} />
+              ) : (
+                <span className="title-text">{t[k] || <em>Empty</em>}</span>
+              )}
+              <span className={`counter${t[k].trim().length > TITLE_MAX ? " is-bad" : ""}`}>{t[k].trim().length}/{TITLE_MAX}</span>
+            </label>
+            {problems[k] && <p className="field-msg">{problems[k]}</p>}
+          </div>
+        ))}
+      </div>
+      {chosenEmpty && <p className="field-msg">The chosen title is empty. Write it or pick another one.</p>}
+      {editable && (
+        <div className="bay-actions">
+          <button type="button" className="btn btn-dark btn-sm" disabled={!dirty || !valid || busy} onClick={() => onSave(t.a, t.b, t.c, chosen)}>Save titles</button>
+          {dirty && <button type="button" className="btn-text btn-text-plain" onClick={() => { setT({ a: card.titleA, b: card.titleB, c: card.titleC }); setChosen(card.chosen ?? "a"); }}>Undo changes</button>}
+        </div>
+      )}
+    </Bay>
+  );
+}
+
+function Description({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  const bytes = useMemo(() => byteLength(v), [v]);
+  const over = v.length > DESCRIPTION_MAX || bytes > DESCRIPTION_MAX;
+  return (
+    <Bay icon={<IconText size={18} />} title="Description"
+      note={<span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span>}>
+      {editable ? (
+        <textarea className="area" rows={6} value={v} onChange={(e) => setV(e.target.value)} placeholder="The YouTube description" aria-label="Description" />
+      ) : (
+        <div className="textbox">{v || <em className="muted-sm">No description yet.</em>}</div>
+      )}
+      {over && <p className="field-msg">YouTube allows 5,000 characters and 5,000 bytes. Emoji and some letters use 2 to 4 bytes each.</p>}
+      {editable && v !== value && (
+        <div className="bay-actions">
+          <button type="button" className="btn btn-dark btn-sm" disabled={over || busy} onClick={() => onSave(v)}>Save description</button>
+          <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo changes</button>
+        </div>
+      )}
+    </Bay>
+  );
+}
+
+function Script({ value, editable, busy, onSave, onRead }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void; onRead: () => void }) {
+  const [v, setV] = useState(value);
+  const s = scriptStats(v);
+  return (
+    <Bay icon={<IconScript size={18} />} title="Script" note={`${s.words.toLocaleString("en-IN")} words · about ${s.minutes} min read aloud`}>
+      {editable ? (
+        <textarea className="area area-script" rows={8} value={v} onChange={(e) => setV(e.target.value)} placeholder="The full voice-over script" aria-label="Script" />
+      ) : (
+        <div className="textbox textbox-script">{v ? v.slice(0, 600) + (v.length > 600 ? "…" : "") : <em className="muted-sm">No script yet.</em>}</div>
+      )}
+      <div className="bay-actions">
+        {editable && v !== value && <button type="button" className="btn btn-dark btn-sm" disabled={busy} onClick={() => onSave(v)}>Save script</button>}
+        {editable && v !== value && <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo changes</button>}
+        {value && <button type="button" className="btn-link" onClick={onRead}>Open reading view</button>}
+      </div>
+    </Bay>
+  );
+}
+
+function Render({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  const check = v.trim() ? checkFrameio(v) : null;
+  const changed = v.trim() !== value;
+  return (
+    <Bay icon={<IconFilm size={18} />} title="Final render (Frame.io)" note="Paste the Frame.io share link">
+      {value && !changed ? (
+        <div className="link-field is-ok">
+          <IconCheck size={16} />
+          <span className="link-text">{value}</span>
+          <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      ) : null}
+      {editable && (
+        <>
+          <div className={`link-input${check && !check.ok ? " is-bad" : ""}`}>
+            <IconLink size={16} />
+            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://f.io/…" aria-label="Frame.io share link" inputMode="url" spellCheck={false} />
+          </div>
+          {check && !check.ok && <p className="field-msg">{check.error}</p>}
+          {changed && (
+            <div className="bay-actions">
+              <button type="button" className="btn btn-dark btn-sm" disabled={busy || Boolean(check && !check.ok)} onClick={() => onSave(v.trim())}>
+                {v.trim() ? "Check and save" : "Remove link"}
+              </button>
+              <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo</button>
+            </div>
+          )}
+        </>
+      )}
+      {!editable && !value && <p className="muted-sm">No render link yet.</p>}
+    </Bay>
+  );
+}
+
+function Published({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
+  const [v, setV] = useState(value);
+  const check = v.trim() ? checkYouTube(v) : null;
+  const changed = v.trim() !== value;
+  return (
+    <Bay icon={<IconLink size={18} />} title="Published on YouTube" note="Add it once the video is live">
+      {value && !changed && (
+        <div className="link-field is-ok">
+          <IconCheck size={16} />
+          <span className="link-text">{value}</span>
+          <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
+        </div>
+      )}
+      {editable && (
+        <>
+          <div className={`link-input${check && !check.ok ? " is-bad" : ""}`}>
+            <IconLink size={16} />
+            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://youtu.be/…" aria-label="YouTube link" inputMode="url" spellCheck={false} />
+          </div>
+          {check && !check.ok && <p className="field-msg">{check.error}</p>}
+          {changed && (
+            <div className="bay-actions">
+              <button type="button" className="btn btn-dark btn-sm" disabled={busy || Boolean(check && !check.ok)} onClick={() => onSave(v.trim())}>
+                {v.trim() ? "Save link" : "Remove link"}
+              </button>
+              <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo</button>
+            </div>
+          )}
+        </>
+      )}
+    </Bay>
+  );
+}
+
+function FileSlot({ icon, title, note, text }: { icon: React.ReactNode; title: string; note: string; text: string }) {
+  return (
+    <Bay icon={icon} title={title} note={note}>
+      <div className="dropzone dropzone-soon">{text}</div>
+    </Bay>
   );
 }

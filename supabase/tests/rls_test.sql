@@ -1,4 +1,4 @@
--- Rohtrello · access-rule tests (phase 2, admin panel, phase 3)
+-- Rohtrello · access-rule tests (phase 2, admin panel, phases 3 and 4)
 --
 -- Run it in the Supabase SQL editor AFTER both migrations are applied.
 -- It creates throwaway users and boards, checks what each role can do, and
@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; c_new public.cards; c_new2 public.cards;
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[];
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -205,6 +205,48 @@ begin
   begin perform public.move_card(c_a, l_a, 7); ok := false;
   exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'client cannot move cards'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ phase 4: links and the Ready gate
+  insert into public.lists (board_id, name, kind, position) values (b_a, 'Ready to publish', 'ready', 8) returning id into l_ready;
+  begin update public.cards set final_render_url = 'https://f.io/abc' where id = c_a; ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'a too-short Frame.io link is refused'); oks := array_append(oks, ok);
+  begin update public.cards set final_render_url = 'https://vimeo.com/123456' where id = c_a; ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'a non-Frame.io render link is refused'); oks := array_append(oks, ok);
+  update public.cards set final_render_url = 'https://f.io/rAblpNlu' where id = c_a;
+  update public.cards set final_render_url = 'https://next.frame.io/share/a3e7ef3a-48ec-45fa-a76f-809d9b5f868e' where id = c_a;
+  names := array_append(names, 'both real Frame.io link forms are accepted'); oks := array_append(oks, true);
+  begin update public.cards set published_url = 'https://youtube.com/@channel' where id = c_a; ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'a published link must be a YouTube video'); oks := array_append(oks, ok);
+  begin update public.cards set title_chosen = 'c', title_c = null where id = c_a; ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'the chosen title must be filled in'); oks := array_append(oks, ok);
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.move_card(c_a, l_ready, 1); ok := false;
+  exception when raise_exception then ok := sqlerrm like 'Not ready to publish yet.%'; end;
+  names := array_append(names, 'an incomplete card cannot enter the Ready list'); oks := array_append(oks, ok);
+  missing := public.card_missing(c_a);
+  names := array_append(names, format('card_missing lists what is missing (%s)', array_to_string(missing, ', ')));
+  oks := array_append(oks, missing = array['chosen title', 'chosen thumbnail', 'description', 'copyright screenshot']);
+  execute 'reset role';
+
+  update public.cards set description = 'Zz description', thumbnail_chosen = 'a', title_chosen = 'a' where id = c_a;
+  insert into public.attachments (card_id, slot, storage_key, mime, bytes) values
+    (c_a, 'thumb_a', 'zz/test/thumb-a.png', 'image/png', 100),
+    (c_a, 'copyright', 'zz/test/copyright.png', 'image/png', 100);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.move_card(c_a, l_ready, 1);
+  select count(*) into n from public.cards where id = c_a and list_id = l_ready;
+  names := array_append(names, 'a complete card can enter the Ready list'); oks := array_append(oks, n = 1);
+  begin update public.cards set description = null where id = c_a; ok := false;
+  exception when raise_exception then ok := true; end;
+  names := array_append(names, 'a card in Ready cannot lose a required section'); oks := array_append(oks, ok);
   execute 'reset role';
 
   -- ------------------------------------------------------------ admin panel

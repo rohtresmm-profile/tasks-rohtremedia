@@ -276,7 +276,7 @@ function ListHead({
       )}
       <span className="list-count">{String(count).padStart(2, "0")}</span>
       {list.kind === "done" && <span className="list-flag" title="Finished cards. Only managers move cards in or out.">Done</span>}
-      {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards may enter (checks arrive in phase 4)">Ready</span>}
+      {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards may enter: chosen title and thumbnail, description, Frame.io link and copyright screenshot">Ready</span>}
       {canManage && (
         <details className="list-menu" ref={menu}>
           <summary className="icon-btn" aria-label={`${list.name} list actions`}><IconMore size={16} /></summary>

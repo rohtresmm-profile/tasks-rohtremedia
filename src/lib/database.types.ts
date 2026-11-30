@@ -459,6 +459,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      card_missing: { Args: { p_card: string }; Returns: string[] }
       create_card: {
         Args: { p_list: string; p_title: string }
         Returns: {

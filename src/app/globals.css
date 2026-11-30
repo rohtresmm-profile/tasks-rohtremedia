@@ -1007,6 +1007,52 @@ a.bar-btn { text-decoration: none; }
 .search-box-lg { max-width: 560px; flex: none; height: 46px; padding-right: 5px; margin-bottom: 20px; }
 .search-results .mini-list a { padding: 10px 8px; }
 
+/* ================================================================ VIDEO CARD (phase 4) */
+.gate { display: flex; align-items: flex-start; gap: 10px; margin: 12px 28px 0; padding: 11px 14px; border-radius: var(--r-sm); font-size: 13.5px; line-height: 1.45; }
+.gate svg { flex: none; margin-top: 1px; }
+.gate-open { background: var(--warn-soft); color: #7a4a00; }
+.gate-ok { background: var(--ok-soft); color: var(--ok); }
+.title-field {
+  flex: 1; min-width: 0; height: 30px; padding: 0 8px; margin: -4px 0;
+  font: inherit; font-size: 14px; color: var(--fg); background: transparent;
+  border: 1.5px solid transparent; border-radius: 6px; outline: none;
+}
+.title-field:hover { background: var(--paper); }
+.title-field:focus { background: var(--surface); border-color: var(--ink); }
+.counter.is-bad, .bay-note .is-bad { color: var(--bad); font-weight: 600; }
+.title-opts .field-msg { margin: 4px 0 2px 44px; }
+.bay-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.btn-text-plain:hover { color: var(--fg); background: var(--surface-2); }
+.area {
+  width: 100%; padding: 12px 14px; font: inherit; font-size: 14px; line-height: 1.6; color: var(--fg);
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-sm); resize: vertical; outline: none;
+}
+.area:focus { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 45%, transparent); }
+.area-script { min-height: 180px; }
+.link-input {
+  display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px;
+  background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-sm); color: var(--fg-3);
+}
+.link-input:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 45%, transparent); }
+.link-input.is-bad { border-color: var(--bad); }
+.link-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: var(--fg); }
+.link-field + .link-input { margin-top: 8px; }
+.link-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+.dropzone-soon { cursor: default; font-size: 13px; text-align: left; line-height: 1.5; }
+.dropzone-soon:hover { border-color: var(--line-strong); color: var(--fg-3); }
+.side-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 13px; color: var(--fg-3); }
+.side-checks li { display: flex; align-items: center; gap: 8px; }
+.side-checks li::before { content: ""; width: 10px; height: 10px; border-radius: 999px; border: 1.5px dashed var(--line-strong); }
+.side-checks li.is-ok { color: var(--fg); }
+.side-checks li.is-ok::before { border: 0; background: var(--ok); }
+
+/* script reading view */
+.reader { position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column; background: var(--paper); }
+.reader-bar { display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--surface); }
+.reader-bar b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reader-text { flex: 1; overflow: auto; padding: 40px 24px 80px; }
+.reader-text { white-space: pre-wrap; font-size: 19px; line-height: 1.75; max-width: 68ch; margin: 0 auto; width: 100%; box-sizing: content-box; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
