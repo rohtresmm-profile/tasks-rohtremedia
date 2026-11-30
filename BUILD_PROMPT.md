@@ -33,11 +33,13 @@ Before you start, read `RESEARCH_REPORT.md` and `PROJECT_DEVELOPMENT.md` in this
 
 These are the Trello basics we actually use. Nothing else.
 
+**Scope change (2026-11-30, owner decision, Phase 4.5):** the lock is lifted for board labels, card members, due dates and a Planner (calendar) view, plus a Trello-style shell: bottom dock, Switch boards, Create board panel, board menu, card quick-edit menu and a personal Inbox. Skipped on purpose: Jira, Power-Ups, Stickers, Mirror, Email-to-board, Report abuse, Custom Fields, an automation builder (our API and webhooks replace it), comments, Watch (needs notifications first). Copies and templates copy text and structure only, never media, and never extend an expiry.
+
 | IN scope | OUT of scope (do not build) |
 |---|---|
 | Boards (one per client or channel) | Comments, @mentions, reactions |
-| Lists as stages, reorderable; one list flagged "Done" | Free custom fields, labels marketplace, Power-Ups |
-| Cards, drag and drop between and within lists, live updates | Checklists, due-date calendars, timelines |
+| Lists as stages, reorderable; one list flagged "Done" | Free custom fields, Power-Ups, Stickers, Mirror cards, Email-to-board, Jira items |
+| Cards, drag and drop between and within lists, live updates | Checklists, timelines |
 | A fixed **YouTube video card** (below) | Storing or playing **video files** (videos live on **Frame.io**; we keep only the link) |
 | Inline validation and "Ready to publish" gate | Mobile apps, offline mode |
 | Media slots on Cloudflare R2, deleted 15 days after Done | Importing **finished/old** Trello cards (perishable; they stay in Trello) |

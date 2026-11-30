@@ -286,6 +286,25 @@ begin
   names := array_append(names, 'joining by link never lowers an existing role'); oks := array_append(oks, n = 1);
   execute 'reset role';
 
+  -- ------------------------------------------------------------ 4.5A: stars and recent visits are private
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.board_stars (user_id, board_id) values (u_editor, b_a);
+  insert into public.board_visits (user_id, board_id) values (u_editor, b_a);
+  begin insert into public.board_stars (user_id, board_id) values (u_editor, b_b); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can star a board they cannot open'); oks := array_append(oks, ok);
+  begin insert into public.board_stars (user_id, board_id) values (u_manager, b_a); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can star a board for someone else'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.board_stars where user_id = u_editor;
+  select n + count(*) into n from public.board_visits where user_id = u_editor;
+  names := array_append(names, 'stars and recent visits are private to each person'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
   -- ------------------------------------------------------------ admin panel
   insert into public.admin_audit (actor_id, action, target_label) values (u_owner, 'user.suspend', 'zz');
   -- an editor cannot read the audit log

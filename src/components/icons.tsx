@@ -123,3 +123,27 @@ export const IconApps = (p: P) => (
 export const IconExternal = (p: P) => (
   <Svg {...p}><path d="M11 4.25h4.75V9M15.5 4.5 9 11" /><path d="M14.5 12v3a1.25 1.25 0 0 1-1.25 1.25h-8A1.25 1.25 0 0 1 4 15V7a1.25 1.25 0 0 1 1.25-1.25h3" /></Svg>
 );
+export const IconStar = (p: P & { filled?: boolean }) => {
+  const { filled, ...rest } = p;
+  return (
+    <Svg {...rest}><path d="m10 3 2.1 4.4 4.8.6-3.5 3.3.9 4.7L10 13.7 5.7 16l.9-4.7L3.1 8l4.8-.6L10 3Z" fill={filled ? "currentColor" : "none"} /></Svg>
+  );
+};
+export const IconInbox = (p: P) => (
+  <Svg {...p}><path d="M3.25 11.25 5 4.75A1.5 1.5 0 0 1 6.45 3.75h7.1A1.5 1.5 0 0 1 15 4.75l1.75 6.5v3.5a1.5 1.5 0 0 1-1.5 1.5H4.75a1.5 1.5 0 0 1-1.5-1.5v-3.5Z" /><path d="M3.5 11.25h3.75l1 2h3.5l1-2h3.75" /></Svg>
+);
+export const IconCalendar = (p: P) => (
+  <Svg {...p}><rect x="3" y="4.25" width="14" height="12.5" rx="2" /><path d="M3 8.25h14M7 2.75v3M13 2.75v3" /></Svg>
+);
+export const IconSwitch = (p: P) => (
+  <Svg {...p}><rect x="2.75" y="5.75" width="10.5" height="10.5" rx="2" /><path d="M6.75 3.75h8a2 2 0 0 1 2 2v8" /></Svg>
+);
+export const IconListView = (p: P) => (
+  <Svg {...p}><path d="M7 5.5h9.5M7 10h9.5M7 14.5h9.5M3.5 5.5h.01M3.5 10h.01M3.5 14.5h.01" strokeWidth={1.75} /></Svg>
+);
+export const IconGridView = (p: P) => (
+  <Svg {...p}><rect x="3" y="3" width="6" height="6" rx="1.25" /><rect x="11" y="3" width="6" height="6" rx="1.25" /><rect x="3" y="11" width="6" height="6" rx="1.25" /><rect x="11" y="11" width="6" height="6" rx="1.25" /></Svg>
+);
+export const IconBack = (p: P) => (
+  <Svg {...p}><path d="m12.5 5-5 5 5 5" /></Svg>
+);

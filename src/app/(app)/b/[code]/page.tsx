@@ -2,6 +2,9 @@ import { notFound } from "next/navigation";
 import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
 import { cardCode, LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
 import { BoardMenu } from "@/components/board/board-menu";
+import { BoardStar } from "@/components/board/board-star";
+import { BoardVisit } from "@/components/board/board-visit";
+import { BottomDock } from "@/components/shell/bottom-dock";
 import { BoardShare, type ShareMember, type SharePerson } from "@/components/board/board-share";
 import { Avatar } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
@@ -61,7 +64,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const canEdit = canManage || myRole === "editor";
 
   const memberIds = (members ?? []).map((m) => m.user_id);
-  const [{ data: people }, { data: visiblePeople }, { data: link }] = await Promise.all([
+  const [{ data: people }, { data: visiblePeople }, { data: link }, { data: myStar }] = await Promise.all([
     supabase.from("profiles").select("id, name, email").in("id", memberIds),
     // Who the Share dialog can suggest: admins see everyone; managers see the
     // people they already share a board with (row-level security decides).
@@ -71,6 +74,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     canManage
       ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    supabase.from("board_stars").select("board_id").eq("board_id", board.id).eq("user_id", me.id).maybeSingle(),
   ]);
   const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
   const shareMembers: ShareMember[] = (people ?? [])
@@ -181,6 +185,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       <header className="board-bar">
         <h1>{board.name}</h1>
         <span className="board-code">{board.code}</span>
+        <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
         <span className="board-bar-sep" />
         <div className="avatar-stack">
@@ -206,6 +211,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       <LiveBoard boardId={board.id} code={board.code} lists={lbLists} cards={lbCards} canEdit={canEdit && !board.archived_at} canManage={canManage && !board.archived_at} />
 
       {panel}
+      <BoardVisit boardId={board.id} />
+      <BottomDock />
     </div>
   );
 }

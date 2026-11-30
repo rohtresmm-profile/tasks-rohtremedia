@@ -1,0 +1,184 @@
+"use client";
+
+// "Create board" panel from the top bar's Create button (phase 4.5A).
+// Layout follows Trello's panel (preview, background, title, visibility,
+// template); our own look and our own fields: the board code (starts every
+// card number) and the client. Backgrounds are our colours, gradients and
+// patterns (no photos). Admins only, like the admin panel.
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
+import { IconBack, IconClose, IconMore, IconPlus } from "@/components/icons";
+import { Select } from "@/components/ui/select";
+import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
+
+const FEATURED = ["p:glow", "p:dusk", "p:ocean", "p:night"];
+const QUICK_COLORS = ["p:crimson", "p:royal", "p:forest", "p:plum", "p:graphite"];
+const ALL = [...BG_COLORS, ...BG_GRADIENTS, ...BG_PATTERNS];
+
+/** "TFV Gaming" -> "TFV"; "Daily Shorts Channel" -> "DSC". 2 to 6 letters or digits, starting with a letter. */
+function suggestCode(title: string): string {
+  const words = title.toUpperCase().replace(/[^A-Z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length) return "";
+  const first = words[0];
+  if (/^[A-Z][A-Z0-9]{1,5}$/.test(first) && first.length <= 4) return first;
+  let code = words.map((w) => w[0]).join("").replace(/^[0-9]+/, "").slice(0, 4);
+  if (code.length < 3) code = (code + first.slice(1)).replace(/^[0-9]+/, "").slice(0, 3);
+  return /^[A-Z][A-Z0-9]{1,5}$/.test(code) ? code : "";
+}
+
+export function CreateBoard() {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState<"main" | "bg">("main");
+  const [bg, setBg] = useState<string>(FEATURED[0]);
+  const [title, setTitle] = useState("");
+  const [touched, setTouched] = useState(false);
+  const [code, setCode] = useState("");
+  const [codeEdited, setCodeEdited] = useState(false);
+  const [client, setClient] = useState("");
+  const [template, setTemplate] = useState<"pipeline" | "empty">("pipeline");
+  const [error, setError] = useState<{ text: string; field?: string } | null>(null);
+  const [pending, start] = useTransition();
+  const box = useRef<HTMLDivElement>(null);
+  const titleInput = useRef<HTMLInputElement>(null);
+
+  const effectiveCode = codeEdited ? code : suggestCode(title);
+  const titleMissing = !title.trim();
+  const codeBad = !/^[A-Z][A-Z0-9]{1,5}$/.test(effectiveCode);
+
+  useEffect(() => {
+    if (!open) return;
+    setTimeout(() => titleInput.current?.focus(), 0);
+    const onDown = (e: MouseEvent) => {
+      const t = e.target as Node;
+      if (box.current?.contains(t) || (t instanceof Element && t.closest(".rt-options"))) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !document.querySelector(".rt-options")) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  function reset() {
+    setView("main"); setBg(FEATURED[0]); setTitle(""); setTouched(false); setCode(""); setCodeEdited(false);
+    setClient(""); setTemplate("pipeline"); setError(null);
+  }
+
+  function create() {
+    setTouched(true);
+    if (titleMissing || codeBad) return;
+    setError(null);
+    start(async () => {
+      const r = await createBoardFromPanel({ name: title, code: effectiveCode, client, background: bg, template });
+      if (!r.ok) {
+        setError({ text: r.error, field: r.field });
+        return;
+      }
+      setOpen(false);
+      reset();
+      router.push(`/b/${r.code}`);
+    });
+  }
+
+  const Swatch = ({ token, label }: { token: string; label: string }) => (
+    <button type="button" className={`cb-swatch${bg === token ? " is-on" : ""}`} style={{ background: boardBg(token, "AA") }}
+      aria-label={label} aria-pressed={bg === token} title={label} onClick={() => setBg(token)} />
+  );
+  const nameOf = (token: string) => ALL.find((p) => `p:${p.id}` === token)?.name ?? "Background";
+  const Grid = ({ items }: { items: BgPreset[] }) => (
+    <div className="cb-grid">{items.map((p) => <Swatch key={p.id} token={`p:${p.id}`} label={p.name} />)}</div>
+  );
+
+  return (
+    <div className="cb" ref={box}>
+      <button type="button" className="btn btn-primary btn-sm topbar-create" aria-expanded={open} onClick={() => { setOpen((v) => !v); setView("main"); }}>
+        <IconPlus size={15} /> Create
+      </button>
+      {open && (
+        <div className="cb-pop" role="dialog" aria-label="Create board">
+          <header className="cb-head">
+            {view === "bg"
+              ? <button type="button" className="icon-btn" aria-label="Back" onClick={() => setView("main")}><IconBack size={18} /></button>
+              : <span className="cb-head-space" />}
+            <h2>{view === "bg" ? "Backgrounds" : "Create board"}</h2>
+            <button type="button" className="icon-btn" aria-label="Close" onClick={() => setOpen(false)}><IconClose size={18} /></button>
+          </header>
+
+          {view === "bg" ? (
+            <div className="cb-body">
+              <p className="cb-label">Colours</p>
+              <Grid items={BG_COLORS} />
+              <p className="cb-label">Gradients</p>
+              <Grid items={BG_GRADIENTS} />
+              <p className="cb-label">Patterns</p>
+              <Grid items={BG_PATTERNS} />
+            </div>
+          ) : (
+            <div className="cb-body">
+              <div className="cb-preview" style={{ background: boardBg(bg, "AA") }} aria-hidden="true">
+                <span /><span /><span />
+              </div>
+
+              <p className="cb-label">Background <small>{nameOf(bg)}</small></p>
+              <div className="cb-row">{FEATURED.map((t) => <Swatch key={t} token={t} label={nameOf(t)} />)}</div>
+              <div className="cb-row cb-row-small">
+                {QUICK_COLORS.map((t) => <Swatch key={t} token={t} label={nameOf(t)} />)}
+                <button type="button" className="cb-more" aria-label="More backgrounds" onClick={() => setView("bg")}><IconMore size={16} /></button>
+              </div>
+
+              <label className="field cb-field">
+                <span>Board title <b className="req">*</b></span>
+                <input ref={titleInput} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} onBlur={() => setTouched(true)}
+                  aria-invalid={touched && titleMissing} aria-describedby="cb-title-msg" placeholder="For example TFV Gaming" />
+              </label>
+              {touched && titleMissing && <p id="cb-title-msg" className="field-msg">Board title is required.</p>}
+
+              <div className="form-grid cb-grid2">
+                <label className="field cb-field">
+                  <span>Code</span>
+                  <input value={effectiveCode} maxLength={6} className="upper" aria-invalid={touched && codeBad}
+                    onChange={(e) => { setCodeEdited(true); setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")); }}
+                    placeholder="TFV" />
+                </label>
+                <label className="field cb-field">
+                  <span>Client (optional)</span>
+                  <input value={client} maxLength={120} onChange={(e) => setClient(e.target.value)} />
+                </label>
+              </div>
+              <p className="cb-note">{effectiveCode ? <>Cards will be numbered <b>{effectiveCode}-001</b>, {effectiveCode}-002 and so on.</> : "The code starts every card number."}</p>
+              {touched && codeBad && <p className="field-msg">Code: 2 to 6 letters or digits, starting with a letter.</p>}
+
+              <div className="cb-field">
+                <span className="cb-label">Visibility</span>
+                <Select ariaLabel="Visibility" value="members" className="rt-block"
+                  options={[{ value: "members", label: "Board members", hint: "Only people added to the board, plus admins" }]} />
+              </div>
+
+              <div className="cb-field">
+                <span className="cb-label">Start with</span>
+                <Select ariaLabel="Start with" value={template} className="rt-block" onChange={(v) => setTemplate(v as "pipeline" | "empty")}
+                  options={[
+                    { value: "pipeline", label: "Video pipeline template", hint: "Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published" },
+                    { value: "empty", label: "Empty board", hint: "No lists; add your own" },
+                  ]} />
+              </div>
+
+              {error && <p className="field-error cb-error" role="alert">{error.text}</p>}
+
+              <button type="button" className="btn btn-primary btn-block" disabled={pending || titleMissing || codeBad} onClick={create}>
+                {pending ? "Creating…" : "Create"}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

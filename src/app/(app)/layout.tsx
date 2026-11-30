@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Avatar, LogoMark, Wordmark } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
-import { IconBoards, IconKey, IconLogout, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
+import { IconBoards, IconKey, IconLogout, IconPeople, IconSearch, IconUser } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { SearchShortcut } from "@/components/search-shortcut";
+import { BoardSwitcher } from "@/components/shell/board-switcher";
+import { CreateBoard } from "@/components/shell/create-board";
 import { SideLink } from "@/components/side-link";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { requireMe } from "@/lib/auth";
@@ -31,9 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
           <kbd>/</kbd>
         </form>
-        {me.isOwner && (
-          <Link href="/admin/boards#new-board" className="btn btn-primary btn-sm topbar-create"><IconPlus size={15} /> Create</Link>
-        )}
+        {me.isOwner && <CreateBoard />}
         <div className="topbar-right">
           <details className="menu">
             <summary aria-label="Account menu">
@@ -83,6 +83,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <main className="page">{children}</main>
       <SearchShortcut />
+      <BoardSwitcher />
     </div>
   );
 }
