@@ -212,6 +212,41 @@ export type Database = {
           },
         ]
       }
+      board_labels: {
+        Row: {
+          board_id: string
+          color: string
+          created_at: string
+          id: string
+          name: string
+          position: number
+        }
+        Insert: {
+          board_id: string
+          color: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Update: {
+          board_id?: string
+          color?: string
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_labels_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_links: {
         Row: {
           board_id: string
@@ -362,7 +397,9 @@ export type Database = {
           code: string
           created_at: string
           created_by: string | null
+          description: string
           id: string
+          is_template: boolean
           name: string
           next_card_number: number
           updated_at: string
@@ -375,7 +412,9 @@ export type Database = {
           code: string
           created_at?: string
           created_by?: string | null
+          description?: string
           id?: string
+          is_template?: boolean
           name: string
           next_card_number?: number
           updated_at?: string
@@ -388,7 +427,9 @@ export type Database = {
           code?: string
           created_at?: string
           created_by?: string | null
+          description?: string
           id?: string
+          is_template?: boolean
           name?: string
           next_card_number?: number
           updated_at?: string
@@ -403,6 +444,69 @@ export type Database = {
           },
         ]
       }
+      card_labels: {
+        Row: {
+          card_id: string
+          label_id: string
+        }
+        Insert: {
+          card_id: string
+          label_id: string
+        }
+        Update: {
+          card_id?: string
+          label_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_labels_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_labels_label_id_fkey"
+            columns: ["label_id"]
+            isOneToOne: false
+            referencedRelation: "board_labels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_members: {
+        Row: {
+          added_at: string
+          card_id: string
+          user_id: string
+        }
+        Insert: {
+          added_at?: string
+          card_id: string
+          user_id: string
+        }
+        Update: {
+          added_at?: string
+          card_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_members_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cards: {
         Row: {
           archived_at: string | null
@@ -411,6 +515,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           done_at: string | null
+          due_at: string | null
           expires_at: string | null
           final_render_url: string | null
           id: string
@@ -435,6 +540,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           done_at?: string | null
+          due_at?: string | null
           expires_at?: string | null
           final_render_url?: string | null
           id?: string
@@ -459,6 +565,7 @@ export type Database = {
           created_by?: string | null
           description?: string | null
           done_at?: string | null
+          due_at?: string | null
           expires_at?: string | null
           final_render_url?: string | null
           id?: string
@@ -497,6 +604,38 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "lists"
             referencedColumns: ["id", "board_id"]
+          },
+        ]
+      }
+      inbox_items: {
+        Row: {
+          archived_at: string | null
+          created_at: string
+          id: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          title: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          created_at?: string
+          id?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "inbox_items_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
           },
         ]
       }
@@ -616,6 +755,40 @@ export type Database = {
         }[]
       }
       card_missing: { Args: { p_card: string }; Returns: string[] }
+      copy_card: {
+        Args: { p_card: string; p_list: string; p_title: string }
+        Returns: {
+          archived_at: string | null
+          board_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          done_at: string | null
+          due_at: string | null
+          expires_at: string | null
+          final_render_url: string | null
+          id: string
+          keep_count: number
+          list_id: string
+          number: number
+          position: number
+          published_url: string | null
+          script: string | null
+          thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
+          title_a: string | null
+          title_b: string | null
+          title_c: string | null
+          title_chosen: Database["public"]["Enums"]["option_abc"] | null
+          trello_card_id: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_card: {
         Args: { p_list: string; p_title: string }
         Returns: {
@@ -625,6 +798,7 @@ export type Database = {
           created_by: string | null
           description: string | null
           done_at: string | null
+          due_at: string | null
           expires_at: string | null
           final_render_url: string | null
           id: string
@@ -653,6 +827,10 @@ export type Database = {
       move_card: {
         Args: { p_card: string; p_list: string; p_position: number }
         Returns: undefined
+      }
+      move_card_to_board: {
+        Args: { p_card: string; p_list: string; p_position: number }
+        Returns: number
       }
       rebalance_list: { Args: { p_list: string }; Returns: undefined }
       rebalance_lists: { Args: { p_board: string }; Returns: undefined }
