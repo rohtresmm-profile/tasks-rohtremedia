@@ -21,6 +21,7 @@ import {
 } from "@/app/(app)/b/actions";
 import { IconArchive, IconClose, IconCollapse, IconPencil, IconPlus } from "@/components/icons";
 import { setCardArchived } from "@/app/(app)/b/actions";
+import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
 import { dueShort, dueState } from "@/lib/due";
 import type { BoardLabel } from "@/lib/labels";
@@ -82,6 +83,19 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   const [error, setError] = useState("");
   const [quick, setQuick] = useState<{ card: LBCard; rect: DOMRect } | null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
+
+  // Round tick on the card front: mark complete (or not) right on the board.
+  function toggleComplete(card: LBCard) {
+    const next = !card.complete;
+    setCards((all) => all.map((c) => (c.id === card.id ? { ...c, complete: next } : c)));
+    startTransition(async () => {
+      const r = await setCardComplete(card.id, next);
+      if (!r.ok) {
+        setCards((all) => all.map((c) => (c.id === card.id ? { ...c, complete: !next } : c)));
+        setError(r.error);
+      }
+    });
+  }
 
   // Archive a card (hover button or "c"), with Undo, like Trello. An archived
   // card keeps its place in the 15-day clean-up.
@@ -361,6 +375,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         counts: card.counts,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
+                                      onToggleComplete={canEdit ? () => toggleComplete(card) : undefined}
                                     />
                                     <button
                                       type="button"

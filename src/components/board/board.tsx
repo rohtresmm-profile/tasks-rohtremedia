@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheck, IconCheckBox, IconClock, IconFilm, IconMore, IconPlus, IconScript, IconShort } from "@/components/icons";
+import { IconCheckBox, IconClock, IconFilm, IconMore, IconPlus, IconScript, IconShort } from "@/components/icons";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
@@ -48,7 +48,29 @@ export function ThumbArt({ thumb, label }: { thumb: Thumb; label?: string }) {
   );
 }
 
-export function CardFace({ card, href }: { card: CardFaceData; href?: string }) {
+/** Round "mark complete" tick before the title. Hidden until the card is
+ *  hovered (it slides in and pushes the title over); once complete it stays,
+ *  filled green, and the tick draws itself. */
+function CompleteTick({ on, onToggle }: { on: boolean; onToggle?: () => void }) {
+  if (!on && !onToggle) return null;
+  const toggle = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); onToggle?.(); };
+  return (
+    <span
+      className={`ct${on ? " is-on" : ""}${onToggle ? "" : " is-static"}`}
+      role={onToggle ? "checkbox" : undefined}
+      aria-checked={onToggle ? on : undefined}
+      aria-label={on ? "Complete" : "Mark complete"}
+      title={onToggle ? (on ? "Mark not complete" : "Mark complete") : "Complete"}
+      tabIndex={onToggle ? 0 : undefined}
+      onClick={onToggle ? toggle : undefined}
+      onKeyDown={onToggle ? (e) => { if (e.key === "Enter" || e.key === " ") toggle(e); } : undefined}
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.75" /><path d="m5 8.2 2 2 4-4.4" /></svg>
+    </span>
+  );
+}
+
+export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData; href?: string; onToggleComplete?: () => void }) {
   const body = (
     <>
       {card.thumb && <ThumbArt thumb={card.thumb} />}
@@ -62,7 +84,7 @@ export function CardFace({ card, href }: { card: CardFaceData; href?: string }) 
         )}
         {card.template && <span className="card-template">Template</span>}
         <p className={`card-title${card.complete ? " is-complete" : ""}`}>
-          {card.complete && <span className="card-done-tick" aria-label="Complete"><IconCheck size={11} /></span>}
+          <CompleteTick on={Boolean(card.complete)} onToggle={onToggleComplete} />
           {card.title}
         </p>
         <div className="card-meta">
