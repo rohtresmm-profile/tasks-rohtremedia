@@ -1,4 +1,4 @@
--- Rohtrello · access-rule tests (phase 2 + admin panel)
+-- Rohtrello · access-rule tests (phase 2, admin panel, phase 3)
 --
 -- Run it in the Supabase SQL editor AFTER both migrations are applied.
 -- It creates throwaway users and boards, checks what each role can do, and
@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid;
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; c_new public.cards; c_new2 public.cards;
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -162,6 +162,49 @@ begin
   names := array_append(names, 'a board B member sees nothing on board A'); oks := array_append(oks, n = 0);
   select count(*) into n from public.activity where board_id = b_a;
   names := array_append(names, 'a board B member sees no board A activity'); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ phase 3: numbering and moves
+  insert into public.lists (board_id, name, kind, position) values (b_a, 'Published', 'done', 9) returning id into l_done;
+  update public.boards set next_card_number = 100 where id = b_a;   -- low numbers are used above
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  c_new := public.create_card(l_a, 'Zz numbered');
+  c_new2 := public.create_card(l_a, 'Zz numbered two');
+  names := array_append(names, format('cards get the next numbers (got %s and %s, want 100 and 101)', c_new.number, c_new2.number));
+  oks := array_append(oks, c_new.number = 100 and c_new2.number = 101);
+  begin perform public.create_card(l_done, 'Zz into done'); ok := false;
+  exception when invalid_parameter_value then ok := true; end;
+  names := array_append(names, 'new cards cannot start in the Done list'); oks := array_append(oks, ok);
+  begin perform public.create_card(l_b, 'Zz other board'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'editor cannot add cards on a board they are not on'); oks := array_append(oks, ok);
+  begin perform public.move_card(c_new.id, l_done, 1); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'editor cannot move a card into the Done list'); oks := array_append(oks, ok);
+  perform public.move_card(c_new.id, l_a, 0.5);
+  select count(*) into n from public.activity where card_id = c_new.id and action = 'card.create';
+  names := array_append(names, 'creating a card writes an activity row'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.move_card(c_new.id, l_done, 1);
+  select count(*) into n from public.cards where id = c_new.id and list_id = l_done;
+  names := array_append(names, 'manager can move a card into the Done list'); oks := array_append(oks, n = 1);
+  select count(*) into n from public.activity where card_id = c_new.id and action = 'card.move';
+  names := array_append(names, 'moving a card to another list writes an activity row'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.create_card(l_a, 'Zz client card'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'client cannot add cards'); oks := array_append(oks, ok);
+  begin perform public.move_card(c_a, l_a, 7); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'client cannot move cards'); oks := array_append(oks, ok);
   execute 'reset role';
 
   -- ------------------------------------------------------------ admin panel

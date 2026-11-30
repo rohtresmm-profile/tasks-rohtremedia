@@ -1,0 +1,167 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { CardPanel, type PanelActivity, type PanelList } from "@/components/board/card-panel";
+import { cardCode, LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
+import { Avatar, tint } from "@/components/brand";
+import { requireMe } from "@/lib/auth";
+import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { supabaseServer } from "@/lib/supabase/server";
+
+type Params = Promise<{ code: string }>;
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+export async function generateMetadata({ params }: { params: Params }) {
+  const { code } = await params;
+  return { title: code.toUpperCase() };
+}
+
+const ACTIVITY_WORDS: Record<string, (d: Record<string, unknown>) => string> = {
+  "card.create": (d) => `created this card${d.list ? ` in ${d.list}` : ""}`,
+  "card.move": (d) => `moved this card from ${d.from ?? "?"} to ${d.to ?? "?"}`,
+  "card.rename": () => "renamed this card",
+  "card.archive": () => "archived this card",
+  "card.restore": () => "restored this card",
+};
+
+// One board: lists and cards (live), plus the opened card when ?card=N is set.
+// Row-level security decides what this person may see; a board they are not
+// on simply is not found.
+export default async function BoardPage({ params, searchParams }: { params: Params; searchParams: Search }) {
+  const me = await requireMe();
+  const { code: raw } = await params;
+  const sp = await searchParams;
+  const code = raw.toUpperCase();
+  if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) notFound();
+  const supabase = await supabaseServer();
+
+  const { data: board } = await supabase.from("boards").select("id, name, code, client_name, archived_at").eq("code", code).maybeSingle();
+  if (!board) notFound();
+
+  const [{ data: lists }, { data: cards }, { data: members }] = await Promise.all([
+    supabase.from("lists").select("id, name, kind, position").eq("board_id", board.id).is("archived_at", null).order("position"),
+    supabase
+      .from("cards")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, description, script, final_render_url")
+      .eq("board_id", board.id)
+      .is("archived_at", null)
+      .order("position"),
+    supabase.from("board_members").select("user_id, role").eq("board_id", board.id),
+  ]);
+
+  const cardIds = (cards ?? []).map((c) => c.id);
+  const { data: files } = cardIds.length
+    ? await supabase.from("attachments").select("card_id, slot").in("card_id", cardIds).eq("is_current", true).is("deleted_at", null)
+    : { data: [] as { card_id: string; slot: string }[] };
+
+  const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
+  const canManage = me.isOwner || myRole === "manager";
+  const canEdit = canManage || myRole === "editor";
+
+  const { data: people } = await supabase
+    .from("profiles")
+    .select("id, name, email")
+    .in("id", (members ?? []).map((m) => m.user_id));
+
+  // Seven section dots per card: titles, thumbnails, description, script, voice-over, render, copyright.
+  const has = (cardId: string, slots: string[]) => (files ?? []).some((f) => f.card_id === cardId && slots.includes(f.slot));
+  const lbCards: LBCard[] = (cards ?? []).map((c) => {
+    const chosen = c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a;
+    return {
+      id: c.id,
+      number: c.number,
+      title: chosen || c.title_a || "Untitled",
+      listId: c.list_id,
+      position: c.position,
+      hasRender: Boolean(c.final_render_url),
+      slots: [
+        Boolean(chosen),
+        has(c.id, ["thumb_a", "thumb_b", "thumb_c"]),
+        Boolean(c.description?.trim()),
+        Boolean(c.script?.trim()),
+        has(c.id, ["audio"]),
+        Boolean(c.final_render_url),
+        has(c.id, ["copyright"]),
+      ],
+    };
+  });
+  const lbLists: LBList[] = (lists ?? []).map((l) => ({ id: l.id, name: l.name, kind: l.kind, position: l.position }));
+
+  // ---------------------------------------------------------------- opened card
+  const openNum = typeof sp.card === "string" ? Number.parseInt(sp.card, 10) : NaN;
+  let panel: React.ReactNode = null;
+  if (Number.isInteger(openNum) && openNum > 0) {
+    const { data: card } = await supabase
+      .from("cards")
+      .select("id, number, list_id, title_a, archived_at, created_at, created_by")
+      .eq("board_id", board.id)
+      .eq("number", openNum)
+      .maybeSingle();
+    if (card) {
+      const [{ data: acts }, { data: author }] = await Promise.all([
+        supabase.from("activity").select("id, action, data, at, actor_id").eq("card_id", card.id).order("at", { ascending: false }).limit(30),
+        card.created_by ? supabase.from("profiles").select("name, email").eq("id", card.created_by).maybeSingle() : Promise.resolve({ data: null }),
+      ]);
+      const actorIds = [...new Set((acts ?? []).map((a) => a.actor_id).filter((x): x is string => Boolean(x)))];
+      const { data: actors } = actorIds.length
+        ? await supabase.from("profiles").select("id, name, email").in("id", actorIds)
+        : { data: [] as { id: string; name: string; email: string }[] };
+      const nameOf = new Map((actors ?? []).map((p) => [p.id, p.name || p.email]));
+      const activity: PanelActivity[] = (acts ?? []).map((a) => ({
+        id: a.id,
+        who: (a.actor_id && nameOf.get(a.actor_id)) || "Someone",
+        text: (ACTIVITY_WORDS[a.action] ?? (() => a.action))((a.data ?? {}) as Record<string, unknown>),
+        when: fmtAgo(a.at),
+      }));
+      const panelLists: PanelList[] = lbLists.map((l) => ({
+        id: l.id,
+        name: l.name,
+        kind: l.kind,
+        lastPosition: Math.max(0, ...lbCards.filter((c) => c.listId === l.id).map((c) => c.position)),
+      }));
+      panel = (
+        <CardPanel
+          key={card.id}
+          card={{
+            id: card.id,
+            code: cardCode(board.code, card.number),
+            title: card.title_a ?? "Untitled",
+            listId: card.list_id,
+            listName: lbLists.find((l) => l.id === card.list_id)?.name ?? "an archived list",
+            archived: Boolean(card.archived_at),
+            createdBy: author?.name || author?.email || "Someone",
+            createdAt: fmtDateTime(card.created_at),
+          }}
+          lists={panelLists}
+          activity={activity}
+          closeHref={`/b/${board.code}`}
+          canEdit={canEdit}
+          canManage={canManage}
+        />
+      );
+    }
+  }
+
+  return (
+    <div className="board-page" style={{ "--board": tint(board.code) } as React.CSSProperties}>
+      {board.archived_at && <div className="preview-note">This board is archived. An admin can restore it in the admin panel.</div>}
+      <header className="board-bar">
+        <h1>{board.name}</h1>
+        <span className="board-code">{board.code}</span>
+        {board.client_name && <span className="board-client">{board.client_name}</span>}
+        <span className="board-bar-sep" />
+        <div className="avatar-stack">
+          {(people ?? []).slice(0, 6).map((p) => <Avatar key={p.id} name={p.name || p.email} size={28} />)}
+          {(people ?? []).length > 6 && <span className="avatar-more">+{(people ?? []).length - 6}</span>}
+        </div>
+        <div className="board-bar-end">
+          <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
+          {me.isOwner && <Link href={`/admin/boards/${board.id}`} className="bar-btn bar-btn-solid">Share</Link>}
+        </div>
+      </header>
+
+      <LiveBoard boardId={board.id} code={board.code} lists={lbLists} cards={lbCards} canEdit={canEdit && !board.archived_at} canManage={canManage && !board.archived_at} />
+
+      {panel}
+    </div>
+  );
+}

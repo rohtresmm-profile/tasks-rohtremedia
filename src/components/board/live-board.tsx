@@ -1,0 +1,371 @@
+"use client";
+
+// The live board: lists and cards with drag and drop, add-card and add-list
+// composers, list menus, and live updates from other people.
+//
+// - Drag and drop: @hello-pangea/dnd (Apache-2.0), made for Trello-style
+//   boards; works with mouse, touch and keyboard (space to lift, arrows to move).
+// - Positions are fractional: a moved card gets the number halfway between its
+//   new neighbours, so only that one card is written.
+// - Moves show at once (optimistic) and are undone with a message if the
+//   server refuses them. The database has the final say.
+// - Live: Supabase Realtime sends list and card changes for this board
+//   (row-level security applies); the page then refetches.
+import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition } from "react";
+import {
+  addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
+} from "@/app/(app)/b/actions";
+import { IconClose, IconMore, IconPlus } from "@/components/icons";
+import { supabaseBrowser } from "@/lib/supabase/client";
+import { CardFace } from "./board";
+
+export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number };
+export type LBCard = { id: string; number: number; title: string; listId: string; position: number; slots: boolean[]; hasRender: boolean };
+
+type Props = {
+  boardId: string;
+  code: string;
+  lists: LBList[];
+  cards: LBCard[];
+  canEdit: boolean;
+  canManage: boolean;
+};
+
+const STEP = 1024;
+const MIN_GAP = 1e-6;
+
+/** Position between two neighbours; `tight` means they are too close and the list should be re-spaced. */
+function between(prev: number | undefined, next: number | undefined): { pos: number; tight: boolean } {
+  if (prev === undefined && next === undefined) return { pos: STEP, tight: false };
+  if (prev === undefined) return { pos: next! / 2, tight: next! < MIN_GAP * 2 };
+  if (next === undefined) return { pos: prev + STEP, tight: false };
+  return { pos: (prev + next) / 2, tight: next - prev < MIN_GAP * 2 };
+}
+
+export const cardCode = (code: string, n: number) => `${code}-${String(n).padStart(3, "0")}`;
+
+export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage }: Props) {
+  const router = useRouter();
+  const [lists, setLists] = useState(serverLists);
+  const [cards, setCards] = useState(serverCards);
+  const [error, setError] = useState("");
+  const [, startTransition] = useTransition();
+
+  // New data from the server (after a refresh) replaces the local copy.
+  useEffect(() => setLists(serverLists), [serverLists]);
+  useEffect(() => setCards(serverCards), [serverCards]);
+
+  // Live updates: refetch shortly after any list or card change on this board.
+  useEffect(() => {
+    const supabase = supabaseBrowser();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const soon = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => router.refresh(), 250);
+    };
+    const channel = supabase
+      .channel(`board-${boardId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "cards", filter: `board_id=eq.${boardId}` }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "lists", filter: `board_id=eq.${boardId}` }, soon)
+      .subscribe();
+    return () => {
+      clearTimeout(timer);
+      supabase.removeChannel(channel);
+    };
+  }, [boardId, router]);
+
+  // Messages disappear on their own.
+  useEffect(() => {
+    if (!error) return;
+    const t = setTimeout(() => setError(""), 6000);
+    return () => clearTimeout(t);
+  }, [error]);
+
+  function run(action: () => Promise<{ ok: boolean; error?: string }>, undo?: () => void) {
+    startTransition(async () => {
+      const res = await action();
+      if (!res.ok) {
+        undo?.();
+        setError(res.error ?? "Something went wrong.");
+        router.refresh();
+      }
+    });
+  }
+
+  const sortedLists = [...lists].sort((a, b) => a.position - b.position);
+  const cardsIn = (listId: string) => cards.filter((c) => c.listId === listId).sort((a, b) => a.position - b.position);
+  const kindOf = (listId: string) => lists.find((l) => l.id === listId)?.kind;
+
+  function onDragEnd(r: DropResult) {
+    const { destination: dest, source: src, draggableId, type } = r;
+    if (!dest || (dest.droppableId === src.droppableId && dest.index === src.index)) return;
+
+    if (type === "LIST") {
+      const others = sortedLists.filter((l) => l.id !== draggableId);
+      const { pos, tight } = between(others[dest.index - 1]?.position, others[dest.index]?.position);
+      const before = lists;
+      setLists(lists.map((l) => (l.id === draggableId ? { ...l, position: pos } : l)));
+      run(() => moveList(draggableId, pos, tight), () => setLists(before));
+      return;
+    }
+
+    const from = src.droppableId;
+    const to = dest.droppableId;
+    if (from !== to && !canManage && (kindOf(to) === "done" || kindOf(from) === "done")) {
+      setError("Only a manager can move cards into or out of the Done list.");
+      return;
+    }
+    const others = cardsIn(to).filter((c) => c.id !== draggableId);
+    const { pos, tight } = between(others[dest.index - 1]?.position, others[dest.index]?.position);
+    const before = cards;
+    setCards(cards.map((c) => (c.id === draggableId ? { ...c, listId: to, position: pos } : c)));
+    run(() => moveCard(draggableId, to, pos, tight), () => setCards(before));
+  }
+
+  if (sortedLists.length === 0) {
+    return (
+      <div className="board-canvas">
+        <div className="board-empty">
+          <h2>This board has no lists yet</h2>
+          {canManage ? (
+            <>
+              <p>Start with the usual video pipeline: Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published.</p>
+              <button type="button" className="btn btn-primary" onClick={() => run(() => addDefaultLists(boardId))}>
+                <IconPlus size={16} /> Add the usual lists
+              </button>
+            </>
+          ) : (
+            <p>A manager has to add the lists first.</p>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {error && (
+        <div className="board-toast" role="alert">
+          {error}
+          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setError("")}><IconClose size={14} /></button>
+        </div>
+      )}
+      <DragDropContext onDragEnd={onDragEnd}>
+        <Droppable droppableId="board" direction="horizontal" type="LIST">
+          {(boardDrop) => (
+            <div className="board-canvas" ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
+              {sortedLists.map((list, li) => (
+                <Draggable key={list.id} draggableId={list.id} index={li} isDragDisabled={!canManage}>
+                  {(listDrag, listSnap) => (
+                    <section
+                      ref={listDrag.innerRef}
+                      {...listDrag.draggableProps}
+                      className={`list list-${list.kind}${listSnap.isDragging ? " is-dragging" : ""}`}
+                      aria-label={list.name}
+                    >
+                      <ListHead
+                        list={list}
+                        count={cardsIn(list.id).length}
+                        canManage={canManage}
+                        dragHandle={listDrag.dragHandleProps}
+                        onRename={(name) => {
+                          const before = lists;
+                          setLists(lists.map((l) => (l.id === list.id ? { ...l, name } : l)));
+                          run(() => renameList(list.id, name), () => setLists(before));
+                        }}
+                        onKind={(kind) => run(() => setListKind(list.id, kind))}
+                        onArchive={() => run(() => archiveList(list.id))}
+                      />
+                      <Droppable droppableId={list.id} type="CARD">
+                        {(cardDrop, cardSnap) => (
+                          <div
+                            ref={cardDrop.innerRef}
+                            {...cardDrop.droppableProps}
+                            className={`list-cards${cardSnap.isDraggingOver ? " is-over" : ""}`}
+                          >
+                            {cardsIn(list.id).map((card, ci) => (
+                              <Draggable key={card.id} draggableId={card.id} index={ci} isDragDisabled={!canEdit}>
+                                {(cardDrag, snap) => (
+                                  <div
+                                    ref={cardDrag.innerRef}
+                                    {...cardDrag.draggableProps}
+                                    {...cardDrag.dragHandleProps}
+                                    className={`card-wrap${snap.isDragging ? " is-dragging" : ""}`}
+                                  >
+                                    <CardFace
+                                      card={{ code: cardCode(code, card.number), title: card.title, slots: card.slots, hasRender: card.hasRender }}
+                                      href={`/b/${code}?card=${card.number}`}
+                                    />
+                                  </div>
+                                )}
+                              </Draggable>
+                            ))}
+                            {cardDrop.placeholder}
+                            {cardsIn(list.id).length === 0 && !cardSnap.isDraggingOver && (
+                              <p className="list-empty">No cards. Drag one here.</p>
+                            )}
+                          </div>
+                        )}
+                      </Droppable>
+                      {canEdit && list.kind === "normal" && (
+                        <AddCard onAdd={(title) => new Promise((done) => startTransition(async () => {
+                          const res = await createCard(list.id, title);
+                          if (!res.ok) setError(res.error);
+                          done(res.ok);
+                        }))} />
+                      )}
+                    </section>
+                  )}
+                </Draggable>
+              ))}
+              {boardDrop.placeholder}
+              {canManage && <AddList onAdd={(name) => run(() => createList(boardId, name))} />}
+            </div>
+          )}
+        </Droppable>
+      </DragDropContext>
+    </>
+  );
+}
+
+// ---------------------------------------------------------------- list header
+function ListHead({
+  list, count, canManage, dragHandle, onRename, onKind, onArchive,
+}: {
+  list: LBList;
+  count: number;
+  canManage: boolean;
+  dragHandle: object | null | undefined;
+  onRename: (name: string) => void;
+  onKind: (kind: LBList["kind"]) => void;
+  onArchive: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const close = () => menu.current?.removeAttribute("open");
+
+  return (
+    <header className="list-head" {...(dragHandle ?? {})}>
+      {editing ? (
+        <input
+          className="list-name-input"
+          defaultValue={list.name}
+          maxLength={60}
+          autoFocus
+          aria-label="List name"
+          onBlur={(e) => {
+            const v = e.currentTarget.value.trim();
+            setEditing(false);
+            if (v && v !== list.name) onRename(v);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+            if (e.key === "Escape") setEditing(false);
+          }}
+        />
+      ) : (
+        <h3
+          onClick={() => canManage && setEditing(true)}
+          title={canManage ? "Click to rename" : undefined}
+          className={canManage ? "is-editable" : undefined}
+        >
+          {list.name}
+        </h3>
+      )}
+      <span className="list-count">{String(count).padStart(2, "0")}</span>
+      {list.kind === "done" && <span className="list-flag" title="Finished cards. Only managers move cards in or out.">Done</span>}
+      {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards may enter (checks arrive in phase 4)">Ready</span>}
+      {canManage && (
+        <details className="list-menu" ref={menu}>
+          <summary className="icon-btn" aria-label={`${list.name} list actions`}><IconMore size={16} /></summary>
+          <div className="list-menu-pop">
+            <button type="button" onClick={() => { close(); setEditing(true); }}>Rename list</button>
+            {list.kind !== "ready" && <button type="button" onClick={() => { close(); onKind("ready"); }}>Make this the Ready list</button>}
+            {list.kind !== "done" && <button type="button" onClick={() => { close(); onKind("done"); }}>Make this the Done list</button>}
+            {list.kind !== "normal" && <button type="button" onClick={() => { close(); onKind("normal"); }}>Make it a normal list</button>}
+            <button type="button" className="is-danger" onClick={() => { close(); onArchive(); }}>Archive list</button>
+          </div>
+        </details>
+      )}
+    </header>
+  );
+}
+
+// ---------------------------------------------------------------- composers
+function AddCard({ onAdd }: { onAdd: (title: string) => Promise<boolean> }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+
+  async function submit() {
+    const v = box.current?.value.trim() ?? "";
+    if (!v || busy) return;
+    setBusy(true);
+    const ok = await onAdd(v);
+    setBusy(false);
+    if (ok && box.current) {
+      box.current.value = "";
+      box.current.focus();
+    }
+  }
+
+  if (!open) {
+    return <button type="button" className="add-card" onClick={() => setOpen(true)}><IconPlus size={16} /> Add a card</button>;
+  }
+  return (
+    <div className="composer">
+      <textarea
+        ref={box}
+        autoFocus
+        rows={2}
+        maxLength={100}
+        placeholder="Video title (title A)"
+        aria-label="New card title"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); }
+          if (e.key === "Escape") setOpen(false);
+        }}
+      />
+      <div className="composer-row">
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => void submit()} disabled={busy}>Add card</button>
+        <button type="button" className="icon-btn" aria-label="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
+      </div>
+    </div>
+  );
+}
+
+function AddList({ onAdd }: { onAdd: (name: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const submit = () => {
+    const v = input.current?.value.trim() ?? "";
+    if (!v) return;
+    onAdd(v);
+    if (input.current) input.current.value = "";
+  };
+  if (!open) {
+    return <button type="button" className="add-list" onClick={() => setOpen(true)}><IconPlus size={16} /> Add another list</button>;
+  }
+  return (
+    <div className="list list-composer">
+      <input
+        ref={input}
+        autoFocus
+        maxLength={60}
+        placeholder="List name"
+        aria-label="New list name"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") submit();
+          if (e.key === "Escape") setOpen(false);
+        }}
+      />
+      <div className="composer-row">
+        <button type="button" className="btn btn-primary btn-sm" onClick={submit}>Add list</button>
+        <button type="button" className="icon-btn" aria-label="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
+      </div>
+    </div>
+  );
+}
+

@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { audit, newTempPassword, safeAdminPath, showOnce } from "@/lib/admin-tools";
 import { requireAdmin, type Me } from "@/lib/auth";
 import type { Database } from "@/lib/database.types";
+import { defaultListRows } from "@/lib/board-defaults";
 import { INVITE_DAYS, hashCode, newInviteCode } from "@/lib/invite";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -263,9 +264,11 @@ export async function createBoard(formData: FormData) {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("boards").insert({ name, code, client_name, created_by: me.id }).select("id").single();
   if (error) go(back, "error", error.code === "23505" ? `The code ${code} is already used.` : `Could not create the board: ${error.message}`);
+  // Every new board starts with the usual video pipeline (Ideas ... Published).
+  await supabase.from("lists").insert(defaultListRows(data!.id));
   await audit(me, "board.create", `${code} · ${name}`);
   refresh();
-  go(`/admin/boards/${data!.id}`, "ok", `Board ${code} created. Add the people who work on it.`);
+  go(`/admin/boards/${data!.id}`, "ok", `Board ${code} created with the usual lists. Add the people who work on it.`);
 }
 
 export async function updateBoard(formData: FormData) {

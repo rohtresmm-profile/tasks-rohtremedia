@@ -8,7 +8,7 @@ export const metadata = { title: "Boards" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Boards home: one tile per board you can open (row-level security decides).
-// Opening a board (lists and cards) arrives in phase 3; /design shows the look.
+// Each tile opens the live board at /b/CODE.
 export default async function BoardsPage({ searchParams }: { searchParams: Search }) {
   const me = await requireMe();
   const sp = await searchParams;
@@ -33,7 +33,6 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
           <p className="lede">Welcome back, {firstName}. {me.isOwner ? "You can see every board." : "These are the boards you are on."}</p>
         </div>
         <div className="page-head-actions">
-          <Link href="/design" className="btn btn-light">Preview board design</Link>
           {me.isOwner && (
             <Link href="/admin/boards#new-board" className="btn btn-primary">
               <IconPlus size={16} /> Create board
@@ -56,7 +55,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             const team = (members ?? []).filter((m) => m.board_id === b.id);
             const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
             return (
-              <article key={b.id} className="board-tile" style={{ "--tile": tint(b.code) } as React.CSSProperties}>
+              <Link key={b.id} href={`/b/${b.code}`} className="board-tile" style={{ "--tile": tint(b.code) } as React.CSSProperties}>
                 <div className="board-tile-top">
                   <span className="code">{b.code}</span>
                   {myRole && <span className="role-pill">{myRole}</span>}
@@ -70,9 +69,8 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
                     ))}
                     {team.length > 4 && <span className="avatar-more">+{team.length - 4}</span>}
                   </div>
-                  <span className="soon">Opens in phase 3</span>
                 </div>
-              </article>
+              </Link>
             );
           })}
           {me.isOwner && (

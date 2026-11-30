@@ -459,7 +459,45 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_card: {
+        Args: { p_list: string; p_title: string }
+        Returns: {
+          archived_at: string | null
+          board_id: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          done_at: string | null
+          expires_at: string | null
+          final_render_url: string | null
+          id: string
+          keep_count: number
+          list_id: string
+          number: number
+          position: number
+          published_url: string | null
+          script: string | null
+          thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
+          title_a: string | null
+          title_b: string | null
+          title_c: string | null
+          title_chosen: Database["public"]["Enums"]["option_abc"] | null
+          trello_card_id: string | null
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "cards"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      move_card: {
+        Args: { p_card: string; p_list: string; p_position: number }
+        Returns: undefined
+      }
+      rebalance_list: { Args: { p_list: string }; Returns: undefined }
+      rebalance_lists: { Args: { p_board: string }; Returns: undefined }
     }
     Enums: {
       attach_slot:

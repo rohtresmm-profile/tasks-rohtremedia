@@ -55,5 +55,23 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - **Owner login:** created; the first password is in `OWNER_LOGIN.local.txt`
   (git-ignored). Change it on the Account page, then delete that file.
 - **Access test:** `npx supabase db query --linked -f supabase/tests/rls_test.sql`
-  -> expected `RLS TEST RESULTS: 30 passed, 0 failed` (shown as an error on purpose;
+  -> expected `RLS TEST RESULTS: 44 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
   it rolls the test data back).
+
+# Admin panel (done 2026-11-30)
+
+- Migration `20261130130000_admin_panel.sql` (applied): `profiles.suspended_at`
+  (a suspended person loses all access in the database) and the `admin_audit` log.
+- Admin panel at `/admin`: overview, people, invites, boards, audit log.
+- Owner login is now `rohtrello@admin.com` (change the password before going live).
+
+# Phase 3: boards, lists, cards (done 2026-11-30)
+
+- Migrations `20261130140000_boards_phase3.sql` and `20261130141000_fix_create_card.sql`
+  (applied): `create_card` (safe card numbers), `move_card` (only managers and
+  admins move cards into or out of the Done list; moves are logged),
+  `rebalance_list(s)`, and Realtime for `lists` and `cards`.
+- Library: `@hello-pangea/dnd` 18.0.1 (Apache-2.0) for drag and drop.
+- Boards open at `/b/CODE` (for example `/b/TFV`); a card opens with `?card=42`.
+- Search at `/search` (titles A/B/C or a code like TFV-042); press `/` anywhere.
+- Access test now expects `RLS TEST RESULTS: 44 passed, 0 failed`.

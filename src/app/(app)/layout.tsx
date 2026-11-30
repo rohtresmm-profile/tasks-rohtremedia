@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Avatar, LogoMark, Wordmark, tint } from "@/components/brand";
-import { IconBoards, IconKey, IconLogout, IconPalette, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
+import { IconBoards, IconKey, IconLogout, IconPeople, IconPlus, IconSearch, IconUser } from "@/components/icons";
+import { SearchShortcut } from "@/components/search-shortcut";
 import { SideLink } from "@/components/side-link";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -20,11 +21,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <Link href="/boards" className="topbar-brand" aria-label="Rohtrello home">
           <Wordmark />
         </Link>
-        <div className="topbar-search" aria-disabled="true" title="Search arrives with cards (phase 3)">
+        <form className="topbar-search" action="/search" role="search">
           <IconSearch size={16} />
-          <span>Search cards</span>
+          <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
           <kbd>/</kbd>
-        </div>
+        </form>
         {me.isOwner && (
           <Link href="/admin/boards#new-board" className="btn btn-primary btn-sm topbar-create"><IconPlus size={15} /> Create</Link>
         )}
@@ -60,7 +61,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
         <nav className="side-nav" aria-label="Main">
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
-          <SideLink href="/design"><IconPalette size={18} /> Board design</SideLink>
           {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
           <SideLink href="/account"><IconKey size={18} /> Account</SideLink>
         </nav>
@@ -68,7 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <nav className="side-boards" aria-label="Your boards">
           {(boards ?? []).length === 0 && <p className="side-empty">No boards yet</p>}
           {(boards ?? []).map((b) => (
-            <Link key={b.id} href="/boards" className="side-board" title={b.name}>
+            <Link key={b.id} href={`/b/${b.code}`} className="side-board" title={b.name}>
               <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
               <span className="side-board-name">{b.name}</span>
             </Link>
@@ -77,6 +77,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <main className="page">{children}</main>
+      <SearchShortcut />
     </div>
   );
 }
