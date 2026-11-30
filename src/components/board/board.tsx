@@ -53,7 +53,19 @@ export function ThumbArt({ thumb, label }: { thumb: Thumb; label?: string }) {
  *  filled green, and the tick draws itself. */
 export function CompleteTick({ on, onToggle, large = false }: { on: boolean; onToggle?: () => void; large?: boolean }) {
   if (!on && !onToggle) return null;
-  const toggle = (e: React.SyntheticEvent) => { e.preventDefault(); e.stopPropagation(); onToggle?.(); };
+  const toggle = (e: React.SyntheticEvent<HTMLElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Burst of small rays only when ticking (not on page load, not when un-ticking).
+    const el = e.currentTarget;
+    if (!on) {
+      el.classList.remove("is-burst");
+      void el.offsetWidth; // restart the animation on quick repeat clicks
+      el.classList.add("is-burst");
+      window.setTimeout(() => el.classList.remove("is-burst"), 600);
+    }
+    onToggle?.();
+  };
   return (
     <span
       className={`ct${large ? " ct-lg" : ""}${on ? " is-on" : ""}${onToggle ? "" : " is-static"}`}
@@ -65,7 +77,15 @@ export function CompleteTick({ on, onToggle, large = false }: { on: boolean; onT
       onClick={onToggle ? toggle : undefined}
       onKeyDown={onToggle ? (e) => { if (e.key === "Enter" || e.key === " ") toggle(e); } : undefined}
     >
-      <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.75" /><path d="m5 8.2 2 2 4-4.4" /></svg>
+      <svg viewBox="0 0 16 16" aria-hidden="true">
+        <g className="ct-burst">
+          <line x1="17" y1="8" x2="20" y2="8" /><line x1="14.36" y1="14.36" x2="16.49" y2="16.49" />
+          <line x1="8" y1="17" x2="8" y2="20" /><line x1="1.64" y1="14.36" x2="-0.49" y2="16.49" />
+          <line x1="-1" y1="8" x2="-4" y2="8" /><line x1="1.64" y1="1.64" x2="-0.49" y2="-0.49" />
+          <line x1="8" y1="-1" x2="8" y2="-4" /><line x1="14.36" y1="1.64" x2="16.49" y2="-0.49" />
+        </g>
+        <circle cx="8" cy="8" r="6.75" /><path d="m5 8.2 2 2 4-4.4" />
+      </svg>
     </span>
   );
 }

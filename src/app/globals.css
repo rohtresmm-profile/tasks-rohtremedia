@@ -1704,7 +1704,8 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
 .card-quick.card-archive { right: 38px; }
 .badge-check.is-full { background: var(--ok-soft); color: var(--ok); padding: 1px 6px; border-radius: 4px; }
 .card-template { align-self: flex-start; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: var(--tape-soft); color: #7a5200; }
-.card-title.is-complete { color: var(--fg-2); }
+.card-title { transition: color 260ms ease, opacity 260ms ease; }
+.card-title.is-complete { color: var(--fg-3); opacity: 0.72; } /* done cards: title slightly hazed */
 /* card hover ring (like Trello) */
 .card-wrap:hover .card, .card-wrap:focus-within .card { box-shadow: 0 0 0 2px var(--tape), var(--shadow-card); }
 .card-wrap.is-dragging .card { box-shadow: 0 14px 28px -8px rgba(27, 23, 34, 0.45), 0 0 0 2px var(--tape); }
@@ -1715,7 +1716,16 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
   vertical-align: -3px; border-radius: 999px; cursor: pointer; outline: none;
   transition: width 180ms cubic-bezier(0.2, 0, 0, 1), margin-right 180ms cubic-bezier(0.2, 0, 0, 1), opacity 150ms ease;
 }
-.card-wrap:hover .ct, .ct:focus-visible, .ct.is-on { width: 16px; margin-right: 6px; opacity: 1; }
+.card-wrap:hover .ct, .ct:focus-visible, .ct.is-on { width: 16px; margin-right: 6px; opacity: 1; overflow: visible; }
+.card-title.is-complete .ct { opacity: 1; } /* the tick stays crisp while the text hazes */
+.ct-burst line { stroke: var(--ok); stroke-width: 1.4; stroke-linecap: round; }
+.ct-burst { opacity: 0; transform-origin: 8px 8px; transform-box: view-box; }
+.ct.is-burst .ct-burst { animation: ct-burst 520ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes ct-burst {
+  0% { opacity: 0; transform: scale(0.55); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.25); }
+}
 .ct:focus-visible { box-shadow: 0 0 0 2px var(--tape); }
 .ct.is-static { cursor: default; }
 .ct svg { width: 16px; height: 16px; flex: none; overflow: visible; transform-origin: center; }
@@ -1726,7 +1736,7 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
 .ct.is-on path { stroke-dashoffset: 0; }
 .ct.is-on svg { animation: ct-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes ct-pop { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
-@media (prefers-reduced-motion: reduce) { .ct, .ct circle, .ct path { transition: none; } .ct.is-on svg { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .ct, .ct circle, .ct path { transition: none; } .ct.is-on svg, .ct.is-burst .ct-burst { animation: none; } }
 .board-toast-ok { gap: 12px; }
 
 /* ---- list actions menu */
