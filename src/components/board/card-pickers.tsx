@@ -12,7 +12,7 @@ import { createLabel } from "@/app/(app)/b/menu-actions";
 import { Avatar } from "@/components/brand";
 import { IconCheck } from "@/components/icons";
 import { Select } from "@/components/ui/select";
-import { istParts, istToIso } from "@/lib/due";
+import { DateCalendar } from "@/components/ui/date-calendar";
 import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 
 type Done = (message: string) => void;
@@ -156,25 +156,15 @@ export function DuePicker({ cardId, due, onDone, onFail }: {
   cardId: string; due: string | null; onDone: Done; onFail: Fail;
 }) {
   const { pending, act } = useAct(onDone, onFail);
-  const start = due ? istParts(due) : { date: "", time: "18:00" };
-  const [date, setDate] = useState(start.date);
-  const [time, setTime] = useState(start.time);
   return (
-    <div className="pk">
-      <p className="pk-title">Due date</p>
-      <div className="pk-dates">
-        <label><span>Date</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-        <label><span>Time (India)</span><input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
-      </div>
-      <div className="pk-row">
-        <button type="button" className="btn btn-dark btn-sm" disabled={pending || !date}
-          onClick={() => {
-            const iso = istToIso(date, time || "18:00");
-            if (!iso) return onFail("Pick a valid date and time.");
-            act(() => setDue(cardId, iso), "Due date saved.");
-          }}>Save</button>
-        {due && <button type="button" className="btn-text btn-text-plain" disabled={pending} onClick={() => act(() => setDue(cardId, null), "Due date removed.")}>Remove</button>}
-      </div>
+    <div className="pk pk-dc">
+      <p className="pk-title">Dates</p>
+      <DateCalendar
+        value={due}
+        busy={pending}
+        onSave={(iso) => act(() => setDue(cardId, iso), "Due date saved.")}
+        onRemove={() => act(() => setDue(cardId, null), "Due date removed.")}
+      />
     </div>
   );
 }

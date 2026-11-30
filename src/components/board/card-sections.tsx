@@ -20,7 +20,8 @@ import {
 } from "@/components/icons";
 import { scriptStats } from "@/lib/card-rules";
 import { detectLink, PROVIDER_NAME, providerOf } from "@/lib/link-kind";
-import { dueShort, dueState, istParts, istToIso } from "@/lib/due";
+import { dueShort, dueState } from "@/lib/due";
+import { DateCalendar } from "@/components/ui/date-calendar";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
@@ -497,15 +498,13 @@ function ChecklistRow({
   const [editing, setEditing] = useState(false);
   const [pop, setPop] = useState<null | "date" | "member" | "menu">(null);
   const box = useRef<HTMLLIElement>(null);
-  const start = item.due ? istParts(item.due) : { date: "", time: "18:00" };
-  const [date, setDate] = useState(start.date);
-  const [time, setTime] = useState(start.time);
   const [q, setQ] = useState("");
   const assignee = people.find((p) => p.id === item.assignee);
 
   useEffect(() => {
     if (!pop) return;
-    const onDown = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setPop(null); };
+    // Clicks inside the time dropdown (rendered at the page root) do not close the popup.
+    const onDown = (e: MouseEvent) => { const t = e.target as Element; if (!box.current?.contains(t) && !t.closest?.(".rt-options")) setPop(null); };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setPop(null); } };
     document.addEventListener("mousedown", onDown);
     window.addEventListener("keydown", onKey, true);
@@ -554,16 +553,13 @@ function ChecklistRow({
         </span>
       )}
       {pop === "date" && (
-        <div className="cl-pop pk" role="dialog" aria-label="Item date">
-          <p className="pk-title">Date</p>
-          <div className="pk-dates">
-            <label><span>Date</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
-            <label><span>Time (India)</span><input type="time" value={time} onChange={(e) => setTime(e.target.value)} /></label>
-          </div>
-          <div className="pk-row">
-            <button type="button" className="btn btn-dark btn-sm" disabled={!date} onClick={() => { const iso = istToIso(date, time || "18:00"); if (iso) onDue(iso); setPop(null); }}>Save</button>
-            {item.due && <button type="button" className="btn-text btn-text-plain" onClick={() => { onDue(null); setPop(null); }}>Clear</button>}
-          </div>
+        <div className="cl-pop pk pk-dc" role="dialog" aria-label="Item date">
+          <p className="pk-title">Dates</p>
+          <DateCalendar
+            value={item.due}
+            onSave={(iso) => { onDue(iso); setPop(null); }}
+            onRemove={() => { onDue(null); setPop(null); }}
+          />
         </div>
       )}
       {pop === "member" && (
