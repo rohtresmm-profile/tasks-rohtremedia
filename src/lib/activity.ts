@@ -9,15 +9,6 @@ export const COMMENT_MAX = 5000;
 /** A piece of a sentence: plain text, or a link. */
 export type Part = string | { text: string; href: string };
 
-/**
- * Shown in the card feed even with "Show details" off (like Trello: the big
- * moments). Everything else appears with Show details on.
- */
-export const KEY_ACTIONS = new Set([
-  "card.create", "card.copy", "card.move", "card.move_board", "card.complete", "card.reopen",
-  "card.archive", "card.restore", "file.expired", "check.item_convert",
-]);
-
 const pad = (n: unknown) => String(n ?? "").padStart(3, "0");
 const s = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
 const q = (v: unknown) => `"${s(v)}"`;

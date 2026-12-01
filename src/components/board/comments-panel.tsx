@@ -2,11 +2,10 @@
 
 // Phase 4.7C: "Comments and activity", the right-hand column of a card.
 //  - Comment box: plain text, links become links. Ctrl or Cmd + Enter saves.
-//  - Feed, newest first. Comments always show. "Show details" adds every
-//    logged change (labels, fields, checklist items, links, ...); with it off
-//    only the big moments show (created, copied, moved, completed, archived,
-//    files deleted by the 15-day rule), like Trello. The choice is kept per
-//    browser.
+//  - Feed, newest first. "Show details" shows every logged change (labels,
+//    fields, checklist items, links, completed, moved, ...) between the
+//    comments; "Hide details" shows the comments only, like Trello. Details
+//    are shown until you hide them; the choice is kept per browser.
 //  - Each entry: avatar, name in bold, what happened (with links), and a
 //    time that reads "just now" / "4 minutes ago" and shows the exact date and
 //    time on hover; it links to the entry.
@@ -18,7 +17,7 @@ import { useRouter } from "next/navigation";
 import { addComment, deleteComment, editComment } from "@/app/(app)/b/comment-actions";
 import { Avatar } from "@/components/brand";
 import { IconComment } from "@/components/icons";
-import { activityParts, COMMENT_MAX, KEY_ACTIONS, relTime, type Part } from "@/lib/activity";
+import { activityParts, COMMENT_MAX, relTime, type Part } from "@/lib/activity";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { LinkedText } from "./linked-text";
@@ -34,12 +33,14 @@ export function CommentsPanel({ cardId, cardNumber, boardCode, feed, meId, canCo
   cardId: string; cardNumber: number; boardCode: string; feed: FeedItem[]; meId: string; canComment: boolean; canModerate: boolean;
 }) {
   const router = useRouter();
-  const [details, setDetails] = useState(false);
-  useEffect(() => { try { setDetails(localStorage.getItem(DETAILS_KEY) === "1"); } catch { /* private mode */ } }, []);
+  const [details, setDetails] = useState(true);
+  useEffect(() => { try { setDetails(localStorage.getItem(DETAILS_KEY) !== "0"); } catch { /* private mode */ } }, []);
   const toggleDetails = () => {
-    const next = !details;
-    setDetails(next);
-    try { localStorage.setItem(DETAILS_KEY, next ? "1" : "0"); } catch { /* private mode */ }
+    setDetails((cur) => {
+      const next = !cur;
+      try { localStorage.setItem(DETAILS_KEY, next ? "1" : "0"); } catch { /* private mode */ }
+      return next;
+    });
   };
 
   // Relative times stay fresh.
@@ -59,8 +60,10 @@ export function CommentsPanel({ cardId, cardNumber, boardCode, feed, meId, canCo
     return () => { clearTimeout(timer); supabase.removeChannel(channel); };
   }, [cardId, router]);
 
-  const shown = feed.filter((f) => f.kind === "comment" || (f.action !== "card.comment" && (details || KEY_ACTIONS.has(f.action))));
-  const hidden = feed.filter((f) => f.kind === "activity" && f.action !== "card.comment").length - shown.filter((f) => f.kind === "activity").length;
+  // Hide details = comments only; Show details = comments and every change.
+  const changes = feed.filter((f) => f.kind === "activity" && f.action !== "card.comment").length;
+  const shown = feed.filter((f) => f.kind === "comment" || (details && f.action !== "card.comment"));
+  const hidden = details ? 0 : changes;
 
   return (
     <section className="feed" aria-labelledby="feed-title">
@@ -89,9 +92,11 @@ export function CommentsPanel({ cardId, cardNumber, boardCode, feed, meId, canCo
             )
         ))}
       </ol>
-      {shown.length === 0 && <p className="muted-sm">{hidden > 0 ? "No comments yet. Show details to see the changes on this card." : "No comments or activity yet."}</p>}
-      {!details && hidden > 0 && shown.length > 0 && (
-        <button type="button" className="btn-text btn-text-plain feed-more" onClick={toggleDetails}>Show {hidden} more change{hidden === 1 ? "" : "s"}</button>
+      {shown.length === 0 && <p className="muted-sm">{hidden > 0 ? "No comments yet." : "No comments or activity yet."}</p>}
+      {!details && hidden > 0 && (
+        <button type="button" className="btn-text btn-text-plain feed-more" onClick={toggleDetails}>
+          {hidden} change{hidden === 1 ? " is" : "s are"} hidden. Show details
+        </button>
       )}
       <p className="feed-note muted-sm">Comments and activity are deleted together with the card when it expires.</p>
     </section>
