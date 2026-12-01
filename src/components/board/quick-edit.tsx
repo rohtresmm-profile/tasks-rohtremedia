@@ -5,7 +5,6 @@
 // it: Open card, Edit labels, Change members, Change cover, Edit dates, Move,
 // Copy card, Copy link, Archive. Esc closes a sub-menu first, then the menu.
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { renameCard, setCardArchived } from "@/app/(app)/b/actions";
@@ -38,7 +37,6 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
   canEdit: boolean;
   onClose: () => void;
 }) {
-  const router = useRouter();
   const [title, setTitle] = useState(card.title);
   const [sub, setSub] = useState<Sub>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -73,7 +71,6 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
     start(async () => {
       const r = await renameCard(card.id, t);
       if (!r.ok) return bad(r.error);
-      router.refresh();
       onClose();
     });
   }
@@ -124,7 +121,6 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
                   start(async () => {
                     const r = await setCardArchived(card.id, true);
                     if (!r.ok) return bad(r.error);
-                    router.refresh();
                     onClose();
                   });
                 } else setSub(sub === a.key ? null : (a.key as Sub));

@@ -2236,6 +2236,29 @@ html.labels-slim .lbl-more { height: 8px; font-size: 0; padding: 0 10px; }
   .cf-status, .fm-switch input, .fm-switch input::after { transition: none; }
 }
 
+/* ================================================================ SPEED PASS: loading placeholders */
+.board-live { display: contents; }
+.board-main > .board-live > .board-canvas { flex: 1; min-width: 0; }
+.sk {
+  display: block; border-radius: 6px; background: var(--surface-3);
+  background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+  background-size: 200% 100%; background-repeat: no-repeat; animation: sk-shine 1.2s ease-in-out infinite;
+}
+.sk-dark { background-color: rgba(255, 255, 255, 0.18); background-image: linear-gradient(90deg, transparent 0, rgba(255, 255, 255, 0.18) 50%, transparent 100%); }
+@keyframes sk-shine { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.sk-board { background: #3a3442; } /* neutral until the board (and its own background) arrives */
+.sk-board .board-bar { gap: 10px; }
+.sk-list { padding-bottom: 10px; }
+.sk-card { display: grid; gap: 8px; padding: 12px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-card); }
+.sk-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.sk-tile { height: 150px; border-radius: var(--r-md); }
+.sk-rows { display: grid; gap: 14px; }
+.sk-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sk-section { display: grid; gap: 10px; }
+.sk-modal .modal-head { display: grid; }
+button.modal-scrim { border: 0; padding: 0; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

@@ -8,7 +8,6 @@
 //    delete), Show field on front of card, Required, Delete field.
 //  - delete: says how many cards have a value, then deletes for good.
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import {
   addDefaultFields, addOption, addSuggestedField, createField, deleteField, deleteOption, fieldUsage, reorderFields, reorderOptions,
   updateField, updateOption,
@@ -25,7 +24,6 @@ type View = { kind: "list" } | { kind: "new" } | { kind: "field"; id: string } |
 export function FieldsManager({ boardId, fields, onClose, notify }: {
   boardId: string; fields: CustomField[]; onClose: () => void; notify: Notify;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [view, setView] = useState<View>({ kind: "list" });
   const [items, setItems] = useState(fields);
@@ -49,8 +47,7 @@ export function FieldsManager({ boardId, fields, onClose, notify }: {
     const r = await fn();
     if (!r.ok) return notify("bad", r.error ?? "Something went wrong.");
     if (okText) notify("ok", okText);
-    after?.();
-    router.refresh();
+    after?.(); // the action refreshed the page already
   });
 
   const move = (from: number, to: number) => {
@@ -76,7 +73,6 @@ export function FieldsManager({ boardId, fields, onClose, notify }: {
       setItems((cur) => [...cur, r.field]);
       notify("ok", `${r.field.name} added to every card.`);
       setView({ kind: "field", id: r.field.id });
-      router.refresh();
     })} />;
   } else if (view.kind === "field" && current) {
     title = current.name;

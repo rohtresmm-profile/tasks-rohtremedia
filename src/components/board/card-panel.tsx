@@ -93,6 +93,9 @@ export function CardPanel({
   const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
   const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
   const [complete, setComplete] = useState(card.complete);
+  // Speed pass: closing hides the card at once; the board URL loads behind it.
+  const [closing, setClosing] = useState(false);
+  const close = () => { setClosing(true); router.push(closeHref, { scroll: false }); };
   useEffect(() => setComplete(card.complete), [card.complete]);
 
   useEffect(() => {
@@ -123,6 +126,7 @@ export function CardPanel({
       if (document.querySelector(".reader")) return; // the script reader closes first
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
+      setClosing(true);
       router.push(closeHref, { scroll: false });
     };
     window.addEventListener("keydown", onKey);
@@ -136,8 +140,7 @@ export function CardPanel({
       if (!r.ok) { setMsg({ kind: "bad", text: r.error ?? "Something went wrong." }); undoOnFail?.(); }
       else {
         setMsg({ kind: "ok", text: r.note ?? okText });
-        after?.();
-        router.refresh();
+        after?.(); // the action refreshed the page already
       }
     });
   }
@@ -152,9 +155,10 @@ export function CardPanel({
   const canMoveTo = (l: PanelList) => l.id !== card.listId && (canManage || (l.kind !== "done" && current?.kind !== "done"));
   const chosenTitle = card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA;
 
+  if (closing) return null;
   return (
     <div className="modal-wrap">
-      <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} />
+      <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} onClick={() => setClosing(true)} />
       <article className="modal" role="dialog" aria-modal="true" aria-labelledby="card-title">
         <div className="modal-top">
           {editable ? (
@@ -192,9 +196,9 @@ export function CardPanel({
               onOpenMove={(el) => openPick("move", el)}
               onOpenCopy={(el) => openPick("copy", el)}
               notify={notify}
-              onArchived={() => router.push(closeHref, { scroll: false })}
+              onArchived={close}
             />
-            <Link href={closeHref} className="icon-btn modal-tool" aria-label="Close card" scroll={false}><IconClose size={18} /></Link>
+            <Link href={closeHref} className="icon-btn modal-tool" aria-label="Close card" scroll={false} onClick={() => setClosing(true)}><IconClose size={18} /></Link>
           </span>
         </div>
         {card.cover && (

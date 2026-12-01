@@ -119,7 +119,6 @@ function Stamp({ at, now, href, edited }: { at: string; now: number; href: strin
 
 // ---------------------------------------------------------------- new comment
 function NewComment({ cardId }: { cardId: string }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [v, setV] = useState("");
   const [err, setErr] = useState("");
@@ -132,7 +131,6 @@ function NewComment({ cardId }: { cardId: string }) {
       const r = await addComment(cardId, v);
       if (!r.ok) { setErr(r.error); return; }
       setV(""); setOpen(false);
-      router.refresh();
     });
   };
   if (!open) {
@@ -168,7 +166,6 @@ function NewComment({ cardId }: { cardId: string }) {
 function CommentEntry({ item, now, href, mine, canDelete }: {
   item: Extract<FeedItem, { kind: "comment" }>; now: number; href: string; mine: boolean; canDelete: boolean;
 }) {
-  const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [asking, setAsking] = useState(false);
   const [v, setV] = useState(item.body);
@@ -180,12 +177,10 @@ function CommentEntry({ item, now, href, mine, canDelete }: {
     const r = await editComment(item.id, v);
     if (!r.ok) { setErr(r.error); return; }
     setErr(""); setEditing(false);
-    router.refresh();
   });
   const remove = () => start(async () => {
     const r = await deleteComment(item.id);
-    if (!r.ok) { setErr(r.error); setAsking(false); return; }
-    router.refresh();
+    if (!r.ok) { setErr(r.error); setAsking(false); }
   });
 
   return (

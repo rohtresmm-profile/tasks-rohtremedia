@@ -24,9 +24,8 @@ function useAct(onDone: Done, onFail: Fail) {
   const act = (fn: () => Promise<{ ok: boolean; error?: string }>, ok: string) =>
     start(async () => {
       const r = await fn();
-      if (r.ok) onDone(ok);
-      else onFail(r.error ?? "Something went wrong.");
-      router.refresh();
+      if (r.ok) onDone(ok); // the action refreshed the page already
+      else { onFail(r.error ?? "Something went wrong."); router.refresh(); }
     });
   return { pending, act, router, start };
 }
@@ -166,7 +165,6 @@ export function MovePicker({ cardId, boardId: here, onDone, onFail }: {
               if (!r.ok) return onFail(r.error);
               onDone("Card moved.");
               if (boardId !== here) router.push(`/b/${r.code}?card=${r.number}`);
-              else router.refresh();
             })}>Move</button>
         </>
       )}
@@ -196,7 +194,6 @@ export function CopyPicker({ cardId, boardId: here, title, onDone, onFail }: {
               const r = await copyCardTo(cardId, listId, name);
               if (!r.ok) return onFail(r.error);
               onDone(`Copied as ${r.code}-${String(r.number).padStart(3, "0")}.`);
-              router.refresh();
             })}>Create card</button>
         </>
       )}

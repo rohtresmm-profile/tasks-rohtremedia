@@ -5,7 +5,6 @@
 // (text and numbers when you leave the box or press Enter, the rest at once)
 // and shows "Saving…" then "Saved". Edit opens the field manager (managers).
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
 import { setFieldValue } from "@/app/(app)/b/field-actions";
 import { IconCalendar, IconCheckBox, IconDropdown, IconFields, IconHash, IconPeople, IconText } from "@/components/icons";
 import { DateCalendar } from "@/components/ui/date-calendar";
@@ -66,7 +65,6 @@ type Status = "idle" | "saving" | "saved";
 function FieldCell({ cardId, field, value, people, editable, notify }: {
   cardId: string; field: CustomField; value: FieldValue | undefined; people: Person[]; editable: boolean; notify: Notify;
 }) {
-  const router = useRouter();
   const [status, setStatus] = useState<Status>("idle");
   const [err, setErr] = useState("");
   const Icon = FIELD_ICON[field.type];
@@ -83,8 +81,7 @@ function FieldCell({ cardId, field, value, people, editable, notify }: {
     setStatus("saving");
     const r = await setFieldValue(cardId, field.id, input);
     if (!r.ok) { setStatus("idle"); setErr(r.error); notify("bad", r.error); return false; }
-    setStatus("saved");
-    router.refresh();
+    setStatus("saved"); // the action refreshed the page already
     return true;
   };
 

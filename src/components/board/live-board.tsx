@@ -29,6 +29,7 @@ import { QuickEdit } from "./quick-edit";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
+import { CardSkeleton } from "@/components/ui/skeletons";
 
 export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number; color: string | null; pinned: boolean };
 export type LBCard = {
@@ -47,6 +48,7 @@ type Props = {
   canEdit: boolean;
   canManage: boolean;
   labels: BoardLabel[];
+  openNumber?: number | null; // the card open in ?card=N (speed pass: hides the loading outline)
   people: { id: string; name: string }[];
 };
 
@@ -77,8 +79,24 @@ function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: Dr
 
 // cardCode lives in src/lib/card-code.ts so server pages can use it too.
 
-export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people }: Props) {
+export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people, openNumber = null }: Props) {
   const router = useRouter();
+  // Speed pass: the card window's outline shows the instant a card is clicked;
+  // the real card replaces it when its data arrives.
+  const [opening, setOpening] = useState<number | null>(null);
+  useEffect(() => { setOpening(null); }, [openNumber]);
+  useEffect(() => {
+    if (opening === null) return;
+    const t = setTimeout(() => setOpening(null), 15000); // never stuck if the page fails to load
+    return () => clearTimeout(t);
+  }, [opening]);
+  const onBoardClick = (e: React.MouseEvent) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.("a[href*='?card=']") as HTMLAnchorElement | null;
+    if (!a) return;
+    const n = Number(new URL(a.href, window.location.href).searchParams.get("card"));
+    if (Number.isInteger(n) && n > 0 && n !== openNumber) setOpening(n);
+  };
   const [lists, setLists] = useState(serverLists);
   const [cards, setCards] = useState(serverCards);
   const [error, setError] = useState("");
@@ -112,10 +130,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           setNotice(null);
           const u = await setCardArchived(card.id, false);
           if (!u.ok) setError(u.error);
-          router.refresh();
         }),
       });
-      router.refresh();
     });
   }
   useEffect(() => {
@@ -287,7 +303,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   }
 
   return (
-    <>
+    <div className="board-live" onClick={onBoardClick}>
+      {opening !== null && <CardSkeleton onClose={() => setOpening(null)} />}
       {error && (
         <div className="board-toast" role="alert">
           {error}
@@ -330,9 +347,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                         canEdit={canEdit}
                         run={(fn, okText) => startTransition(async () => {
                           const r = await fn();
-                          if (!r.ok) setError(r.error ?? "Something went wrong.");
+                          if (!r.ok) { setError(r.error ?? "Something went wrong."); router.refresh(); }
                           else if (okText) setNotice({ text: okText });
-                          router.refresh();
                         })}
                         onAddCard={() => window.dispatchEvent(new CustomEvent("rt:add-card", { detail: list.id }))}
                         onCollapse={() => toggleCollapsed(list.id)}
@@ -470,7 +486,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           onClose={() => setQuick(null)}
         />
       )}
-    </>
+    </div>
   );
 }
 

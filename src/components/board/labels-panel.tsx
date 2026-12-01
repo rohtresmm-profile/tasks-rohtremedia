@@ -10,7 +10,6 @@
 // Used on the card (with ticks), in quick edit, and in the board menu
 // (cardId omitted: manage only). The database decides who may change what.
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { setCardLabel } from "@/app/(app)/b/card-actions";
 import { deleteLabelWithUndo, labelUsage, restoreLabel, saveLabel, setLabelPatterns, type DeletedLabel } from "@/app/(app)/b/label-actions";
 import { IconBack, IconCheck, IconClose, IconPencil } from "@/components/icons";
@@ -32,7 +31,6 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
   onDone: (text: string) => void;
   onFail: (text: string) => void;
 }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [view, setView] = useState<View>({ kind: "list" });
   const [items, setItems] = useState(labels);
@@ -84,7 +82,6 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
         onFail(r.error);
         return;
       }
-      router.refresh();
     });
   };
 
@@ -112,7 +109,6 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
       setItems((cur) => [...cur.filter((x) => x.id !== d.id), { id: d.id, name: d.name, color: d.color }]);
       if (cardId && d.cardIds.includes(cardId)) setOn((cur) => new Set([...cur, d.id]));
       onDone("Label restored.");
-      router.refresh();
     });
   };
 
@@ -140,7 +136,6 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
           }
           onDone(view.label ? "Label saved." : cardId ? "Label created and added." : "Label created.");
           setView({ kind: "list" });
-          router.refresh();
         })}
         onDelete={view.label ? () => {
           const l = view.label!;
@@ -174,7 +169,6 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
             setOn((cur) => { const s = new Set(cur); s.delete(view.label.id); return s; });
             setUndo(r.deleted);
             setView({ kind: "list" });
-            router.refresh();
           })}
         >
           Delete

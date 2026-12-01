@@ -38,9 +38,8 @@ function useRun(notify: Notify) {
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, okText?: string, after?: () => void) =>
     start(async () => {
       const r = await fn();
-      if (!r.ok) notify("bad", r.error ?? "Something went wrong.");
-      else { if (okText) notify("ok", okText); after?.(); }
-      router.refresh();
+      if (!r.ok) { notify("bad", r.error ?? "Something went wrong."); router.refresh(); }
+      else { if (okText) notify("ok", okText); after?.(); } // the action refreshed the page already
     });
   return { pending, run, router, start };
 }
@@ -442,8 +441,7 @@ function ChecklistBlock({ list, people, editable, notify }: { list: Checklist; p
               setItems(items.filter((x) => x.id !== it.id));
               const r = await deleteChecklistItem(it.id);
               if (!r.ok) { notify("bad", r.error); router.refresh(); return; }
-              notify("ok", "Item deleted.", () => start(async () => { await restoreChecklistItem(r.item); router.refresh(); }));
-              router.refresh();
+              notify("ok", "Item deleted.", () => start(async () => { await restoreChecklistItem(r.item); }));
             })}
             onConvert={() => start(async () => {
               const r = await convertItemToCard(it.id);
@@ -452,9 +450,7 @@ function ChecklistBlock({ list, people, editable, notify }: { list: Checklist; p
               notify("ok", `Converted to ${r.code}-${String(r.number).padStart(3, "0")}.`, () => start(async () => {
                 await setCardArchived(r.cardId, true);
                 await restoreChecklistItem(r.item);
-                router.refresh();
               }));
-              router.refresh();
             })}
           />
         ))}
@@ -600,7 +596,6 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, onOp
             const r = await setCardArchived(cardId, true);
             if (!r.ok) return notify("bad", r.error);
             onArchived();
-            router.refresh();
           }), "is-danger")}
         </div>
         </Popover>
