@@ -859,6 +859,7 @@ export type Database = {
           email: string
           id: string
           is_owner: boolean
+          label_patterns: boolean
           name: string
           suspended_at: string | null
           updated_at: string
@@ -868,6 +869,7 @@ export type Database = {
           email?: string
           id: string
           is_owner?: boolean
+          label_patterns?: boolean
           name?: string
           suspended_at?: string | null
           updated_at?: string
@@ -877,6 +879,7 @@ export type Database = {
           email?: string
           id?: string
           is_owner?: boolean
+          label_patterns?: boolean
           name?: string
           suspended_at?: string | null
           updated_at?: string

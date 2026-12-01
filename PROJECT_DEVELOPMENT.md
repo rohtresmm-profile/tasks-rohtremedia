@@ -170,7 +170,8 @@ notifications(id, user_id, card_id, kind, read_at)
 | Automation reads the right file | Guesswork from the attachments list | Guaranteed by slot |
 | Auto-delete media after 15 days | No | Yes |
 | API and webhooks | Yes (rate limited) | Yes (our own, shaped for our flow) |
-| Mobile apps, comments, Power-Ups, rich notifications | Yes | No (web only, digest emails) |
+| Mobile apps, Power-Ups, rich notifications | Yes | No (web only, digest emails) |
+| Comments, custom fields | Yes | Yes from Phase 4.7 (deleted with their card at expiry) |
 | Cost | **$48 a month today** (8 users × $6, billed monthly), +$6 per new member | $0–45 a month hosting (flat) + your time |
 | Maintenance | none | ours |
 
@@ -197,6 +198,7 @@ Each phase ends with a short report, a manual test checklist, and a stop for you
 | 6 | Expiry | done_at and expires_at; day-12 warning; keep and extend; scheduled deletion job; lifecycle rule (set by you in Cloudflare); activity log |
 | 4.5 | Trello-style board shell (owner request, 2026-11-30) | Dock, Switch boards, Create board panel, board menu (about, labels, activity, archived, export, copy, template, close), card quick-edit (labels, members, cover, due date, move, copy), private Inbox, month Planner |
 | 4.6 | Trello-style cards and lists (owner request, 2026-11-30) | Videos and Shorts as Frame.io links, Audio section (uploads in 5), Script versions as text (current + 3 old), checklists with dates, assignees and convert-to-card, list colours, pin, sort, copy, move; card header, ⋯ menu, complete tick; archive with Undo |
+| 4.7 | Labels, custom fields, comments and activity (owner request, 2026-12-01) | 4.7A: board labels with 30 colours plus no colour, edit and create panel, delete with a card count and Undo, card-front labels that fold into slim bars, colourblind friendly mode per person, default label set for new boards, due date status on the card (Complete, Overdue, Due soon). 4.7B: custom fields (now in scope). 4.7C: comments and activity on the card |
 | 7 | Public API, webhooks and IDs | API keys, `/api/v1`, OpenAPI file, signed webhooks with retries and a delivery log, visible "Copy ID" and developer info, `/b/{CODE}.json` board export |
 | 8 | Automations | upload-post worker on "Ready to publish"; text-to-speech writes the audio slot; dry-run mode first |
 | 9 | UI pass | "Studio Desk" design (section 14): paper and ink palette, RohTre red used sparingly, grotesk + mono type, slate cards, edit-bay card view, keyboard shortcuts; responsive layout; notification digest |

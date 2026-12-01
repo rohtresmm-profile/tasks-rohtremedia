@@ -3,6 +3,7 @@ import { CardPanel, type PanelList } from "@/components/board/card-panel";
 import { LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
 import { cardCode } from "@/lib/card-code";
 import { BoardMenu } from "@/components/board/board-menu";
+import { LabelPrefs } from "@/components/board/card-labels";
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";
 import { BottomDock } from "@/components/shell/bottom-dock";
@@ -82,7 +83,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const canEdit = canManage || myRole === "editor";
 
   const memberIds = (members ?? []).map((m) => m.user_id);
-  const [{ data: people }, { data: visiblePeople }, { data: link }, { data: myStar }] = await Promise.all([
+  const [{ data: people }, { data: visiblePeople }, { data: link }, { data: myStar }, { data: myPrefs }] = await Promise.all([
     supabase.from("profiles").select("id, name, email").in("id", memberIds),
     // Who the Share dialog can suggest: admins see everyone; managers see the
     // people they already share a board with (row-level security decides).
@@ -93,6 +94,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("board_stars").select("board_id").eq("board_id", board.id).eq("user_id", me.id).maybeSingle(),
+    // Phase 4.7A: colourblind friendly mode for labels (per person).
+    supabase.from("profiles").select("label_patterns").eq("id", me.id).maybeSingle(),
   ]);
   const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
   const shareMembers: ShareMember[] = (people ?? [])
@@ -234,6 +237,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
 
   return (
     <div className="board-page" style={{ "--board": boardBg(board.background, board.code) } as React.CSSProperties}>
+      <LabelPrefs patterns={Boolean(myPrefs?.label_patterns)} />
       {board.archived_at && <div className="preview-note">This board is closed: nobody can change it. A manager can reopen it from the board menu.</div>}
       <header className="board-bar">
         <h1>{board.name}</h1>

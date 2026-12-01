@@ -11,8 +11,8 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { setBoardBackground } from "@/app/(app)/b/actions";
 import {
-  copyBoard, createLabel, deleteCardForever, deleteLabel, loadActivity, loadArchived, restoreList, saveAbout,
-  setBoardClosed, setTemplate, updateLabel, type ArchivedItems, type BoardActivity,
+  copyBoard, deleteCardForever, loadActivity, loadArchived, restoreList, saveAbout,
+  setBoardClosed, setTemplate, type ArchivedItems, type BoardActivity,
 } from "@/app/(app)/b/menu-actions";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { toggleStar } from "@/app/(app)/b/nav-actions";
@@ -21,7 +21,8 @@ import {
   IconStar, IconSwitch, IconTag, IconText,
 } from "@/components/icons";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
-import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
+import type { BoardLabel } from "@/lib/labels";
+import { LabelsPanel } from "./labels-panel";
 
 type Props = {
   boardId: string;
@@ -152,7 +153,7 @@ export function BoardMenu(p: Props) {
                   router.refresh();
                 });
               }} />}
-              {view === "labels" && <Labels {...p} pending={pending} act={act} />}
+              {view === "labels" && <div className="dm-panel dm-lp"><LabelsPanel boardId={p.boardId} labels={p.labels} canEdit={p.canEdit} onDone={ok} onFail={bad} /></div>}
               {view === "activity" && <Activity boardId={p.boardId} code={p.code} />}
               {view === "archived" && <Archived boardId={p.boardId} code={p.code} canManage={p.canManage} canEdit={p.canEdit} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "export" && <Export code={p.code} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
@@ -244,53 +245,6 @@ function Background({ background, canManage, pending, onPick, code }: Props & { 
         <button type="button" className="btn btn-dark btn-sm" disabled={!canManage || pending} onClick={() => onPick(custom)}>Use this background</button>
         <button type="button" className="btn-text btn-text-plain" disabled={!canManage || pending} onClick={() => onPick(null)}>Reset to default</button>
       </div>
-    </div>
-  );
-}
-
-function Labels({ boardId, labels, canEdit, pending, act }: Props & {
-  pending: boolean; act: (fn: () => Promise<{ ok: boolean; error?: string }>, text: string, after?: () => void) => void;
-}) {
-  const [editing, setEditing] = useState<string | "new" | null>(null);
-  const [name, setName] = useState("");
-  const [color, setColor] = useState<LabelColor>("green");
-  const begin = (l?: BoardLabel) => { setEditing(l ? l.id : "new"); setName(l?.name ?? ""); setColor(l?.color ?? "green"); };
-  return (
-    <div className="dm-panel">
-      <p className="dm-note">Labels mark cards on this board, for example Sponsor, Short or Client review.</p>
-      <ul className="dm-labels">
-        {labels.map((l) => (
-          <li key={l.id}>
-            <span className={`dm-label-chip label-${l.color}`}>{l.name || LABEL_COLORS.find((c) => c.id === l.color)?.name}</span>
-            {canEdit && <button type="button" className="btn-text btn-text-plain" onClick={() => begin(l)}>Edit</button>}
-          </li>
-        ))}
-        {labels.length === 0 && <li className="muted-sm">No labels yet.</li>}
-      </ul>
-      {canEdit && editing && (
-        <div className="pk-new">
-          <input value={name} maxLength={40} placeholder="Label name (optional)" aria-label="Label name" onChange={(e) => setName(e.target.value)} />
-          <div className="pk-colors">
-            {LABEL_COLORS.map((c) => (
-              <button key={c.id} type="button" className={`pk-color label-${c.id}${color === c.id ? " is-on" : ""}`} aria-label={c.name} aria-pressed={color === c.id} onClick={() => setColor(c.id)} />
-            ))}
-          </div>
-          <div className="pk-row">
-            <button type="button" className="btn btn-dark btn-sm" disabled={pending}
-              onClick={() => editing === "new"
-                ? act(async () => { const r = await createLabel(boardId, name, color); return r.ok ? { ok: true } : r; }, "Label created.", () => setEditing(null))
-                : act(() => updateLabel(editing, name, color), "Label saved.", () => setEditing(null))}>
-              {editing === "new" ? "Create" : "Save"}
-            </button>
-            {editing !== "new" && (
-              <button type="button" className="btn-text" disabled={pending}
-                onClick={() => act(() => deleteLabel(editing), "Label deleted. It is removed from every card.", () => setEditing(null))}>Delete</button>
-            )}
-            <button type="button" className="btn-text btn-text-plain" onClick={() => setEditing(null)}>Cancel</button>
-          </div>
-        </div>
-      )}
-      {canEdit && !editing && <button type="button" className="btn btn-light btn-sm" onClick={() => begin()}>Create a new label</button>}
     </div>
   );
 }

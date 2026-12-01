@@ -8,6 +8,7 @@ import { audit } from "@/lib/admin-tools";
 import { requireAdmin, requireMe } from "@/lib/auth";
 import { isBgToken } from "@/lib/board-bg";
 import { defaultListRows } from "@/lib/board-defaults";
+import { DEFAULT_LABELS } from "@/lib/labels";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -102,6 +103,10 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
     ]);
     if (tl?.length) await supabase.from("lists").insert(tl.map((l) => ({ board_id: data.id, name: l.name, kind: l.kind, position: l.position })));
     if (tlab?.length) await supabase.from("board_labels").insert(tlab.map((l) => ({ board_id: data.id, name: l.name, color: l.color, position: l.position })));
+  }
+  if (!UUID.test(input.template)) {
+    // Phase 4.7A: boards not copied from a template start with the default label set.
+    await supabase.from("board_labels").insert(DEFAULT_LABELS.map((l, i) => ({ board_id: data.id, name: l.name, color: l.color, position: i })));
   }
   await supabase.from("board_visits").upsert({ user_id: me.id, board_id: data.id }, { onConflict: "user_id,board_id" });
   await audit(me, "board.create", `${code} · ${name}`, { template: input.template });

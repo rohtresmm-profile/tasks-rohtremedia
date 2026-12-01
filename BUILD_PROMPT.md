@@ -151,6 +151,12 @@ Use as few dependencies as possible. Before adding a package, say why in your re
 - 4.6E (owner change): the three sections became one Trello-style Attachments section. Links of any site, detected automatically; YouTube and Frame.io show their logo and real title. Files: .txt scripts now (current + 3 old); images and MP3 with Phase 5. Show more past 4 items. Drag and drop onto the section.
 - Skipped on purpose: list automations, list limits, Watch, Jira, Mirror, comments.
 
+**Phase 4.7: labels, custom fields, comments and activity (added 2026-12-01, owner request)**
+Owner correction: custom fields and comments are now in scope (the team uses Priority, Editor, Level, Thumbnail Instructions and others every day). The 4.5 "skipped" list no longer includes them.
+- 4.7A (built, migration `20261201120000_labels_palette.sql` awaiting approval): Labels popup on the card (search, tick, pencil, Create a new label, Show more labels after 8, colourblind friendly mode); Edit label panel (preview, title, 5 x 6 colour grid of 30 swatches with readable text, Remove colour = no colour shown in neutral grey, Save, Delete); delete asks first and says how many cards use the label, then Undo for 8 seconds; labels on the card front fold into slim bars with one click (kept per browser), more than 4 show "+N"; the board menu Labels view uses the same panel; new boards (not copied from a template) start with Needs Review, Feedback Given, Output Added, Tier A, Tier B, Tier C; the card's due date shows Complete (green), Overdue (red) or Due soon (amber) and opens the calendar. Roles unchanged from 4.5B: managers and editors manage labels, clients read only. Popovers become bottom sheets on phones.
+- 4.7B (next): custom fields per board (Text, Dropdown with coloured options, Member, Date, Checkbox, Number), manager panel with drag to reorder and suggested fields, card section, card-front badges, default set, API.
+- 4.7C (next): Comments and activity panel on the card, activity for every card action, Show details, board-level Activity from the same log. Comments and activity are deleted with their card at expiry.
+
 **Phase 5: Media on R2**
 - Step-by-step guide for me to create the R2 bucket, CORS rule and API token.
 - Server route that checks role, slot, type and size, then returns a presigned PUT URL (Content-Type locked).

@@ -8,16 +8,18 @@ import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconCheckBox, IconPaperclip } from "@/components/icons";
+import { IconCheckBox, IconChevron, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconClock, IconPeople, IconTag } from "@/components/icons";
+import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
-import type { BoardLabel } from "@/lib/labels";
-import { CopyPicker, CoverPicker, DuePicker, LabelPicker, MemberPicker, MovePicker } from "./card-pickers";
+import { colorName, type BoardLabel } from "@/lib/labels";
+import { LabelChip } from "./card-labels";
+import { LabelsPanel } from "./labels-panel";
+import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./card-pickers";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import {
@@ -219,8 +221,8 @@ export function CardPanel({
           {tool?.key === "attach" && <AttachPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
           {tool?.key === "checklist" && <AddChecklistPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
           {pickState && (
-            <Popover anchor={pickState.el} title={PICK_TITLE[pickState.key]} onClose={() => setPickState(null)} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
-              {pick === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={pickDone} onFail={pickFail} />}
+            <Popover anchor={pickState.el} title={pickState.key === "labels" ? undefined : PICK_TITLE[pickState.key]} onClose={() => setPickState(null)} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
+              {pick === "labels" && <LabelsPanel cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} canEdit={editable} onClose={() => setPickState(null)} onDone={pickDone} onFail={pickFail} />}
               {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
               {pick === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
@@ -237,14 +239,17 @@ export function CardPanel({
               )}
               {cardLabels.length > 0 && (
                 <div className="chip-group"><span className="chip-label">Labels</span>
-                  <span className="labels">{cardLabels.map((l) => <span key={l.id} className={`label label-${l.color}`}>{l.name || "\u00a0\u00a0\u00a0"}</span>)}</span>
+                  <span className="modal-labels">
+                    {cardLabels.map((l) => (
+                      editable
+                        ? <button key={l.id} type="button" className="modal-label-btn" aria-label={`Label ${l.name || colorName(l.color)}. Change labels`} onClick={(e) => openPick("labels", e.currentTarget)}><LabelChip name={l.name} color={l.color} /></button>
+                        : <LabelChip key={l.id} name={l.name} color={l.color} />
+                    ))}
+                    {editable && <button type="button" className="icon-btn modal-label-add" aria-label="Add a label" onClick={(e) => openPick("labels", e.currentTarget)}><IconPlus size={16} /></button>}
+                  </span>
                 </div>
               )}
-              {card.due && (
-                <div className="chip-group"><span className="chip-label">Due</span>
-                  <span className={`badge badge-due is-${card.complete ? "done" : dueState(card.due, card.listKind === "done")}`}><IconClock size={13} /> {fmtDateTime(card.due)}</span>
-                </div>
-              )}
+              {card.due && <DueChip due={card.due} complete={complete} inDone={card.listKind === "done"} editable={editable} onOpen={(el) => openPick("dates", el)} />}
               {card.cover && (
                 <div className="chip-group"><span className="chip-label">Cover</span><span className="badge">Thumbnail {card.cover.toUpperCase()}</span></div>
               )}
@@ -314,6 +319,33 @@ export function CardPanel({
         </div>
       </article>
 
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- due date
+// The due date under the title (like Trello): the date and time, a status tag
+// (Complete in green once the card is ticked, Overdue in red, Due soon in
+// amber) and a chevron; clicking it opens the Dates calendar.
+const DUE_TAG = { done: "Complete", overdue: "Overdue", soon: "Due soon", later: "" } as const;
+
+function DueChip({ due, complete, inDone, editable, onOpen }: {
+  due: string; complete: boolean; inDone: boolean; editable: boolean; onOpen: (el: HTMLElement) => void;
+}) {
+  const state = complete ? "done" : dueState(due, inDone);
+  const tag = DUE_TAG[state];
+  const inner = (
+    <>
+      <span className="due-when">{fmtDateTime(due)}</span>
+      {tag && <span className={`due-tag is-${state}`}>{tag}</span>}
+      {editable && <IconChevron size={15} className="due-caret" />}
+    </>
+  );
+  return (
+    <div className="chip-group"><span className="chip-label">Due date</span>
+      {editable
+        ? <button type="button" className="due-chip" aria-label={`Due ${fmtDateTime(due)}${tag ? `, ${tag}` : ""}. Change the due date`} onClick={(e) => onOpen(e.currentTarget)}>{inner}</button>
+        : <span className="due-chip is-static">{inner}</span>}
     </div>
   );
 }

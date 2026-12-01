@@ -6,14 +6,14 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
-  copyCardTo, loadTargets, moveCardTo, setCardLabel, setCardMember, setCover, setDue, type MoveTarget,
+  copyCardTo, loadTargets, moveCardTo, setCardMember, setCover, setDue, type MoveTarget,
 } from "@/app/(app)/b/card-actions";
-import { createLabel } from "@/app/(app)/b/menu-actions";
 import { Avatar } from "@/components/brand";
 import { IconCheck } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { DateCalendar } from "@/components/ui/date-calendar";
-import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
+import type { BoardLabel } from "@/lib/labels";
+import { LabelsPanel } from "./labels-panel";
 
 type Done = (message: string) => void;
 type Fail = (message: string) => void;
@@ -32,64 +32,12 @@ function useAct(onDone: Done, onFail: Fail) {
 }
 
 // ---------------------------------------------------------------- labels
+// Phase 4.7A: the full Labels popup (search, edit, colour grid, delete with
+// Undo, colourblind mode) lives in labels-panel.tsx.
 export function LabelPicker({ cardId, boardId, labels, selected, onDone, onFail }: {
   cardId: string; boardId: string; labels: BoardLabel[]; selected: string[]; onDone: Done; onFail: Fail;
 }) {
-  const { pending, act, router, start } = useAct(onDone, onFail);
-  const [on, setOn] = useState(new Set(selected));
-  const [adding, setAdding] = useState(false);
-  const [name, setName] = useState("");
-  const [color, setColor] = useState<LabelColor>("green");
-  return (
-    <div className="pk">
-      <p className="pk-title">Labels</p>
-      {labels.length === 0 && !adding && <p className="pk-empty">This board has no labels yet.</p>}
-      <ul className="pk-labels">
-        {labels.map((l) => {
-          const checked = on.has(l.id);
-          return (
-            <li key={l.id}>
-              <button type="button" className={`pk-label label-${l.color}${checked ? " is-on" : ""}`} aria-pressed={checked} disabled={pending}
-                onClick={() => {
-                  const next = new Set(on);
-                  if (checked) next.delete(l.id); else next.add(l.id);
-                  setOn(next);
-                  act(() => setCardLabel(cardId, l.id, !checked), "Labels saved.");
-                }}>
-                <span>{l.name || LABEL_COLORS.find((c) => c.id === l.color)?.name}</span>
-                {checked && <IconCheck size={14} />}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
-      {adding ? (
-        <div className="pk-new">
-          <input value={name} maxLength={40} placeholder="Label name (optional)" aria-label="Label name" onChange={(e) => setName(e.target.value)} />
-          <div className="pk-colors">
-            {LABEL_COLORS.map((c) => (
-              <button key={c.id} type="button" className={`pk-color label-${c.id}${color === c.id ? " is-on" : ""}`} aria-label={c.name} aria-pressed={color === c.id} onClick={() => setColor(c.id)} />
-            ))}
-          </div>
-          <div className="pk-row">
-            <button type="button" className="btn btn-dark btn-sm" disabled={pending}
-              onClick={() => start(async () => {
-                const r = await createLabel(boardId, name, color);
-                if (!r.ok) return onFail(r.error);
-                await setCardLabel(cardId, r.label.id, true);
-                setOn(new Set([...on, r.label.id]));
-                setAdding(false); setName("");
-                onDone("Label created and added.");
-                router.refresh();
-              })}>Create</button>
-            <button type="button" className="btn-text btn-text-plain" onClick={() => setAdding(false)}>Cancel</button>
-          </div>
-        </div>
-      ) : (
-        <button type="button" className="btn btn-light btn-sm pk-wide" onClick={() => setAdding(true)}>Create a new label</button>
-      )}
-    </div>
-  );
+  return <LabelsPanel cardId={cardId} boardId={boardId} labels={labels} selected={selected} canEdit onDone={onDone} onFail={onFail} />;
 }
 
 // ---------------------------------------------------------------- members

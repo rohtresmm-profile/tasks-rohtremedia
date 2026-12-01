@@ -4,10 +4,12 @@
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
 import { IconCheckBox, IconClock, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
+import type { LabelColor } from "@/lib/labels";
+import { CardLabels } from "./card-labels";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
-export type LabelColor = "green" | "amber" | "orange" | "red" | "pink" | "violet" | "blue" | "teal" | "lime" | "slate";
+export type { LabelColor };
 export type Thumb = { bg: string; fg: string; text: string };
 export type CardFaceData = {
   code: string; // TFV-042
@@ -95,13 +97,7 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
     <>
       {card.thumb && <ThumbArt thumb={card.thumb} />}
       <div className="card-body">
-        {card.labels && card.labels.length > 0 && (
-          <div className="labels">
-            {card.labels.map((l) => (
-              <span key={`${l.color}-${l.text}`} className={`label label-${l.color}${l.text ? "" : " label-bar"}`} title={l.text || undefined}>{l.text}</span>
-            ))}
-          </div>
-        )}
+        {card.labels && card.labels.length > 0 && <CardLabels labels={card.labels} />}
         {card.template && <span className="card-template">Template</span>}
         <p className={`card-title${card.complete ? " is-complete" : ""}`}>
           <CompleteTick on={Boolean(card.complete)} onToggle={onToggleComplete} />

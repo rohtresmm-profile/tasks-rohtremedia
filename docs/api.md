@@ -78,3 +78,21 @@ Inbox items are private and are never sent in webhooks.
 | POST | `/api/v1/lists/{id}/move` | `{ board_id, index }`: within the board or to another board you manage | managers |
 
 Audio uploads are not here yet: they arrive with file storage (Phase 5). Webhooks (Phase 7): `card.completed`, `card.link_added`, `card.script_changed`, `checklist.item_changed`.
+
+## Phase 4.7A (labels)
+
+Labels belong to a board. `color` is one of 30 swatches (`green_dark`, `green`, `green_light`, and the same for `amber`, `orange`, `red`, `violet`, `blue`, `teal`, `lime`, `pink`, `slate`) or `none` (no colour, shown in neutral grey). A label needs a `name`, a colour, or both (`name` up to 40 characters).
+
+| Method | Path | What it does | Who |
+|---|---|---|---|
+| GET | `/api/v1/boards/{id}/labels` | The board's labels `[{ id, name, color, position }]` | members |
+| POST | `/api/v1/boards/{id}/labels` | Create `{ name, color }` | managers, editors |
+| PATCH | `/api/v1/labels/{id}` | Change `{ name, color }` | managers, editors |
+| GET | `/api/v1/labels/{id}/usage` | `{ cards: n }`, how many cards carry the label | members |
+| DELETE | `/api/v1/labels/{id}` | Delete; removed from every card. Returns the deleted label and its card ids so a client can offer Undo | managers, editors |
+| POST | `/api/v1/labels/restore` | Undo a delete: `{ id, board_id, name, color, position, card_ids }` (same id; only cards still on that board) | managers, editors |
+| GET | `/api/v1/cards/{id}` | Also `labels: [{ id, name, color }]`, so automations read labels in a structured way | members |
+| PUT, DELETE | `/api/v1/cards/{id}/labels/{label_id}` | Add or remove a label on a card (the label must belong to the card's board) | managers, editors |
+| PATCH | `/api/v1/me` | Also `{ label_patterns: bool }`, colourblind friendly mode (per person, never in webhooks) | the key's owner |
+
+Webhooks (Phase 7): `label.created`, `label.updated`, `label.deleted`, `card.labels_changed` (`{ card_id, added: [label], removed: [label] }`).

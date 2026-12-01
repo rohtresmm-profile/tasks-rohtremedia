@@ -305,6 +305,28 @@ begin
   names := array_append(names, 'stars and recent visits are private to each person'); oks := array_append(oks, n = 0);
   execute 'reset role';
 
+  -- ------------------------------------------------------------ 4.7A: labels palette, colourblind mode
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.board_labels (board_id, name, color) values (b_a, 'Zz dark', 'blue_dark');
+  insert into public.board_labels (board_id, name, color) values (b_a, 'Zz plain', 'none');
+  select count(*) into n from public.board_labels where board_id = b_a and name like 'Zz %';
+  names := array_append(names, 'an editor can use the 30-colour palette and titled labels without colour'); oks := array_append(oks, n = 2);
+  begin insert into public.board_labels (board_id, name, color) values (b_a, '', 'none'); ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'a label needs a title or a colour'); oks := array_append(oks, ok);
+  update public.profiles set label_patterns = true where id = u_editor;
+  update public.profiles set label_patterns = true where id = u_client;   -- someone else's row: no effect
+  execute 'reset role';
+  select count(*) into n from public.profiles where (id = u_editor and label_patterns) or (id = u_client and not label_patterns);
+  names := array_append(names, 'each person changes only their own colourblind setting'); oks := array_append(oks, n = 2);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin insert into public.board_labels (board_id, name, color) values (b_a, 'Zz client', 'green'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot create labels'); oks := array_append(oks, ok);
+  execute 'reset role';
+
   -- ------------------------------------------------------------ 4.6: links, scripts, checklists
   perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
