@@ -36,6 +36,14 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.restore": return ["sent ", card, " back to the board"];
     case "card.delete": return [`deleted the card ${s(d.code)}`];
     case "card.expired": return [`${s(d.code) || "a card"} was deleted by the 15-day rule`];
+    case "list.create": return [`added the list ${s(d.list)}`];
+    case "list.archive": return [`archived the list ${s(d.list)}`];
+    case "list.restore": return [`restored the list ${s(d.list)}`];
+    case "list.delete": return [`deleted the list ${s(d.list)} and its cards`];
+    case "list.expired": return [`the archived list ${s(d.list)} was deleted by the 15-day rule`];
+    case "list.kind": return [`made ${s(d.list)} the ${s(d.kind) === "normal" ? "normal" : s(d.kind)} list`];
+    case "list.sort": return [`sorted the list ${s(d.list)}`];
+    case "list.defaults": return ["added the usual lists"];
     case "card.keep": return ["kept ", card, ` 15 more days${d.until ? ` (until ${fmtDateTime(s(d.until))})` : ""}`];
     case "card.due": return d.due ? ["set the due date of ", card, ` to ${fmtDateTime(s(d.due))}`] : ["removed the due date from ", card];
     case "card.render": return d.host ? ["added the render link", ` (${s(d.host)})`, " to ", card] : ["removed the render link from ", card];

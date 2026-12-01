@@ -111,6 +111,7 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "list.kind": (d) => `made ${d.list} the ${d.kind === "normal" ? "normal" : d.kind} list`,
   "list.archive": (d) => `archived the list ${d.list}`,
   "list.restore": (d) => `restored the list ${d.list}`,
+  "list.delete": (d) => `deleted the list ${d.list} and its cards`,
   "list.defaults": () => "added the usual lists",
   "board.background": () => "changed the background",
   "board.about": () => "edited the board details",
@@ -186,6 +187,31 @@ export async function restoreList(listId: string): Promise<Result> {
   if (error || !data) return { ok: false, error: "Only managers can restore lists." };
   await log(data.board_id, "list.restore", { list: data.name });
   await refresh(data.board_id);
+  return { ok: true };
+}
+
+/**
+ * Deletes an archived list for good, with every card still in it (and all
+ * their rows). Stored files of those cards are queued for removal from R2 by
+ * the database (attachments_queue_delete). Managers and admins only: the
+ * database rules on cards and lists decide. Archive the list first.
+ */
+export async function deleteListForever(listId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(listId)) return { ok: false, error: "Unknown list." };
+  const supabase = await supabaseServer();
+  const { data: list } = await supabase.from("lists").select("board_id, name, archived_at").eq("id", listId).maybeSingle();
+  if (!list) return { ok: false, error: "That list no longer exists." };
+  if (!list.archived_at) return { ok: false, error: "Archive the list first; only archived lists can be deleted." };
+  const { data: files } = await supabase.from("attachments").select("storage_key, cards!inner(list_id)").eq("cards.list_id", listId);
+  const { error: cardsErr } = await supabase.from("cards").delete().eq("list_id", listId);
+  if (cardsErr) return { ok: false, error: "Only managers and admins can delete lists." };
+  const { data, error } = await supabase.from("lists").delete().eq("id", listId).select("id");
+  if (error || !data?.length) return { ok: false, error: "Only managers and admins can delete lists." };
+  await removeStoredFiles((files ?? []).map((f) => f.storage_key));
+  await log(list.board_id, "list.delete", { list: list.name });
+  await refresh(list.board_id);
+  revalidatePath("/archived");
   return { ok: true };
 }
 

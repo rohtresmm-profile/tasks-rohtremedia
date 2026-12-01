@@ -6,13 +6,13 @@ import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { setCardArchived } from "@/app/(app)/b/actions";
-import { deleteCardForever, restoreList, setBoardClosed } from "@/app/(app)/b/menu-actions";
+import { deleteCardForever, deleteListForever, restoreList, setBoardClosed } from "@/app/(app)/b/menu-actions";
 import { IconArchive } from "@/components/icons";
 import { daysLeft } from "@/lib/expiry";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
 export type ArchivedCard = { id: string; code: string; number: number; title: string; boardCode: string; boardName: string; archivedAt: string; expiresAt: string | null; canRestore: boolean; canDelete: boolean };
-export type ArchivedList = { id: string; name: string; boardCode: string; boardName: string; archivedAt: string; expiresAt: string; canRestore: boolean };
+export type ArchivedList = { id: string; name: string; boardCode: string; boardName: string; archivedAt: string; expiresAt: string; canRestore: boolean; canDelete: boolean };
 export type ArchivedBoard = { id: string; code: string; name: string; closedAt: string; canReopen: boolean };
 
 const left = (iso: string) => { const n = Math.max(0, daysLeft(iso)); return n === 0 ? "today" : `in ${n} day${n === 1 ? "" : "s"}`; };
@@ -75,6 +75,9 @@ export function ArchivedView({ cards, lists, boards }: { cards: ArchivedCard[]; 
               </span>
               <span className={`arch-when${daysLeft(l.expiresAt) <= 3 ? " is-warn" : ""}`} title={fmtDateTime(l.expiresAt)}>Deleted with its cards {left(l.expiresAt)}</span>
               {l.canRestore && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => restoreList(l.id), `${l.name} is back on its board.`)}>Restore</button>}
+              {l.canDelete && (confirm === l.id
+                ? <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteListForever(l.id), `${l.name} deleted for good, with its cards.`); }}>Delete for good</button>
+                : <button type="button" className="btn-text" onClick={() => setConfirm(l.id)}>Delete</button>)}
             </li>
           ))}
           {lists.length === 0 && <li className="arch-empty">No archived lists.</li>}

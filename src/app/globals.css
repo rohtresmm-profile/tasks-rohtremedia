@@ -1609,6 +1609,7 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
 .inbox-actions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
 .inbox-actions .btn-text { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; font-size: 12px; }
 .inbox-move { display: grid; gap: 6px; margin-top: 8px; }
+.inbox-actions .inbox-del { height: 26px; padding: 0 10px; font-size: 12px; }
 .inbox-foot { padding: 10px 14px 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(0, 0, 0, 0.12); }
 .inbox-foot .btn-text { color: var(--on-dark-2); padding: 4px 0; }
 .inbox-foot .btn-text:hover { color: #fff; background: none; }

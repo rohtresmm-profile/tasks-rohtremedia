@@ -11,7 +11,7 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { setBoardBackground } from "@/app/(app)/b/actions";
 import {
-  copyBoard, deleteBoard, deleteCardForever, loadActivity, loadArchived, restoreList, saveAbout,
+  copyBoard, deleteBoard, deleteCardForever, deleteListForever, loadActivity, loadArchived, restoreList, saveAbout,
   setBoardClosed, setTemplate, type ArchivedItems, type BoardActivity,
 } from "@/app/(app)/b/menu-actions";
 import { setCardArchived } from "@/app/(app)/b/actions";
@@ -347,11 +347,18 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
             <li key={l.id}>
               <span className="dm-arch-text"><b>{l.name}</b><small>archived {l.when} · deleted with its cards {expiryText(l.expiresAt)}</small></span>
               {canManage && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => restoreList(l.id), "List sent back to the board.")}>Restore</button>}
+              {canManage && (confirm === l.id ? (
+                <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteListForever(l.id), "List deleted for good, with its cards."); }}>Delete for good</button>
+              ) : (
+                <button type="button" className="btn-text" onClick={() => setConfirm(l.id)}>Delete</button>
+              ))}
             </li>
           ))}
         </ul>
       )}
-      {confirm && <p className="dm-warn">Deleting removes the card, its activity and (once uploads exist) its files. This cannot be undone. Click “Delete for good” to confirm.</p>}
+      {confirm && <p className="dm-warn">{tab === "lists"
+        ? "Deleting removes the list and every card in it, with their activity and files, from the database and storage. This cannot be undone. Click “Delete for good” to confirm."
+        : "Deleting removes the card, its activity and its files from the database and storage. This cannot be undone. Click “Delete for good” to confirm."}</p>}
     </div>
   );
 }

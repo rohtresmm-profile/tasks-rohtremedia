@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { addInbox, deleteInbox, listInbox, moveInboxToList, setInboxArchived, type InboxItem } from "@/app/(app)/b/inbox-actions";
-import { IconArchive, IconAudio, IconBulb, IconClose, IconFilm, IconInbox, IconLink, IconLock, IconMove, IconScript } from "@/components/icons";
+import { IconArchive, IconAudio, IconBulb, IconClose, IconFilm, IconInbox, IconLink, IconLock, IconMove, IconScript, IconTrash } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { fmtAgo } from "@/lib/format";
 import { INBOX_STATE, TOGGLE_INBOX } from "./events";
@@ -25,6 +25,7 @@ export function InboxPanel() {
   const [sort, setSort] = useState<Sort>("new");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
 
@@ -145,7 +146,12 @@ export function InboxPanel() {
                     onClick={() => run(() => setInboxArchived(it.id, !archived), archived ? "Back in your inbox." : "Archived.")}>
                     <IconArchive size={14} /> {archived ? "Restore" : "Archive"}
                   </button>
-                  {archived && <button type="button" className="btn-text" disabled={pending} onClick={() => run(() => deleteInbox(it.id), "Deleted.")}>Delete</button>}
+                  {confirmDel === it.id ? (
+                    <button type="button" className="btn btn-danger btn-sm inbox-del" disabled={pending}
+                      onClick={() => { setConfirmDel(null); run(() => deleteInbox(it.id), "Deleted for good."); }}>Delete for good</button>
+                  ) : (
+                    <button type="button" className="btn-text btn-text-plain" disabled={pending} onClick={() => setConfirmDel(it.id)}><IconTrash size={14} /> Delete</button>
+                  )}
                 </div>
                 {moving === it.id && (
                   <InboxMove onPick={(listId) => start(async () => {
