@@ -483,6 +483,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           labels={labels}
           people={people}
           canEdit={canEdit}
+          canManage={canManage}
           onClose={() => setQuick(null)}
         />
       )}

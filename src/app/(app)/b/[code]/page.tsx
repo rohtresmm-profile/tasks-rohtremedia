@@ -174,7 +174,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   }));
   const frontFields = boardFields.filter((f) => f.showOnFront);
   const frontValue = new Map((frontValueRows ?? []).map((r) => [`${r.card_id}:${r.field_id}`, r as ValueRow]));
-  const nameOfPerson = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
+  // Board members, plus you (an admin is not always a member): badges show real names, never "Someone".
+  const nameOfPerson = new Map<string, string>([...(people ?? []).map((p): [string, string] => [p.id, p.name || p.email]), [me.id, me.name || me.email]]);
   const clip = (t: string, n = 28) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
   const frontOf = (cardId: string) => frontFields.flatMap((f) => {
     const v = frontValue.get(`${cardId}:${f.id}`);

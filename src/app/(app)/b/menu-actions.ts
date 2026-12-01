@@ -12,6 +12,7 @@ import { fmtAgo } from "@/lib/format";
 import type { FieldType } from "@/lib/custom-fields";
 import { seedFields } from "@/lib/custom-fields-seed";
 import { isLabelColor, type BoardLabel, type LabelColor } from "@/lib/labels";
+import { removeStoredFiles } from "@/lib/file-store";
 import { supabaseServer } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -184,20 +185,41 @@ export async function restoreList(listId: string): Promise<Result> {
   return { ok: true };
 }
 
-/** Deletes an archived card for good (managers and admins). Its files go too once uploads exist. */
-export async function deleteCardForever(cardId: string): Promise<Result> {
+/**
+ * Deletes a card for good, with everything on it. The database removes the
+ * card's rows with it (titles, description, script versions, links and
+ * reference videos, checklists and items, labels and members on the card,
+ * custom field values, comments, activity, file records); the stored files
+ * themselves are removed from R2 by removeStoredFiles. Managers and admins
+ * only (the database rule decides). One line stays in the board log:
+ * "deleted the card ABC-012" (the code only).
+ */
+async function deleteCardAndFiles(cardId: string, mustBeArchived: boolean): Promise<Result> {
   await requireMe();
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };
   const supabase = await supabaseServer();
   const { data: card } = await supabase.from("cards").select("board_id, number, archived_at, boards(code)").eq("id", cardId).maybeSingle();
   if (!card) return { ok: false, error: "That card no longer exists." };
-  if (!card.archived_at) return { ok: false, error: "Archive the card first; only archived cards can be deleted." };
+  if (mustBeArchived && !card.archived_at) return { ok: false, error: "Archive the card first; only archived cards can be deleted." };
+  // Collect the stored files first: their rows go with the card.
+  const { data: files } = await supabase.from("attachments").select("storage_key").eq("card_id", cardId);
   const { data, error } = await supabase.from("cards").delete().eq("id", cardId).select("id");
-  if (error || !data?.length) return { ok: false, error: "Only managers can delete cards." };
+  if (error || !data?.length) return { ok: false, error: "Only managers and admins can delete cards." };
+  await removeStoredFiles((files ?? []).map((f) => f.storage_key));
   const code = (card.boards as { code: string } | null)?.code ?? "";
   await log(card.board_id, "card.delete", { code: `${code}-${String(card.number).padStart(3, "0")}` });
   await refresh(card.board_id);
   return { ok: true };
+}
+
+/** Archived items view: deletes an archived card for good. */
+export async function deleteCardForever(cardId: string): Promise<Result> {
+  return deleteCardAndFiles(cardId, true);
+}
+
+/** Quick edit on the board: deletes any card for good (after a confirmation on screen). */
+export async function deleteCardNow(cardId: string): Promise<Result> {
+  return deleteCardAndFiles(cardId, false);
 }
 
 // ---------------------------------------------------------------- close / reopen

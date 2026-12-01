@@ -2428,6 +2428,16 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
   .modal-card .gate, .modal-card .panel-msg, .modal-facts { margin-left: 18px; margin-right: 18px; }
 }
 
+/* Quick edit: Delete for good (managers and admins) */
+.qe-btn.is-danger { color: #ffb4b0; }
+.qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: var(--bad); color: #fff; }
+.qe-confirm { display: grid; gap: 8px; max-width: 300px; padding: 14px; background: var(--surface); color: var(--fg); border-radius: 12px; box-shadow: var(--shadow-pop); font-size: 13px; line-height: 1.5; }
+.qe-confirm-title { font-size: 14px; font-weight: 700; }
+.qe-confirm-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+/* Card front: the code and the date never break over two lines */
+.card-meta { flex-wrap: wrap; row-gap: 4px; }
+.card-meta .card-code, .card-meta .badge { white-space: nowrap; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

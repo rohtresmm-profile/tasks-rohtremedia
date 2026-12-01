@@ -80,6 +80,14 @@ Inbox items are private and are never sent in webhooks.
 
 Audio uploads are not here yet: they arrive with file storage (Phase 5). Webhooks (Phase 7): `card.completed`, `card.link_added`, `card.script_changed`, `checklist.item_changed`.
 
+## Deleting a card (2026-12-01)
+
+| Method | Path | What it does | Who |
+|---|---|---|---|
+| DELETE | `/api/v1/cards/{id}` | Deletes the card for good, with everything on it: its database rows (titles, description, script versions, links and reference videos, checklists, labels and members on it, custom field values, comments, activity, file records) and its stored files in R2. Only the line "deleted the card ABC-012" stays in the board log. Cannot be undone | managers, admins |
+
+Webhook (Phase 7): `card.deleted` (`{ card_id, code }`).
+
 ## Phase 4.7A (labels)
 
 Labels belong to a board. `color` is one of 30 swatches (`green_dark`, `green`, `green_light`, and the same for `amber`, `orange`, `red`, `violet`, `blue`, `teal`, `lime`, `pink`, `slate`) or `none` (no colour, shown in neutral grey). A label needs a `name`, a colour, or both (`name` up to 40 characters).

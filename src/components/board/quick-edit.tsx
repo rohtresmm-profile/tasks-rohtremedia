@@ -8,8 +8,10 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { renameCard, setCardArchived } from "@/app/(app)/b/actions";
+import { deleteCardNow } from "@/app/(app)/b/menu-actions";
+import { forgetCard } from "@/lib/recent-cards";
 import {
-  IconArchive, IconCalendar, IconImage, IconLink, IconMove, IconPeople, IconSwitch, IconTag,
+  IconArchive, IconCalendar, IconImage, IconLink, IconMove, IconPeople, IconSwitch, IconTag, IconTrash,
 } from "@/components/icons";
 import type { BoardLabel } from "@/lib/labels";
 import { CopyPicker, CoverPicker, DuePicker, LabelPicker, MemberPicker, MovePicker } from "./card-pickers";
@@ -27,7 +29,8 @@ export type QuickCard = {
 
 type Sub = null | "labels" | "members" | "cover" | "dates" | "move" | "copy";
 
-export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canEdit, onClose }: {
+export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canEdit, canManage = false, onClose }: {
+  canManage?: boolean; // managers and admins may delete cards for good
   card: QuickCard;
   rect: DOMRect;
   boardId: string;
@@ -77,7 +80,8 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
 
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${boardCode}?card=${card.number}` : "";
   const top = Math.min(rect.top, window.innerHeight - 420);
-  const actions: { key: Sub | "open" | "link" | "archive"; label: string; icon: React.ReactNode; edit?: boolean }[] = [
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const actions: { key: Sub | "open" | "link" | "archive" | "delete"; label: string; icon: React.ReactNode; edit?: boolean; danger?: boolean }[] = [
     { key: "open", label: "Open card", icon: <IconSwitch size={16} /> },
     { key: "labels", label: "Edit labels", icon: <IconTag size={16} />, edit: true },
     { key: "members", label: "Change members", icon: <IconPeople size={16} />, edit: true },
@@ -87,6 +91,7 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
     { key: "copy", label: "Copy card", icon: <IconSwitch size={16} />, edit: true },
     { key: "link", label: "Copy link", icon: <IconLink size={16} /> },
     { key: "archive", label: "Archive", icon: <IconArchive size={16} />, edit: true },
+    ...(canManage ? [{ key: "delete" as const, label: "Delete", icon: <IconTrash size={16} />, edit: true, danger: true }] : []),
   ];
 
   return createPortal(
@@ -113,22 +118,44 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
           a.key === "open" ? (
             <Link key="open" href={`/b/${boardCode}?card=${card.number}`} scroll={false} className="qe-btn" onClick={onClose}>{a.icon} {a.label}</Link>
           ) : (
-            <button key={a.key} type="button" className={`qe-btn${sub === a.key ? " is-on" : ""}`} disabled={pending}
+            <button key={a.key} type="button" className={`qe-btn${sub === a.key || (a.key === "delete" && confirmDelete) ? " is-on" : ""}${a.danger ? " is-danger" : ""}`} disabled={pending}
               onClick={async () => {
                 if (a.key === "link") {
                   try { await navigator.clipboard.writeText(link); ok("Card link copied."); } catch { bad("Could not copy the link."); }
+                } else if (a.key === "delete") {
+                  setSub(null);
+                  setConfirmDelete(!confirmDelete);
                 } else if (a.key === "archive") {
                   start(async () => {
                     const r = await setCardArchived(card.id, true);
                     if (!r.ok) return bad(r.error);
                     onClose();
                   });
-                } else setSub(sub === a.key ? null : (a.key as Sub));
+                } else { setConfirmDelete(false); setSub(sub === a.key ? null : (a.key as Sub)); }
               }}>
               {a.icon} {a.label}
             </button>
           )
         ))}
+        {confirmDelete && (
+          <div className="qe-sub qe-confirm" role="alertdialog" aria-label={`Delete ${card.code}?`}>
+            <p className="qe-confirm-title">Delete {card.code} for good?</p>
+            <p>Everything on this card is deleted from the database: titles, description, script, links and reference videos, checklists, custom fields, labels and members on it, comments and activity, and its uploaded files from storage.</p>
+            <p><b>This cannot be undone.</b> To keep it restorable, use Archive instead.</p>
+            <div className="qe-confirm-actions">
+              <button type="button" className="btn btn-danger btn-sm" disabled={pending} autoFocus
+                onClick={() => start(async () => {
+                  const r = await deleteCardNow(card.id);
+                  if (!r.ok) return bad(r.error);
+                  forgetCard(card.id);
+                  onClose();
+                })}>
+                {pending ? "Deleting…" : "Delete for good"}
+              </button>
+              <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirmDelete(false)}>Cancel</button>
+            </div>
+          </div>
+        )}
         {sub && (
           <div className="qe-sub">
             {sub === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}

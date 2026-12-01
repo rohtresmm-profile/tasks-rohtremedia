@@ -19,3 +19,11 @@ export function rememberCard(c: Omit<RecentCard, "at">) {
     localStorage.setItem(KEY, JSON.stringify(list));
   } catch { /* private mode */ }
 }
+
+/** A deleted card leaves nothing behind in this browser either (recent list, description draft). */
+export function forgetCard(id: string) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(readRecentCards().filter((x) => x.id !== id)));
+    localStorage.removeItem(`rt-desc-draft:${id}`);
+  } catch { /* private mode */ }
+}
