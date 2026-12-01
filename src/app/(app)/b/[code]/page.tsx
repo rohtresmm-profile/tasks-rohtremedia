@@ -86,6 +86,35 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const labelsOf = (cardId: string) => (cardLabelRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.label_id);
   const membersOf = (cardId: string) => (cardMemberRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.user_id);
 
+  const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
+  const canManage = me.isOwner || myRole === "manager";
+  const canEdit = canManage || myRole === "editor";
+
+  const memberIds = (members ?? []).map((m) => m.user_id);
+  const [{ data: people }, { data: visiblePeople }, { data: link }, { data: myStar }, { data: myPrefs }] = await Promise.all([
+    supabase.from("profiles").select("id, name, email").in("id", memberIds),
+    // Who the Share dialog can suggest: admins see everyone; managers see the
+    // people they already share a board with (row-level security decides).
+    canManage
+      ? supabase.from("profiles").select("id, name, email, is_owner, suspended_at").order("name")
+      : Promise.resolve({ data: [] as { id: string; name: string; email: string; is_owner: boolean; suspended_at: string | null }[] }),
+    canManage
+      ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
+      : Promise.resolve({ data: null }),
+    supabase.from("board_stars").select("board_id").eq("board_id", board.id).eq("user_id", me.id).maybeSingle(),
+    // Phase 4.7A: colourblind friendly mode for labels (per person).
+    supabase.from("profiles").select("label_patterns").eq("id", me.id).maybeSingle(),
+  ]);
+  const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
+  const shareMembers: ShareMember[] = (people ?? [])
+    .map((p) => ({ id: p.id, name: p.name, email: p.email, role: roleOf.get(p.id) ?? "client" }))
+    .sort((a, b) => ["manager", "editor", "client"].indexOf(a.role) - ["manager", "editor", "client"].indexOf(b.role) || a.name.localeCompare(b.name));
+  const sharePeople: SharePerson[] = (visiblePeople ?? [])
+    .filter((p) => !roleOf.has(p.id) && !p.suspended_at)
+    .map((p) => ({ id: p.id, name: p.name, email: p.email, isAdmin: p.is_owner }));
+
+  // Seven section dots per card: titles, thumbnails, description, script, voice-over, render, copyright.
+  const has = (cardId: string, slots: string[]) => (files ?? []).some((f) => f.card_id === cardId && slots.includes(f.slot));
   // ---------------------------------------------------------------- phase 4.7: custom fields, comment counts
   const VALUE_COLS = "card_id, field_id, value_text, value_number, value_date, value_bool, option_id, member_id";
   const [{ data: fieldRows }, { data: commentRows }] = await Promise.all([
@@ -120,35 +149,6 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   });
   const commentsOf = (cardId: string) => (commentRows ?? []).filter((r) => r.card_id === cardId).length;
 
-  const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
-  const canManage = me.isOwner || myRole === "manager";
-  const canEdit = canManage || myRole === "editor";
-
-  const memberIds = (members ?? []).map((m) => m.user_id);
-  const [{ data: people }, { data: visiblePeople }, { data: link }, { data: myStar }, { data: myPrefs }] = await Promise.all([
-    supabase.from("profiles").select("id, name, email").in("id", memberIds),
-    // Who the Share dialog can suggest: admins see everyone; managers see the
-    // people they already share a board with (row-level security decides).
-    canManage
-      ? supabase.from("profiles").select("id, name, email, is_owner, suspended_at").order("name")
-      : Promise.resolve({ data: [] as { id: string; name: string; email: string; is_owner: boolean; suspended_at: string | null }[] }),
-    canManage
-      ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
-      : Promise.resolve({ data: null }),
-    supabase.from("board_stars").select("board_id").eq("board_id", board.id).eq("user_id", me.id).maybeSingle(),
-    // Phase 4.7A: colourblind friendly mode for labels (per person).
-    supabase.from("profiles").select("label_patterns").eq("id", me.id).maybeSingle(),
-  ]);
-  const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
-  const shareMembers: ShareMember[] = (people ?? [])
-    .map((p) => ({ id: p.id, name: p.name, email: p.email, role: roleOf.get(p.id) ?? "client" }))
-    .sort((a, b) => ["manager", "editor", "client"].indexOf(a.role) - ["manager", "editor", "client"].indexOf(b.role) || a.name.localeCompare(b.name));
-  const sharePeople: SharePerson[] = (visiblePeople ?? [])
-    .filter((p) => !roleOf.has(p.id) && !p.suspended_at)
-    .map((p) => ({ id: p.id, name: p.name, email: p.email, isAdmin: p.is_owner }));
-
-  // Seven section dots per card: titles, thumbnails, description, script, voice-over, render, copyright.
-  const has = (cardId: string, slots: string[]) => (files ?? []).some((f) => f.card_id === cardId && slots.includes(f.slot));
   const lbCards: LBCard[] = (cards ?? []).map((c) => {
     const chosen = c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a;
     return {
