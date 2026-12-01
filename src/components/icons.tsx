@@ -193,3 +193,13 @@ export const IconGrip = (p: P) => (
 export const IconFields = (p: P) => (
   <Svg {...p}><rect x="3.25" y="4.25" width="13.5" height="4.5" rx="1.25" /><rect x="3.25" y="11.25" width="13.5" height="4.5" rx="1.25" /><path d="M6 6.5h4M6 13.5h2.5" /></Svg>
 );
+// card editing: description toolbar, delete
+export const IconTrash = (p: P) => (
+  <Svg {...p}><path d="M4.25 5.75h11.5M8 5.75V4.5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v1.25M6 5.75l.6 9.6a1.5 1.5 0 0 0 1.5 1.4h3.8a1.5 1.5 0 0 0 1.5-1.4l.6-9.6M8.75 9v4.5M11.25 9v4.5" /></Svg>
+);
+export const IconBullets = (p: P) => (
+  <Svg {...p}><circle cx="4.75" cy="6" r=".9" /><circle cx="4.75" cy="10" r=".9" /><circle cx="4.75" cy="14" r=".9" /><path d="M8 6h8M8 10h8M8 14h8" /></Svg>
+);
+export const IconNumbers = (p: P) => (
+  <Svg {...p}><path d="M4 4.75h1v3.5M4 8.25h2M4 12.25c0-.6.45-1 1-1s1 .4 1 .95c0 .7-2 1.45-2 2.55h2M9 6h7M9 10h7M9 14h7" /></Svg>
+);

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconCheckBox, IconChevron, IconPaperclip, IconPlus } from "@/components/icons";
+import { IconBullets, IconCheckBox, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -24,7 +24,7 @@ import { LabelChip } from "./card-labels";
 import { LabelsPanel } from "./labels-panel";
 import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./card-pickers";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   moveCard, saveDescription, savePublished, saveRender, saveTitles, setCardArchived,
 } from "@/app/(app)/b/actions";
@@ -287,13 +287,13 @@ export function CardPanel({
 
           <div className="modal-main">
             <Titles card={card} editable={editable} busy={pending}
-              onSave={(a, b, c, chosen) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.")} />
+              onSave={(a, b, c, chosen, done) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.", done)} />
 
             <FileSlot icon={<IconImage size={18} />} title="Thumbnails" note="JPG or PNG · at least 640 px wide · 16:9 · up to 10 MB"
               text="Upload thumbnails A, B and C and pick the one that ships. Uploads arrive in the next phase (file storage)." />
 
-            <Description value={card.description} editable={editable} busy={pending}
-              onSave={(v) => act(() => saveDescription(card.id, v), "Description saved.")} />
+            <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
+              onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)} />
 
             <CustomFieldsSection cardId={card.id} boardId={boardId} fields={fields} values={card.fieldValues} people={people}
               editable={editable} canManage={canManage} notify={(k, t) => notify(k, t)} />
@@ -303,13 +303,13 @@ export function CardPanel({
             <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} />
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
-              onSave={(v) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.")} />
+              onSave={(v, done) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.", done)} />
 
             <FileSlot icon={<IconShield size={18} />} title="Copyright check" note="Screenshot · needed before Ready to publish"
               text="Upload the copyright-check screenshot. It is never used as a thumbnail. Uploads arrive in the next phase." />
 
             <Published value={card.publishedUrl} editable={editable} busy={pending}
-              onSave={(v) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.")} />
+              onSave={(v, done) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.", done)} />
 
           </div>
 
@@ -377,29 +377,63 @@ function DueChip({ due, complete, inDone, editable, onOpen }: {
 }
 
 // ---------------------------------------------------------------- sections
-function Bay({ icon, title, note, children }: { icon: React.ReactNode; title: string; note?: React.ReactNode; children: React.ReactNode }) {
+function Bay({ icon, title, note, badge, action, children }: {
+  icon: React.ReactNode; title: string; note?: React.ReactNode; badge?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode;
+}) {
   return (
     <section className="bay">
       <header className="bay-head">
         <span className="bay-icon">{icon}</span>
         <h3>{title}</h3>
         {note && <span className="bay-note">{note}</span>}
+        {(badge || action) && <span className="bay-tools">{badge}{action}</span>}
       </header>
       {children}
     </section>
   );
 }
 
+/** The small "Edit" button in a section header (like Trello's). */
+function EditButton({ onClick, label }: { onClick: () => void; label: string }) {
+  return <button type="button" className="btn btn-light btn-sm bay-edit" aria-label={label} onClick={onClick}>Edit</button>;
+}
+
+// ---------------------------------------------------------------- titles
 function Titles({ card, editable, busy, onSave }: {
   card: PanelCard; editable: boolean; busy: boolean;
-  onSave: (a: string, b: string, c: string, chosen: "a" | "b" | "c") => void;
+  onSave: (a: string, b: string, c: string, chosen: "a" | "b" | "c", done: () => void) => void;
 }) {
+  const [editing, setEditing] = useState(false);
   const [t, setT] = useState({ a: card.titleA, b: card.titleB, c: card.titleC });
   const [chosen, setChosen] = useState<"a" | "b" | "c">(card.chosen ?? "a");
+  const reset = () => { setT({ a: card.titleA, b: card.titleB, c: card.titleC }); setChosen(card.chosen ?? "a"); };
+  useEffect(() => { if (!editing) reset(); }, [card.titleA, card.titleB, card.titleC, card.chosen, editing]); // eslint-disable-line react-hooks/exhaustive-deps
   const problems = { a: titleProblem(t.a) ?? (t.a.trim() ? null : "Title A is required."), b: titleProblem(t.b), c: titleProblem(t.c) };
   const dirty = t.a !== card.titleA || t.b !== card.titleB || t.c !== card.titleC || chosen !== (card.chosen ?? "a");
   const chosenEmpty = !t[chosen].trim();
   const valid = !problems.a && !problems.b && !problems.c && !chosenEmpty;
+
+  if (!editing) {
+    const current = card.chosen ?? "a";
+    return (
+      <Bay icon={<IconTitle size={18} />} title="Titles" note={`Pick one · up to ${TITLE_MAX} characters`}
+        action={editable ? <EditButton label="Edit titles" onClick={() => setEditing(true)} /> : undefined}>
+        <ul className="title-view">
+          {(["a", "b", "c"] as const).map((k) => {
+            const text = k === "a" ? card.titleA : k === "b" ? card.titleB : card.titleC;
+            if (!text && k !== "a") return null;
+            return (
+              <li key={k} className={current === k ? "is-chosen" : ""}>
+                <span className="opt">{k.toUpperCase()}</span>
+                <span className="title-text">{text || <em>Empty</em>}</span>
+                {current === k && <span className="title-chosen-tag">Chosen</span>}
+              </li>
+            );
+          })}
+        </ul>
+      </Bay>
+    );
+  }
 
   return (
     <Bay icon={<IconTitle size={18} />} title="Titles" note={`Pick one · up to ${TITLE_MAX} characters · no < or >`}>
@@ -407,15 +441,12 @@ function Titles({ card, editable, busy, onSave }: {
         {(["a", "b", "c"] as const).map((k) => (
           <div key={k}>
             <label className={`title-opt${chosen === k ? " is-chosen" : ""}`}>
-              <input type="radio" name="chosen-title" checked={chosen === k} disabled={!editable} onChange={() => setChosen(k)}
-                aria-label={`Use title ${k.toUpperCase()}`} />
+              <input type="radio" name="chosen-title" checked={chosen === k} onChange={() => setChosen(k)} aria-label={`Use title ${k.toUpperCase()}`} />
               <span className="opt">{k.toUpperCase()}</span>
-              {editable ? (
-                <input className="title-field" value={t[k]} maxLength={TITLE_MAX + 20} placeholder={k === "a" ? "Title A (required)" : `Title ${k.toUpperCase()} (optional)`}
-                  onChange={(e) => setT({ ...t, [k]: e.target.value })} aria-label={`Title ${k.toUpperCase()}`} />
-              ) : (
-                <span className="title-text">{t[k] || <em>Empty</em>}</span>
-              )}
+              <input className="title-field" value={t[k]} maxLength={TITLE_MAX + 20} autoFocus={k === "a"}
+                placeholder={k === "a" ? "Title A (required)" : `Title ${k.toUpperCase()} (optional)`}
+                onChange={(e) => setT({ ...t, [k]: e.target.value })} aria-label={`Title ${k.toUpperCase()}`}
+                onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); reset(); setEditing(false); } }} />
               <span className={`counter${t[k].trim().length > TITLE_MAX ? " is-bad" : ""}`}>{t[k].trim().length}/{TITLE_MAX}</span>
             </label>
             {problems[k] && <p className="field-msg">{problems[k]}</p>}
@@ -423,120 +454,199 @@ function Titles({ card, editable, busy, onSave }: {
         ))}
       </div>
       {chosenEmpty && <p className="field-msg">The chosen title is empty. Write it or pick another one.</p>}
-      {editable && (
-        <div className="bay-actions">
-          <button type="button" className="btn btn-dark btn-sm" disabled={!dirty || !valid || busy} onClick={() => onSave(t.a, t.b, t.c, chosen)}>Save titles</button>
-          {dirty && <button type="button" className="btn-text btn-text-plain" onClick={() => { setT({ a: card.titleA, b: card.titleB, c: card.titleC }); setChosen(card.chosen ?? "a"); }}>Undo changes</button>}
-        </div>
-      )}
+      <div className="bay-actions">
+        <button type="button" className="btn btn-dark btn-sm" disabled={!dirty || !valid || busy}
+          onClick={() => onSave(t.a, t.b, t.c, chosen, () => setEditing(false))}>Save</button>
+        <button type="button" className="btn-text btn-text-plain" onClick={() => { reset(); setEditing(false); }}>Cancel</button>
+      </div>
     </Bay>
   );
 }
 
-function Description({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
-  const [v, setV] = useState(value);
-  // Shown with link chips; click the text (not a link) to edit, like Trello.
+// ---------------------------------------------------------------- description
+// View mode shows links as chips; Edit (or a click on the text) opens the
+// editor. What you type is kept as a draft in this browser until you save or
+// discard it, so closing the card or the editor never loses it; meanwhile the
+// header says "Unsaved changes", like Trello. The text goes to YouTube as is,
+// so the toolbar only adds plain-text helpers (lists, chapters, links,
+// hashtags), never bold or other markup.
+const draftKey = (cardId: string) => `rt-desc-draft:${cardId}`;
+const readDraft = (cardId: string) => { try { return localStorage.getItem(draftKey(cardId)); } catch { return null; } };
+const writeDraft = (cardId: string, v: string | null) => {
+  try { if (v === null) localStorage.removeItem(draftKey(cardId)); else localStorage.setItem(draftKey(cardId), v); } catch { /* private mode */ }
+};
+
+function Description({ cardId, value, editable, busy, onSave }: {
+  cardId: string; value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void;
+}) {
   const [editing, setEditing] = useState(false);
-  useEffect(() => { if (!editing) setV(value); }, [value, editing]);
+  const [v, setV] = useState(value);
+  const [draft, setDraft] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { const d = readDraft(cardId); setDraft(d !== null && d !== value ? d : null); }, [cardId, value]);
+  useEffect(() => { if (!editing) setV(draft ?? value); }, [value, editing, draft]);
   const bytes = useMemo(() => byteLength(v), [v]);
   const over = v.length > DESCRIPTION_MAX || bytes > DESCRIPTION_MAX;
-  const showEditor = editable && (editing || !value.trim());
+  const unsaved = editing ? v !== value : draft !== null;
+
+  const change = (next: string) => {
+    setV(next);
+    const d = next === value ? null : next;
+    writeDraft(cardId, d);
+    setDraft(d);
+  };
+  const open = () => { setV(draft ?? value); setEditing(true); };
+  const discard = () => { writeDraft(cardId, null); setDraft(null); setV(value); setEditing(false); setHelp(false); };
+  const save = () => onSave(v, () => { writeDraft(cardId, null); setDraft(null); setEditing(false); setHelp(false); });
+
+  // Toolbar: works on the selected lines (or the line with the cursor).
+  const edit = (fn: (text: string, start: number, end: number) => { text: string; start: number; end: number }) => {
+    const el = box.current;
+    if (!el) return;
+    const r = fn(v, el.selectionStart, el.selectionEnd);
+    change(r.text);
+    requestAnimationFrame(() => { el.focus(); el.setSelectionRange(r.start, r.end); });
+  };
+  const prefixLines = (make: (i: number) => string) => edit((text, s, e) => {
+    const a = text.lastIndexOf("\n", s - 1) + 1;
+    const bIdx = text.indexOf("\n", e);
+    const b = bIdx === -1 ? text.length : bIdx;
+    const lines = text.slice(a, b).split("\n").map((l, i) => make(i) + l.replace(/^(• |\d+\. )/, ""));
+    const block = lines.join("\n");
+    return { text: text.slice(0, a) + block + text.slice(b), start: a, end: a + block.length };
+  });
+  const insert = (snippet: string, selectFrom = 0, selectLen = 0) => edit((text, s, e) => {
+    const t = text.slice(0, s) + snippet + text.slice(e);
+    return { text: t, start: s + selectFrom, end: s + selectFrom + selectLen };
+  });
+  const atLineStart = (snippet: string) => edit((text, s) => {
+    const a = text.lastIndexOf("\n", s - 1) + 1;
+    return { text: text.slice(0, a) + snippet + text.slice(a), start: s + snippet.length, end: s + snippet.length };
+  });
+
+  const showEditor = editable && (editing || (!value.trim() && draft === null));
   return (
     <Bay icon={<IconText size={18} />} title="Description"
-      note={<span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span>}>
+      note={editing || showEditor ? <span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span> : undefined}
+      badge={unsaved ? <span className="unsaved-tag">Unsaved changes</span> : undefined}
+      action={editable && !editing && !showEditor ? <EditButton label="Edit description" onClick={open} /> : undefined}>
       {showEditor ? (
-        <textarea className="area" rows={6} value={v} autoFocus={editing} onChange={(e) => setV(e.target.value)} placeholder="The YouTube description" aria-label="Description"
-          onFocus={() => setEditing(true)}
-          onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setV(value); setEditing(false); } }} />
+        <div className={`desc-editor${editing ? " is-open" : ""}`}>
+          {editing && (
+            <div className="desc-tools" role="toolbar" aria-label="Description tools">
+              <button type="button" title="Bulleted list" aria-label="Bulleted list" onClick={() => prefixLines(() => "• ")}><IconBullets size={17} /></button>
+              <button type="button" title="Numbered list" aria-label="Numbered list" onClick={() => prefixLines((i) => `${i + 1}. `)}><IconNumbers size={17} /></button>
+              <span className="desc-tools-sep" />
+              <button type="button" title="Chapter time (YouTube chapters)" aria-label="Add a chapter time" onClick={() => atLineStart("00:00 ")}><IconClock size={17} /></button>
+              <button type="button" title="Link" aria-label="Add a link" onClick={() => insert("https://", 8, 0)}><IconLink size={17} /></button>
+              <button type="button" title="Hashtag" aria-label="Add a hashtag" onClick={() => insert("#", 1, 0)}><IconHash size={17} /></button>
+              <button type="button" className={`desc-help-btn${help ? " is-on" : ""}`} aria-pressed={help} onClick={() => setHelp(!help)}>Formatting help</button>
+            </div>
+          )}
+          <textarea ref={box} className="area" rows={editing ? 10 : 4} value={v} autoFocus={editing} placeholder="Add the YouTube description…" aria-label="Description"
+            onChange={(e) => change(e.target.value)}
+            onFocus={() => setEditing(true)}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") { e.stopPropagation(); setEditing(false); setHelp(false); } // keeps the draft
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !over && v !== value) { e.preventDefault(); save(); }
+            }} />
+          {help && (
+            <div className="desc-help">
+              <p>The description is plain text: YouTube shows it exactly as written here.</p>
+              <ul>
+                <li>Links (https://…) become clickable on YouTube.</li>
+                <li>Chapters: lines starting with a time, the first one 00:00, for example <code>00:00 Intro</code>, <code>01:25 Clip 1</code>.</li>
+                <li>Hashtags: words starting with #, for example <code>#football</code>.</li>
+                <li>Lists: lines starting with • or 1. 2. 3.</li>
+                <li>Ctrl + Enter saves. Esc closes the editor and keeps your draft.</li>
+              </ul>
+            </div>
+          )}
+        </div>
       ) : (
         <div
           className={`textbox desc-view${editable ? " is-editable" : ""}`}
           role={editable ? "button" : undefined}
           tabIndex={editable ? 0 : undefined}
           title={editable ? "Click to edit" : undefined}
-          onClick={() => editable && setEditing(true)}
-          onKeyDown={(e) => { if (editable && e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); setEditing(true); } }}
+          onClick={() => editable && open()}
+          onKeyDown={(e) => { if (editable && e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); open(); } }}
         >
-          {value ? <LinkedText text={value} /> : <em className="muted-sm">No description yet.</em>}
+          {value ? <LinkedText text={value} /> : <em className="muted-sm">{draft !== null ? "No saved description yet. Open Edit to finish your draft." : "No description yet."}</em>}
         </div>
       )}
       {over && <p className="field-msg">YouTube allows 5,000 characters and 5,000 bytes. Emoji and some letters use 2 to 4 bytes each.</p>}
-      {showEditor && (editing || v !== value) && (
+      {editing && (
         <div className="bay-actions">
-          <button type="button" className="btn btn-dark btn-sm" disabled={over || busy || v === value} onClick={() => { onSave(v); setEditing(false); }}>Save description</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => { setV(value); setEditing(false); }}>Cancel</button>
+          <button type="button" className="btn btn-primary btn-sm" disabled={over || busy || v === value} onClick={save}>Save</button>
+          <button type="button" className="btn-text btn-text-plain" onClick={discard}>Discard changes</button>
         </div>
       )}
     </Bay>
   );
 }
 
-function Render({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
+// ---------------------------------------------------------------- links (render, published)
+function LinkSection({ icon, title, note, value, editable, busy, placeholder, ariaLabel, check, saveText, emptyText, onSave }: {
+  icon: React.ReactNode; title: string; note: string; value: string; editable: boolean; busy: boolean;
+  placeholder: string; ariaLabel: string; check: (v: string) => { ok: boolean; error?: string }; saveText: string; emptyText: string;
+  onSave: (v: string, done: () => void) => void;
+}) {
+  const [editing, setEditing] = useState(false);
   const [v, setV] = useState(value);
-  const check = v.trim() ? checkFrameio(v) : null;
+  useEffect(() => { if (!editing) setV(value); }, [value, editing]);
+  const result = v.trim() ? check(v) : null;
   const changed = v.trim() !== value;
+  const showInput = editable && (editing || !value);
   return (
-    <Bay icon={<IconFilm size={18} />} title="Final render (Frame.io)" note="Paste the Frame.io share link">
-      {value && !changed ? (
+    <Bay icon={icon} title={title} note={note}
+      action={editable && value && !editing ? <EditButton label={`Edit ${title}`} onClick={() => setEditing(true)} /> : undefined}>
+      {value && !editing && (
         <div className="link-field is-ok">
           <IconCheck size={16} />
           <span className="link-text">{value}</span>
           <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
         </div>
-      ) : null}
-      {editable && (
+      )}
+      {showInput && (
         <>
-          <div className={`link-input${check && !check.ok ? " is-bad" : ""}`}>
+          <div className={`link-input${result && !result.ok ? " is-bad" : ""}`}>
             <IconLink size={16} />
-            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://f.io/…" aria-label="Frame.io share link" inputMode="url" spellCheck={false} />
+            <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} aria-label={ariaLabel} inputMode="url" spellCheck={false}
+              autoFocus={editing}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && editing) { e.stopPropagation(); setV(value); setEditing(false); }
+                if (e.key === "Enter" && changed && !(result && !result.ok)) { e.preventDefault(); onSave(v.trim(), () => setEditing(false)); }
+              }} />
           </div>
-          {check && !check.ok && <p className="field-msg">{check.error}</p>}
-          {changed && (
+          {result && !result.ok && <p className="field-msg">{result.error}</p>}
+          {(changed || editing) && (
             <div className="bay-actions">
-              <button type="button" className="btn btn-dark btn-sm" disabled={busy || Boolean(check && !check.ok)} onClick={() => onSave(v.trim())}>
-                {v.trim() ? "Check and save" : "Remove link"}
+              <button type="button" className="btn btn-dark btn-sm" disabled={busy || !changed || Boolean(result && !result.ok)} onClick={() => onSave(v.trim(), () => setEditing(false))}>
+                {v.trim() ? saveText : "Remove link"}
               </button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo</button>
+              <button type="button" className="btn-text btn-text-plain" onClick={() => { setV(value); setEditing(false); }}>Cancel</button>
             </div>
           )}
         </>
       )}
-      {!editable && !value && <p className="muted-sm">No render link yet.</p>}
+      {!editable && !value && <p className="muted-sm">{emptyText}</p>}
     </Bay>
   );
 }
 
-function Published({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string) => void }) {
-  const [v, setV] = useState(value);
-  const check = v.trim() ? checkYouTube(v) : null;
-  const changed = v.trim() !== value;
+function Render({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
   return (
-    <Bay icon={<IconLink size={18} />} title="Published on YouTube" note="Add it once the video is live">
-      {value && !changed && (
-        <div className="link-field is-ok">
-          <IconCheck size={16} />
-          <span className="link-text">{value}</span>
-          <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
-        </div>
-      )}
-      {editable && (
-        <>
-          <div className={`link-input${check && !check.ok ? " is-bad" : ""}`}>
-            <IconLink size={16} />
-            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://youtu.be/…" aria-label="YouTube link" inputMode="url" spellCheck={false} />
-          </div>
-          {check && !check.ok && <p className="field-msg">{check.error}</p>}
-          {changed && (
-            <div className="bay-actions">
-              <button type="button" className="btn btn-dark btn-sm" disabled={busy || Boolean(check && !check.ok)} onClick={() => onSave(v.trim())}>
-                {v.trim() ? "Save link" : "Remove link"}
-              </button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setV(value)}>Undo</button>
-            </div>
-          )}
-        </>
-      )}
-    </Bay>
+    <LinkSection icon={<IconFilm size={18} />} title="Final render (Frame.io)" note="Paste the Frame.io share link" value={value} editable={editable} busy={busy}
+      placeholder="https://f.io/…" ariaLabel="Frame.io share link" check={checkFrameio} saveText="Check and save" emptyText="No render link yet." onSave={onSave} />
+  );
+}
+
+function Published({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
+  return (
+    <LinkSection icon={<IconLink size={18} />} title="Published on YouTube" note="Add it once the video is live" value={value} editable={editable} busy={busy}
+      placeholder="https://youtu.be/…" ariaLabel="YouTube link" check={checkYouTube} saveText="Save link" emptyText="Not published yet." onSave={onSave} />
   );
 }
 

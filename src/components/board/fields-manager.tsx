@@ -12,7 +12,7 @@ import {
   addDefaultFields, addOption, addSuggestedField, createField, deleteField, deleteOption, fieldUsage, reorderFields, reorderOptions,
   updateField, updateOption,
 } from "@/app/(app)/b/field-actions";
-import { IconBack, IconCheck, IconChevron, IconClose, IconGrip, IconPlus } from "@/components/icons";
+import { IconBack, IconCheck, IconChevron, IconClose, IconGrip, IconPlus, IconTrash } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { FIELD_NAME_MAX, FIELD_TYPES, OPTION_NAME_MAX, SUGGESTED_FIELDS, type CustomField, type FieldOption, type FieldType } from "@/lib/custom-fields";
 import { colorName, hueOf, LABEL_COLORS, type LabelColor } from "@/lib/labels";
@@ -75,7 +75,7 @@ export function FieldsManager({ boardId, fields, onClose, notify }: {
       setView({ kind: "field", id: r.field.id });
     })} />;
   } else if (view.kind === "field" && current) {
-    title = current.name;
+    title = "Edit field";
     back = () => setView({ kind: "list" });
     body = <FieldSettings key={current.id} field={current} busy={pending} run={run}
       onLocal={(f) => setItems((cur) => cur.map((x) => (x.id === f.id ? f : x)))}
@@ -109,12 +109,15 @@ export function FieldsManager({ boardId, fields, onClose, notify }: {
     const suggested = SUGGESTED_FIELDS.filter((s) => !names.has(s.name.toLowerCase()));
     body = (
       <div className="fm-list">
-        <p className="fm-help">Select New field to build a field of your own. Fields show on every card on the board.</p>
+        <p className="fm-help">Select New field to build a field of your own. Fields are added to every card on the board.</p>
         {items.length === 0 && (
           <button type="button" className="btn btn-light fm-wide" disabled={pending} data-autofocus
             onClick={() => run(() => addDefaultFields(boardId), "Default fields added.")}>
-            Add the default fields (Priority, Editor, Level and more)
+            Add the default fields
           </button>
+        )}
+        {items.length === 0 && (
+          <p className="muted-sm">Thumbnail Instructions, Priority, Editor, Video Context, Intro Motion Graphics and Level.</p>
         )}
         <FieldRows items={items} busy={pending} onMove={move} onOpen={(id) => setView({ kind: "field", id })} />
         {suggested.length > 0 && (
@@ -226,24 +229,25 @@ function FieldSettings({ field, busy, run, onLocal, onDelete }: {
   };
   return (
     <div className="fm-form">
-      <label className="lp-field"><span>Name</span>
+      <label className="lp-field"><span>Title</span>
         <input className="pk-search" value={name} maxLength={FIELD_NAME_MAX} data-autofocus onChange={(e) => setName(e.target.value)} onBlur={saveName}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); saveName(); } }} />
       </label>
-      <p className="muted-sm">Type: {typeName}</p>
+      <div className="lp-field"><span>Type</span>
+        <div className="fm-type" aria-disabled="true" title="The type cannot be changed">{typeName}<IconChevron size={14} className="fm-down" /></div>
+      </div>
       {field.type === "dropdown" && <Options field={field} busy={busy} run={run} onLocal={onLocal} />}
-      <label className="fm-switch">
-        <input type="checkbox" role="switch" checked={field.showOnFront} disabled={busy}
+      <label className="fm-check">
+        <input type="checkbox" checked={field.showOnFront} disabled={busy}
           onChange={(e) => { onLocal({ ...field, showOnFront: e.target.checked }); run(() => updateField(field.id, { showOnFront: e.target.checked })); }} />
         <span>Show field on front of card</span>
       </label>
-      <label className="fm-switch">
-        <input type="checkbox" role="switch" checked={field.required} disabled={busy}
+      <label className="fm-check">
+        <input type="checkbox" checked={field.required} disabled={busy}
           onChange={(e) => { onLocal({ ...field, required: e.target.checked }); run(() => updateField(field.id, { required: e.target.checked })); }} />
         <span>Required (cards show a reminder while it is empty)</span>
       </label>
-      <hr className="lp-rule" />
-      <button type="button" className="btn btn-danger fm-wide" disabled={busy} onClick={onDelete}>Delete field</button>
+      <button type="button" className="fm-delete" disabled={busy} onClick={onDelete}>Delete field</button>
     </div>
   );
 }
@@ -256,10 +260,12 @@ function Options({ field, busy, run, onLocal }: {
   const [adding, setAdding] = useState("");
   const [color, setColor] = useState<LabelColor>("blue");
   const [picker, setPicker] = useState<string | "new" | null>(null);
+  const [drag, setDrag] = useState<number | null>(null);
+  const [over, setOver] = useState<number | null>(null);
   const opts = field.options;
   const set = (options: FieldOption[]) => onLocal({ ...field, options });
   const move = (i: number, to: number) => {
-    if (to < 0 || to >= opts.length) return;
+    if (to < 0 || to >= opts.length || i === to) return;
     const next = [...opts];
     const [x] = next.splice(i, 1);
     next.splice(to, 0, x);
@@ -277,19 +283,31 @@ function Options({ field, busy, run, onLocal }: {
   };
   return (
     <div className="fm-options">
-      <p className="fm-sub">Options</p>
+      <p className="lp-sub">Options</p>
       {opts.length === 0 && <p className="muted-sm">No options yet. Add the choices people can pick.</p>}
       <ul className="fm-opt-rows">
         {opts.map((o, i) => (
-          <li key={o.id}>
+          <li key={o.id}
+            className={`${drag === i ? "is-drag" : ""}${over === i && drag !== null && drag !== i ? " is-over" : ""}`}
+            draggable={!busy}
+            onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", o.id); }}
+            onDragOver={(e) => { if (drag !== null) { e.preventDefault(); setOver(i); } }}
+            onDrop={(e) => { e.preventDefault(); if (drag !== null) move(drag, i); setDrag(null); setOver(null); }}
+            onDragEnd={() => { setDrag(null); setOver(null); }}>
             <div className="fm-opt">
+              <button type="button" className="fm-grip fm-grip-sm" aria-label={`Move ${o.name}. Alt and arrow up or down`} title="Drag to reorder"
+                onKeyDown={(e) => {
+                  if (!e.altKey) return;
+                  if (e.key === "ArrowUp") { e.preventDefault(); move(i, i - 1); }
+                  if (e.key === "ArrowDown") { e.preventDefault(); move(i, i + 1); }
+                }}>
+                <IconGrip size={15} />
+              </button>
               <button type="button" className={`fm-swatch lbl lc-${o.color} lh-${hueOf(o.color)}`} aria-label={`Colour of ${o.name}: ${colorName(o.color)}. Change`}
                 aria-expanded={picker === o.id} onClick={() => setPicker(picker === o.id ? null : o.id)} />
               <OptionName option={o} onSave={(n) => { set(opts.map((x) => (x.id === o.id ? { ...x, name: n } : x))); run(() => updateOption(o.id, { name: n })); }} />
-              <button type="button" className="icon-btn fm-mini" aria-label={`Move ${o.name} up`} disabled={busy || i === 0} onClick={() => move(i, i - 1)}><IconChevron size={14} className="fm-up" /></button>
-              <button type="button" className="icon-btn fm-mini" aria-label={`Move ${o.name} down`} disabled={busy || i === opts.length - 1} onClick={() => move(i, i + 1)}><IconChevron size={14} className="fm-down" /></button>
-              <button type="button" className="icon-btn fm-mini" aria-label={`Delete ${o.name} (clears it on cards)`} disabled={busy}
-                onClick={() => run(() => deleteOption(o.id), `${o.name} removed.`, () => set(opts.filter((x) => x.id !== o.id)))}><IconClose size={14} /></button>
+              <button type="button" className="icon-btn fm-trash" aria-label={`Delete ${o.name} (clears it on cards)`} title="Delete" disabled={busy}
+                onClick={() => run(() => deleteOption(o.id), `${o.name} removed.`, () => set(opts.filter((x) => x.id !== o.id)))}><IconTrash size={16} /></button>
             </div>
             {picker === o.id && (
               <Swatches value={o.color} onPick={(c) => { set(opts.map((x) => (x.id === o.id ? { ...x, color: c } : x))); setPicker(null); run(() => updateOption(o.id, { color: c })); }} />
@@ -298,11 +316,11 @@ function Options({ field, busy, run, onLocal }: {
         ))}
       </ul>
       <div className="fm-opt fm-opt-new">
-        <button type="button" className={`fm-swatch lbl lc-${color} lh-${hueOf(color)}`} aria-label={`Colour of the new option: ${colorName(color)}. Change`}
+        <button type="button" className={`fm-swatch lbl lc-${color} lh-${hueOf(color)}`} aria-label={`Colour of the new item: ${colorName(color)}. Change`}
           aria-expanded={picker === "new"} onClick={() => setPicker(picker === "new" ? null : "new")} />
-        <input className="pk-search" value={adding} maxLength={OPTION_NAME_MAX} placeholder="Add an option…" aria-label="New option"
+        <input className="pk-search" value={adding} maxLength={OPTION_NAME_MAX} placeholder="Add item…" aria-label="New item"
           onChange={(e) => setAdding(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} />
-        <button type="button" className="btn btn-dark btn-sm" disabled={busy || !adding.trim()} onClick={add}>Add</button>
+        <button type="button" className="btn btn-light btn-sm" disabled={busy || !adding.trim()} onClick={add}>Add</button>
       </div>
       {picker === "new" && <Swatches value={color} onPick={(c) => { setColor(c); setPicker(null); }} />}
     </div>

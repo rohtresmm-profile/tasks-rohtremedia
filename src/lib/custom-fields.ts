@@ -46,7 +46,8 @@ type Seed = { name: string; type: FieldType; showOnFront?: boolean; options?: { 
 export const DEFAULT_FIELDS: Seed[] = [
   { name: "Thumbnail Instructions", type: "text" },
   { name: "Priority", type: "dropdown", showOnFront: true, options: [
-    { name: "High", color: "orange_dark" }, { name: "Medium", color: "amber" }, { name: "Low", color: "green" },
+    { name: "Highest", color: "red" }, { name: "High", color: "orange_dark" }, { name: "Medium", color: "amber_dark" },
+    { name: "Low", color: "teal" }, { name: "Lowest", color: "blue" }, { name: "Not sure", color: "slate_dark" },
   ] },
   { name: "Editor", type: "member", showOnFront: true },
   { name: "Video Context", type: "text" },
