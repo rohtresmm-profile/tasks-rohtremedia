@@ -2433,6 +2433,7 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: var(--bad); color: #fff; }
 .qe-confirm { display: grid; gap: 8px; max-width: 300px; padding: 14px; background: var(--surface); color: var(--fg); border-radius: 12px; box-shadow: var(--shadow-pop); font-size: 13px; line-height: 1.5; }
 .qe-confirm-title { font-size: 14px; font-weight: 700; }
+.pop .qe-confirm { max-width: none; padding: 0; background: none; box-shadow: none; border-radius: 0; }
 .qe-confirm-actions { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
 /* Card front: the code and the date never break over two lines */
 .card-meta { flex-wrap: wrap; row-gap: 4px; }

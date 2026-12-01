@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { renameCard, setCardArchived } from "@/app/(app)/b/actions";
 import { deleteCardNow } from "@/app/(app)/b/menu-actions";
 import { forgetCard } from "@/lib/recent-cards";
+import { Popover } from "@/components/ui/popover";
 import {
   IconArchive, IconCalendar, IconImage, IconLink, IconMove, IconPeople, IconSwitch, IconTag, IconTrash,
 } from "@/components/icons";
@@ -28,6 +29,7 @@ export type QuickCard = {
 };
 
 type Sub = null | "labels" | "members" | "cover" | "dates" | "move" | "copy";
+const SUB_TITLE: Record<Exclude<Sub, null>, string> = { labels: "Labels", members: "Members", cover: "Cover", dates: "Dates", move: "Move card", copy: "Copy card" };
 
 export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canEdit, canManage = false, onClose }: {
   canManage?: boolean; // managers and admins may delete cards for good
@@ -81,6 +83,8 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${boardCode}?card=${card.number}` : "";
   const top = Math.min(rect.top, window.innerHeight - 420);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // The button that opened a sub-panel: the panel floats next to it and always stays inside the window.
+  const [subAnchor, setSubAnchor] = useState<HTMLElement | null>(null);
   const actions: { key: Sub | "open" | "link" | "archive" | "delete"; label: string; icon: React.ReactNode; edit?: boolean; danger?: boolean }[] = [
     { key: "open", label: "Open card", icon: <IconSwitch size={16} /> },
     { key: "labels", label: "Edit labels", icon: <IconTag size={16} />, edit: true },
@@ -119,7 +123,8 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
             <Link key="open" href={`/b/${boardCode}?card=${card.number}`} scroll={false} className="qe-btn" onClick={onClose}>{a.icon} {a.label}</Link>
           ) : (
             <button key={a.key} type="button" className={`qe-btn${sub === a.key || (a.key === "delete" && confirmDelete) ? " is-on" : ""}${a.danger ? " is-danger" : ""}`} disabled={pending}
-              onClick={async () => {
+              onClick={async (e) => {
+                setSubAnchor(e.currentTarget);
                 if (a.key === "link") {
                   try { await navigator.clipboard.writeText(link); ok("Card link copied."); } catch { bad("Could not copy the link."); }
                 } else if (a.key === "delete") {
@@ -137,34 +142,36 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
             </button>
           )
         ))}
-        {confirmDelete && (
-          <div className="qe-sub qe-confirm" role="alertdialog" aria-label={`Delete ${card.code}?`}>
-            <p className="qe-confirm-title">Delete {card.code} for good?</p>
-            <p>Everything on this card is deleted from the database: titles, description, script, links and reference videos, checklists, custom fields, labels and members on it, comments and activity, and its uploaded files from storage.</p>
-            <p><b>This cannot be undone.</b> To keep it restorable, use Archive instead.</p>
-            <div className="qe-confirm-actions">
-              <button type="button" className="btn btn-danger btn-sm" disabled={pending} autoFocus
-                onClick={() => start(async () => {
-                  const r = await deleteCardNow(card.id);
-                  if (!r.ok) return bad(r.error);
-                  forgetCard(card.id);
-                  onClose();
-                })}>
-                {pending ? "Deleting…" : "Delete for good"}
-              </button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirmDelete(false)}>Cancel</button>
+        {confirmDelete && subAnchor && (
+          <Popover anchor={subAnchor} width={320} onClose={() => setConfirmDelete(false)}>
+            <div className="qe-confirm" role="alertdialog" aria-label={`Delete ${card.code}?`}>
+              <p className="qe-confirm-title">Delete {card.code} for good?</p>
+              <p>Everything on this card is deleted from the database: titles, description, script, links and reference videos, checklists, custom fields, labels and members on it, comments and activity, and its uploaded files from storage.</p>
+              <p><b>This cannot be undone.</b> To keep it restorable, use Archive instead.</p>
+              <div className="qe-confirm-actions">
+                <button type="button" className="btn btn-danger btn-sm" disabled={pending} autoFocus
+                  onClick={() => start(async () => {
+                    const r = await deleteCardNow(card.id);
+                    if (!r.ok) return bad(r.error);
+                    forgetCard(card.id);
+                    onClose();
+                  })}>
+                  {pending ? "Deleting…" : "Delete for good"}
+                </button>
+                <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirmDelete(false)}>Cancel</button>
+              </div>
             </div>
-          </div>
+          </Popover>
         )}
-        {sub && (
-          <div className="qe-sub">
+        {sub && subAnchor && (
+          <Popover anchor={subAnchor} width={sub === "labels" ? 320 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}>
             {sub === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}
             {sub === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />}
             {sub === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={ok} onFail={bad} />}
             {sub === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { ok(t); setSub(null); }} onFail={bad} />}
             {sub === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { ok(t); onClose(); }} onFail={bad} />}
             {sub === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.title} onDone={(t) => { ok(t); setSub(null); }} onFail={bad} />}
-          </div>
+          </Popover>
         )}
       </div>
     </div>,
