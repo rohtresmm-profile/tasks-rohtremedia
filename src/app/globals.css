@@ -2600,6 +2600,17 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .arch-when.is-warn { background: var(--bad-soft); color: var(--bad); }
 .arch-empty { padding: 28px; text-align: center; color: var(--fg-3); border: 1.5px dashed var(--line-strong); border-radius: var(--r-sm); }
 
+/* Card front: labels and custom-field badges share one size, text centred optically */
+.board-page .card-labels, .board-page .cf-badges { gap: 4px; align-items: center; }
+.board-page .card-label-hit .lbl, .board-page .cf-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 20px; min-width: 0; padding: 0 7px; border-radius: 4px;
+  font-size: 12px; font-weight: 600; line-height: 1;
+  text-box: trim-both cap alphabetic; /* centres the letters on their cap height (Chrome, Edge, Safari) */
+}
+.board-page .card-label-hit { line-height: 0; }
+html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
