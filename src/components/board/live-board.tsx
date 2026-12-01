@@ -330,7 +330,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       <button type="button" className="list-expand" onClick={() => toggleCollapsed(list.id)} aria-label={`Expand ${list.name}`} title="Expand list">
                         <IconCollapse size={16} />
                         <span className="list-vname">{list.name}</span>
-                        <span className="list-count">{String(cardsIn(list.id).length).padStart(2, "0")}</span>
+                        {cardsIn(list.id).length > 0 && <span className="list-count">{cardsIn(list.id).length}</span>}
                       </button>
                     </section>
                     ) : (
@@ -430,9 +430,6 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                               </Draggable>
                             ))}
                             {cardDrop.placeholder}
-                            {cardsIn(list.id).length === 0 && !cardSnap.isDraggingOver && (
-                              <p className="list-empty">No cards yet</p>
-                            )}
                           </div>
                         )}
                       </Droppable>
@@ -539,7 +536,7 @@ function ListHead({
           {list.name}
         </h3>
       )}
-      <span className="list-count">{String(count).padStart(2, "0")}</span>
+      {count > 0 && <span className="list-count" aria-label={`${count} card${count === 1 ? "" : "s"}`}>{count}</span>}
       <button type="button" className="icon-btn list-collapse" onClick={onCollapse} aria-label={`Collapse ${list.name}`} title="Collapse list">
         <IconCollapse size={15} />
       </button>

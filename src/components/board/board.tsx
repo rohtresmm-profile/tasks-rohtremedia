@@ -156,7 +156,7 @@ export function BoardList({ list, cardHref }: { list: ListData; cardHref?: (code
     <section className={`list list-${list.kind}`} aria-label={list.name}>
       <header className="list-head">
         <h3>{list.name}</h3>
-        <span className="list-count">{String(list.cards.length).padStart(2, "0")}</span>
+        {list.cards.length > 0 && <span className="list-count">{list.cards.length}</span>}
         {list.kind === "done" && <span className="list-flag" title="Cards here are deleted 15 days after they arrive">15-day</span>}
         {list.kind === "ready" && <span className="list-flag list-flag-ok" title="Only complete cards can enter">Gate</span>}
         <button type="button" className="icon-btn" aria-label={`${list.name} list actions`}><IconMore size={16} /></button>

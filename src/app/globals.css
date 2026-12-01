@@ -2438,6 +2438,34 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .card-meta { flex-wrap: wrap; row-gap: 4px; }
 .card-meta .card-code, .card-meta .badge { white-space: nowrap; }
 
+/* ================================================================ BOARD: Trello-like clean-up (2026-12-01) */
+/* Lists: compact head, plain count, no "No cards yet" box (just "+ Add a card"), room above the dock. */
+.board-page .list { border-radius: 12px; }
+.board-page .list-head { padding: 10px 6px 4px 14px; min-height: 40px; }
+.board-page .list-head h3 { font-size: 14px; font-weight: 700; letter-spacing: -0.005em; }
+.board-page .list-count { padding: 0 6px; border-radius: 999px; background: rgba(27, 23, 34, 0.07); font-family: var(--font-sans); font-size: 11.5px; font-weight: 600; line-height: 18px; color: var(--fg-2); }
+.board-page .list-cards { gap: 8px; padding: 2px 8px 2px; min-height: 6px; }
+.board-page .add-card { margin: 2px 8px 8px; padding: 7px 8px; border-radius: 8px; font-size: 14px; }
+.board-canvas { padding-bottom: 104px; }
+/* Cards: Trello proportions, quieter meta row. */
+.board-page .card { border-radius: 8px; box-shadow: 0 1px 1px rgba(9, 30, 66, 0.25), 0 0 1px rgba(9, 30, 66, 0.31); }
+.board-page .card-body { gap: 6px; padding: 8px 12px 9px; }
+.board-page .card-title { font-size: 14px; font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+.board-page .card-meta { gap: 4px 10px; font-size: 12px; color: var(--fg-2); }
+.board-page .card-meta .card-code { font-size: 11px; color: var(--fg-3); }
+.board-page .card-meta .badge { gap: 4px; padding: 1px 4px; border-radius: 4px; font-size: 12px; color: var(--fg-2); background: none; }
+.board-page .card-meta .badge-due { padding: 1px 6px; background: var(--surface-2); }
+.board-page .card-meta .badge-due.is-overdue { background: var(--bad); color: #fff; }
+.board-page .card-meta .badge-due.is-soon { background: var(--tape); color: var(--ink); }
+.board-page .card-meta .badge-due.is-done { background: var(--ok); color: #fff; }
+.board-page .card-meta .badge-check.is-full { background: var(--ok); color: #fff; padding: 1px 6px; }
+.board-page .card-meta-end .avatar { width: 24px !important; height: 24px !important; font-size: 10px !important; }
+/* The seven section dots: thinner and quieter, so they read as a hint, not a bar. */
+.board-page .pips { gap: 2px; opacity: 0.85; }
+.board-page .pips i { width: 10px; height: 3px; }
+.board-page .pips b { margin-left: 5px; font-family: var(--font-sans); font-size: 10.5px; }
+.board-page .cf-badges { margin-top: 0; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
