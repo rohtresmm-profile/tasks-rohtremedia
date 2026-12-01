@@ -570,7 +570,25 @@ function Description({ cardId, value, editable, busy, onSave }: {
           role={editable ? "button" : undefined}
           tabIndex={editable ? 0 : undefined}
           title={editable ? "Click to edit" : undefined}
-          onClick={() => editable && open()}
+          onPointerDown={(e) => {
+            // Grabbing the resize corner: lift the 260 px cap so the box can be dragged taller.
+            const el = e.currentTarget;
+            const r = el.getBoundingClientRect();
+            if (e.clientX - r.left > r.width - 18 && e.clientY - r.top > r.height - 18) {
+              el.style.height = `${el.offsetHeight}px`;
+              el.style.maxHeight = "none";
+            }
+          }}
+          onClick={(e) => {
+            // Dragging the resize corner or the scrollbar is not a click on the text.
+            const el = e.currentTarget;
+            const r = el.getBoundingClientRect();
+            const x = e.clientX - r.left;
+            const y = e.clientY - r.top;
+            if (x > el.clientWidth || y > el.clientHeight || (x > r.width - 18 && y > r.height - 18)) return;
+            if (window.getSelection()?.toString()) return; // selecting text to copy
+            if (editable) open();
+          }}
           onKeyDown={(e) => { if (editable && e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); open(); } }}
         >
           {value ? <LinkedText text={value} /> : <em className="muted-sm">{draft !== null ? "No saved description yet. Open Edit to finish your draft." : "No description yet."}</em>}

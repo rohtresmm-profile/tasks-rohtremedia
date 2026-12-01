@@ -2309,6 +2309,12 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .desc-editor.is-open .area { min-height: 200px; }
 /* Other text boxes keep their handle but can never be dragged smaller than a few lines. */
 .area { min-height: 96px; }
+/* Description (read view): a box of fixed height that scrolls inside; drag the bottom-right corner to make it taller or shorter. */
+.desc-view { max-height: 260px; min-height: 60px; overflow-y: auto; resize: vertical; overscroll-behavior: contain; scrollbar-width: thin; }
+.desc-view:has(> em) { height: auto; min-height: 0; resize: none; overflow: visible; }
+/* Description (editor): grows with the text and can also be dragged taller or shorter (never below 6 lines). */
+.desc-editor .area { resize: vertical; }
+.desc-editor.is-open .area { min-height: 160px; }
 .desc-tools { display: flex; align-items: center; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .desc-tools button { display: grid; place-items: center; width: 32px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--fg-2); cursor: pointer; }
 .desc-tools button:hover, .desc-tools button.is-on { background: var(--surface-3); color: var(--fg); }
