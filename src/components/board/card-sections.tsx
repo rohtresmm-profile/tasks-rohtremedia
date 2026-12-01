@@ -16,10 +16,11 @@ import {
 import { Avatar } from "@/components/brand";
 import {
   IconArchive, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
-  IconExternal, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
+  IconExternal, IconTrash, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
 } from "@/components/icons";
 import { relTime } from "@/lib/activity";
 import { readRecentCards, type RecentCard } from "@/lib/recent-cards";
+import { DeleteCardConfirm } from "./delete-card";
 import { scriptStats } from "@/lib/card-rules";
 import { detectLink, PROVIDER_NAME, providerOf } from "@/lib/link-kind";
 import { dueShort, dueState } from "@/lib/due";
@@ -626,10 +627,11 @@ function ChecklistRow({
 }
 
 // ================================================================ card ⋯ menu
-export function CardMenu({ cardId, code, number, joined, template, canEdit, onOpenMove, onOpenCopy, notify, onArchived }: {
-  cardId: string; code: string; number: number; joined: boolean; template: boolean; canEdit: boolean;
-  onOpenMove: (el: HTMLElement | null) => void; onOpenCopy: (el: HTMLElement | null) => void; notify: Notify; onArchived: () => void;
+export function CardMenu({ cardId, code, number, joined, template, canEdit, canManage = false, onOpenMove, onOpenCopy, notify, onArchived, onDeleted }: {
+  cardId: string; code: string; number: number; joined: boolean; template: boolean; canEdit: boolean; canManage?: boolean;
+  onOpenMove: (el: HTMLElement | null) => void; onOpenCopy: (el: HTMLElement | null) => void; notify: Notify; onArchived: () => void; onDeleted?: () => void;
 }) {
+  const [asking, setAsking] = useState(false);
   const { run, start, router } = useRun(notify);
   const btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
@@ -639,8 +641,14 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, onOp
   );
   return (
     <>
-      <button ref={btn} type="button" className="icon-btn modal-tool" aria-label="Card actions" aria-expanded={open} onClick={() => setOpen((v) => !v)}><IconMore size={18} /></button>
-      {open && (
+      <button ref={btn} type="button" className="icon-btn modal-tool" aria-label="Card actions" aria-expanded={open} onClick={() => { setAsking(false); setOpen((v) => !v); }}><IconMore size={18} /></button>
+      {open && asking && (
+        <Popover anchor={btn.current} onClose={() => { setAsking(false); setOpen(false); }} width={320} align="end">
+          <DeleteCardConfirm cardId={cardId} code={`${code}-${String(number).padStart(3, "0")}`}
+            onDeleted={() => { setOpen(false); onDeleted?.(); }} onCancel={() => setAsking(false)} onError={(t) => notify("bad", t)} />
+        </Popover>
+      )}
+      {open && !asking && (
         <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Card actions" width={250} align="end">
         <div className="cm-list" role="menu">
           {canEdit && item(<IconPeople size={16} />, joined ? "Leave" : "Join", () => run(() => joinCard(cardId, !joined), joined ? "You left the card." : "You joined the card."))}
@@ -654,6 +662,9 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, onOp
             if (!r.ok) return notify("bad", r.error);
             onArchived();
           }), "is-danger")}
+          {canManage && (
+            <button type="button" role="menuitem" className="is-danger" onClick={() => setAsking(true)}><IconTrash size={16} /> Delete for good</button>
+          )}
         </div>
         </Popover>
       )}

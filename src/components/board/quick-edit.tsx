@@ -8,8 +8,7 @@ import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { renameCard, setCardArchived } from "@/app/(app)/b/actions";
-import { deleteCardNow } from "@/app/(app)/b/menu-actions";
-import { forgetCard } from "@/lib/recent-cards";
+import { DeleteCardConfirm } from "./delete-card";
 import { Popover } from "@/components/ui/popover";
 import {
   IconArchive, IconCalendar, IconImage, IconLink, IconMove, IconPeople, IconSwitch, IconTag, IconTrash,
@@ -144,23 +143,7 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
         ))}
         {confirmDelete && subAnchor && (
           <Popover anchor={subAnchor} width={320} onClose={() => setConfirmDelete(false)}>
-            <div className="qe-confirm" role="alertdialog" aria-label={`Delete ${card.code}?`}>
-              <p className="qe-confirm-title">Delete {card.code} for good?</p>
-              <p>Everything on this card is deleted from the database: titles, description, script, links and reference videos, checklists, custom fields, labels and members on it, comments and activity, and its uploaded files from storage.</p>
-              <p><b>This cannot be undone.</b> To keep it restorable, use Archive instead.</p>
-              <div className="qe-confirm-actions">
-                <button type="button" className="btn btn-danger btn-sm" disabled={pending} autoFocus
-                  onClick={() => start(async () => {
-                    const r = await deleteCardNow(card.id);
-                    if (!r.ok) return bad(r.error);
-                    forgetCard(card.id);
-                    onClose();
-                  })}>
-                  {pending ? "Deleting…" : "Delete for good"}
-                </button>
-                <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirmDelete(false)}>Cancel</button>
-              </div>
-            </div>
+            <DeleteCardConfirm cardId={card.id} code={card.code} onDeleted={onClose} onCancel={() => setConfirmDelete(false)} onError={bad} />
           </Popover>
         )}
         {sub && subAnchor && (

@@ -228,6 +228,8 @@ export function CardPanel({
               onOpenCopy={(el) => openPick("copy", el)}
               notify={notify}
               onArchived={close}
+              canManage={canManage}
+              onDeleted={close}
             />
             <Link href={closeHref} className="icon-btn modal-tool" aria-label="Close card" scroll={false} onClick={() => setClosing(true)}><IconClose size={18} /></Link>
           </span>
