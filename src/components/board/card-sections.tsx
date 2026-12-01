@@ -16,7 +16,7 @@ import {
 import { Avatar } from "@/components/brand";
 import {
   IconArchive, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
-  IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
+  IconExternal, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
 } from "@/components/icons";
 import { relTime } from "@/lib/activity";
 import { readRecentCards, type RecentCard } from "@/lib/recent-cards";
@@ -207,8 +207,9 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
   );
 }
 
-export function Attachments({ cardId, code, links, scripts, editable, notify }: {
+export function Attachments({ cardId, code, links, scripts, editable, notify, coverImg = null }: {
   cardId: string; code: string; links: CardLink[]; scripts: ScriptVersion[]; editable: boolean; notify: Notify;
+  coverImg?: string | null; // the card's current cover picture (temporary preview until uploads)
 }) {
   const { pending, run } = useRun(notify);
   const [addEl, setAddEl] = useState<HTMLElement | null>(null);
@@ -314,16 +315,31 @@ export function Attachments({ cardId, code, links, scripts, editable, notify }: 
         </div>
       )}
 
-      {scripts.length > 0 && (
+      {(scripts.length > 0 || coverImg) && (
         <div className="att-group">
           <p className="att-title">Files</p>
           <ul className="att-list">
+            {coverImg && (
+              // The cover picture shown as an image file, like Trello. Until uploads (Phase 5) it is
+              // the YouTube thumbnail of the card's own video, so it is labelled as a preview.
+              <li className="att-row att-img-row">
+                <a className="att-thumb" href={coverImg} target="_blank" rel="noopener noreferrer" aria-label="Open the cover image">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={coverImg} alt="" loading="lazy" referrerPolicy="no-referrer" />
+                </a>
+                <span className="att-text">
+                  <a className="att-link" href={coverImg} target="_blank" rel="noopener noreferrer">Cover image (preview)</a>
+                  <small><b className="tag-current">Cover</b> From the card&apos;s YouTube video · uploaded images arrive with file storage</small>
+                </span>
+                <a className="icon-btn att-open" href={coverImg} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" title="Open"><IconExternal size={16} /></a>
+              </li>
+            )}
             {shownFiles.map((v) => {
               const isCurrent = v.id === current?.id;
               const words = scriptStats(v.body).words;
               return (
                 <li key={v.id} className="att-row">
-                  <button type="button" className="att-tile" onClick={() => setReading(v)} aria-label={`Read ${v.fileName || "script"}`}>TXT</button>
+                  <button type="button" className="att-tile att-thumb" onClick={() => setReading(v)} aria-label={`Read ${v.fileName || "script"}`}>TXT</button>
                   <span className="att-text">
                     <button type="button" className="att-link" onClick={() => setReading(v)}>{v.fileName || "Script (pasted)"}</button>
                     <small>
@@ -331,6 +347,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify }: 
                       {" "}{words.toLocaleString("en-IN")} words · {v.by} · {fmtAgo(v.createdAt)}
                     </small>
                   </span>
+                  <button type="button" className="icon-btn att-open" onClick={() => setReading(v)} aria-label={`Open ${v.fileName || "script"}`} title="Open"><IconExternal size={16} /></button>
                   <MiniMenu label={`Actions for ${v.fileName || "script"}`}>
                     {(close) => (
                       <>

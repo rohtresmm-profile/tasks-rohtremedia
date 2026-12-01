@@ -376,7 +376,8 @@ export function CardPanel({
 
             <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
 
-            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} />
+            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
+              coverImg={card.cover ? card.coverImg : null} />
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
               onSave={(v, done) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.", done)} />
