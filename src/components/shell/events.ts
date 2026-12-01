@@ -7,3 +7,6 @@ export const openSwitcher = () => window.dispatchEvent(new Event(OPEN_SWITCHER))
 export const TOGGLE_INBOX = "rt:toggle-inbox";
 export const INBOX_STATE = "rt:inbox-state";
 export const toggleInbox = () => window.dispatchEvent(new Event(TOGGLE_INBOX));
+
+export const OPEN_CREATE_BOARD = "rt:open-create-board";
+export const openCreateBoard = () => window.dispatchEvent(new Event(OPEN_CREATE_BOARD));

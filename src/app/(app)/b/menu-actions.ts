@@ -238,6 +238,22 @@ export async function deleteCardNow(cardId: string): Promise<Result> {
   return deleteCardAndFiles(cardId, false);
 }
 
+// ---------------------------------------------------------------- delete a board for good (admins)
+/** Deletes the board and everything on it (cards, lists, labels, fields, members, activity; files are queued for R2). */
+export async function deleteBoard(boardId: string, typedCode: string): Promise<Result> {
+  const me = await requireAdmin();
+  if (!isId(boardId)) return { ok: false, error: "Unknown board." };
+  const supabase = await supabaseServer();
+  const { data: board } = await supabase.from("boards").select("code, name").eq("id", boardId).maybeSingle();
+  const { error } = await supabase.rpc("delete_board", { p_board: boardId, p_code: typedCode });
+  if (error) return { ok: false, error: ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "Could not delete the board." };
+  if (board) await audit(me, "board.delete", `${board.code} · ${board.name}`);
+  revalidatePath("/boards");
+  revalidatePath("/archived");
+  revalidatePath("/admin", "layout");
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------- close / reopen
 export async function setBoardClosed(boardId: string, closed: boolean): Promise<Result> {
   await requireMe();

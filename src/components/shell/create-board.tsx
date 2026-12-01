@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
 import { IconBack, IconClose, IconMore, IconPlus } from "@/components/icons";
 import { Select } from "@/components/ui/select";
+import { OPEN_CREATE_BOARD } from "./events";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
 
 const FEATURED = ["p:glow", "p:dusk", "p:ocean", "p:night"];
@@ -31,6 +32,12 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"main" | "bg">("main");
+  // The boards page's "Create board" buttons open this same panel.
+  useEffect(() => {
+    const onOpen = () => { setOpen(true); setView("main"); };
+    window.addEventListener(OPEN_CREATE_BOARD, onOpen);
+    return () => window.removeEventListener(OPEN_CREATE_BOARD, onOpen);
+  }, []);
   const [bg, setBg] = useState<string>(FEATURED[0]);
   const [title, setTitle] = useState("");
   const [touched, setTouched] = useState(false);

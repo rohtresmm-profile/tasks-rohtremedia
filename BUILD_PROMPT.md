@@ -162,6 +162,7 @@ Owner correction: custom fields and comments are now in scope (the team uses Pri
 
 **Phase 6 core: the 15-day rule (built early, 2026-12-01, owner decision)**
 - A card is deleted 15 days after it is ticked complete, enters a Done list or is archived (whichever is first); an archived list 15 days after archiving, with its cards. Managers can Keep a card 15 more days, at most twice. An hourly database job (pg_cron) does the deleting; R2 file keys are queued in `storage_deletions` for the Phase 5 worker. Cards show a countdown badge (red in the last 3 days); the card window shows when and why, with Keep; Archived items show the deletion date. Migration `20261201170000_expiry_15_days.sql` (applied).
+- Also (2026-12-01): Archived page in the sidebar (all archived cards, archived lists and closed boards you can open, with deletion dates, Restore and Delete); Delete board for admins (board menu, type the code to confirm; migration `20261201180000_delete_board.sql`, applied; files queued for R2); board tiles and sidebar icons animate on hover; "Create new board" opens the Create panel.
 - Still to do in Phase 6: the manager's daily digest line on day 12, the R2 lifecycle safety rule (owner sets it in Cloudflare), and "Download card (ZIP)" before expiry.
 
 **Phase 5: Media on R2**

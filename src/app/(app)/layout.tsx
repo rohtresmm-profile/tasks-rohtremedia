@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Avatar, LogoMark, Wordmark } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
-import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser } from "@/components/icons";
+import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser, IconArchive } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/components/search-shortcut";
@@ -68,6 +68,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <nav className="side-nav" aria-label="Main">
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
           <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>
+          <SideLink href="/archived"><IconArchive size={18} /> Archived</SideLink>
           {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
           <SideLink href="/account"><IconKey size={18} /> Account</SideLink>
         </nav>

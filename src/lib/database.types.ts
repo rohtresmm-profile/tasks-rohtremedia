@@ -1231,6 +1231,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      delete_board: {
+        Args: { p_board: string; p_code: string }
+        Returns: undefined
+      }
       join_board_by_link: { Args: { p_token: string }; Returns: string }
       keep_card: { Args: { p_card: string }; Returns: string }
       move_card: {

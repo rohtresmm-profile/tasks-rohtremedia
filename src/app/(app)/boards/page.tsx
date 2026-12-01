@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OpenCreateBoard } from "@/components/shell/open-create-board";
 import { Avatar, Flash } from "@/components/brand";
 import { boardBg } from "@/lib/board-bg";
 import { IconPlus } from "@/components/icons";
@@ -35,9 +36,9 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
         </div>
         <div className="page-head-actions">
           {me.isOwner && (
-            <Link href="/admin/boards#new-board" className="btn btn-primary">
+            <OpenCreateBoard className="btn btn-primary">
               <IconPlus size={16} /> Create board
-            </Link>
+            </OpenCreateBoard>
           )}
         </div>
       </div>
@@ -75,10 +76,10 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             );
           })}
           {me.isOwner && (
-            <Link href="/admin/boards#new-board" className="board-tile board-tile-new">
-              <IconPlus size={22} />
+            <OpenCreateBoard className="board-tile board-tile-new">
+              <span className="board-tile-plus"><IconPlus size={22} /></span>
               <span>Create new board</span>
-            </Link>
+            </OpenCreateBoard>
           )}
         </div>
       )}

@@ -2551,6 +2551,55 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .board-page .card-meta .badge-time.is-warn { background: var(--bad); color: #fff; }
 @media (max-width: 600px) { .expiry-bar { margin-left: 18px; margin-right: 18px; } }
 
+/* ================================================================ BOARDS PAGE + SIDEBAR: hover animations (2026-12-01) */
+/* Board tiles: lift, and the three "lists" in the corner rise and fall like cards moving. */
+.board-tile::after { transition: background-size 320ms cubic-bezier(0.34, 1.56, 0.64, 1), opacity 200ms ease; }
+.board-tile:hover::after {
+  background-size: 14px 24px, 14px 40px, 14px 30px;
+}
+.board-tile:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -12px rgba(27, 23, 34, 0.45); }
+.board-tile:active { transform: translateY(-1px) scale(0.99); }
+/* "Create new board": light dashed tile (it was picking up the dark tile colour) */
+.board-tile.board-tile-new {
+  background: transparent; color: var(--fg-2); border: 1.5px dashed var(--line-strong); box-shadow: none;
+  font: inherit; font-weight: 600; cursor: pointer; text-align: center;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.board-tile.board-tile-new:hover { background: var(--surface); border-color: var(--ink); color: var(--fg); transform: translateY(-3px); box-shadow: 0 14px 28px -16px rgba(27, 23, 34, 0.35); }
+.board-tile.board-tile-new:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.board-tile-plus { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--surface-2); transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 180ms ease, color 180ms ease; }
+.board-tile-new:hover .board-tile-plus { transform: rotate(90deg) scale(1.08); background: var(--brand); color: #fff; }
+
+/* Sidebar: each icon moves its own way on hover */
+.side-link svg, .side-board .board-chip { transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.side-link:hover svg { transform: translateY(-1px) scale(1.12); }
+.side-link[href="/boards"]:hover svg { animation: side-boards 520ms ease; }
+.side-link[href="/planner"]:hover svg { transform: rotate(-10deg) scale(1.1); }
+.side-link[href="/archived"]:hover svg { transform: translateY(2px) scale(1.08); }
+.side-link[href="/admin"]:hover svg { transform: scale(1.15); }
+.side-link[href="/account"]:hover svg { transform: rotate(-25deg) scale(1.08); }
+@keyframes side-boards { 0% { transform: none; } 30% { transform: scaleY(0.82) translateY(1px); } 60% { transform: scaleY(1.12) translateY(-1px); } 100% { transform: none; } }
+.side-board:hover .board-chip { transform: scale(1.1) rotate(-4deg); }
+@media (prefers-reduced-motion: reduce) {
+  .board-tile, .board-tile::after, .board-tile-plus, .side-link svg, .side-board .board-chip { transition: none !important; animation: none !important; }
+  .board-tile:hover, .board-tile.board-tile-new:hover { transform: none; }
+}
+
+/* Archived page */
+.arch { display: grid; gap: 14px; }
+.arch-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.arch-search { width: min(320px, 100%); }
+.arch-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.arch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.arch-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--surface-2); color: var(--fg-2); flex: none; }
+.arch-text { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.arch-text a { color: var(--fg); text-decoration: none; }
+.arch-text a:hover { text-decoration: underline; text-underline-offset: 2px; }
+.arch-text small { font-size: 12.5px; color: var(--fg-3); }
+.arch-when { flex: none; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.arch-when.is-warn { background: var(--bad-soft); color: var(--bad); }
+.arch-empty { padding: 28px; text-align: center; color: var(--fg-3); border: 1.5px dashed var(--line-strong); border-radius: var(--r-sm); }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

@@ -11,14 +11,14 @@ import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { setBoardBackground } from "@/app/(app)/b/actions";
 import {
-  copyBoard, deleteCardForever, loadActivity, loadArchived, restoreList, saveAbout,
+  copyBoard, deleteBoard, deleteCardForever, loadActivity, loadArchived, restoreList, saveAbout,
   setBoardClosed, setTemplate, type ArchivedItems, type BoardActivity,
 } from "@/app/(app)/b/menu-actions";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { toggleStar } from "@/app/(app)/b/nav-actions";
 import {
   IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
-  IconStar, IconSwitch, IconTag, IconText,
+  IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
@@ -45,10 +45,10 @@ type Props = {
   canEdit: boolean;
 };
 
-type View = "menu" | "about" | "background" | "labels" | "activity" | "archived" | "export" | "copy" | "close";
+type View = "menu" | "about" | "background" | "labels" | "activity" | "archived" | "export" | "copy" | "close" | "delete";
 const TITLES: Record<View, string> = {
   menu: "Menu", about: "About this board", background: "Change background", labels: "Labels", activity: "Activity",
-  archived: "Archived items", export: "Print, export and share", copy: "Copy board", close: "Close board",
+  archived: "Archived items", export: "Print, export and share", copy: "Copy board", close: "Close board", delete: "Delete board",
 };
 
 /** Shows a background on the open board right away (before the save finishes). */
@@ -146,6 +146,7 @@ export function BoardMenu(p: Props) {
                       onClick={() => act(() => setTemplate(p.boardId, !p.isTemplate), p.isTemplate ? "No longer a template." : "This board is now a template.")} />
                   )}
                   {p.canManage && <Item icon={<IconArchive size={18} />} label={p.closed ? "Reopen board" : "Close board"} danger={!p.closed} onClick={() => go("close")} />}
+                  {p.isAdmin && <Item icon={<IconTrash size={18} />} label="Delete board" hint="For good, with everything on it" danger onClick={() => go("delete")} />}
                 </nav>
               )}
 
@@ -164,6 +165,7 @@ export function BoardMenu(p: Props) {
               {view === "archived" && <Archived boardId={p.boardId} code={p.code} canManage={p.canManage} canEdit={p.canEdit} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "export" && <Export code={p.code} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "copy" && <CopyBoard {...p} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
+              {view === "delete" && <DeleteBoard boardId={p.boardId} code={p.code} name={p.name} />}
               {view === "close" && (
                 <div className="dm-panel">
                   {p.closed ? (
@@ -251,6 +253,34 @@ function Background({ background, canManage, pending, onPick, code }: Props & { 
         <button type="button" className="btn btn-dark btn-sm" disabled={!canManage || pending} onClick={() => onPick(custom)}>Use this background</button>
         <button type="button" className="btn-text btn-text-plain" disabled={!canManage || pending} onClick={() => onPick(null)}>Reset to default</button>
       </div>
+    </div>
+  );
+}
+
+function DeleteBoard({ boardId, code, name }: { boardId: string; code: string; name: string }) {
+  const router = useRouter();
+  const [typed, setTyped] = useState("");
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+  const ok = typed.trim().toUpperCase() === code;
+  return (
+    <div className="dm-panel">
+      <p><b>Delete {name} ({code}) for good?</b></p>
+      <p>Every list and card on it is deleted from the database, with their text, links, checklists, labels, custom fields, comments and activity, and their uploaded files from storage. Its members lose access. <b>This cannot be undone.</b></p>
+      <p className="dm-note">To keep it but hide it, use Close board instead. Export it first (Print, export and share) if you want a copy.</p>
+      <label className="lp-field"><span>Type the board code <b>{code}</b> to confirm</span>
+        <input className="pk-search" value={typed} autoFocus autoComplete="off" spellCheck={false} onChange={(e) => { setTyped(e.target.value); setErr(""); }} />
+      </label>
+      {err && <p className="field-msg">{err}</p>}
+      <button type="button" className="btn btn-danger" disabled={!ok || pending}
+        onClick={() => start(async () => {
+          const r = await deleteBoard(boardId, typed);
+          if (!r.ok) { setErr(r.error); return; }
+          router.push("/boards");
+          router.refresh();
+        })}>
+        {pending ? "Deleting…" : "Delete board for good"}
+      </button>
     </div>
   );
 }
