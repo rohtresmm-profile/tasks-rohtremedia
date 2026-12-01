@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
 import { Avatar } from "@/components/brand";
-import { IconChevron, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
+import { IconBack, IconChevron, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
 import { Popover } from "@/components/ui/popover";
 import { fmtDateTime } from "@/lib/format";
 import { Sentence } from "./comments-panel";
@@ -90,10 +90,10 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
           <span>{person.email}</span>
         </div>
       </div>
-      <div className="pp-role">
+      {view === "card" && <div className="pp-role">
         <span className={`pp-pill pp-pill-${person.role}`}>{(person.role === "admin" || person.role === "manager") && <IconShield size={12} />} {ROLE[person.role]}</span>
         <small>{ROLE_NOTE[person.role]}</small>
-      </div>
+      </div>}
 
       {view === "card" ? (
         <div className="pp-actions">
@@ -121,14 +121,19 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
         </div>
       ) : (
         <div className="pp-activity">
-          <button type="button" className="btn-text btn-text-plain pp-back" onClick={() => setView("card")}>Back to profile</button>
-          {!rows ? <p className="muted-sm">Loading…</p> : rows.length === 0 ? (
-            <p className="muted-sm">{isMe ? "You have" : `${person.name} has`} not done anything on this board yet.</p>
+          <div className="pp-act-head">
+            <button type="button" className="icon-btn pp-back" aria-label="Back to profile" title="Back to profile" onClick={() => setView("card")}><IconBack size={16} /></button>
+            <b>{isMe ? "Your activity" : `${person.name.split(" ")[0]}'s activity`}</b>
+            {rows && rows.length > 0 && <span className="pp-act-count">{rows.length}{rows.length === 60 ? "+" : ""}</span>}
+          </div>
+          {!rows ? <p className="pp-act-empty">Loading…</p> : rows.length === 0 ? (
+            <p className="pp-act-empty">{isMe ? "You have" : `${person.name} has`} not done anything on this board yet.</p>
           ) : (
-            <ol className="dm-activity">
+            <ol className="pp-act-list">
               {rows.map((r) => (
-                <li key={r.id} className="dm-act">
-                  <div>
+                <li key={r.id}>
+                  <span className="pp-act-dot" aria-hidden="true" />
+                  <div className="pp-act-text">
                     {r.parts
                       ? <p><Sentence parts={r.parts} /></p>
                       : <p>{r.text}{r.cardNumber ? <> · <a href={`/b/${code}?card=${r.cardNumber}`}>{code}-{String(r.cardNumber).padStart(3, "0")}</a></> : null}</p>}
