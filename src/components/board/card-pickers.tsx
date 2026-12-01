@@ -43,35 +43,50 @@ export function LabelPicker({ cardId, boardId, labels, selected, onDone, onFail 
 export function MemberPicker({ cardId, people, selected, onDone, onFail }: {
   cardId: string; people: { id: string; name: string }[]; selected: string[]; onDone: Done; onFail: Fail;
 }) {
+  // Trello-style: search, then "Card members" (on this card) and "Board members" (the rest).
+  // Click a person to add or remove them; the list moves them between the two groups.
   const { pending, act } = useAct(onDone, onFail);
   const [on, setOn] = useState(new Set(selected));
   const [q, setQ] = useState("");
-  const shown = people.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const needle = q.trim().toLowerCase();
+  const match = people.filter((p) => p.name.toLowerCase().includes(needle));
+  const onCard = match.filter((p) => on.has(p.id));
+  const rest = match.filter((p) => !on.has(p.id));
+  const toggle = (id: string) => {
+    const checked = on.has(id);
+    const next = new Set(on);
+    if (checked) next.delete(id); else next.add(id);
+    setOn(next);
+    act(() => setCardMember(cardId, id, !checked), checked ? "Removed from the card." : "Added to the card.");
+  };
+  const row = (p: { id: string; name: string }) => (
+    <li key={p.id}>
+      <button type="button" className={`pm-row${on.has(p.id) ? " is-on" : ""}`} aria-pressed={on.has(p.id)} disabled={pending}
+        title={on.has(p.id) ? `Remove ${p.name} from this card` : `Add ${p.name} to this card`} onClick={() => toggle(p.id)}>
+        <Avatar name={p.name} size={32} />
+        <span className="pm-name">{p.name}</span>
+        {on.has(p.id) && <IconCheck size={15} />}
+      </button>
+    </li>
+  );
   return (
-    <div className="pk">
+    <div className="pk pm">
       <p className="pk-title">Members</p>
-      <input className="pk-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search board members" aria-label="Search board members" />
+      <input className="pk-search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search members" />
       {people.length === 0 && <p className="pk-empty">Nobody is on this board yet. Add people with Share.</p>}
-      <ul className="pk-people">
-        {shown.map((p) => {
-          const checked = on.has(p.id);
-          return (
-            <li key={p.id}>
-              <button type="button" className={checked ? "is-on" : ""} aria-pressed={checked} disabled={pending}
-                onClick={() => {
-                  const next = new Set(on);
-                  if (checked) next.delete(p.id); else next.add(p.id);
-                  setOn(next);
-                  act(() => setCardMember(cardId, p.id, !checked), "Members saved.");
-                }}>
-                <Avatar name={p.name} size={26} />
-                <span>{p.name}</span>
-                {checked && <IconCheck size={14} />}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {onCard.length > 0 && (
+        <>
+          <p className="pm-head">Card members</p>
+          <ul className="pm-list">{onCard.map(row)}</ul>
+        </>
+      )}
+      {rest.length > 0 && (
+        <>
+          <p className="pm-head">Board members</p>
+          <ul className="pm-list">{rest.map(row)}</ul>
+        </>
+      )}
+      {people.length > 0 && match.length === 0 && <p className="pk-empty">Nobody matches.</p>}
     </div>
   );
 }

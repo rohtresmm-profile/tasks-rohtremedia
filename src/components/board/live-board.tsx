@@ -38,6 +38,7 @@ export type LBCard = {
   complete: boolean; template: boolean; // phase 4.6
   counts: { attachments: number; checks: [number, number]; comments: number };
   fields: { text: string; color: LabelColor; title: string }[]; // phase 4.7B
+  coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
 };
 
 type Props = {
@@ -396,6 +397,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         template: card.template,
                                         counts: card.counts,
                                         fields: card.fields,
+                                        coverImg: card.coverImg ?? undefined,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
                                       onToggleComplete={canEdit ? () => toggleComplete(card) : undefined}

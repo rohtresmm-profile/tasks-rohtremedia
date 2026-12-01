@@ -2466,6 +2466,25 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .board-page .pips b { margin-left: 5px; font-family: var(--font-sans); font-size: 10.5px; }
 .board-page .cf-badges { margin-top: 0; }
 
+/* ================================================================ COVERS (temporary YouTube thumbnail until uploads) and MEMBERS popup */
+.card-cover { aspect-ratio: 16 / 9; overflow: hidden; background: #1b1722; }
+.card-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.modal-card > .modal-cover-img { flex: none; }
+.modal-cover-img { position: relative; display: flex; justify-content: center; height: 190px; overflow: hidden; background: #1b1722; }
+.modal-cover-img img { height: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.modal-cover-note { position: absolute; right: 10px; bottom: 8px; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 11px; }
+/* Members: search, "Card members", "Board members" (Trello-style) */
+.pm .pk-search { margin-bottom: 2px; }
+.pm-head { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--fg-2); }
+.pm-list { list-style: none; margin: 0 -6px; padding: 0; display: grid; gap: 2px; }
+.pm-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--fg); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.pm-row:hover, .pm-row:focus-visible { background: var(--surface-2); outline: none; }
+.pm-row.is-on { background: var(--surface-2); }
+.pm-row .avatar { flex: none; }
+.pm-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pm-row svg { flex: none; color: var(--fg-2); }
+.pm-row:disabled { cursor: default; opacity: 0.7; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

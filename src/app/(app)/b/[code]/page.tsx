@@ -7,6 +7,7 @@ import { LabelPrefs } from "@/components/board/card-labels";
 import type { FeedItem } from "@/components/board/comments-panel";
 import type { CustomField, FieldType } from "@/lib/custom-fields";
 import { dueShort } from "@/lib/due";
+import { previewCover } from "@/lib/cover";
 
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";
@@ -66,7 +67,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, due_at, completed_at, is_template")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -77,7 +78,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("attachments").select("card_id, slot, cards!inner(board_id)").eq("cards.board_id", board.id).eq("is_current", true).is("deleted_at", null),
     supabase.from("card_labels").select("card_id, label_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("card_members").select("card_id, user_id, cards!inner(board_id)").eq("cards.board_id", board.id),
-    supabase.from("card_links").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id).neq("kind", "reference"),
+    supabase.from("card_links").select("card_id, kind, url, position, cards!inner(board_id)").eq("cards.board_id", board.id).order("position"),
     supabase.from("script_versions").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("checklist_items").select("done, checklists!inner(card_id, cards!inner(board_id))").eq("checklists.cards.board_id", board.id),
     supabase.from("comments").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id),
@@ -143,7 +144,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     for (const r of rows ?? []) { const k = key(r); const list = m.get(k); if (list) list.push(val(r)); else m.set(k, [val(r)]); }
     return m;
   };
-  const linkCount = countBy(linkRows);
+  const linkCount = countBy((linkRows ?? []).filter((l) => l.kind !== "reference")); // reference videos are not attachments
+  const linksByCard = groupBy(linkRows, (r) => r.card_id, (r) => r.url);
   const scriptCount = countBy(scriptRows);
   const commentCount = countBy(commentRows);
   const labelsByCard = groupBy(cardLabelRows, (r) => r.card_id, (r) => r.label_id);
@@ -208,6 +210,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       template: c.is_template,
       counts: { attachments: (linkCount.get(c.id) ?? 0) + (scriptCount.get(c.id) ?? 0), checks: checks.get(c.id) ?? [0, 0], comments: commentCount.get(c.id) ?? 0 },
       fields: frontOf(c.id),
+      // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
+      coverImg: c.thumbnail_chosen ? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,
       position: c.position,
       hasRender: Boolean(c.final_render_url),
@@ -300,6 +304,9 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             date: v.value_date, bool: v.value_bool, optionId: v.option_id, memberId: v.member_id,
           })),
           feed,
+          coverImg: card.thumbnail_chosen
+            ? previewCover([card.published_url, ...[...(card.card_links ?? [])].sort((a, b) => a.position - b.position).map((l) => l.url)])
+            : null,
         }}
         boardCode={board.code}
         meId={me.id}

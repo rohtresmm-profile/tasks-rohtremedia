@@ -26,6 +26,7 @@ export type CardFaceData = {
   template?: boolean;
   counts?: { attachments: number; checks: [number, number]; comments?: number };
   fields?: { text: string; color: LabelColor; title: string }[]; // phase 4.7B: custom fields shown on the front
+  coverImg?: string; // cover image (temporary: a YouTube thumbnail until uploads in phase 5)
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
@@ -96,7 +97,9 @@ export function CompleteTick({ on, onToggle, large = false }: { on: boolean; onT
 export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData; href?: string; onToggleComplete?: () => void }) {
   const body = (
     <>
-      {card.thumb && <ThumbArt thumb={card.thumb} />}
+      {card.coverImg
+        ? <div className="card-cover">{/* eslint-disable-next-line @next/next/no-img-element */}<img src={card.coverImg} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /></div>
+        : card.thumb && <ThumbArt thumb={card.thumb} />}
       <div className="card-body">
         {card.labels && card.labels.length > 0 && <CardLabels labels={card.labels} />}
         {card.template && <span className="card-template">Template</span>}

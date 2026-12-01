@@ -71,6 +71,7 @@ export type PanelCard = {
   fieldValues: FieldValue[];
   feed: FeedItem[];
   references: ReferenceVideo[];
+  coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
@@ -231,7 +232,13 @@ export function CardPanel({
             <Link href={closeHref} className="icon-btn modal-tool" aria-label="Close card" scroll={false} onClick={() => setClosing(true)}><IconClose size={18} /></Link>
           </span>
         </div>
-        {card.cover && (
+        {card.cover && card.coverImg ? (
+          <div className="modal-cover-img">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={card.coverImg} alt="" referrerPolicy="no-referrer" />
+            <span className="modal-cover-note">Preview from the card&apos;s YouTube video until thumbnails can be uploaded</span>
+          </div>
+        ) : card.cover && (
           <div className="modal-cover-band"><span>Cover: thumbnail {card.cover.toUpperCase()}</span><small>The image shows here once thumbnails can be uploaded.</small></div>
         )}
 
