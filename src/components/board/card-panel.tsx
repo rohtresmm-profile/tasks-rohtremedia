@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconBullets, IconCheckBox, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
+import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -211,6 +211,7 @@ export function CardPanel({
           ) : (
             <span className="modal-list-static">{card.listName}</span>
           )}
+          <span className="card-code modal-top-code">{card.code}{card.template ? " · Template" : ""}</span>
           <span className="modal-top-end">
             {editable && (
               <button type="button" className="icon-btn modal-tool" aria-label="Change cover" title="Cover" onClick={(e) => openPick("cover", e.currentTarget)}><IconImage size={18} /></button>
@@ -257,6 +258,10 @@ export function CardPanel({
                 ["Checklist", <IconCheckBox key="i" size={16} />, () => openTool("checklist", addMenu)],
                 ["Members", <IconPeople key="i" size={16} />, () => openPick("members", addMenu)],
                 ["Dates", <IconCalendar key="i" size={16} />, () => openPick("dates", addMenu)],
+                ["Custom fields", <IconFields key="i" size={16} />, () => {
+                  const el = document.getElementById("cf-title");
+                  el?.scrollIntoView({ block: "start", behavior: "smooth" });
+                }],
                 ["Attachment", <IconPaperclip key="i" size={16} />, () => openTool("attach", addMenu)],
                 ["Reference video", <IconFilm key="i" size={16} />, () => {
                   const input = document.getElementById(`ref-add-${card.id}`);
@@ -270,7 +275,6 @@ export function CardPanel({
           </Popover>
         )}
         <header className="modal-head">
-          <span className="card-code">{card.code}{card.template ? " · Template" : ""}</span>
           <div className="modal-title-row" ref={titleRow}>
             <CompleteTick large on={complete} onToggle={editable ? toggleComplete : undefined} />
             <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
@@ -278,10 +282,10 @@ export function CardPanel({
           {card.archived && <p><span className="status status-bad archived-pill">Archived</span></p>}
           {editable && (
             <div className="card-toolbar" role="toolbar" aria-label="Add to this card">
+              <button type="button" className={addMenu ? "is-on" : ""} aria-haspopup="menu" onClick={(e) => setAddMenu(addMenu ? null : e.currentTarget)}><IconPlus size={15} /> Add</button>
               <button type="button" className={pick === "labels" ? "is-on" : ""} onClick={(e) => openPick("labels", e.currentTarget)}><IconTag size={15} /> Labels</button>
               <button type="button" className={tool?.key === "checklist" ? "is-on" : ""} onClick={(e) => openTool("checklist", e.currentTarget)}><IconCheckBox size={15} /> Checklist</button>
               <button type="button" className={pick === "members" ? "is-on" : ""} onClick={(e) => openPick("members", e.currentTarget)}><IconPeople size={15} /> Members</button>
-              <button type="button" className={pick === "dates" ? "is-on" : ""} onClick={(e) => openPick("dates", e.currentTarget)}><IconCalendar size={15} /> Dates</button>
               <button type="button" className={tool?.key === "attach" ? "is-on" : ""} onClick={(e) => openTool("attach", e.currentTarget)}><IconPaperclip size={15} /> Attachment</button>
             </div>
           )}
@@ -297,11 +301,14 @@ export function CardPanel({
               {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
             </Popover>
           )}
-          {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || card.cover) && (
+          {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || editable) && (
             <div className="card-chips">
               {cardPeople.length > 0 && (
                 <div className="chip-group"><span className="chip-label">Members</span>
-                  <span className="avatar-stack">{cardPeople.map((p) => <Avatar key={p.id} name={p.name} size={26} />)}</span>
+                  <span className="modal-labels">
+                    <span className="avatar-stack">{cardPeople.map((p) => <Avatar key={p.id} name={p.name} size={32} />)}</span>
+                    {editable && <button type="button" className="icon-btn modal-label-add is-round" aria-label="Add or remove members" onClick={(e) => openPick("members", e.currentTarget)}><IconPlus size={16} /></button>}
+                  </span>
                 </div>
               )}
               {cardLabels.length > 0 && (
@@ -316,10 +323,15 @@ export function CardPanel({
                   </span>
                 </div>
               )}
-              {card.due && <DueChip due={card.due} complete={complete} inDone={card.listKind === "done"} editable={editable} onOpen={(el) => openPick("dates", el)} />}
-              {card.cover && (
-                <div className="chip-group"><span className="chip-label">Cover</span><span className="badge">Thumbnail {card.cover.toUpperCase()}</span></div>
-              )}
+              {card.due
+                ? <DueChip due={card.due} complete={complete} inDone={card.listKind === "done"} editable={editable} onOpen={(el) => openPick("dates", el)} />
+                : editable && (
+                  <div className="chip-group"><span className="chip-label">Due date</span>
+                    <button type="button" className="due-chip is-empty" onClick={(e) => openPick("dates", e.currentTarget)}>
+                      <IconCalendar size={15} /> <span className="due-when">Add a due date</span>
+                    </button>
+                  </div>
+                )}
             </div>
           )}
         </header>

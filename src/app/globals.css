@@ -2390,6 +2390,40 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .ap-recent-text small { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ap-foot { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 10px; }
 
+/* ================================================================ CARD: Trello-like clean-up (2026-12-01) */
+/* Top bar: list, card code, then cover / menu / close. Slim cover band. */
+.modal-card .modal-top { padding: 12px 14px 10px 22px; border-bottom: 1px solid var(--line); }
+.modal-top-code { margin-left: 4px; font-size: 12px; }
+.modal-card > .modal-cover-band { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; padding: 9px 16px; border-radius: 0; text-align: left; }
+.modal-card > .modal-cover-band small { opacity: 0.85; }
+/* Left gutter for icons (the tick, section icons); text lines up with the title, like Trello. */
+.modal-card .modal-head { padding: 20px 28px 4px 64px; }
+.modal-card .modal-title-row { margin-left: -42px; gap: 18px; align-items: flex-start; }
+.modal-card .modal-title-row .ct-lg { margin-top: 3px; }
+.modal-card .modal-title-row h2 { margin-top: 0; font-size: 24px; line-height: 1.25; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.modal-card .card-toolbar { margin-top: 18px; gap: 8px; }
+.modal-card .card-toolbar button { height: 34px; border-radius: 6px; }
+.modal-card .card-chips { gap: 18px 28px; margin-top: 20px; }
+.modal-card .chip-label { font-size: 12px; font-weight: 700; color: var(--fg-2); }
+.modal-card .gate, .modal-card .panel-msg { margin-left: 64px; margin-right: 28px; }
+.modal-left .modal-main { padding: 22px 28px 0 64px; gap: 28px; }
+.modal-left .bay { position: relative; }
+.modal-left .bay-head { min-height: 32px; margin-bottom: 10px; }
+.modal-left .bay-icon { position: absolute; left: -40px; top: 6px; }
+.modal-left .bay-head h3 { font-size: 16px; }
+.modal-facts { margin-left: 64px; }
+.card-sticky { padding-left: 22px; }
+/* Due date: always there, as a calendar button (empty until a date is set). */
+.due-chip.is-empty { gap: 8px; color: var(--fg-2); }
+.due-chip.is-empty:hover { color: var(--fg); }
+.modal-label-add.is-round { border-radius: 50%; }
+@media (max-width: 600px) {
+  .modal-card .modal-head, .modal-left .modal-main { padding-left: 18px; padding-right: 18px; }
+  .modal-card .modal-title-row { margin-left: 0; }
+  .modal-left .bay-icon { position: static; }
+  .modal-card .gate, .modal-card .panel-msg, .modal-facts { margin-left: 18px; margin-right: 18px; }
+}
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
