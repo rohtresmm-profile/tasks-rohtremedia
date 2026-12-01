@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import { createBoard } from "../actions";
+import { DeleteBoardButton } from "@/components/admin/delete-board-button";
 
 export const metadata = { title: "Boards · Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -25,7 +26,7 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
     <div className="table-wrap">
       <table className="table">
         <thead>
-          <tr><th>Board</th><th>Client</th><th>Managers</th><th>People</th><th>Created</th><th aria-label="Open" /></tr>
+          <tr><th>Board</th><th>Client</th><th>Managers</th><th>People</th><th>Created</th><th aria-label="Delete" /><th aria-label="Open" /></tr>
         </thead>
         <tbody>
           {rows.map((b) => (
@@ -40,6 +41,7 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
               <td className="cell-text">{count(b.id, "manager") || <span className="status status-bad">None</span>}</td>
               <td className="cell-text">{count(b.id)}</td>
               <td className="cell-text">{fmtDate(b.created_at)}</td>
+              <td className="cell-actions"><DeleteBoardButton boardId={b.id} code={b.code} name={b.name} /></td>
               <td className="cell-go"><IconChevron size={16} /></td>
             </tr>
           ))}
@@ -55,7 +57,7 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
         <section className="panel">
           <header className="panel-head">
             <h2>Active boards <span className="count">{live.length}</span></h2>
-            <p>Open a board to rename it, manage who works on it, or archive it.</p>
+            <p>Open a board to rename it, manage who works on it, or archive it. Delete removes it for good, with everything on it.</p>
           </header>
           {live.length === 0 ? <p className="muted-sm">No boards yet. Create the first one.</p> : table(live)}
         </section>

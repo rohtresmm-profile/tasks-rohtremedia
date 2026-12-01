@@ -2611,6 +2611,11 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .board-page .card-label-hit { line-height: 0; }
 html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
 
+/* Admin > Boards: Delete on each row */
+.cell-actions { width: 1%; white-space: nowrap; }
+.adm-del { gap: 6px; color: var(--bad); }
+.adm-del:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
