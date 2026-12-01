@@ -9,7 +9,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
-import { Avatar, tint } from "@/components/brand";
+import { Avatar } from "@/components/brand";
 import { IconChevron, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
 import { Popover } from "@/components/ui/popover";
 import { fmtDateTime } from "@/lib/format";
@@ -80,7 +80,7 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
 
   return (
     <div className="pp">
-      <header className="pp-band" style={{ background: `linear-gradient(120deg, ${tint(person.name)} 0%, color-mix(in srgb, ${tint(person.name)} 45%, #e11d2a) 60%, color-mix(in srgb, #e11d2a 70%, #ffc23d) 100%)` }}>
+      <header className="pp-band">
         <button type="button" className="icon-btn pp-x" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
       </header>
       <div className="pp-who">
