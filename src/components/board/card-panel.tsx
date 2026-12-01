@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
-import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
+import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
@@ -689,7 +689,7 @@ function LinkSection({ icon, title, note, value, editable, busy, placeholder, ar
       action={editable && value && !editing ? <EditButton label={`Edit ${title}`} onClick={() => setEditing(true)} /> : undefined}>
       {value && !editing && (
         <div className="link-field is-ok">
-          <IconCheck size={16} />
+          <ProviderLogo url={value} size={20} />
           <span className="link-text">{value}</span>
           <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
         </div>
@@ -697,7 +697,7 @@ function LinkSection({ icon, title, note, value, editable, busy, placeholder, ar
       {showInput && (
         <>
           <div className={`link-input${result && !result.ok ? " is-bad" : ""}`}>
-            <IconLink size={16} />
+            <ProviderLogo url={placeholder} size={18} />
             <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} aria-label={ariaLabel} inputMode="url" spellCheck={false}
               autoFocus={editing}
               onKeyDown={(e) => {
@@ -723,14 +723,14 @@ function LinkSection({ icon, title, note, value, editable, busy, placeholder, ar
 
 function Render({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
   return (
-    <LinkSection icon={<IconFilm size={18} />} title="Final render (Frame.io)" note="Paste the Frame.io share link" value={value} editable={editable} busy={busy}
+    <LinkSection icon={<ProviderLogo url="https://f.io/" size={20} />} title="Final render (Frame.io)" note="Paste the Frame.io share link" value={value} editable={editable} busy={busy}
       placeholder="https://f.io/…" ariaLabel="Frame.io share link" check={checkFrameio} saveText="Check and save" emptyText="No render link yet." onSave={onSave} />
   );
 }
 
 function Published({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
   return (
-    <LinkSection icon={<IconLink size={18} />} title="Published on YouTube" note="Add it once the video is live" value={value} editable={editable} busy={busy}
+    <LinkSection icon={<ProviderLogo url="https://youtu.be/" size={20} />} title="Published on YouTube" note="Add it once the video is live" value={value} editable={editable} busy={busy}
       placeholder="https://youtu.be/…" ariaLabel="YouTube link" check={checkYouTube} saveText="Save link" emptyText="Not published yet." onSave={onSave} />
   );
 }

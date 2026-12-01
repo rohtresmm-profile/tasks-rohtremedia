@@ -102,7 +102,9 @@ export function ReferenceVideos({ cardId, items, editable, notify }: {
               inputMode="url"
               spellCheck={false}
             />
-            <button type="button" className="btn btn-dark btn-sm" disabled={pending || !url.trim() || notYouTube} onClick={add}>Add</button>
+            <button type="button" className={`btn btn-sm ref-add-btn ${url.trim() && !notYouTube ? "btn-primary" : "btn-light"}`} disabled={pending || !url.trim() || notYouTube} onClick={add}>
+              {pending ? "Adding…" : "Add"}
+            </button>
           </div>
           {notYouTube && !err && <p className="field-msg">Only YouTube links go here. Put other links in Attachments.</p>}
           {err && <p className="field-msg">{err}</p>}

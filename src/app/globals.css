@@ -2374,6 +2374,10 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .ref-add .link-input { gap: 10px; }
 .ref-add .link-input input { flex: 1; min-width: 0; }
 .ref-edit { flex: 1; display: grid; gap: 8px; }
+.ref-add .link-input { padding-right: 5px; }
+.ref-add-btn { flex: none; min-width: 64px; height: 32px; justify-content: center; }
+.ref-add-btn:disabled { opacity: 0.6; cursor: default; }
+.link-field .plogo, .link-input .plogo { flex: none; }
 
 /* Attach popup: Recently viewed cards (Trello-style) */
 .ap-recent-head { margin-top: 10px; }
