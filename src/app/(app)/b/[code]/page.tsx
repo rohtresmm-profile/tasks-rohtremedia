@@ -167,8 +167,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     .sort((a, b) => ["manager", "editor", "client"].indexOf(a.role) - ["manager", "editor", "client"].indexOf(b.role) || a.name.localeCompare(b.name));
   // Everyone on the board for the avatar group by Share; an admin who opens a board they are not a member of is shown too.
   const boardPeople: BoardPerson[] = [
-    ...shareMembers.map((m) => ({ id: m.id, name: m.name || m.email, role: (m.id === me.id && me.isOwner ? "admin" : m.role) as BoardPerson["role"] })),
-    ...(me.isOwner && !roleOf.has(me.id) ? [{ id: me.id, name: me.name || me.email, role: "admin" as const }] : []),
+    ...shareMembers.map((m) => ({ id: m.id, name: m.name || m.email, email: m.email, role: (m.id === me.id && me.isOwner ? "admin" : m.role) as BoardPerson["role"] })),
+    ...(me.isOwner && !roleOf.has(me.id) ? [{ id: me.id, name: me.name || me.email, email: me.email, role: "admin" as const }] : []),
   ];
   const sharePeople: SharePerson[] = (visiblePeople ?? [])
     .filter((p) => !roleOf.has(p.id) && !p.suspended_at)
@@ -339,7 +339,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
         <div className="board-bar-end">
-          <BoardAvatars people={boardPeople} meId={me.id} />
+          <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           <BoardShare
             boardId={board.id}

@@ -1,34 +1,144 @@
+"use client";
+
 // The people on a board, as overlapping avatars next to Share (like Trello).
 // Built from board_members, so anyone added later (Share, invite link, Admin
-// panel) shows up on its own. Managers and admins carry a small badge;
-// hovering an avatar names the person and their role.
-import { Avatar } from "@/components/brand";
-import { IconShield } from "@/components/icons";
+// panel) shows up on its own. Managers and admins carry a small badge.
+// Clicking an avatar opens that person's profile card: name, email, role on
+// this board, their recent activity on this board, and (for admins) a link
+// to manage them in the Admin panel.
+import Link from "next/link";
+import { useState } from "react";
+import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
+import { Avatar, tint } from "@/components/brand";
+import { IconChevron, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
+import { Popover } from "@/components/ui/popover";
+import { fmtDateTime } from "@/lib/format";
+import { Sentence } from "./comments-panel";
 
-export type BoardPerson = { id: string; name: string; role: "admin" | "manager" | "editor" | "client" };
+export type BoardPerson = { id: string; name: string; email: string; role: "admin" | "manager" | "editor" | "client" };
 
 const ORDER = ["admin", "manager", "editor", "client"];
 const ROLE = { admin: "Admin", manager: "Manager", editor: "Editor", client: "Client" } as const;
+const ROLE_NOTE = {
+  admin: "Sees and manages every board in Rohtrello.",
+  manager: "Manages this board: lists, people and deleting.",
+  editor: "Works on the cards of this board.",
+  client: "Can view this board.",
+} as const;
 const SHOW = 5;
 
-export function BoardAvatars({ people, meId }: { people: BoardPerson[]; meId: string }) {
+export function BoardAvatars({ people, meId, boardId, code, isAdmin }: {
+  people: BoardPerson[]; meId: string; boardId: string; code: string; isAdmin: boolean;
+}) {
+  const [open, setOpen] = useState<{ person: BoardPerson; el: HTMLElement } | null>(null);
   if (people.length === 0) return null;
   const sorted = [...people].sort((a, b) =>
     Number(b.id === meId) - Number(a.id === meId) || ORDER.indexOf(a.role) - ORDER.indexOf(b.role) || a.name.localeCompare(b.name));
   const shown = sorted.slice(0, SHOW);
   const rest = sorted.slice(SHOW);
+  const toggle = (p: BoardPerson, el: HTMLElement) => setOpen((cur) => (cur?.person.id === p.id ? null : { person: p, el }));
+
   return (
     <div className="bp-stack" aria-label={`${people.length} ${people.length === 1 ? "person" : "people"} on this board`} role="group">
       {shown.map((p, i) => (
-        <span key={p.id} className="bp-person" style={{ zIndex: SHOW - i }} title={`${p.name}${p.id === meId ? " (you)" : ""} · ${ROLE[p.role]}`}>
+        <button key={p.id} type="button" className={`bp-person${open?.person.id === p.id ? " is-open" : ""}`} style={{ zIndex: SHOW - i }}
+          title={`${p.name}${p.id === meId ? " (you)" : ""} · ${ROLE[p.role]}`} aria-haspopup="dialog" aria-expanded={open?.person.id === p.id}
+          onClick={(e) => toggle(p, e.currentTarget)}>
           <Avatar name={p.name} size={30} />
           {(p.role === "admin" || p.role === "manager") && (
             <span className={`bp-badge bp-${p.role}`} aria-hidden="true"><IconShield size={9} /></span>
           )}
-        </span>
+        </button>
       ))}
       {rest.length > 0 && (
-        <span className="bp-more" title={rest.map((p) => `${p.name} · ${ROLE[p.role]}`).join("\n")}>+{rest.length}</span>
+        <button type="button" className="bp-more" title={rest.map((p) => `${p.name} · ${ROLE[p.role]}`).join("\n")}
+          onClick={(e) => toggle(rest[0], e.currentTarget)}>+{rest.length}</button>
+      )}
+      {open && (
+        <Popover anchor={open.el} onClose={() => setOpen(null)} width={330} align="end" className="pp-pop">
+          <Profile key={open.person.id} person={open.person} isMe={open.person.id === meId} boardId={boardId} code={code} isAdmin={isAdmin}
+            others={rest.length > 0 && rest.some((r) => r.id === open.person.id) ? rest : []}
+            onPick={(p) => setOpen({ person: p, el: open.el })} onClose={() => setOpen(null)} />
+        </Popover>
+      )}
+    </div>
+  );
+}
+
+function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose }: {
+  person: BoardPerson; isMe: boolean; boardId: string; code: string; isAdmin: boolean;
+  others: BoardPerson[]; onPick: (p: BoardPerson) => void; onClose: () => void;
+}) {
+  const [view, setView] = useState<"card" | "activity">("card");
+  const [rows, setRows] = useState<BoardActivity[] | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const showActivity = () => {
+    setView("activity");
+    if (!rows) void loadActivity(boardId, person.id).then(setRows);
+  };
+
+  return (
+    <div className="pp">
+      <header className="pp-band" style={{ background: `linear-gradient(135deg, ${tint(person.name)}, #1b1722)` }}>
+        <button type="button" className="icon-btn pp-x" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
+      </header>
+      <div className="pp-who">
+        <span className="pp-avatar"><Avatar name={person.name} size={72} /></span>
+        <div className="pp-names">
+          <b>{person.name}{isMe && <em> (you)</em>}</b>
+          <span>{person.email}</span>
+        </div>
+      </div>
+      <div className="pp-role">
+        <span className={`pp-pill pp-pill-${person.role}`}>{(person.role === "admin" || person.role === "manager") && <IconShield size={12} />} {ROLE[person.role]}</span>
+        <small>{ROLE_NOTE[person.role]}</small>
+      </div>
+
+      {view === "card" ? (
+        <div className="pp-actions">
+          <button type="button" className="pp-row" onClick={showActivity}>
+            <span>View {isMe ? "your" : `${person.name.split(" ")[0]}'s`} board activity</span><IconChevron size={15} />
+          </button>
+          <button type="button" className="pp-row" onClick={() => {
+            void navigator.clipboard?.writeText(person.email).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
+          }}>
+            <span>{copied ? "Email copied" : "Copy email"}</span><IconCopy size={15} />
+          </button>
+          {isAdmin && (
+            <Link href={`/admin/users/${person.id}`} className="pp-row" onClick={onClose}>
+              <span>Manage in Admin panel</span><IconUser size={15} />
+            </Link>
+          )}
+          {others.length > 1 && (
+            <div className="pp-others">
+              <p>More people on this board</p>
+              <div>{others.filter((o) => o.id !== person.id).map((o) => (
+                <button key={o.id} type="button" title={o.name} onClick={() => onPick(o)}><Avatar name={o.name} size={26} /></button>
+              ))}</div>
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="pp-activity">
+          <button type="button" className="btn-text btn-text-plain pp-back" onClick={() => setView("card")}>Back to profile</button>
+          {!rows ? <p className="muted-sm">Loading…</p> : rows.length === 0 ? (
+            <p className="muted-sm">{isMe ? "You have" : `${person.name} has`} not done anything on this board yet.</p>
+          ) : (
+            <ol className="dm-activity">
+              {rows.map((r) => (
+                <li key={r.id} className="dm-act">
+                  <div>
+                    {r.parts
+                      ? <p><Sentence parts={r.parts} /></p>
+                      : <p>{r.text}{r.cardNumber ? <> · <a href={`/b/${code}?card=${r.cardNumber}`}>{code}-{String(r.cardNumber).padStart(3, "0")}</a></> : null}</p>}
+                    <time dateTime={r.at} title={fmtDateTime(r.at)}>{r.when}</time>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
     </div>
   );

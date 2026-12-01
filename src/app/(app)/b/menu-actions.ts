@@ -126,12 +126,15 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
 
 export type BoardActivity = { id: number; who: string; text: string; when: string; at: string; cardNumber: number | null; parts: Part[] | null };
 
-export async function loadActivity(boardId: string): Promise<BoardActivity[]> {
+/** The board log, newest first; with actorId, only what that person did (the profile card on the board avatars). */
+export async function loadActivity(boardId: string, actorId?: string): Promise<BoardActivity[]> {
   await requireMe();
   if (!isId(boardId)) return [];
   const supabase = await supabaseServer();
-  const { data: rows } = await supabase
-    .from("activity").select("id, action, data, at, actor_id, card_id").eq("board_id", boardId).order("at", { ascending: false }).limit(60);
+  if (actorId !== undefined && !isId(actorId)) return [];
+  let query = supabase.from("activity").select("id, action, data, at, actor_id, card_id").eq("board_id", boardId);
+  if (actorId) query = query.eq("actor_id", actorId);
+  const { data: rows } = await query.order("at", { ascending: false }).limit(60);
   const actorIds = [...new Set((rows ?? []).map((r) => r.actor_id).filter((x): x is string => Boolean(x)))];
   const cardIds = [...new Set((rows ?? []).map((r) => r.card_id).filter((x): x is string => Boolean(x)))];
   const [{ data: people }, { data: cards }] = await Promise.all([
