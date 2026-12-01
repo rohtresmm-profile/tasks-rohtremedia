@@ -59,29 +59,32 @@ export function CardSkeleton({ onClose }: { onClose?: () => void }) {
   return (
     <div className="modal-wrap" aria-busy="true">
       <button type="button" className="modal-scrim" aria-label="Close card" onClick={onClose} />
-      <article className="modal sk-modal" role="dialog" aria-modal="true" aria-label="Loading the card">
+      <article className="modal modal-card sk-modal" role="dialog" aria-modal="true" aria-label="Loading the card">
         <div className="modal-top"><span className="sk" style={{ width: 140, height: 28 }} /></div>
-        <div className="modal-head">
-          <span className="sk" style={{ width: 70, height: 12 }} />
-          <span className="sk" style={{ width: "70%", height: 26, marginTop: 10 }} />
-          <div className="sk-row">
-            {Array.from({ length: 5 }, (_, i) => <span key={i} className="sk" style={{ width: 92, height: 32 }} />)}
-          </div>
-        </div>
-        <div className="modal-grid">
-          <div className="modal-main">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="sk-section">
-                <span className="sk" style={{ width: 140, height: 16 }} />
-                <span className="sk" style={{ width: "100%", height: 64 }} />
+        <div className="modal-body">
+          <div className="modal-left">
+            <div className="modal-head">
+              <span className="sk" style={{ width: 70, height: 12 }} />
+              <span className="sk" style={{ width: "70%", height: 26, marginTop: 10 }} />
+              <div className="sk-row">
+                {Array.from({ length: 5 }, (_, i) => <span key={i} className="sk" style={{ width: 92, height: 32 }} />)}
               </div>
-            ))}
+            </div>
+            <div className="modal-main">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="sk-section">
+                  <span className="sk" style={{ width: 140, height: 16 }} />
+                  <span className="sk" style={{ width: "100%", height: 64 }} />
+                </div>
+              ))}
+            </div>
           </div>
-          <aside className="modal-side">
-            <span className="sk" style={{ width: "60%", height: 16 }} />
-            <span className="sk" style={{ width: "100%", height: 40 }} />
-            <span className="sk" style={{ width: "90%", height: 14 }} />
-            <span className="sk" style={{ width: "80%", height: 14 }} />
+          <aside className="modal-right">
+            <div className="feed">
+              <span className="sk" style={{ width: "60%", height: 18, marginTop: 18 }} />
+              <span className="sk" style={{ width: "100%", height: 40 }} />
+              {[0, 1, 2, 3].map((i) => <span key={i} className="sk" style={{ width: `${90 - i * 8}%`, height: 14 }} />)}
+            </div>
           </aside>
         </div>
       </article>

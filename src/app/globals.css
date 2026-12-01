@@ -2259,6 +2259,37 @@ html.labels-slim .lbl-more { height: 8px; font-size: 0; padding: 0 10px; }
 button.modal-scrim { border: 0; padding: 0; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
 
+/* ================================================================ CARD WINDOW: Trello-style split (2026-12-01) */
+/* A fixed-height window: the header and cover stay put; the card (left) and
+   Comments and activity (right) each scroll on their own. On narrow screens
+   it becomes one column that scrolls as a whole. */
+.modal-wrap:has(> .modal-card) { padding: 40px 16px; overflow: hidden; }
+.modal.modal-card {
+  display: flex; flex-direction: column; max-width: 1160px;
+  height: calc(100vh - 80px); height: calc(100dvh - 80px); overflow: hidden;
+}
+.modal-card > .modal-top, .modal-card > .modal-cover-band { flex: none; }
+.modal-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
+.modal-left, .modal-right { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.modal-left { padding-bottom: 28px; }
+.modal-left .modal-main { padding: 18px 28px 0; }
+.modal-right { border-left: 1px solid var(--line); background: var(--surface-2); padding: 0 20px 24px; }
+.modal-right .feed { margin-top: 0; padding-top: 0; border-top: 0; }
+.modal-right .feed-head { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 16px 20px 10px; background: var(--surface-2); }
+.modal-right .feed-box.is-closed, .modal-right .feed-bubble { background: var(--surface); }
+.modal-facts { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px 40px; margin: 26px 28px 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.modal-facts .side-checks { grid-template-columns: repeat(4, auto); gap: 6px 18px; }
+.modal-facts .side-action { flex-basis: 100%; }
+@media (max-width: 900px) {
+  .modal-wrap:has(> .modal-card) { overflow-y: auto; padding: 16px 8px; }
+  .modal.modal-card { height: auto; overflow: visible; }
+  .modal-body { display: block; }
+  .modal-left, .modal-right { overflow: visible; }
+  .modal-right { border-left: 0; border-top: 1px solid var(--line); padding-top: 4px; }
+  .modal-right .feed-head { position: static; }
+  .modal-facts .side-checks { grid-template-columns: repeat(2, auto); }
+}
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

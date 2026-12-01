@@ -159,7 +159,7 @@ export function CardPanel({
   return (
     <div className="modal-wrap">
       <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} onClick={() => setClosing(true)} />
-      <article className="modal" role="dialog" aria-modal="true" aria-labelledby="card-title">
+      <article className="modal modal-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
         <div className="modal-top">
           {editable ? (
             <Select
@@ -205,6 +205,9 @@ export function CardPanel({
           <div className="modal-cover-band"><span>Cover: thumbnail {card.cover.toUpperCase()}</span><small>The image shows here once thumbnails can be uploaded.</small></div>
         )}
 
+        {/* Trello-style: the card on the left and Comments and activity on the right, each scrolling on its own. */}
+        <div className="modal-body">
+        <div className="modal-left">
         <header className="modal-head">
           <span className="card-code">{card.code}{card.template ? " · Template" : ""}</span>
           <div className="modal-title-row">
@@ -282,7 +285,6 @@ export function CardPanel({
           </p>
         )}
 
-        <div className="modal-grid">
           <div className="modal-main">
             <Titles card={card} editable={editable} busy={pending}
               onSave={(a, b, c, chosen) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.")} />
@@ -311,27 +313,35 @@ export function CardPanel({
 
           </div>
 
-          <aside className="modal-side">
+          <div className="modal-facts">
             {canEdit && card.archived && (
               <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
                 <IconMove size={16} /> Restore to the board
               </button>
             )}
-            <p className="side-label">Sections</p>
-            <ul className="side-checks">
-              <li className={card.chosen ? "is-ok" : ""}>Titles</li>
-              <li className={card.files.thumbChosen ? "is-ok" : ""}>Thumbnail</li>
-              <li className={card.description.trim() ? "is-ok" : ""}>Description</li>
-              <li className={card.script.trim() ? "is-ok" : ""}>Script</li>
-              <li className={card.files.audio ? "is-ok" : ""}>Voice-over</li>
-              <li className={card.renderUrl ? "is-ok" : ""}>Render</li>
-              <li className={card.files.copyright ? "is-ok" : ""}>Copyright</li>
-            </ul>
-            <p className="side-label">Created</p>
-            <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
-            <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
-              canComment={canEdit} canModerate={canManage} />
-          </aside>
+            <div>
+              <p className="side-label">Sections</p>
+              <ul className="side-checks">
+                <li className={card.chosen ? "is-ok" : ""}>Titles</li>
+                <li className={card.files.thumbChosen ? "is-ok" : ""}>Thumbnail</li>
+                <li className={card.description.trim() ? "is-ok" : ""}>Description</li>
+                <li className={card.script.trim() ? "is-ok" : ""}>Script</li>
+                <li className={card.files.audio ? "is-ok" : ""}>Voice-over</li>
+                <li className={card.renderUrl ? "is-ok" : ""}>Render</li>
+                <li className={card.files.copyright ? "is-ok" : ""}>Copyright</li>
+              </ul>
+            </div>
+            <div>
+              <p className="side-label">Created</p>
+              <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
+            </div>
+          </div>
+        </div>
+
+        <aside className="modal-right" aria-label="Comments and activity">
+          <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
+            canComment={canEdit} canModerate={canManage} />
+        </aside>
         </div>
       </article>
 
