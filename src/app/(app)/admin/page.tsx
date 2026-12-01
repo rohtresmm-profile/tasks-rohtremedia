@@ -1,7 +1,7 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Flash, tint } from "@/components/brand";
-import { IconArrowRight } from "@/components/icons";
+import { IconArrowRight, IconBoards, IconInbox, IconLock, IconPeople, IconShield } from "@/components/icons";
 import { authInfo } from "@/lib/admin-tools";
 import { fmtAgo } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
@@ -23,7 +23,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
     supabase.from("boards").select("id, name, code, archived_at").order("name"),
     supabase.from("board_members").select("board_id, user_id"),
     admin.from("login_allowlist").select("email, invite_expires_at").is("claimed_at", null).not("invite_code_hash", "is", null),
-    supabase.from("admin_audit").select("id, at, actor_label, action, target_label, details").order("at", { ascending: false }).limit(8),
+    supabase.from("admin_audit").select("id, at, actor_id, actor_label, action, target_label, details").order("at", { ascending: false }).limit(8),
     authInfo(),
   ]);
 
@@ -38,14 +38,16 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
   const memberOf = new Set((members ?? []).map((m) => m.user_id));
   const noBoards = active.filter((p) => !p.is_owner && !memberOf.has(p.id));
   const neverSignedIn = active.filter((p) => !auth.get(p.id)?.lastSignIn);
+  const peopleOn = (boardId: string) => (members ?? []).filter((m) => m.board_id === boardId).length;
+  const names = new Map(all.map((p) => [p.id, p.name || p.email || ""] as [string, string]));
   const emptyBoards = liveBoards.filter((b) => !(members ?? []).some((m) => m.board_id === b.id));
 
   const stats = [
-    { label: "Active people", value: active.length, href: "/admin/users" },
-    { label: "Admins", value: admins.length, href: "/admin/users?filter=admins" },
-    { label: "Suspended", value: suspended.length, href: "/admin/users?filter=suspended" },
-    { label: "Pending invites", value: pending.length, href: "/admin/invites" },
-    { label: "Active boards", value: liveBoards.length, href: "/admin/boards" },
+    { label: "Active people", value: active.length, href: "/admin/users", icon: <IconPeople size={18} />, tone: "ink" },
+    { label: "Admins", value: admins.length, href: "/admin/users?filter=admins", icon: <IconShield size={18} />, tone: "brand" },
+    { label: "Suspended", value: suspended.length, href: "/admin/users?filter=suspended", icon: <IconLock size={18} />, tone: suspended.length ? "bad" : "mute" },
+    { label: "Pending invites", value: pending.length, href: "/admin/invites", icon: <IconInbox size={18} />, tone: pending.length ? "tape" : "mute" },
+    { label: "Active boards", value: liveBoards.length, href: "/admin/boards", icon: <IconBoards size={18} />, tone: "blue" },
   ];
 
   const todo: { text: string; href: string }[] = [];
@@ -59,14 +61,15 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
       <div className="stat-row">
         {stats.map((s) => (
-          <Link key={s.label} href={s.href} className="stat">
+          <Link key={s.label} href={s.href} className={`stat stat-${s.tone}`}>
+            <span className="stat-icon" aria-hidden="true">{s.icon}</span>
             <span className="stat-value">{s.value}</span>
             <span className="stat-label">{s.label}</span>
           </Link>
         ))}
       </div>
 
-      <div className="two-col">
+      <div className="two-col two-col-even">
         <section className="panel">
           <header className="panel-head">
             <h2>Needs attention</h2>
@@ -100,8 +103,9 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
                 <li key={b.id}>
                   <Link href={`/admin/boards/${b.id}`}>
                     <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
-                    <span className="mini-name">{b.name}</span>
-                    <span className="muted-sm">{(members ?? []).filter((m) => m.board_id === b.id).length} people</span>
+                    <span className="mini-name">{b.name}<em>{b.code}</em></span>
+                    <span className="mini-count">{peopleOn(b.id)} {peopleOn(b.id) === 1 ? "person" : "people"}</span>
+                    <IconArrowRight size={14} />
                   </Link>
                 </li>
               ))}
@@ -118,7 +122,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
           </div>
           <Link href="/admin/audit" className="btn btn-light btn-sm">Full audit log</Link>
         </header>
-        <AuditList rows={log ?? []} />
+        <AuditList rows={log ?? []} names={names} />
         {active.length > 0 && (
           <p className="muted-sm foot-note">
             Last sign-in across the team: {fmtAgo([...auth.values()].map((a) => a.lastSignIn).filter(Boolean).sort().at(-1) ?? null)}

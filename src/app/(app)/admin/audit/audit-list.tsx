@@ -17,11 +17,15 @@ const WORDS: Record<string, string> = {
   "board.update": "edited board",
   "board.archive": "archived board",
   "board.restore": "restored board",
+  "board.delete": "deleted board",
   "board.member_set": "gave board access to",
   "board.member_remove": "removed board access for",
 };
 
-export type AuditRow = { id: number; at: string; actor_label: string; action: string; target_label: string; details: Json };
+export type AuditRow = { id: number; at: string; actor_id?: string | null; actor_label: string; action: string; target_label: string; details: Json };
+
+// Readable words for an action nobody added to WORDS yet ("board.close" -> "close board").
+const fallback = (action: string) => { const [what, verb = ""] = action.split("."); return `${verb.replace(/_/g, " ")} ${what}`.trim(); };
 
 function extra(details: Json): string {
   if (!details || typeof details !== "object" || Array.isArray(details)) return "";
@@ -31,7 +35,8 @@ function extra(details: Json): string {
     .join(" · ");
 }
 
-export function AuditList({ rows }: { rows: AuditRow[] }) {
+// names: the current name of each person, so old rows written as "Owner" show who it was.
+export function AuditList({ rows, names }: { rows: AuditRow[]; names?: Map<string, string> }) {
   if (rows.length === 0) return <p className="muted-sm">Nothing yet. Changes made in the admin panel show up here.</p>;
   return (
     <ol className="audit">
@@ -39,9 +44,9 @@ export function AuditList({ rows }: { rows: AuditRow[] }) {
         const more = extra(r.details);
         return (
           <li key={r.id}>
-            <span className={`audit-dot audit-${r.action.split(".")[0]}`} />
+            <span className={`audit-dot audit-${r.action.split(".")[0]}${/\.(delete|suspend|cancel|member_remove|remove_admin)$/.test(r.action) ? " audit-danger" : ""}`} />
             <div className="audit-text">
-              <p><b>{r.actor_label || "Someone"}</b> {WORDS[r.action] ?? r.action} <b>{r.target_label}</b></p>
+              <p><b>{(r.actor_id && names?.get(r.actor_id)) || r.actor_label || "Someone"}</b> {WORDS[r.action] ?? fallback(r.action)} <b>{r.target_label}</b></p>
               {more && <p className="audit-more">{more}</p>}
             </div>
             <time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time>

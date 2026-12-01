@@ -17,9 +17,11 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   const from = (page - 1) * PER_PAGE;
   const { data, count } = await supabase
     .from("admin_audit")
-    .select("id, at, actor_label, action, target_label, details", { count: "exact" })
+    .select("id, at, actor_id, actor_label, action, target_label, details", { count: "exact" })
     .order("at", { ascending: false })
     .range(from, from + PER_PAGE - 1);
+  const { data: people } = await supabase.from("profiles").select("id, name, email");
+  const names = new Map((people ?? []).map((p) => [p.id, p.name || p.email || ""] as [string, string]));
   const total = count ?? 0;
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
@@ -29,7 +31,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
         <h2>Audit log <span className="count">{total}</span></h2>
         <p>Who changed what in the admin panel. Passwords and invite codes are never written here.</p>
       </header>
-      <AuditList rows={data ?? []} />
+      <AuditList rows={data ?? []} names={names} />
       {pages > 1 && (
         <nav className="pager" aria-label="Pages">
           {page > 1 ? <Link href={`/admin/audit?page=${page - 1}`} className="btn btn-light btn-sm">Newer</Link> : <span />}
