@@ -2375,6 +2375,21 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .ref-add .link-input input { flex: 1; min-width: 0; }
 .ref-edit { flex: 1; display: grid; gap: 8px; }
 
+/* Attach popup: Recently viewed cards (Trello-style) */
+.ap-recent-head { margin-top: 10px; }
+.ap-recent { list-style: none; margin: 0 -6px; padding: 0; display: grid; gap: 1px; }
+.ap-recent button {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 8px 8px; border: 0; border-radius: 8px;
+  background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer;
+}
+.ap-recent button svg { flex: none; margin-top: 2px; color: var(--fg-2); }
+.ap-recent button:hover, .ap-recent button:focus-visible { background: var(--surface-2); outline: none; }
+.ap-recent button.is-on { background: var(--tape-soft); box-shadow: inset 0 0 0 1px var(--tape); }
+.ap-recent-text { display: grid; min-width: 0; gap: 1px; }
+.ap-recent-text b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-recent-text small { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-foot { padding-top: 10px; border-top: 1px solid var(--line); margin-top: 10px; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

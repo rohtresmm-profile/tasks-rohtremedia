@@ -16,8 +16,10 @@ import {
 import { Avatar } from "@/components/brand";
 import {
   IconArchive, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
-  IconMore, IconMove, IconPaperclip, IconPeople, IconShare,
+  IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
 } from "@/components/icons";
+import { relTime } from "@/lib/activity";
+import { readRecentCards, type RecentCard } from "@/lib/recent-cards";
 import { scriptStats } from "@/lib/card-rules";
 import { detectLink, PROVIDER_NAME, providerOf } from "@/lib/link-kind";
 import { dueShort, dueState } from "@/lib/due";
@@ -127,13 +129,26 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
   const { pending, run } = useRun(notify);
   const [url, setUrl] = useState("");
   const [text, setText] = useState("");
-  const info = url.trim() ? detectLink(url) : null;
+  const [picked, setPicked] = useState<string | null>(null);
+  // "Recently viewed": cards opened lately in this browser (Trello-style), not this one.
+  const [recent, setRecent] = useState<RecentCard[]>([]);
+  useEffect(() => { setRecent(readRecentCards().filter((c) => c.id !== cardId)); }, [cardId]);
+  const typed = url.trim();
+  const looksLikeLink = /^(https?:\/\/|www\.)/i.test(typed);
+  const info = typed && looksLikeLink ? detectLink(url) : null;
+  const needle = !looksLikeLink && !picked ? typed.toLowerCase() : "";
+  const shown = recent.filter((c) => !needle || `${c.code} ${c.title} ${c.where}`.toLowerCase().includes(needle)).slice(0, 6);
   const insert = () => { if (info?.ok) run(() => addAttachmentLink(cardId, url, text), "Attached.", onClose); };
+  const pick = (c: RecentCard) => {
+    setPicked(c.id);
+    setUrl(`${window.location.origin}${c.href}`);
+    setText(`${c.code} ${c.title}`.slice(0, 300));
+  };
   return (
-    <Popover anchor={anchor} onClose={onClose} title="Attach" width={340} align="end">
+    <Popover anchor={anchor} onClose={onClose} title="Attach" width={360} align="end">
       <div className="ap">
         <p className="ap-label">Attach a file from your computer</p>
-        <p className="ap-help">You can also drag and drop files onto the Attachments section.</p>
+        <p className="ap-help">You can also drag and drop files onto the Attachments section to upload them.</p>
         <label className="btn btn-light btn-sm ap-file">
           Choose a file
           <input type="file" hidden multiple accept=".txt,text/plain,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.webp"
@@ -141,26 +156,51 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
         </label>
         <p className="ap-help">Text (.txt) scripts attach now. Images and MP3 files arrive with file storage.</p>
         <hr className="ap-sep" />
-        <label className="ap-label" htmlFor="ap-url">Paste a link <span className="req">*</span></label>
+        <label className="ap-label" htmlFor="ap-url">Search or paste a link <span className="req">*</span></label>
         <div className={`ap-input${info && !info.ok ? " is-bad" : ""}`}>
           {info?.ok ? <ProviderLogo url={info.url} size={18} /> : <IconLink size={16} />}
-          <input id="ap-url" autoFocus value={url} onChange={(e) => setUrl(e.target.value)} placeholder="YouTube, Frame.io or any link" inputMode="url" spellCheck={false}
-            onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+          <input id="ap-url" autoFocus value={url} placeholder="Find recent cards or paste a new link" inputMode="url" spellCheck={false}
+            onChange={(e) => { setUrl(e.target.value); setPicked(null); }}
+            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); if (info?.ok) insert(); else if (shown[0]) pick(shown[0]); } }} />
         </div>
         {info && !info.ok && <p className="field-msg">{info.error}</p>}
         {info?.ok && (
           <p className="ap-detect">
-            {info.provider === "youtube" ? (info.kind === "short" ? "YouTube Short" : "YouTube video") : info.provider === "frameio" ? "Frame.io video" : `Link to ${info.host.replace(/^www\./, "")}`}
+            {picked ? "Link to a Rohtrello card" : info.provider === "youtube" ? (info.kind === "short" ? "YouTube Short" : "YouTube video") : info.provider === "frameio" ? "Frame.io video" : `Link to ${info.host.replace(/^www\./, "")}`}
             {info.provider !== "other" && !text.trim() && " · the title is filled in for you"}
           </p>
         )}
         <label className="ap-label" htmlFor="ap-text">Display text (optional)</label>
         <input id="ap-text" className="pk-search" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} placeholder="Text to display"
-          onKeyDown={(e) => { if (e.key === "Enter") insert(); }} />
+          onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); insert(); } }} />
         <p className="ap-help">Give this link a title or description.</p>
+
+        {!looksLikeLink && (
+          <>
+            <p className="ap-label ap-recent-head">{needle ? "Matching cards" : "Recently viewed"}</p>
+            {shown.length === 0 ? (
+              <p className="ap-help">{needle ? "No recently viewed card matches." : "Cards you open show up here, so you can link them in one click."}</p>
+            ) : (
+              <ul className="ap-recent" role="listbox" aria-label="Recently viewed cards">
+                {shown.map((c) => (
+                  <li key={c.id}>
+                    <button type="button" role="option" aria-selected={picked === c.id} className={picked === c.id ? "is-on" : ""} onClick={() => pick(c)}>
+                      <IconSlate size={16} />
+                      <span className="ap-recent-text">
+                        <b>{c.code} {c.title}</b>
+                        <small>{c.where} · Viewed {relTime(new Date(c.at).toISOString())}</small>
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+
         <div className="ap-foot">
-          <button type="button" className="btn-text btn-text-plain" onClick={onClose}>Cancel</button>
-          <button type="button" className="btn btn-dark btn-sm" disabled={pending || !info?.ok} onClick={insert}>{pending ? "Adding…" : "Insert"}</button>
+          <button type="button" className="btn btn-light btn-sm" onClick={onClose}>Cancel</button>
+          <button type="button" className="btn btn-primary btn-sm" disabled={pending || !info?.ok} onClick={insert}>{pending ? "Adding…" : "Insert"}</button>
         </div>
       </div>
     </Popover>

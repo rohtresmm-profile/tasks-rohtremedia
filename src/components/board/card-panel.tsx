@@ -15,6 +15,7 @@ import { LinkedText } from "./linked-text";
 import { CommentsPanel, type FeedItem } from "./comments-panel";
 import { CustomFieldsSection } from "./custom-fields";
 import { ReferenceVideos, type ReferenceVideo } from "./reference-videos";
+import { rememberCard } from "@/lib/recent-cards";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
@@ -96,6 +97,14 @@ export function CardPanel({
   const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
   // Trello-style: once the title scrolls out of view, a slim bar with the tick,
   // the title and "+ Add" slides down at the top of the card column.
+  // Remember this card in this browser for "Recently viewed" in the Attach popup.
+  useEffect(() => {
+    rememberCard({
+      id: card.id, href: `/b/${boardCode}?card=${card.number}`, code: card.code,
+      title: (card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA) || card.titleA || "Untitled",
+      where: card.listName,
+    });
+  }, [card.id, card.number, card.code, card.titleA, card.titleB, card.titleC, card.chosen, card.listName, boardCode]);
   const titleRow = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
   const [addMenu, setAddMenu] = useState<HTMLElement | null>(null);
