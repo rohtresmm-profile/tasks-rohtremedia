@@ -2733,6 +2733,63 @@ html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
 .bp-more { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; margin-left: -7px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); cursor: default; }
 
+/* ================================================================ dock (Rohtrello's own)
+   Ink pill with a red top edge; Inbox is a toggle with a yellow "open" dot;
+   Planner and Board share a dark track where a red highlight slides to the
+   page you are on; Switch boards carries its keyboard key. */
+.dock.dk { gap: 6px; padding: 6px; border-radius: 18px;
+  background: linear-gradient(180deg, rgba(43, 36, 52, 0.96), rgba(27, 23, 34, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 0 1px rgba(0, 0, 0, 0.25), 0 18px 40px -14px rgba(0, 0, 0, 0.65); }
+.dock.dk::before { content: ""; position: absolute; left: 22%; right: 22%; top: -1px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--brand), var(--tape), transparent); opacity: 0.9; }
+
+.dk-btn { position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 8px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--on-dark-2); font: inherit; font-size: 14px; font-weight: 700;
+  cursor: pointer; text-decoration: none; white-space: nowrap;
+  transition: color 180ms ease, background-color 180ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dk-btn:hover { color: #fff; }
+.dk-btn:active { transform: scale(0.95); }
+.dk-btn:focus-visible { outline: 2px solid var(--tape); outline-offset: 2px; }
+.dk-ico { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: rgba(255, 255, 255, 0.07);
+  transition: background-color 200ms ease, color 200ms ease, transform 240ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dk-btn:hover .dk-ico { transform: translateY(-1px); }
+
+/* Inbox toggle */
+.dk-inbox:hover { background: rgba(255, 255, 255, 0.06); }
+.dk-dot { width: 7px; height: 7px; margin-left: -2px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); transition: background-color 200ms ease, box-shadow 200ms ease; }
+.dk-inbox.is-on { color: #fff; background: rgba(255, 194, 61, 0.12); }
+.dk-inbox.is-on .dk-ico { background: var(--tape); color: var(--ink); }
+.dk-inbox.is-on .dk-dot { background: var(--tape); box-shadow: 0 0 0 3px rgba(255, 194, 61, 0.22); }
+
+/* Planner / Board track with the sliding red highlight */
+.dk-seg { position: relative; display: flex; gap: 2px; padding: 3px; border-radius: 14px; background: rgba(0, 0, 0, 0.28); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35); }
+.dk-thumb { position: absolute; top: 3px; bottom: 3px; left: 0; border-radius: 11px;
+  background: linear-gradient(180deg, #f0303c, var(--brand)); box-shadow: 0 6px 16px -6px rgba(225, 29, 42, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 320ms cubic-bezier(0.3, 1.3, 0.5, 1), width 320ms cubic-bezier(0.3, 1.3, 0.5, 1); }
+.dk-tab { z-index: 1; height: 36px; overflow: hidden; }
+.dk-tab.is-on { color: #fff; }
+.dk-tab.is-on .dk-ico { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.dk-tab .dock-pending { bottom: 2px; left: 12px; right: 12px; border-radius: 2px; }
+
+/* Switch boards */
+.dk-switch { padding-right: 8px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.dk-switch:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.24); }
+.dk-switch kbd { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px;
+  font-family: var(--font-mono), monospace; font-size: 11px; font-weight: 700; color: var(--on-dark-2);
+  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-bottom-width: 2px; }
+
+@media (max-width: 760px) {
+  .dock.dk { gap: 4px; padding: 5px; }
+  .dk-btn { padding: 0 8px 0 6px; font-size: 13px; gap: 6px; }
+  .dk-switch kbd, .dk-dot { display: none; }
+}
+@media (max-width: 520px) { .dk-btn > span:not(.dk-ico) { display: none; } .dk-btn { padding: 0 6px; } }
+@media (prefers-reduced-motion: reduce) {
+  .dk-thumb, .dk-btn, .dk-ico { transition: none; }
+  .dk-btn:active, .dk-btn:hover .dk-ico { transform: none; }
+}
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

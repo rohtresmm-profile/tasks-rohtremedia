@@ -1,24 +1,28 @@
 "use client";
 
-// Bottom dock (phase 4.5A, completed in 4.5D): Inbox, Planner, Board, Switch
-// boards, in the same place as Trello's. Inbox opens your private inbox
-// panel on the left; Planner is the month calendar of due dates.
+// Bottom dock: Inbox, Planner, Board, Switch boards, in Rohtrello's own look.
+// An ink pill with three parts:
+//  - Inbox, a toggle: a yellow dot lights up while your inbox is open.
+//  - Planner and Board, the two pages: a red highlight slides to the one you
+//    are on (it moves as soon as you tap, before the page has loaded, and a
+//    thin yellow bar runs under it while it loads).
+//  - Switch boards, with its keyboard key (B).
+// Reduced motion turns the movement off.
 import Link, { useLinkStatus } from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconBoards, IconCalendar, IconInbox, IconSwitch } from "@/components/icons";
 import { INBOX_STATE, openSwitcher, toggleInbox } from "./events";
 
-// Tabs answer at once: the tapped tab lights up and its underline slides in
-// before the next page has loaded, a thin bar runs under it while it loads,
-// and every press has a small spring. Reduced motion turns the movement off.
 function Pending() {
   const { pending } = useLinkStatus();
   return <span className={`dock-pending${pending ? " is-on" : ""}`} aria-hidden="true" />;
 }
 
-export function BottomDock({ active, boardHref }: { active: "board" | "planner"; boardHref: string }) {
+type Page = "board" | "planner";
+
+export function BottomDock({ active, boardHref }: { active: Page; boardHref: string }) {
   const [inbox, setInbox] = useState(false);
-  const [tapped, setTapped] = useState<"board" | "planner" | null>(null);
+  const [tapped, setTapped] = useState<Page | null>(null);
   useEffect(() => setTapped(null), [active]);
   const current = tapped ?? active;
   useEffect(() => {
@@ -27,22 +31,44 @@ export function BottomDock({ active, boardHref }: { active: "board" | "planner";
     return () => window.removeEventListener(INBOX_STATE, onState);
   }, []);
 
+  // The sliding highlight follows the current page's tab.
+  const tabs = useRef<Record<Page, HTMLAnchorElement | null>>({ planner: null, board: null });
+  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const place = useCallback(() => {
+    const el = tabs.current[current];
+    if (el) setThumb({ left: el.offsetLeft, width: el.offsetWidth });
+  }, [current]);
+  useLayoutEffect(() => { place(); }, [place]);
+  useEffect(() => {
+    window.addEventListener("resize", place);
+    void document.fonts?.ready.then(place);   // tab widths change once the font has loaded
+    return () => window.removeEventListener("resize", place);
+  }, [place]);
+
   return (
-    <nav className="dock" aria-label="Board navigation">
-      <button type="button" className={`dock-btn${inbox ? " is-on" : ""}`} aria-pressed={inbox} onClick={toggleInbox} title="Your private inbox">
-        <IconInbox size={18} /> <span>Inbox</span>
+    <nav className="dock dk" aria-label="Board navigation">
+      <button type="button" className={`dk-btn dk-inbox${inbox ? " is-on" : ""}`} aria-pressed={inbox} onClick={toggleInbox} title="Your private inbox">
+        <span className="dk-ico"><IconInbox size={17} /></span>
+        <span>Inbox</span>
+        <i className="dk-dot" aria-hidden="true" />
       </button>
-      <Link href="/planner" className={`dock-btn${current === "planner" ? " is-on" : ""}`} aria-current={active === "planner" ? "page" : undefined}
-        onClick={() => { if (active !== "planner") setTapped("planner"); }}>
-        <IconCalendar size={18} /> <span>Planner</span><Pending />
-      </Link>
-      <Link href={boardHref} className={`dock-btn${current === "board" ? " is-on" : ""}`} aria-current={active === "board" ? "page" : undefined}
-        onClick={() => { if (active !== "board") setTapped("board"); }}>
-        <IconBoards size={18} /> <span>Board</span><Pending />
-      </Link>
-      <span className="dock-sep" aria-hidden="true" />
-      <button type="button" className="dock-btn" onClick={openSwitcher} title="Switch boards (b)">
-        <IconSwitch size={18} /> <span>Switch boards</span>
+
+      <div className="dk-seg">
+        {thumb && <span className="dk-thumb" style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }} aria-hidden="true" />}
+        <Link ref={(el) => { tabs.current.planner = el; }} href="/planner" className={`dk-btn dk-tab${current === "planner" ? " is-on" : ""}`}
+          aria-current={active === "planner" ? "page" : undefined} onClick={() => { if (active !== "planner") setTapped("planner"); }}>
+          <span className="dk-ico"><IconCalendar size={17} /></span><span>Planner</span><Pending />
+        </Link>
+        <Link ref={(el) => { tabs.current.board = el; }} href={boardHref} className={`dk-btn dk-tab${current === "board" ? " is-on" : ""}`}
+          aria-current={active === "board" ? "page" : undefined} onClick={() => { if (active !== "board") setTapped("board"); }}>
+          <span className="dk-ico"><IconBoards size={17} /></span><span>Board</span><Pending />
+        </Link>
+      </div>
+
+      <button type="button" className="dk-btn dk-switch" onClick={openSwitcher} title="Switch boards (b)">
+        <span className="dk-ico"><IconSwitch size={17} /></span>
+        <span>Switch boards</span>
+        <kbd aria-hidden="true">B</kbd>
       </button>
     </nav>
   );
