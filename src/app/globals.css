@@ -2515,6 +2515,25 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .board-page .list { transition: box-shadow 140ms ease; }
 @media (prefers-reduced-motion: reduce) { .board-page .card-wrap.is-dragging .card { transform: none; } }
 
+/* Dock tabs: no link underline, smooth highlight, sliding underline, press spring, loading bar */
+.dock-btn, .dock-btn:hover, .dock-btn:visited { text-decoration: none; color: var(--on-dark); }
+.dock-btn { position: relative; overflow: hidden; transition: background-color 180ms ease, color 180ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dock-btn svg { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dock-btn:hover:not(:disabled) svg { transform: translateY(-1px); }
+.dock-btn:active:not(:disabled) { transform: scale(0.94); }
+.dock-btn.is-on svg { transform: scale(1.08); }
+.dock-btn::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 4px; height: 2px; border-radius: 2px; background: var(--tape); transform: scaleX(0); opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms ease; }
+.dock-btn.is-on::after { left: 28%; right: 28%; transform: scaleX(1); opacity: 1; }
+.dock-pending { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; opacity: 0; transition: opacity 120ms ease; }
+.dock-pending.is-on { opacity: 1; }
+.dock-pending.is-on::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--tape); animation: dock-load 900ms ease-in-out infinite; }
+@keyframes dock-load { from { left: -40%; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .dock-btn, .dock-btn svg, .dock-btn::after { transition: none; }
+  .dock-btn:active:not(:disabled), .dock-btn.is-on svg { transform: none; }
+  .dock-pending.is-on::before { animation: none; left: 0; width: 100%; }
+}
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
