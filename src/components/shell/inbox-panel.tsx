@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { addInbox, deleteInbox, listInbox, moveInboxToList, setInboxArchived, type InboxItem } from "@/app/(app)/b/inbox-actions";
-import { IconArchive, IconClose, IconInbox, IconLock, IconMove } from "@/components/icons";
+import { IconArchive, IconAudio, IconBulb, IconClose, IconFilm, IconInbox, IconLink, IconLock, IconMove, IconScript } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { fmtAgo } from "@/lib/format";
 import { INBOX_STATE, TOGGLE_INBOX } from "./events";
@@ -31,7 +31,14 @@ export function InboxPanel() {
   // Open state: changed by the dock or the close button. Telling the dock and
   // saving the choice happen in an effect after the change, never during a
   // state update (React forbids updating another component while rendering).
-  const setOpenSaved = useCallback((v: boolean) => setOpen(v), []);
+  const [closing, setClosing] = useState(false);
+  const openRef = useRef(false);   // the dock toggles from an event listener, so it reads the current state here
+  useEffect(() => { openRef.current = open && !closing; }, [open, closing]);
+  const setOpenSaved = useCallback((v: boolean) => {
+    if (v) { setClosing(false); setOpen(true); return; }
+    setClosing(true);   // slide out to the left, then unmount
+    setTimeout(() => { setOpen(false); setClosing(false); }, 220);
+  }, []);
   const loaded = useRef(false);
   useEffect(() => {
     if (!loaded.current) return;
@@ -49,7 +56,7 @@ export function InboxPanel() {
     let wasOpen = false;
     try { wasOpen = localStorage.getItem(OPEN_KEY) === "1"; } catch {}
     window.dispatchEvent(new CustomEvent(INBOX_STATE, { detail: wasOpen }));
-    const onToggle = () => setOpen((v) => !v);
+    const onToggle = () => setOpenSaved(!openRef.current);
     window.addEventListener(TOGGLE_INBOX, onToggle);
     return () => window.removeEventListener(TOGGLE_INBOX, onToggle);
   }, []);
@@ -90,9 +97,9 @@ export function InboxPanel() {
     });
 
   return (
-    <aside className="inbox" aria-label="Your inbox">
+    <aside className={`inbox${closing ? " is-closing" : ""}`} aria-label="Your inbox">
       <header className="inbox-head">
-        <IconInbox size={18} />
+        <span className="inbox-badge"><IconInbox size={17} /></span>
         <h2>{archived ? "Archived inbox" : "Inbox"}</h2>
         <Select ariaLabel="Sort the inbox" size="sm" value={sort} className="inbox-sort"
           options={[{ value: "new", label: "Newest first" }, { value: "old", label: "Oldest first" }, { value: "az", label: "A to Z" }]}
@@ -112,14 +119,22 @@ export function InboxPanel() {
         {items === null ? <p className="inbox-empty">Loading…</p> : sorted.length === 0 ? (
           archived ? <p className="inbox-empty">No archived items.</p> : (
             <div className="inbox-intro">
+              {/* floating ideas: video, script, voice-over, link, idea */}
+              <div className="inbox-art" aria-hidden="true">
+                <span className="ia ia-1"><IconFilm size={22} /></span>
+                <span className="ia ia-2"><IconBulb size={22} /></span>
+                <span className="ia ia-3"><IconScript size={20} /></span>
+                <span className="ia ia-4"><IconAudio size={18} /></span>
+                <span className="ia ia-5"><IconLink size={18} /></span>
+              </div>
               <h3>Catch every idea</h3>
               <p>Type a video idea, a reminder or a link and press Enter. Move it to a board when it is ready.</p>
             </div>
           )
         ) : (
           <ul className="inbox-list">
-            {sorted.map((it) => (
-              <li key={it.id} className="inbox-item">
+            {sorted.map((it, i) => (
+              <li key={it.id} className="inbox-item" style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}>
                 <p>{it.title}</p>
                 <small>{fmtAgo(it.createdAt)}</small>
                 <div className="inbox-actions">

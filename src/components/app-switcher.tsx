@@ -39,15 +39,15 @@ export function AppSwitcher() {
         <div className="apps-pop" role="menu" aria-label="RohTre Media apps">
           <p className="apps-label">You are in</p>
           <div className="apps-item apps-current">
-            <LogoMark size={34} />
-            <span><b>Rohtrello</b><small>Video task boards</small></span>
+            <span className="apps-logo"><LogoMark size={38} /></span>
+            <span className="apps-text"><b>Rohtrello</b><small>Video task boards</small></span>
           </div>
           <p className="apps-label">RohTre Media</p>
           {APPS.map((a) => (
             <a key={a.href} href={a.href} target="_blank" rel="noopener noreferrer" className="apps-item" role="menuitem" onClick={() => setOpen(false)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={a.logo} alt="" width={34} height={34} />
-              <span><b>{a.name}</b><small>{a.note} · {new URL(a.href).host}</small></span>
+              <span className="apps-logo apps-logo-light"><img src={a.logo} alt="" width={28} height={28} /></span>
+              <span className="apps-text"><b>{a.name}</b><small>{a.note}</small><span className="apps-host">{new URL(a.href).host}</span></span>
               <IconExternal size={15} className="apps-ext" />
             </a>
           ))}
