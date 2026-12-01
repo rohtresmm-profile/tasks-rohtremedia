@@ -13,6 +13,7 @@ import type { FieldType } from "@/lib/custom-fields";
 import { seedFields } from "@/lib/custom-fields-seed";
 import { isLabelColor, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { removeStoredFiles } from "@/lib/file-store";
+import { listExpiresAt } from "@/lib/expiry";
 import { supabaseServer } from "@/lib/supabase/server";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -99,6 +100,9 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "card.archive": () => "archived a card",
   "card.restore": () => "restored a card",
   "card.delete": (d) => `deleted the card ${d.code ?? ""}`,
+  "card.expired": (d) => `${d.code ?? "A card"} was deleted by the 15-day rule`,
+  "list.expired": (d) => `the archived list ${d.list ?? ""} was deleted by the 15-day rule`,
+  "card.keep": () => "kept a card 15 more days",
   "card.labels": () => "changed the labels of a card",
   "card.members": () => "changed the members of a card",
   "card.due": (d) => (d.due ? "set a due date" : "removed a due date"),
@@ -149,15 +153,15 @@ export async function loadActivity(boardId: string): Promise<BoardActivity[]> {
       when: fmtAgo(r.at),
       at: r.at,
       cardNumber: n,
-      parts: isCard && r.action !== "card.delete" ? activityParts(r.action, r.data, cardPart, code) : null,
+      parts: isCard && r.action !== "card.delete" && r.action !== "card.expired" ? activityParts(r.action, r.data, cardPart, code) : null,
     };
   });
 }
 
 // ---------------------------------------------------------------- archived items
 export type ArchivedItems = {
-  cards: { id: string; number: number; title: string; when: string }[];
-  lists: { id: string; name: string; when: string }[];
+  cards: { id: string; number: number; title: string; when: string; expiresAt: string | null }[];
+  lists: { id: string; name: string; when: string; expiresAt: string }[];
 };
 
 export async function loadArchived(boardId: string): Promise<ArchivedItems> {
@@ -165,12 +169,12 @@ export async function loadArchived(boardId: string): Promise<ArchivedItems> {
   if (!isId(boardId)) return { cards: [], lists: [] };
   const supabase = await supabaseServer();
   const [{ data: cards }, { data: lists }] = await Promise.all([
-    supabase.from("cards").select("id, number, title_a, archived_at").eq("board_id", boardId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(200),
+    supabase.from("cards").select("id, number, title_a, archived_at, expires_at").eq("board_id", boardId).not("archived_at", "is", null).order("archived_at", { ascending: false }).limit(200),
     supabase.from("lists").select("id, name, archived_at").eq("board_id", boardId).not("archived_at", "is", null).order("archived_at", { ascending: false }),
   ]);
   return {
-    cards: (cards ?? []).map((c) => ({ id: c.id, number: c.number, title: c.title_a ?? "Untitled", when: fmtAgo(c.archived_at) })),
-    lists: (lists ?? []).map((l) => ({ id: l.id, name: l.name, when: fmtAgo(l.archived_at) })),
+    cards: (cards ?? []).map((c) => ({ id: c.id, number: c.number, title: c.title_a ?? "Untitled", when: fmtAgo(c.archived_at), expiresAt: c.expires_at })),
+    lists: (lists ?? []).map((l) => ({ id: l.id, name: l.name, when: fmtAgo(l.archived_at), expiresAt: listExpiresAt(l.archived_at!) })),
   };
 }
 
@@ -210,6 +214,18 @@ async function deleteCardAndFiles(cardId: string, mustBeArchived: boolean): Prom
   await log(card.board_id, "card.delete", { code: `${code}-${String(card.number).padStart(3, "0")}` });
   await refresh(card.board_id);
   return { ok: true };
+}
+
+/** Keep a card 15 more days before the 15-day rule deletes it (managers; at most twice). */
+export async function keepCard(cardId: string): Promise<{ ok: true; until: string } | { ok: false; error: string }> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("keep_card", { p_card: cardId });
+  if (error || !data) return { ok: false, error: error && ["42501", "22023"].includes(error.code ?? "") ? error.message : "Could not keep the card." };
+  const { data: card } = await supabase.from("cards").select("board_id").eq("id", cardId).maybeSingle();
+  if (card) await refresh(card.board_id);
+  return { ok: true, until: data };
 }
 
 /** Archived items view: deletes an archived card for good. */

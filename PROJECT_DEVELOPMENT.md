@@ -71,9 +71,9 @@ Status: **plan only**, 2026-11-28. This goes with `RESEARCH_REPORT.md`, which re
 
 **Viewing.** Short-lived signed GET links. The bucket is never public, because the files are client-confidential.
 
-**Expiry rules**
-1. `done_at` is set when a card enters the Done list. Leaving Done clears it.
-2. `expires_at = done_at + 15 days` (setting per board; the default is 15).
+**Expiry rules** (updated 2026-12-01 by owner decision; built in migration `20261201170000_expiry_15_days.sql`)
+1. A card's clock (`done_at`) starts when it is **ticked complete, enters a Done list or is archived**, whichever comes first (`expiry_reason` says which). Unticking, leaving Done and restoring stop it when nothing else applies.
+2. `expires_at = done_at + 15 days`. The database deletes expired cards itself every hour (pg_cron job `rohtrello-15-day-rule`), so it runs even when nobody has the app open. Stored files' keys go to the `storage_deletions` queue for R2.
 3. **Day 12:** a warning badge, plus a line in the manager's daily digest.
 4. **Keep:** a manager can extend by 15 days, at most twice; the extension is logged.
 5. **Day 15: the whole card is deleted** (decided 2026-11-28): all R2 files, then all text and links (titles, description, script, Frame.io link, published URL) and the card's activity rows. R2 files are deleted first, and the database row only after that succeeds, so no orphan files remain.
@@ -81,7 +81,7 @@ Status: **plan only**, 2026-11-28. This goes with `RESEARCH_REPORT.md`, which re
    - This must be longer than the longest normal card life. Check it against real production times before enabling.
 7. **Copyright screenshot:** same 15-day rule (decided).
 8. **Export:** "Download card (ZIP)" (files plus a text file of every field) on any card before expiry.
-9. Boards, lists and members are never auto-deleted; only cards are.
+9. **Archived lists** are deleted 15 days after archiving, with every card still in them. Boards and members are never auto-deleted.
 
 ## 6. API and automation design
 

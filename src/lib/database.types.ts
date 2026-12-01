@@ -641,6 +641,7 @@ export type Database = {
           done_at: string | null
           due_at: string | null
           expires_at: string | null
+          expiry_reason: string | null
           final_render_url: string | null
           id: string
           is_template: boolean
@@ -668,6 +669,7 @@ export type Database = {
           done_at?: string | null
           due_at?: string | null
           expires_at?: string | null
+          expiry_reason?: string | null
           final_render_url?: string | null
           id?: string
           is_template?: boolean
@@ -695,6 +697,7 @@ export type Database = {
           done_at?: string | null
           due_at?: string | null
           expires_at?: string | null
+          expiry_reason?: string | null
           final_render_url?: string | null
           id?: string
           is_template?: boolean
@@ -1121,6 +1124,24 @@ export type Database = {
           },
         ]
       }
+      storage_deletions: {
+        Row: {
+          key: string
+          queued_at: string
+          reason: string
+        }
+        Insert: {
+          key: string
+          queued_at?: string
+          reason: string
+        }
+        Update: {
+          key?: string
+          queued_at?: string
+          reason?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -1148,6 +1169,7 @@ export type Database = {
           done_at: string | null
           due_at: string | null
           expires_at: string | null
+          expiry_reason: string | null
           final_render_url: string | null
           id: string
           is_template: boolean
@@ -1184,6 +1206,7 @@ export type Database = {
           done_at: string | null
           due_at: string | null
           expires_at: string | null
+          expiry_reason: string | null
           final_render_url: string | null
           id: string
           is_template: boolean
@@ -1209,6 +1232,7 @@ export type Database = {
         }
       }
       join_board_by_link: { Args: { p_token: string }; Returns: string }
+      keep_card: { Args: { p_card: string }; Returns: string }
       move_card: {
         Args: { p_card: string; p_list: string; p_position: number }
         Returns: undefined

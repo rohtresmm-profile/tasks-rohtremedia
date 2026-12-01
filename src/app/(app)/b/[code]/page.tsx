@@ -67,7 +67,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template, expires_at")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -92,7 +92,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ? supabase
         .from("cards")
         .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
-          due_at, completed_at, is_template, archived_at, created_at,
+          due_at, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
           author:profiles!cards_created_by_fkey(name, email),
           attachments(slot, is_current, deleted_at),
           card_labels(label_id),
@@ -211,6 +211,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       counts: { attachments: (linkCount.get(c.id) ?? 0) + (scriptCount.get(c.id) ?? 0), checks: checks.get(c.id) ?? [0, 0], comments: commentCount.get(c.id) ?? 0 },
       fields: frontOf(c.id),
       // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
+      expiresAt: c.expires_at, // the 15-day rule (phase 6)
       coverImg: c.thumbnail_chosen ? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,
       position: c.position,
@@ -304,6 +305,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             date: v.value_date, bool: v.value_bool, optionId: v.option_id, memberId: v.member_id,
           })),
           feed,
+          expiry: card.expires_at ? { at: card.expires_at, reason: card.expiry_reason ?? "", keeps: card.keep_count } : null,
           coverImg: card.thumbnail_chosen
             ? previewCover([card.published_url, ...[...(card.card_links ?? [])].sort((a, b) => a.position - b.position).map((l) => l.url)])
             : null,

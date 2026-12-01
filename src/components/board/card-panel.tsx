@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
+import { IconTrash, IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -16,6 +16,8 @@ import { CommentsPanel, type FeedItem } from "./comments-panel";
 import { CustomFieldsSection } from "./custom-fields";
 import { ReferenceVideos, type ReferenceVideo } from "./reference-videos";
 import { rememberCard } from "@/lib/recent-cards";
+import { daysLeft, EXPIRY_REASON, KEEP_MAX } from "@/lib/expiry";
+import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
@@ -72,6 +74,7 @@ export type PanelCard = {
   feed: FeedItem[];
   references: ReferenceVideo[];
   coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
+  expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
@@ -353,6 +356,25 @@ export function CardPanel({
             ? <span><b>Not ready to publish yet.</b> Missing: {missing.join(", ")}.</span>
             : <span><b>Ready to publish.</b> Every required section is complete.</span>}
         </div>
+
+        {card.expiry && (() => {
+          const left = Math.max(0, daysLeft(card.expiry.at));
+          const stop = card.expiry.reason === "complete" ? "Untick it to stop the clock." : card.expiry.reason === "done" ? "Move it out of the Done list to stop the clock." : card.expiry.reason === "archived" ? "Restore it to stop the clock." : "";
+          return (
+            <div className={`expiry-bar${left <= 3 ? " is-warn" : ""}`} role="status">
+              <IconTrash size={16} />
+              <span>
+                <b>Deleted {left === 0 ? "today" : `in ${left} day${left === 1 ? "" : "s"}`}</b> ({fmtDateTime(card.expiry.at)}) because {EXPIRY_REASON[card.expiry.reason] ?? "of the 15-day rule"}: the card, its files, comments and activity. {stop}
+              </span>
+              {canManage && card.expiry.keeps < KEEP_MAX && (
+                <button type="button" className="btn btn-light btn-sm" disabled={pending}
+                  onClick={() => act(async () => { const r = await keepCard(card.id); return r.ok ? { ok: true } : r; }, "Kept for 15 more days.")}>
+                  Keep 15 more days{card.expiry.keeps ? ` (${KEEP_MAX - card.expiry.keeps} left)` : ""}
+                </button>
+              )}
+            </div>
+          );
+        })()}
 
         {msg && (
           <p className={msg.kind === "bad" ? "field-error panel-msg" : "flash flash-ok panel-msg"} role={msg.kind === "bad" ? "alert" : "status"}>

@@ -35,6 +35,8 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.archive": return ["archived ", card];
     case "card.restore": return ["sent ", card, " back to the board"];
     case "card.delete": return [`deleted the card ${s(d.code)}`];
+    case "card.expired": return [`${s(d.code) || "a card"} was deleted by the 15-day rule`];
+    case "card.keep": return ["kept ", card, ` 15 more days${d.until ? ` (until ${fmtDateTime(s(d.until))})` : ""}`];
     case "card.due": return d.due ? ["set the due date of ", card, ` to ${fmtDateTime(s(d.due))}`] : ["removed the due date from ", card];
     case "card.render": return d.host ? ["added the render link", ` (${s(d.host)})`, " to ", card] : ["removed the render link from ", card];
     case "card.published": return d.host ? ["added the published link", ` (${s(d.host)})`, " to ", card] : ["removed the published link from ", card];

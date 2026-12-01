@@ -30,6 +30,7 @@ import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 import { CardSkeleton } from "@/components/ui/skeletons";
+import { daysLeft } from "@/lib/expiry";
 
 export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number; color: string | null; pinned: boolean };
 export type LBCard = {
@@ -39,6 +40,7 @@ export type LBCard = {
   counts: { attachments: number; checks: [number, number]; comments: number };
   fields: { text: string; color: LabelColor; title: string }[]; // phase 4.7B
   coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
+  expiresAt: string | null; // the 15-day rule: when this card is deleted
 };
 
 type Props = {
@@ -398,6 +400,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         counts: card.counts,
                                         fields: card.fields,
                                         coverImg: card.coverImg ?? undefined,
+                                        daysLeft: card.expiresAt ? Math.max(0, daysLeft(card.expiresAt)) : undefined,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
                                       onToggleComplete={canEdit ? () => toggleComplete(card) : undefined}

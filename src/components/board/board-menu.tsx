@@ -24,6 +24,9 @@ import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/
 import type { BoardLabel } from "@/lib/labels";
 import { LabelsPanel } from "./labels-panel";
 import { Sentence } from "./comments-panel";
+import { daysLeft } from "@/lib/expiry";
+
+const expiryText = (iso: string) => { const n = Math.max(0, daysLeft(iso)); return n === 0 ? "today" : `in ${n} day${n === 1 ? "" : "s"}`; };
 import { Avatar } from "@/components/brand";
 import { fmtDateTime } from "@/lib/format";
 
@@ -291,13 +294,13 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
         <button type="button" className={tab === "cards" ? "is-on" : ""} onClick={() => setTab("cards")}>Cards ({items.cards.length})</button>
         <button type="button" className={tab === "lists" ? "is-on" : ""} onClick={() => setTab("lists")}>Lists ({items.lists.length})</button>
       </div>
-      <p className="dm-note">Archived cards keep their place in the 15-day clean-up: a finished card is still deleted on schedule.</p>
+      <p className="dm-note">Everything archived is deleted for good 15 days after archiving (a list with all its cards). Restore it before then to keep it.</p>
       {tab === "cards" ? (
         <ul className="dm-archived">
           {items.cards.length === 0 && <li className="muted-sm">No archived cards.</li>}
           {items.cards.map((c) => (
             <li key={c.id}>
-              <span className="dm-arch-text"><a href={`/b/${code}?card=${c.number}`}><b>{c.title}</b></a><small>{code}-{String(c.number).padStart(3, "0")} · archived {c.when}</small></span>
+              <span className="dm-arch-text"><a href={`/b/${code}?card=${c.number}`}><b>{c.title}</b></a><small>{code}-{String(c.number).padStart(3, "0")} · archived {c.when}{c.expiresAt ? ` · deleted ${expiryText(c.expiresAt)}` : ""}</small></span>
               {canEdit && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => setCardArchived(c.id, false), "Card sent back to the board.")}>Restore</button>}
               {canManage && (confirm === c.id ? (
                 <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteCardForever(c.id), "Card deleted for good."); }}>Delete for good</button>
@@ -312,7 +315,7 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
           {items.lists.length === 0 && <li className="muted-sm">No archived lists.</li>}
           {items.lists.map((l) => (
             <li key={l.id}>
-              <span className="dm-arch-text"><b>{l.name}</b><small>archived {l.when}</small></span>
+              <span className="dm-arch-text"><b>{l.name}</b><small>archived {l.when} · deleted with its cards {expiryText(l.expiresAt)}</small></span>
               {canManage && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => restoreList(l.id), "List sent back to the board.")}>Restore</button>}
             </li>
           ))}

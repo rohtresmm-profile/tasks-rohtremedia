@@ -2541,6 +2541,16 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .dc-confirm-actions { display: flex; gap: 8px; }
 .dc-confirm-note { font-size: 12.5px; line-height: 1.5; color: var(--fg-2); }
 
+/* 15-day rule banner on the card */
+.expiry-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 10px 28px 0 64px; padding: 10px 14px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--fg-2); font-size: 13px; line-height: 1.45; }
+.expiry-bar > span { flex: 1; min-width: 220px; }
+.expiry-bar b { color: var(--fg); }
+.expiry-bar.is-warn { background: var(--bad-soft); color: var(--bad); }
+.expiry-bar.is-warn b { color: var(--bad); }
+.board-page .card-meta .badge-time { gap: 3px; font-family: var(--font-sans); background: var(--surface-2); }
+.board-page .card-meta .badge-time.is-warn { background: var(--bad); color: #fff; }
+@media (max-width: 600px) { .expiry-bar { margin-left: 18px; margin-right: 18px; } }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

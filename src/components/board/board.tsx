@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
+import { IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus, IconTrash } from "@/components/icons";
 import type { LabelColor } from "@/lib/labels";
 import { CardLabels } from "./card-labels";
 
@@ -18,7 +18,7 @@ export type CardFaceData = {
   thumb?: Thumb; // the chosen thumbnail (a real image from phase 5)
   slots: boolean[]; // 7 entries, true = valid
   people?: string[];
-  daysLeft?: number; // only for cards in the Done list
+  daysLeft?: number; // the 15-day rule: days until this card is deleted (complete, Done or archived)
   editingBy?: string; // someone has the card open right now
   hasRender?: boolean;
   due?: { text: string; state: "overdue" | "soon" | "later" | "done" }; // due date badge (phase 4.5C)
@@ -132,8 +132,8 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
             </span>
           )}
           {card.daysLeft !== undefined && (
-            <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={`Deleted in ${card.daysLeft} days, with its files, comments and activity`}>
-              <IconClock size={13} /> D-{String(card.daysLeft).padStart(2, "0")}
+            <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
+              <IconTrash size={13} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
             </span>
           )}
           <span className="card-meta-end">
