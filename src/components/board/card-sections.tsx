@@ -145,7 +145,7 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
     setText(`${c.code} ${c.title}`.slice(0, 300));
   };
   return (
-    <Popover anchor={anchor} onClose={onClose} title="Attach" width={360} align="end">
+    <Popover anchor={anchor} onClose={onClose} title="Attach" width={360} align="start">
       <div className="ap">
         <p className="ap-label">Attach a file from your computer</p>
         <p className="ap-help">You can also drag and drop files onto the Attachments section to upload them.</p>
