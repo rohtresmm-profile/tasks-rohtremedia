@@ -2502,6 +2502,19 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .att-open { flex: none; width: 32px; height: 32px; color: var(--fg-2); }
 .att-open:hover { color: var(--fg); }
 
+/* Dragging a card, like Trello: the card goes see-through with a small tilt
+   and a soft shadow (no ring); the list it would land in gets an outline. */
+.board-page .card-wrap.is-dragging .card {
+  opacity: 0.72; transform: rotate(3.5deg); filter: saturate(0.92);
+  box-shadow: 0 16px 32px -10px rgba(9, 30, 66, 0.55), 0 0 0 1px rgba(9, 30, 66, 0.08) !important;
+}
+.board-page .card-wrap.is-dragging .card, .board-page .card-wrap.is-dragging:hover .card { outline: none; }
+.board-page .card-wrap.is-dragging .card-quick { opacity: 0 !important; pointer-events: none; }
+.board-page .list:has(.list-cards.is-over) { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 8px 24px -12px rgba(0, 0, 0, 0.45); }
+.board-page .list-cards.is-over { background: rgba(27, 23, 34, 0.04); border-radius: 8px; }
+.board-page .list { transition: box-shadow 140ms ease; }
+@media (prefers-reduced-motion: reduce) { .board-page .card-wrap.is-dragging .card { transform: none; } }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }
