@@ -7,8 +7,8 @@
     "build": "next build",
     "start": "next start",
     "sb": "supabase",
-    "db:push:dry": "supabase db push --linked --dry-run",
-    "db:types": "supabase gen types typescript --linked --schema public > src/lib/database.types.ts"
+    "db:push:dry": "supabase db push --remote --dry-run",
+    "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts"
   },
   "dependencies": {
     "@hello-pangea/dnd": "18.0.1",
@@ -23,7 +23,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "supabase": "^2.120.0",
+    "supabase": "^3.4.0",
     "typescript": "^5"
   },
   "engines": {

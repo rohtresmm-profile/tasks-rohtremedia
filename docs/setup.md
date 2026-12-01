@@ -38,7 +38,7 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
   ```
   It may ask for the database password: type it in your terminal only.
 - When you are happy, tell Claude **"apply"**. Only then is the real push run:
-  `npx supabase db push --linked`.
+  `npx supabase db push --remote`.
 
 ## 4. After the migration is applied (later)
 - Regenerate database types: `npm run db:types`.
@@ -54,7 +54,7 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
   sign-up is closed even if the Auth setting stays on.
 - **Owner login:** created; the first password is in `OWNER_LOGIN.local.txt`
   (git-ignored). Change it on the Account page, then delete that file.
-- **Access test:** `npx supabase db query --linked -f supabase/tests/rls_test.sql`
+- **Access test:** `npx supabase db query --remote -f supabase/tests/rls_test.sql` (Supabase CLI 3 asks you to confirm; the script reports its results as an error on purpose so all test data is rolled back)
   -> expected `RLS TEST RESULTS: 60 passed, 0 failed` (was 30 at phase 2) (shown as an error on purpose;
   it rolls the test data back).
 
