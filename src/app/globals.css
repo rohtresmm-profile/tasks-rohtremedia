@@ -2345,6 +2345,36 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .fm-delete { justify-self: start; padding: 4px 0; border: 0; background: none; color: var(--bad); font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .fm-delete:disabled { opacity: 0.5; cursor: default; }
 
+/* ================================================================ CARD: sliding title bar, Reference videos (2026-12-01) */
+.card-sticky-wrap { position: sticky; top: 0; z-index: 6; height: 0; }
+.card-sticky {
+  position: absolute; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 12px;
+  padding: 12px 28px; background: var(--bg); border-bottom: 1px solid var(--line);
+  box-shadow: 0 8px 18px -12px rgba(27, 23, 34, 0.35);
+  transform: translateY(-105%); opacity: 0; pointer-events: none;
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms ease;
+}
+.card-sticky.is-on { transform: none; opacity: 1; pointer-events: auto; }
+.card-sticky .ct { flex: none; }
+.card-sticky-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-sticky-add { flex: none; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .card-sticky { transition: none; } }
+
+.ref-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.ref-row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--r-sm); background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.ref-row:hover { box-shadow: 0 0 0 1px var(--line-strong); }
+.ref-main { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.ref-title { color: var(--fg); font-weight: 600; font-size: 14px; text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ref-title:hover { text-decoration: underline; text-underline-offset: 2px; }
+.ref-meta { font-size: 12px; color: var(--fg-3); }
+.ref-tools { flex: none; display: flex; gap: 2px; opacity: 0.55; transition: opacity 120ms ease; }
+.ref-row:hover .ref-tools, .ref-tools:focus-within { opacity: 1; }
+.ref-tools .icon-btn { width: 30px; height: 30px; }
+.ref-more { margin: -2px 0 10px; }
+.ref-add .link-input { gap: 10px; }
+.ref-add .link-input input { flex: 1; min-width: 0; }
+.ref-edit { flex: 1; display: grid; gap: 8px; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

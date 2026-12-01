@@ -55,8 +55,12 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "check.item_undone": return [`marked ${q(d.item)} not done on `, card];
     case "check.item_convert": return [`converted ${q(d.item)} from a checklist on `, card, " to the card ", cardLink(d.number)];
     // attachments, scripts, files
-    case "card.link_add": return [`attached ${q(d.title || d.host)}`, d.host && d.title ? ` (${s(d.host)})` : "", " to ", card];
-    case "card.link_remove": return [`removed the attachment ${q(d.title || d.host)} from `, card];
+    case "card.link_add":
+      if (d.kind === "reference") return [`added the reference video ${q(d.title || d.host)} to `, card];
+      return [`attached ${q(d.title || d.host)}`, d.host && d.title ? ` (${s(d.host)})` : "", " to ", card];
+    case "card.link_remove":
+      if (d.kind === "reference") return [`removed the reference video ${q(d.title || d.host)} from `, card];
+      return [`removed the attachment ${q(d.title || d.host)} from `, card];
     case "card.script_add": return [`added the script ${q(d.file)} to `, card];
     case "card.script_remove": return [`removed the script ${q(d.file)} from `, card];
     case "file.add": return [`uploaded ${q(d.file)} to `, card];

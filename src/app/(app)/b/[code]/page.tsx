@@ -77,7 +77,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("attachments").select("card_id, slot, cards!inner(board_id)").eq("cards.board_id", board.id).eq("is_current", true).is("deleted_at", null),
     supabase.from("card_labels").select("card_id, label_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("card_members").select("card_id, user_id, cards!inner(board_id)").eq("cards.board_id", board.id),
-    supabase.from("card_links").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id),
+    supabase.from("card_links").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id).neq("kind", "reference"),
     supabase.from("script_versions").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("checklist_items").select("done, checklists!inner(card_id, cards!inner(board_id))").eq("checklists.cards.board_id", board.id),
     supabase.from("comments").select("card_id, cards!inner(board_id)").eq("cards.board_id", board.id),
@@ -281,7 +281,10 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           cover: card.thumbnail_chosen,
           complete: Boolean(card.completed_at),
           template: card.is_template,
-          links: (card.card_links ?? []).map((l) => ({ id: l.id, kind: l.kind as "video" | "short" | "link", title: l.title, url: l.url, createdAt: l.created_at })),
+          links: (card.card_links ?? []).filter((l) => l.kind !== "reference")
+            .map((l) => ({ id: l.id, kind: l.kind as "video" | "short" | "link", title: l.title, url: l.url, createdAt: l.created_at })),
+          references: (card.card_links ?? []).filter((l) => l.kind === "reference")
+            .map((l) => ({ id: l.id, title: l.title, url: l.url, createdAt: l.created_at })),
           scripts: (card.script_versions ?? []).map((v) => ({
             id: v.id, body: v.body, source: v.source as "paste" | "upload", fileName: v.file_name,
             createdAt: v.created_at, by: nameOf(v.by) ?? "Someone",

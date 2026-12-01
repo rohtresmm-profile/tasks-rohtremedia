@@ -161,6 +161,43 @@ export async function deleteCardLink(linkId: string): Promise<Result> {
   return { ok: true };
 }
 
+// ================================================================ Reference videos (YouTube only)
+// A card section of its own, so reference clips no longer go in the
+// description. Stored in card_links with kind 'reference'.
+const REF_ONLY_YT = "Reference videos take YouTube links only. Put other links in Attachments.";
+
+export async function addReferenceVideo(cardId: string, url: string, displayText = ""): Promise<Result> {
+  const me = await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const info = detectLink(url);
+  if (!info.ok) return { ok: false, error: info.error };
+  if (info.provider !== "youtube") return { ok: false, error: REF_ONLY_YT };
+  const typed = displayText.replace(/\s+/g, " ").trim();
+  if (typed.length > 300) return { ok: false, error: "Display text can have up to 300 characters." };
+  const title = typed || (await titleFor(info));
+  const supabase = await supabaseServer();
+  const { error } = await supabase.from("card_links").insert({ card_id: cardId, kind: "reference", title, url: info.url, position: Date.now(), created_by: me.id });
+  if (error) return { ok: false, error: say(error, "Clients cannot add reference videos.") };
+  await refreshCard(cardId);
+  return { ok: true };
+}
+
+export async function updateReferenceVideo(linkId: string, url: string, displayText: string): Promise<Result> {
+  await requireMe();
+  if (!isId(linkId)) return { ok: false, error: "Unknown link." };
+  const info = detectLink(url);
+  if (!info.ok) return { ok: false, error: info.error };
+  if (info.provider !== "youtube") return { ok: false, error: REF_ONLY_YT };
+  const typed = displayText.replace(/\s+/g, " ").trim();
+  if (typed.length > 300) return { ok: false, error: "Display text can have up to 300 characters." };
+  const title = typed || (await titleFor(info));
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("card_links").update({ title, url: info.url }).eq("id", linkId).eq("kind", "reference").select("card_id").maybeSingle();
+  if (error || !data) return { ok: false, error: "You cannot change this link." };
+  await refreshCard(data.card_id);
+  return { ok: true };
+}
+
 // ================================================================ Script versions (text in the database)
 export async function saveScriptVersion(cardId: string, body: string, source: "paste" | "upload", fileName: string): Promise<Result> {
   const me = await requireMe();

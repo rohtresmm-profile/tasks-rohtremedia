@@ -62,6 +62,7 @@ Inbox items are private and are never sent in webhooks.
 |---|---|---|---|
 | GET, POST | `/api/v1/cards/{id}/links` | Attachments, links: list / add `{ url, title? }`. Any web link; `kind` is detected (`video` = YouTube or Frame.io, `short` = YouTube Shorts, `link` = anything else). Empty title: the YouTube or Frame.io title is looked up | members / editors and up |
 | PATCH, DELETE | `/api/v1/links/{id}` | Change `{ url, title }` or remove | editors and up |
+| GET, POST | `/api/v1/cards/{id}/references` | Reference videos (YouTube links only): list / add `{ url, title? }`; empty title = the video's YouTube title. Stored as links with `kind: "reference"` | members / editors and up |
 | DELETE | `/api/v1/scripts/{id}` | Remove a script file; the next newest becomes current | editors and up |
 | GET, POST | `/api/v1/cards/{id}/scripts` | Script versions, newest first / add `{ body, source: "paste"\|"upload", file_name }` (`.txt` only). Current plus 3 old are kept | members / editors and up |
 | POST | `/api/v1/scripts/{id}/restore` | Make an old version current again | editors and up |

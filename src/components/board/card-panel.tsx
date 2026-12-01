@@ -14,6 +14,7 @@ import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
 import { CommentsPanel, type FeedItem } from "./comments-panel";
 import { CustomFieldsSection } from "./custom-fields";
+import { ReferenceVideos, type ReferenceVideo } from "./reference-videos";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
@@ -68,6 +69,7 @@ export type PanelCard = {
   // phase 4.7
   fieldValues: FieldValue[];
   feed: FeedItem[];
+  references: ReferenceVideo[];
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
@@ -92,6 +94,18 @@ export function CardPanel({
   const notify: Notify = (kind, text, undo) => setMsg({ kind, text, undo });
   const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
   const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
+  // Trello-style: once the title scrolls out of view, a slim bar with the tick,
+  // the title and "+ Add" slides down at the top of the card column.
+  const titleRow = useRef<HTMLDivElement>(null);
+  const [stuck, setStuck] = useState(false);
+  const [addMenu, setAddMenu] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    const el = titleRow.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setStuck(!e.isIntersecting && e.boundingClientRect.top < window.innerHeight / 2), { threshold: 0 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const [complete, setComplete] = useState(card.complete);
   // Speed pass: closing hides the card at once; the board URL loads behind it.
   const [closing, setClosing] = useState(false);
@@ -155,6 +169,12 @@ export function CardPanel({
   const canMoveTo = (l: PanelList) => l.id !== card.listId && (canManage || (l.kind !== "done" && current?.kind !== "done"));
   const chosenTitle = card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA;
 
+  function toggleComplete() {
+    const next = !complete;
+    setComplete(next);
+    act(() => setCardComplete(card.id, next), next ? "Marked complete." : "Marked not complete.", undefined, () => setComplete(!next));
+  }
+
   if (closing) return null;
   return (
     <div className="modal-wrap">
@@ -208,18 +228,42 @@ export function CardPanel({
         {/* Trello-style: the card on the left and Comments and activity on the right, each scrolling on its own. */}
         <div className="modal-body">
         <div className="modal-left">
+        <div className="card-sticky-wrap">
+          <div className={`card-sticky${stuck ? " is-on" : ""}`} aria-hidden={!stuck}>
+            <CompleteTick on={complete} onToggle={editable && stuck ? toggleComplete : undefined} />
+            <span className="card-sticky-title">{chosenTitle || card.titleA || "Untitled"}</span>
+            {editable && (
+              <button type="button" className="btn btn-light btn-sm card-sticky-add" tabIndex={stuck ? 0 : -1} aria-haspopup="menu"
+                onClick={(e) => setAddMenu(addMenu ? null : e.currentTarget)}>
+                <IconPlus size={15} /> Add
+              </button>
+            )}
+          </div>
+        </div>
+        {addMenu && (
+          <Popover anchor={addMenu} title="Add to card" width={240} align="end" onClose={() => setAddMenu(null)}>
+            <div className="cm-list" role="menu">
+              {([
+                ["Labels", <IconTag key="i" size={16} />, () => openPick("labels", addMenu)],
+                ["Checklist", <IconCheckBox key="i" size={16} />, () => openTool("checklist", addMenu)],
+                ["Members", <IconPeople key="i" size={16} />, () => openPick("members", addMenu)],
+                ["Dates", <IconCalendar key="i" size={16} />, () => openPick("dates", addMenu)],
+                ["Attachment", <IconPaperclip key="i" size={16} />, () => openTool("attach", addMenu)],
+                ["Reference video", <IconFilm key="i" size={16} />, () => {
+                  const input = document.getElementById(`ref-add-${card.id}`);
+                  input?.scrollIntoView({ block: "center", behavior: "smooth" });
+                  input?.focus({ preventScroll: true });
+                }],
+              ] as const).map(([label, icon, go]) => (
+                <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>{icon} {label}</button>
+              ))}
+            </div>
+          </Popover>
+        )}
         <header className="modal-head">
           <span className="card-code">{card.code}{card.template ? " · Template" : ""}</span>
-          <div className="modal-title-row">
-            <CompleteTick
-              large
-              on={complete}
-              onToggle={editable ? () => {
-                const next = !complete;
-                setComplete(next);
-                act(() => setCardComplete(card.id, next), next ? "Marked complete." : "Marked not complete.", undefined, () => setComplete(!next));
-              } : undefined}
-            />
+          <div className="modal-title-row" ref={titleRow}>
+            <CompleteTick large on={complete} onToggle={editable ? toggleComplete : undefined} />
             <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
           </div>
           {card.archived && <p><span className="status status-bad archived-pill">Archived</span></p>}
@@ -294,6 +338,8 @@ export function CardPanel({
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
               onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)} />
+
+            <ReferenceVideos cardId={card.id} items={card.references} editable={editable} notify={notify} />
 
             <CustomFieldsSection cardId={card.id} boardId={boardId} fields={fields} values={card.fieldValues} people={people}
               editable={editable} canManage={canManage} notify={(k, t) => notify(k, t)} />
