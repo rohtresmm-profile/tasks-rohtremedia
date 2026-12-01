@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <SidebarToggle />
         <AppSwitcher />
         <Link href="/boards" className="topbar-brand tb-brand" aria-label="Rohtrello home">
-          {/* Rohtrello's own header: the R mark keeps moving (play nudge, yellow card slide, light sweep) */}
+          {/* the R mark keeps moving on its own (play nudge, yellow card slide, light sweep); no hover effect */}
           <span className="tb-logo"><LogoMark size={32} animated /></span>
           <span className="tb-word">Roh<span>trello</span></span>
         </Link>
@@ -57,8 +57,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </details>
         </div>
-        {/* a video timeline along the bottom edge, with a playhead that keeps running */}
-        <span className="tb-timeline" aria-hidden="true"><i /></span>
       </header>
 
       <aside className="sidebar">

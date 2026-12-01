@@ -142,7 +142,7 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
 
               <label className="field cb-field">
                 <span>Board title <b className="req">*</b></span>
-                <input ref={titleInput} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)} onBlur={() => setTouched(true)}
+                <input ref={titleInput} value={title} maxLength={80} onChange={(e) => setTitle(e.target.value)}
                   aria-invalid={touched && titleMissing} aria-describedby="cb-title-msg" placeholder="For example TFV Gaming" />
               </label>
               {touched && titleMissing && <p id="cb-title-msg" className="field-msg">Board title is required.</p>}
@@ -178,12 +178,15 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
                   ]} />
               </div>
 
-              {error && <p className="field-error cb-error" role="alert">{error.text}</p>}
-
-              <button type="button" className="btn btn-primary btn-block" disabled={pending || titleMissing || codeBad} onClick={create}>
-                {pending ? "Creating…" : "Create"}
-              </button>
             </div>
+          )}
+          {view === "main" && (
+            <footer className="cb-foot">
+              {error && <p className="field-error cb-error" role="alert">{error.text}</p>}
+              <button type="button" className="btn btn-primary btn-block" disabled={pending} onClick={create}>
+                {pending ? "Creating…" : "Create board"}
+              </button>
+            </footer>
           )}
         </div>
       )}
