@@ -2773,11 +2773,14 @@ html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
 .dk-tab .dock-pending { bottom: 2px; left: 12px; right: 12px; border-radius: 2px; }
 
 /* Switch boards */
-.dk-switch { padding-right: 8px; border: 1px solid rgba(255, 255, 255, 0.12); }
+.dk-switch { height: 42px; padding: 0 6px 0 6px; gap: 10px; border: 1px solid rgba(255, 255, 255, 0.12); }
 .dk-switch:hover { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.24); }
-.dk-switch kbd { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px;
-  font-family: var(--font-mono), monospace; font-size: 11px; font-weight: 700; color: var(--on-dark-2);
-  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-bottom-width: 2px; }
+/* the B key mirrors the icon square on the left: same size, same corners, centred */
+.dk-switch kbd { display: grid; place-items: center; flex: none; width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 9px;
+  font-family: var(--font-mono), monospace; font-size: 12px; font-weight: 700; line-height: 1; color: var(--on-dark-2);
+  background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.3); }
+.dk-switch:hover kbd { color: #fff; }
+.dk-inbox { height: 42px; }
 
 @media (max-width: 760px) {
   .dock.dk { gap: 4px; padding: 5px; }
