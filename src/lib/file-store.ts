@@ -3,7 +3,9 @@ import "server-only";
 // Stored files (thumbnails, voice-over MP3, copyright screenshots, image
 // attachments) live in Cloudflare R2 from Phase 5. Every place that deletes a
 // card, a file or a whole board calls removeStoredFiles with the storage keys,
-// so the files leave R2 together with their database rows.
+// so the files leave R2 together with their database rows. As a backstop, a
+// database trigger (attachments_queue_delete) queues the key of every deleted
+// file record in storage_deletions, whatever path deleted it.
 //
 // Today no storage is connected (no R2 keys in .env.local and no uploads yet),
 // so nothing can be stored and there is nothing to remove: the function

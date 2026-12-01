@@ -2613,6 +2613,8 @@ html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
 
 /* Admin > Boards: Delete on each row */
 .cell-actions { width: 1%; white-space: nowrap; }
+/* the row's stretched open-link covers the row; keep Delete above it so it can be clicked */
+.row-link .cell-actions { position: relative; z-index: 2; }
 .adm-del { gap: 6px; color: var(--bad); }
 .adm-del:hover { background: var(--bad); border-color: var(--bad); color: #fff; }
 

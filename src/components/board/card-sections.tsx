@@ -15,7 +15,7 @@ import {
 } from "@/app/(app)/b/phase46-actions";
 import { Avatar } from "@/components/brand";
 import {
-  IconArchive, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
+  IconArchive, IconCheck, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
   IconExternal, IconTrash, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
 } from "@/components/icons";
 import { relTime } from "@/lib/activity";
@@ -599,19 +599,37 @@ function ChecklistRow({
         </Popover>
       )}
       {popState?.kind === "member" && (
-        <Popover anchor={popState.el} onClose={() => setPop(null)} title="Assign" width={280} align="end">
-          <input className="pk-search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Search board members" aria-label="Search board members" />
-          <ul className="pk-people">
-            {people.filter((p) => p.name.toLowerCase().includes(q.trim().toLowerCase())).map((p) => (
-              <li key={p.id}>
-                <button type="button" className={p.id === item.assignee ? "is-on" : ""} aria-pressed={p.id === item.assignee}
-                  onClick={() => { onAssign(p.id === item.assignee ? null : p.id); setPop(null); }}>
-                  <Avatar name={p.name} size={24} /><span>{p.name}</span>
-                </button>
-              </li>
-            ))}
-            {people.length === 0 && <li className="pk-empty">Nobody is on this board yet.</li>}
-          </ul>
+        <Popover anchor={popState.el} onClose={() => setPop(null)} title="Assign" width={300} align="end">
+          {(() => {
+            // Same look as the card's Members popup: search, then "Assigned" and "Board members".
+            const needle = q.trim().toLowerCase();
+            const match = people.filter((p) => p.name.toLowerCase().includes(needle));
+            const on = match.filter((p) => p.id === item.assignee);
+            const rest = match.filter((p) => p.id !== item.assignee);
+            const row = (p: Person) => {
+              const isOn = p.id === item.assignee;
+              return (
+                <li key={p.id}>
+                  <button type="button" className={`pm-row${isOn ? " is-on" : ""}`} aria-pressed={isOn}
+                    title={isOn ? `Unassign ${p.name}` : `Assign ${p.name}`}
+                    onClick={() => { onAssign(isOn ? null : p.id); setPop(null); }}>
+                    <Avatar name={p.name} size={32} />
+                    <span className="pm-name">{p.name}</span>
+                    {isOn && <IconCheck size={15} />}
+                  </button>
+                </li>
+              );
+            };
+            return (
+              <div className="pk pm">
+                <input className="pk-search" value={q} autoFocus onChange={(e) => setQ(e.target.value)} placeholder="Search members" aria-label="Search board members" />
+                {people.length === 0 && <p className="pk-empty">Nobody is on this board yet.</p>}
+                {on.length > 0 && (<><p className="pm-head">Assigned</p><ul className="pm-list">{on.map(row)}</ul></>)}
+                {rest.length > 0 && (<><p className="pm-head">Board members</p><ul className="pm-list">{rest.map(row)}</ul></>)}
+                {people.length > 0 && match.length === 0 && <p className="pk-empty">Nobody matches.</p>}
+              </div>
+            );
+          })()}
         </Popover>
       )}
       {popState?.kind === "menu" && (
