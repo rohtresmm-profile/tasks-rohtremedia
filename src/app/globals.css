@@ -2485,6 +2485,16 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 .pm-row svg { flex: none; color: var(--fg-2); }
 .pm-row:disabled { cursor: default; opacity: 0.7; }
 
+/* Card "+ Add" menu: compact rows with a one-line description (Trello-style), no inner scrolling */
+.add-menu { display: grid; gap: 1px; margin: 0 -4px; }
+.add-menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.add-menu button:hover, .add-menu button:focus-visible { background: var(--surface-2); outline: none; }
+.add-menu-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); color: var(--fg-2); }
+.add-menu button:hover .add-menu-icon { background: var(--surface); }
+.add-menu-text { display: grid; min-width: 0; line-height: 1.25; }
+.add-menu-text b { font-size: 14px; font-weight: 600; }
+.add-menu-text small { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* ================================================================ ADMIN PANEL */
 .admin { max-width: 1240px; }
 .admin-head { margin-bottom: 18px; }

@@ -258,25 +258,27 @@ export function CardPanel({
           </div>
         </div>
         {addMenu && (
-          <Popover anchor={addMenu} title="Add to card" width={240} align="end" onClose={() => setAddMenu(null)}>
-            <div className="cm-list" role="menu">
+          <Popover anchor={addMenu} title="Add to card" width={300} align="start" onClose={() => setAddMenu(null)}>
+            <div className="add-menu" role="menu">
               {([
-                ["Labels", <IconTag key="i" size={16} />, () => openPick("labels", addMenu)],
-                ["Checklist", <IconCheckBox key="i" size={16} />, () => openTool("checklist", addMenu)],
-                ["Members", <IconPeople key="i" size={16} />, () => openPick("members", addMenu)],
-                ["Dates", <IconCalendar key="i" size={16} />, () => openPick("dates", addMenu)],
-                ["Custom fields", <IconFields key="i" size={16} />, () => {
-                  const el = document.getElementById("cf-title");
-                  el?.scrollIntoView({ block: "start", behavior: "smooth" });
-                }],
-                ["Attachment", <IconPaperclip key="i" size={16} />, () => openTool("attach", addMenu)],
-                ["Reference video", <IconFilm key="i" size={16} />, () => {
+                ["Labels", "Organise, sort and prioritise", <IconTag key="i" size={18} />, () => openPick("labels", addMenu)],
+                ["Dates", "Due date and time", <IconCalendar key="i" size={18} />, () => openPick("dates", addMenu)],
+                ["Checklist", "Add subtasks", <IconCheckBox key="i" size={18} />, () => openTool("checklist", addMenu)],
+                ["Members", "Assign people", <IconPeople key="i" size={18} />, () => openPick("members", addMenu)],
+                ["Attachment", "Links, files and scripts", <IconPaperclip key="i" size={18} />, () => openTool("attach", addMenu)],
+                ["Reference video", "A YouTube link to follow", <IconFilm key="i" size={18} />, () => {
                   const input = document.getElementById(`ref-add-${card.id}`);
                   input?.scrollIntoView({ block: "center", behavior: "smooth" });
                   input?.focus({ preventScroll: true });
                 }],
-              ] as const).map(([label, icon, go]) => (
-                <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>{icon} {label}</button>
+                ["Custom fields", "Priority, Editor, Level and more", <IconFields key="i" size={18} />, () => {
+                  document.getElementById("cf-title")?.scrollIntoView({ block: "start", behavior: "smooth" });
+                }],
+              ] as const).map(([label, hint, icon, go]) => (
+                <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>
+                  <span className="add-menu-icon">{icon}</span>
+                  <span className="add-menu-text"><b>{label}</b><small>{hint}</small></span>
+                </button>
               ))}
             </div>
           </Popover>
