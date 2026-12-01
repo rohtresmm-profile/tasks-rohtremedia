@@ -3031,3 +3031,76 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
   .modal-head, .slot-strip, .modal-grid { padding-left: 18px; padding-right: 18px; }
   .expiry-bar { margin: 12px 18px 0; flex-wrap: wrap; }
 }
+
+/* ================================================================ ONE THEME
+   One visual language everywhere, taken from the dock: ink, paper and brand
+   red, 10px controls, 16px panels, icon squares, quiet shadows.
+   - Red is for the main action on a screen (Create, Save, Delete for good).
+   - Ink marks what is selected (tabs, the current page in the sidebar).
+   - Yellow is only the focus ring.
+   This block comes last so it is the single source of these styles. */
+:root { --r-ctl: 10px; --r-panel: 16px; }
+
+/* buttons */
+.btn { height: 38px; padding: 0 16px; border-radius: var(--r-ctl); border-width: 1px; font-weight: 700; letter-spacing: -0.005em; }
+.btn-sm { height: 32px; padding: 0 12px; border-radius: 9px; font-size: 13px; }
+.btn-lg { height: 48px; padding: 0 22px; border-radius: 12px; }
+.btn-block { height: 42px; }
+.btn-primary { background: linear-gradient(180deg, #ea2532, var(--brand)); color: #fff; border-color: rgba(0, 0, 0, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px -6px rgba(225, 29, 42, 0.7); }
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #d81c28, var(--brand-hover)); }
+.btn-dark { background: linear-gradient(180deg, #2b2534, var(--ink)); color: #fff; border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.btn-dark:hover:not(:disabled) { background: #352f3f; }
+.btn-light { background: var(--surface); color: var(--fg); border-color: var(--line-strong); box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); }
+.btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: #c9c1b4; }
+.btn-danger { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+.btn:focus-visible, .icon-btn:focus-visible, .bar-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+.btn svg { flex: none; }
+.icon-btn { width: 32px; height: 32px; border-radius: 9px; }
+.icon-btn:hover { background: var(--surface-2); color: var(--fg); }
+
+/* inputs: one height, one corner, one focus ring */
+.field input, .field textarea, .field select, .inline-form select, .rt-select, .pk-search, .pk-new input, .pk-dates input {
+  border-width: 1px; border-radius: var(--r-ctl); }
+.field input, .rt-select { height: 40px; }
+.pk-area { border-width: 1px; border-radius: var(--r-ctl); }
+.field input:focus, .field textarea:focus, .pk-search:focus, .pk-new input:focus, .pk-area:focus, .pk-dates input:focus {
+  outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 55%, transparent); }
+
+/* segmented tabs (light pages): a sunken track, the selected tab is an ink pill */
+.seg { padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); }
+.seg a, .seg button { border-radius: 9px; padding: 7px 14px; font-weight: 700; color: var(--fg-2); transition: background-color 160ms ease, color 160ms ease; }
+.seg a:hover, .seg button:hover { color: var(--fg); }
+.seg a.is-on, .seg button.is-on { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(27, 23, 34, 0.4); }
+
+/* admin section tabs use the same track */
+.admin-tabs { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 24px; border: 0; border-radius: 12px;
+  background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); max-width: 100%; }
+.admin-tab { padding: 8px 16px; border-radius: 9px; font-weight: 700; transition: background-color 160ms ease, color 160ms ease; }
+.admin-tab.is-active { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(27, 23, 34, 0.4); }
+.admin-tab.is-active::after { display: none; }
+
+/* sidebar: same corner, the current page is an ink pill */
+.side-link { height: 38px; border-radius: var(--r-ctl); font-weight: 600; }
+.side-link.is-active { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+
+/* surfaces */
+.panel { border-radius: var(--r-panel); }
+.pop { border-radius: 14px; }
+.stat { border-radius: var(--r-panel); }
+
+/* board bar buttons: dark glass, like the dock */
+.bar-btn { height: 34px; border-radius: var(--r-ctl); background: rgba(27, 23, 34, 0.28); border: 1px solid rgba(255, 255, 255, 0.14); }
+.bar-btn:hover:not(:disabled) { background: rgba(27, 23, 34, 0.45); }
+.bar-btn-icon { width: 34px; }
+.bar-btn-solid { background: #fff; color: var(--ink); border-color: transparent; }
+.bar-btn-solid:hover:not(:disabled) { background: var(--paper); }
+
+/* page headings: calm, no decoration */
+.page-head h1 { font-weight: 800; letter-spacing: -0.035em; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* keep the header search and Create on the same corners as everything else */
+.topbar .topbar-search, .topbar .topbar-create { border-radius: var(--r-ctl); }
