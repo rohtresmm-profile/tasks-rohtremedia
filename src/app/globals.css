@@ -2796,16 +2796,16 @@ button.bp-person { padding: 0; border: 0; background: none; cursor: pointer; }
 button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .pp-pop .pop-body { padding: 0; }
 .pp { overflow: hidden; border-radius: inherit; }
-.pp-band { position: relative; height: 64px; }
-.pp-x { position: absolute; top: 8px; right: 8px; color: #fff; background: rgba(0, 0, 0, 0.25); }
+.pp-band { position: relative; height: 72px; }
+.pp-x { position: absolute; z-index: 2; top: 8px; right: 8px; color: #fff; background: rgba(0, 0, 0, 0.25); }
 .pp-x:hover { background: rgba(0, 0, 0, 0.45); color: #fff; }
-.pp-who { display: flex; align-items: flex-end; gap: 12px; padding: 0 16px; margin-top: -36px; }
+.pp-who { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 14px; padding: 0 16px; margin-top: -36px; }
 .pp-avatar .avatar { box-shadow: 0 0 0 4px var(--surface); font-weight: 700; }
-.pp-names { display: grid; gap: 2px; min-width: 0; padding-bottom: 4px; }
+.pp-names { display: grid; gap: 3px; min-width: 0; padding-top: 42px; }
 .pp-names b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-names b em { font-style: normal; font-weight: 500; color: var(--fg-3); font-size: 13px; }
 .pp-names span { font-size: 12.5px; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-role { display: grid; gap: 4px; padding: 12px 16px; margin: 12px 16px 0; border-radius: 12px; background: var(--surface-2); }
+.pp-role { display: grid; gap: 6px; padding: 12px 14px; margin: 14px 16px 0; border-radius: 12px; background: var(--surface-2); }
 .pp-pill { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: var(--fg-2); }
 .pp-pill-admin { background: var(--brand); }
 .pp-pill-manager { background: #1f57c9; }

@@ -80,7 +80,7 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
 
   return (
     <div className="pp">
-      <header className="pp-band" style={{ background: `linear-gradient(135deg, ${tint(person.name)}, #1b1722)` }}>
+      <header className="pp-band" style={{ background: `linear-gradient(120deg, ${tint(person.name)} 0%, color-mix(in srgb, ${tint(person.name)} 45%, #e11d2a) 60%, color-mix(in srgb, #e11d2a 70%, #ffc23d) 100%)` }}>
         <button type="button" className="icon-btn pp-x" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
       </header>
       <div className="pp-who">
