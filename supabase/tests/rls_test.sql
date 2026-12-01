@@ -14,7 +14,7 @@ declare
   u_editor  uuid := gen_random_uuid();
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
-  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int; cl_a uuid;
+  b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int; cl_a uuid; f_drop uuid; f_opt uuid; f_txt uuid; cm_a uuid;
   n int; ok boolean;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
@@ -353,6 +353,73 @@ begin
   exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'a client cannot add video links'); oks := array_append(oks, ok);
   execute 'reset role';
+
+  -- ------------------------------------------------------------ 4.7B: custom fields
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin insert into public.custom_fields (board_id, name, type) values (b_a, 'Zz editor field', 'text'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'an editor cannot define custom fields'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.custom_fields (board_id, name, type, show_on_front) values (b_a, 'Zz Priority', 'dropdown', true) returning id into f_drop;
+  insert into public.custom_field_options (field_id, name, color) values (f_drop, 'Zz High', 'orange_dark') returning id into f_opt;
+  insert into public.custom_fields (board_id, name, type) values (b_a, 'Zz Notes', 'text') returning id into f_txt;
+  select count(*) into n from public.custom_fields where board_id = b_a and name like 'Zz %';
+  names := array_append(names, 'a manager can add fields and dropdown options'); oks := array_append(oks, n = 2);
+  begin insert into public.custom_field_options (field_id, name) values (f_txt, 'Zz nope'); ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'only dropdown fields have options'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.card_field_values (card_id, field_id, option_id) values (c_new2.id, f_drop, f_opt);
+  select count(*) into n from public.activity where card_id = c_new2.id and action = 'card.field' and data->>'to' = 'Zz High';
+  names := array_append(names, 'an editor sets a field value and it is logged with the new value'); oks := array_append(oks, n = 1);
+  begin insert into public.card_field_values (card_id, field_id, value_number) values (c_new2.id, f_txt, 3); ok := false;
+  exception when check_violation then ok := true; end;
+  names := array_append(names, 'a value must fit the field type'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.card_field_values where card_id = c_new2.id;
+  names := array_append(names, 'a client can read field values'); oks := array_append(oks, n = 1);
+  begin insert into public.card_field_values (card_id, field_id, value_text) values (c_new2.id, f_txt, 'Zz client'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot set field values'); oks := array_append(oks, ok);
+  execute 'reset role';
+
+  -- ------------------------------------------------------------ 4.7C: comments and card activity
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.comments (card_id, author_id, body) values (c_new2.id, u_editor, 'Zz comment') returning id into cm_a;
+  select count(*) into n from public.activity where card_id = c_new2.id and action = 'card.comment' and not (data ? 'body');
+  names := array_append(names, 'an editor can comment; activity notes it without the text'); oks := array_append(oks, n = 1);
+  update public.cards set description = 'Zz description' where id = c_new2.id;
+  select count(*) into n from public.activity where card_id = c_new2.id and action = 'card.description';
+  names := array_append(names, 'editing the description is logged by the database'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.comments where card_id = c_new2.id;
+  names := array_append(names, 'a client can read comments'); oks := array_append(oks, n = 1);
+  begin insert into public.comments (card_id, author_id, body) values (c_new2.id, u_client, 'Zz client comment'); ok := false;
+  exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a client cannot comment'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  update public.comments set body = 'Zz changed by manager' where id = cm_a;
+  execute 'reset role';
+  select count(*) into n from public.comments where id = cm_a and body = 'Zz comment';
+  names := array_append(names, 'only the author can edit a comment'); oks := array_append(oks, n = 1);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  delete from public.comments where id = cm_a;
+  execute 'reset role';
+  select count(*) into n from public.comments where id = cm_a;
+  names := array_append(names, 'a manager can delete any comment on the board'); oks := array_append(oks, n = 0);
 
   -- ------------------------------------------------------------ 4.5B/C/D: labels, members, copy, move, inbox
   insert into public.board_labels (board_id, name, color) values (b_b, 'Zz other board', 'blue') returning id into lab_b;

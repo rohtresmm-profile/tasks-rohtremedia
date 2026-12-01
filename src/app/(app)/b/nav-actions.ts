@@ -8,7 +8,9 @@ import { audit } from "@/lib/admin-tools";
 import { requireAdmin, requireMe } from "@/lib/auth";
 import { isBgToken } from "@/lib/board-bg";
 import { defaultListRows } from "@/lib/board-defaults";
-import { DEFAULT_LABELS } from "@/lib/labels";
+import { DEFAULT_FIELDS, type FieldType } from "@/lib/custom-fields";
+import { seedFields } from "@/lib/custom-fields-seed";
+import { DEFAULT_LABELS, type LabelColor } from "@/lib/labels";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -107,6 +109,18 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   if (!UUID.test(input.template)) {
     // Phase 4.7A: boards not copied from a template start with the default label set.
     await supabase.from("board_labels").insert(DEFAULT_LABELS.map((l, i) => ({ board_id: data.id, name: l.name, color: l.color, position: i })));
+    // Phase 4.7B: and with the default custom fields.
+    await seedFields(supabase, data.id, DEFAULT_FIELDS);
+  } else {
+    // Phase 4.7B: a template's custom fields (and dropdown options) come along; never values.
+    const { data: tf } = await supabase.from("custom_fields").select("name, type, show_on_front, position, custom_field_options(name, color, position)")
+      .eq("board_id", input.template).order("position");
+    if (tf?.length) {
+      await seedFields(supabase, data.id, tf.map((f) => ({
+        name: f.name, type: f.type as FieldType, showOnFront: f.show_on_front,
+        options: [...(f.custom_field_options ?? [])].sort((a, b) => a.position - b.position).map((o) => ({ name: o.name, color: o.color as LabelColor })),
+      })));
+    }
   }
   await supabase.from("board_visits").upsert({ user_id: me.id, board_id: data.id }, { onConflict: "user_id,board_id" });
   await audit(me, "board.create", `${code} · ${name}`, { template: input.template });

@@ -96,3 +96,40 @@ Labels belong to a board. `color` is one of 30 swatches (`green_dark`, `green`, 
 | PATCH | `/api/v1/me` | Also `{ label_patterns: bool }`, colourblind friendly mode (per person, never in webhooks) | the key's owner |
 
 Webhooks (Phase 7): `label.created`, `label.updated`, `label.deleted`, `card.labels_changed` (`{ card_id, added: [label], removed: [label] }`).
+
+## Phase 4.7B (custom fields)
+
+Fields belong to a board and show on every card of it. `type` is one of `text` (up to 1,000 characters), `dropdown` (options with a name and a label colour), `member` (a person on the board), `date`, `checkbox`, `number`. The type never changes after creation. Values are small text and are deleted with their card at expiry.
+
+| Method | Path | What it does | Who |
+|---|---|---|---|
+| GET | `/api/v1/boards/{id}/fields` | Fields in order `[{ id, name, type, position, show_on_front, required, options: [{ id, name, color }] }]` | members |
+| POST | `/api/v1/boards/{id}/fields` | Create `{ name, type }`, or `{ suggested: "status" \| "risk" \| "effort" }`, or `{ defaults: true }` (the default set) | managers |
+| PATCH | `/api/v1/fields/{id}` | `{ name, show_on_front, required }` | managers |
+| PUT | `/api/v1/boards/{id}/fields/order` | `{ ids: [field_id, ...] }` | managers |
+| GET | `/api/v1/fields/{id}/usage` | `{ cards: n }`, cards with a value | members |
+| DELETE | `/api/v1/fields/{id}` | Delete the field and its values on every card | managers |
+| POST | `/api/v1/fields/{id}/options` | `{ name, color }` | managers |
+| PATCH, DELETE | `/api/v1/field-options/{id}` | `{ name, color }` or delete (clears it on cards) | managers |
+| PUT | `/api/v1/fields/{id}/options/order` | `{ ids: [...] }` | managers |
+| GET | `/api/v1/cards/{id}` | Also `fields: [{ field_id, name, type, value }]` where `value` is text, a number, an ISO date, `true`, `{ option_id, name, color }` or `{ user_id, name }`. This is how automations read Priority, Editor and the rest | members |
+| PUT | `/api/v1/cards/{id}/fields/{field_id}` | Set `{ value }` (shape as above: `option_id` for dropdowns, `user_id` for members); `null` clears it | managers, editors |
+
+Webhooks (Phase 7): `field.created`, `field.updated`, `field.deleted`, `card.field_changed` (`{ card_id, field: { id, name, type }, from, to }`).
+
+## Phase 4.7C (comments and activity)
+
+Comments are plain text (links shown as links, up to 5,000 characters). Activity is written by the database for every card change, so app and API changes are logged the same way. Activity stores names, titles and link hosts only: never a full link, file contents, a description or a comment body. Comments and activity are deleted with their card at expiry.
+
+| Method | Path | What it does | Who |
+|---|---|---|---|
+| GET | `/api/v1/cards/{id}/comments` | Newest first `[{ id, author: { id, name }, body, created_at, edited_at }]` | members |
+| POST | `/api/v1/cards/{id}/comments` | `{ body }` | managers, editors |
+| PATCH | `/api/v1/comments/{id}` | `{ body }` | the author only |
+| DELETE | `/api/v1/comments/{id}` | Delete | the author, or a manager |
+| GET | `/api/v1/cards/{id}/activity` | Newest first `[{ id, actor: { id, name } \| null, action, data, at }]`; `?since=` ISO time | members |
+| GET | `/api/v1/boards/{id}/activity` | The same log for the whole board; `?since=`, `?limit=` (up to 200) | members |
+
+Action names: `card.create`, `card.copy`, `card.move`, `card.move_board`, `card.titles`, `card.description`, `card.complete`, `card.reopen`, `card.archive`, `card.restore`, `card.due`, `card.render`, `card.published`, `card.label_add`, `card.label_remove`, `card.member_add`, `card.member_remove`, `check.add`, `check.item_add`, `check.item_done`, `check.item_undone`, `check.item_convert`, `card.link_add`, `card.link_remove`, `card.script_add`, `card.script_remove`, `file.add`, `file.replaced`, `file.remove`, `file.expired` (actor `null`: the 15-day rule), `card.field` (`{ field, type, from, to }`), `card.comment`.
+
+Webhooks (Phase 7): `comment.created`, `comment.updated`, `comment.deleted` (with the body only for created and updated).

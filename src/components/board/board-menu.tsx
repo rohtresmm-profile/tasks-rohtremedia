@@ -23,6 +23,9 @@ import {
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
 import { LabelsPanel } from "./labels-panel";
+import { Sentence } from "./comments-panel";
+import { Avatar } from "@/components/brand";
+import { fmtDateTime } from "@/lib/format";
 
 type Props = {
   boardId: string;
@@ -257,9 +260,14 @@ function Activity({ boardId, code }: { boardId: string; code: string }) {
   return (
     <ol className="dm-activity">
       {rows.map((r) => (
-        <li key={r.id}>
-          <p><b>{r.who}</b> {r.text}{r.cardNumber ? <> · <a href={`/b/${code}?card=${r.cardNumber}`}>{code}-{String(r.cardNumber).padStart(3, "0")}</a></> : null}</p>
-          <time>{r.when}</time>
+        <li key={r.id} className="dm-act">
+          <Avatar name={r.who} size={26} />
+          <div>
+            {r.parts
+              ? <p><b>{r.who}</b> <Sentence parts={r.parts} /></p>
+              : <p><b>{r.who}</b> {r.text}{r.cardNumber ? <> · <a href={`/b/${code}?card=${r.cardNumber}`}>{code}-{String(r.cardNumber).padStart(3, "0")}</a></> : null}</p>}
+            <time dateTime={r.at} title={fmtDateTime(r.at)}>{r.when}</time>
+          </div>
         </li>
       ))}
     </ol>

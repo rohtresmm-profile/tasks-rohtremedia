@@ -87,7 +87,7 @@ export async function renameCard(cardId: string, title: string): Promise<Result>
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("cards").update({ title_a: t }).eq("id", cardId).select("board_id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot edit this card.") };
-  await logActivity(data.board_id, cardId, "card.rename", { title: t });
+  // Phase 4.7C: the database logs this change (trigger), with old and new values.
   await refresh(data.board_id);
   return { ok: true };
 }
@@ -103,7 +103,7 @@ export async function setCardArchived(cardId: string, archive: boolean): Promise
     .select("board_id")
     .maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot archive this card.") };
-  await logActivity(data.board_id, cardId, archive ? "card.archive" : "card.restore", {});
+  // Phase 4.7C: the database logs this change (trigger), with old and new values.
   await refresh(data.board_id);
   return { ok: true };
 }
@@ -205,7 +205,8 @@ async function patchCard(cardId: string, patch: CardPatch, section: string): Pro
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("cards").update(patch).eq("id", cardId).select("board_id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot edit this card.") };
-  await logActivity(data.board_id, cardId, "card.edit", { section });
+  // Phase 4.7C: titles, description, render and published links are logged by the database (trigger).
+  if (section === "script") await logActivity(data.board_id, cardId, "card.edit", { section });
   await refresh(data.board_id);
   return { ok: true };
 }

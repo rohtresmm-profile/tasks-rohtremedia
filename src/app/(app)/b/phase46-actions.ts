@@ -131,7 +131,7 @@ export async function addAttachmentLink(cardId: string, url: string, displayText
   const supabase = await supabaseServer();
   const { error } = await supabase.from("card_links").insert({ card_id: cardId, kind: info.kind, title, url: info.url, position: Date.now(), created_by: me.id });
   if (error) return { ok: false, error: say(error, "Clients cannot add attachments.") };
-  await refreshCard(cardId, "card.edit", { section: "attachments" });
+  await refreshCard(cardId);
   return { ok: true };
 }
 
@@ -157,7 +157,7 @@ export async function deleteCardLink(linkId: string): Promise<Result> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("card_links").delete().eq("id", linkId).select("card_id").maybeSingle();
   if (error || !data) return { ok: false, error: "You cannot remove this link." };
-  await refreshCard(data.card_id, "card.edit", { section: "attachments" });
+  await refreshCard(data.card_id);
   return { ok: true };
 }
 
@@ -179,7 +179,7 @@ export async function saveScriptVersion(cardId: string, body: string, source: "p
   const { data: all } = await supabase.from("script_versions").select("id").eq("card_id", cardId).order("created_at", { ascending: false });
   const extra = (all ?? []).slice(KEEP_SCRIPT_VERSIONS).map((v) => v.id);
   if (extra.length) await supabase.from("script_versions").delete().in("id", extra);
-  await refreshCard(cardId, "card.edit", { section: "script" });
+  await refreshCard(cardId);
   return { ok: true };
 }
 
@@ -202,7 +202,7 @@ export async function deleteScriptVersion(versionId: string): Promise<Result> {
   if (error || !data) return { ok: false, error: "You cannot remove this file." };
   const { data: newest } = await supabase.from("script_versions").select("body").eq("card_id", data.card_id).order("created_at", { ascending: false }).limit(1).maybeSingle();
   await supabase.from("cards").update({ script: newest?.body ?? "" }).eq("id", data.card_id);
-  await refreshCard(data.card_id, "card.edit", { section: "script" });
+  await refreshCard(data.card_id);
   return { ok: true };
 }
 
@@ -214,7 +214,7 @@ export async function addChecklist(cardId: string, title: string): Promise<Resul
   const supabase = await supabaseServer();
   const { error } = await supabase.from("checklists").insert({ card_id: cardId, title: t, position: Date.now() });
   if (error) return { ok: false, error: say(error, "Clients cannot add checklists.") };
-  await refreshCard(cardId, "card.edit", { section: "checklist" });
+  await refreshCard(cardId);
   return { ok: true };
 }
 
@@ -241,7 +241,7 @@ export async function deleteChecklist(checklistId: string): Promise<Result> {
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("checklists").delete().eq("id", checklistId).select("card_id").maybeSingle();
   if (error || !data) return { ok: false, error: "You cannot delete this checklist." };
-  await refreshCard(data.card_id, "card.edit", { section: "checklist" });
+  await refreshCard(data.card_id);
   return { ok: true };
 }
 
@@ -353,6 +353,7 @@ export async function convertItemToCard(itemId: string): Promise<{ ok: true; car
   if (item.assignee_id) await supabase.from("card_members").insert({ card_id: card.id, user_id: item.assignee_id });
   await supabase.from("checklist_items").delete().eq("id", itemId);
   await log(src.boardId, card.id, "card.create", { list: "checklist item" });
+  if (cardId) await log(src.boardId, cardId, "check.item_convert", { item: title.slice(0, 80), number: String(card.number) });
   revalidatePath(`/b/${src.code}`);
   return { ok: true, cardId: card.id, code: src.code, number: card.number, item };
 }
@@ -364,7 +365,7 @@ export async function setCardComplete(cardId: string, complete: boolean): Promis
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("cards").update({ completed_at: complete ? new Date().toISOString() : null }).eq("id", cardId).select("id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot change this card.") };
-  await refreshCard(cardId, complete ? "card.complete" : "card.reopen");
+  await refreshCard(cardId); // logged by the database (4.7C)
   return { ok: true };
 }
 
@@ -386,7 +387,7 @@ export async function joinCard(cardId: string, join: boolean): Promise<Result> {
     ? await supabase.from("card_members").upsert({ card_id: cardId, user_id: me.id }, { onConflict: "card_id,user_id" })
     : await supabase.from("card_members").delete().eq("card_id", cardId).eq("user_id", me.id);
   if (error) return { ok: false, error: "Only editors on this board can join cards." };
-  await refreshCard(cardId, "card.members");
+  await refreshCard(cardId); // logged by the database (4.7C)
   return { ok: true };
 }
 

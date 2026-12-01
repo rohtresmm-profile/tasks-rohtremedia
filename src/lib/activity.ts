@@ -1,0 +1,94 @@
+// Phase 4.7C: how an activity row reads, for the card's feed ("added the
+// Priority label to this card") and the board's Activity view ("... to
+// ABC-012"). Rows come from the database triggers (20261201140000) and the
+// older app and SQL logs (phase 3 to 4.6), which keep their wording.
+import { fmtDateTime } from "./format";
+
+export const COMMENT_MAX = 5000;
+
+/** A piece of a sentence: plain text, or a link. */
+export type Part = string | { text: string; href: string };
+
+/**
+ * Shown in the card feed even with "Show details" off (like Trello: the big
+ * moments). Everything else appears with Show details on.
+ */
+export const KEY_ACTIONS = new Set([
+  "card.create", "card.copy", "card.move", "card.move_board", "card.complete", "card.reopen",
+  "card.archive", "card.restore", "file.expired", "check.item_convert",
+]);
+
+const pad = (n: unknown) => String(n ?? "").padStart(3, "0");
+const s = (v: unknown) => (typeof v === "string" ? v : v == null ? "" : String(v));
+const q = (v: unknown) => `"${s(v)}"`;
+
+/**
+ * @param card  Part naming the card: "this card" in the card feed, or a link
+ *              to the card in the board's Activity view.
+ * @param boardCode the board's code, for links to other cards.
+ */
+export function activityParts(action: string, raw: unknown, card: Part, boardCode: string): Part[] {
+  const d = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
+  const cardLink = (num: unknown, code = boardCode): Part => ({ text: `${code}-${pad(num)}`, href: `/b/${code}?card=${s(num)}` });
+  switch (action) {
+    // card itself
+    case "card.create": return ["added ", card, d.list ? ` to ${s(d.list)}` : ""];
+    case "card.copy": return ["copied ", card, " from ", cardLink(d.from_number, s(d.from_board) || boardCode)];
+    case "card.move": return ["moved ", card, ` from ${s(d.from)} to ${s(d.to)}`];
+    case "card.move_board": return ["moved ", card, ` to this board from ${s(d.from_board)}`, d.to ? ` (list ${s(d.to)})` : ""];
+    case "card.titles": return d.from ? ["changed the title of ", card, ` from ${q(d.from)} to ${q(d.to)}`] : ["set the title of ", card, ` to ${q(d.to)}`];
+    case "card.rename": return ["renamed ", card, d.title ? ` to ${q(d.title)}` : ""];
+    case "card.description": return ["edited the description of ", card];
+    case "card.complete": return ["marked ", card, " as complete"];
+    case "card.reopen": return ["marked ", card, " as not complete"];
+    case "card.archive": return ["archived ", card];
+    case "card.restore": return ["sent ", card, " back to the board"];
+    case "card.delete": return [`deleted the card ${s(d.code)}`];
+    case "card.due": return d.due ? ["set the due date of ", card, ` to ${fmtDateTime(s(d.due))}`] : ["removed the due date from ", card];
+    case "card.render": return d.host ? ["added the render link", ` (${s(d.host)})`, " to ", card] : ["removed the render link from ", card];
+    case "card.published": return d.host ? ["added the published link", ` (${s(d.host)})`, " to ", card] : ["removed the published link from ", card];
+    case "card.cover": return ["changed the cover of ", card];
+    case "card.template": return ["made ", card, " a template"];
+    case "card.untemplate": return ["made ", card, " a normal card"];
+    // labels, members
+    case "card.label_add": return [`added the ${d.label ? q(d.label) : "colour"} label to `, card];
+    case "card.label_remove": return [`removed the ${d.label ? q(d.label) : "colour"} label from `, card];
+    case "card.labels": return ["changed the labels of ", card];
+    case "card.member_add": return d.self ? ["joined ", card] : [`added ${s(d.member)} to `, card];
+    case "card.member_remove": return d.self ? ["left ", card] : [`removed ${s(d.member)} from `, card];
+    case "card.members": return ["changed the members of ", card];
+    // checklists
+    case "check.add": return [`added the checklist ${q(d.checklist)} to `, card];
+    case "check.item_add": return [`added ${q(d.item)} to ${q(d.checklist)} on `, card];
+    case "check.item_done": return [`completed ${q(d.item)} on `, card];
+    case "check.item_undone": return [`marked ${q(d.item)} not done on `, card];
+    case "check.item_convert": return [`converted ${q(d.item)} from a checklist on `, card, " to the card ", cardLink(d.number)];
+    // attachments, scripts, files
+    case "card.link_add": return [`attached ${q(d.title || d.host)}`, d.host && d.title ? ` (${s(d.host)})` : "", " to ", card];
+    case "card.link_remove": return [`removed the attachment ${q(d.title || d.host)} from `, card];
+    case "card.script_add": return [`added the script ${q(d.file)} to `, card];
+    case "card.script_remove": return [`removed the script ${q(d.file)} from `, card];
+    case "file.add": return [`uploaded ${q(d.file)} to `, card];
+    case "file.replaced": return [`replaced ${q(d.file)} on `, card];
+    case "file.remove": return [`deleted ${q(d.file)} from `, card];
+    case "file.expired": return [`${q(d.file)} was deleted from `, card, " by the 15-day rule"];
+    // custom fields (old and new value)
+    case "card.field":
+      if (!d.to) return [`cleared ${s(d.field)} on `, card, d.from ? ` (was ${q(d.from)})` : ""];
+      if (!d.from) return [`set ${s(d.field)} to ${q(d.to)} on `, card];
+      return [`changed ${s(d.field)} from ${q(d.from)} to ${q(d.to)} on `, card];
+    case "card.comment": return ["commented on ", card];
+    case "card.edit": return [`edited the ${s(d.section) || "content"} of `, card];
+    default: return [action.replace(/[._]/g, " "), " on ", card];
+  }
+}
+
+/** "just now", "4 minutes ago", "3 hours ago", "yesterday", then the date and time. */
+export function relTime(iso: string, now = Date.now()): string {
+  const sec = Math.max(0, Math.round((now - new Date(iso).getTime()) / 1000));
+  if (sec < 45) return "just now";
+  if (sec < 3600) { const m = Math.max(1, Math.round(sec / 60)); return `${m} minute${m === 1 ? "" : "s"} ago`; }
+  if (sec < 86400) { const h = Math.round(sec / 3600); return `${h} hour${h === 1 ? "" : "s"} ago`; }
+  if (sec < 172800) return "yesterday";
+  return fmtDateTime(iso);
+}

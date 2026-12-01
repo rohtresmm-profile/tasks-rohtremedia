@@ -24,12 +24,13 @@ async function cardBoard(cardId: string) {
   const { data } = await supabase.from("cards").select("board_id, boards(code)").eq("id", cardId).maybeSingle();
   return data ? { boardId: data.board_id, code: (data.boards as { code: string } | null)?.code ?? "" } : null;
 }
-async function done(cardId: string, action: string, data: Record<string, string> = {}) {
+// action null: the database already logged the change (phase 4.7C triggers).
+async function done(cardId: string, action: string | null, data: Record<string, string> = {}) {
   const me = await requireMe();
   const b = await cardBoard(cardId);
   if (!b) return;
   const supabase = await supabaseServer();
-  await supabase.from("activity").insert({ board_id: b.boardId, card_id: cardId, actor_id: me.id, action, data });
+  if (action) await supabase.from("activity").insert({ board_id: b.boardId, card_id: cardId, actor_id: me.id, action, data });
   revalidatePath(`/b/${b.code}`);
   revalidatePath("/planner");
 }
@@ -42,7 +43,7 @@ export async function setCardLabel(cardId: string, labelId: string, on: boolean)
     ? await supabase.from("card_labels").upsert({ card_id: cardId, label_id: labelId }, { onConflict: "card_id,label_id" })
     : await supabase.from("card_labels").delete().eq("card_id", cardId).eq("label_id", labelId);
   if (error) return { ok: false, error: "Clients cannot change labels." };
-  await done(cardId, "card.labels");
+  await done(cardId, null);
   return { ok: true };
 }
 
@@ -54,7 +55,7 @@ export async function setCardMember(cardId: string, userId: string, on: boolean)
     ? await supabase.from("card_members").upsert({ card_id: cardId, user_id: userId }, { onConflict: "card_id,user_id" })
     : await supabase.from("card_members").delete().eq("card_id", cardId).eq("user_id", userId);
   if (error) return { ok: false, error: "Only people on this board can be added, and clients cannot change members." };
-  await done(cardId, "card.members");
+  await done(cardId, null);
   return { ok: true };
 }
 
@@ -76,7 +77,7 @@ export async function setDue(cardId: string, iso: string | null): Promise<Result
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("cards").update({ due_at: iso }).eq("id", cardId).select("id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot change this card.") };
-  await done(cardId, "card.due", { due: iso ?? "" });
+  await done(cardId, null);
   return { ok: true };
 }
 

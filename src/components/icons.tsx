@@ -177,3 +177,19 @@ export const IconShare = (p: P) => (
 export const IconPaperclip = (p: P) => (
   <Svg {...p}><path d="m15.5 9.25-5.6 5.6a3.25 3.25 0 0 1-4.6-4.6l6.1-6.1a2.25 2.25 0 0 1 3.2 3.2l-6 6a1.25 1.25 0 0 1-1.77-1.77l5.42-5.42" /></Svg>
 );
+// phase 4.7: custom field types, drag grip, comments
+export const IconComment = (p: P) => (
+  <Svg {...p}><path d="M4.75 4.25h10.5a1.5 1.5 0 0 1 1.5 1.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 2.75v-2.75h-.75a1.5 1.5 0 0 1-1.5-1.5v-6.5a1.5 1.5 0 0 1 1.5-1.5Z" /><path d="M7 8h6M7 10.5h4" /></Svg>
+);
+export const IconDropdown = (p: P) => (
+  <Svg {...p}><rect x="3.25" y="5.25" width="13.5" height="9.5" rx="2" /><path d="m11.5 9 1.25 1.25L14 9" /><path d="M6 10h3" /></Svg>
+);
+export const IconHash = (p: P) => (
+  <Svg {...p}><path d="M8 4 6.75 16M13.25 4 12 16M4.5 7.75h11.5M4 12.25h11.5" /></Svg>
+);
+export const IconGrip = (p: P) => (
+  <Svg {...p}><circle cx="7.5" cy="5.5" r=".9" /><circle cx="12.5" cy="5.5" r=".9" /><circle cx="7.5" cy="10" r=".9" /><circle cx="12.5" cy="10" r=".9" /><circle cx="7.5" cy="14.5" r=".9" /><circle cx="12.5" cy="14.5" r=".9" /></Svg>
+);
+export const IconFields = (p: P) => (
+  <Svg {...p}><rect x="3.25" y="4.25" width="13.5" height="4.5" rx="1.25" /><rect x="3.25" y="11.25" width="13.5" height="4.5" rx="1.25" /><path d="M6 6.5h4M6 13.5h2.5" /></Svg>
+);

@@ -24,7 +24,7 @@ import { setCardArchived } from "@/app/(app)/b/actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
 import { dueShort, dueState } from "@/lib/due";
-import type { BoardLabel } from "@/lib/labels";
+import type { BoardLabel, LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -35,7 +35,8 @@ export type LBCard = {
   id: string; number: number; title: string; titleA: string; listId: string; position: number; slots: boolean[]; hasRender: boolean;
   labelIds: string[]; memberIds: string[]; due: string | null; cover: "a" | "b" | "c" | null; // phase 4.5C
   complete: boolean; template: boolean; // phase 4.6
-  counts: { attachments: number; checks: [number, number] };
+  counts: { attachments: number; checks: [number, number]; comments: number };
+  fields: { text: string; color: LabelColor; title: string }[]; // phase 4.7B
 };
 
 type Props = {
@@ -205,6 +206,11 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       .on("postgres_changes", { event: "*", schema: "public", table: "card_links" }, soon)
       .on("postgres_changes", { event: "*", schema: "public", table: "checklists" }, soon)
       .on("postgres_changes", { event: "*", schema: "public", table: "checklist_items" }, soon)
+      // phase 4.7: custom fields and comments
+      .on("postgres_changes", { event: "*", schema: "public", table: "custom_fields", filter: `board_id=eq.${boardId}` }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "custom_field_options" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "card_field_values" }, soon)
+      .on("postgres_changes", { event: "*", schema: "public", table: "comments" }, soon)
       .subscribe();
     return () => {
       clearTimeout(timer);
@@ -373,6 +379,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         complete: card.complete,
                                         template: card.template,
                                         counts: card.counts,
+                                        fields: card.fields,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
                                       onToggleComplete={canEdit ? () => toggleComplete(card) : undefined}

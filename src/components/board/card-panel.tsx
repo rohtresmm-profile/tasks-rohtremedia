@@ -12,6 +12,9 @@ import { IconCheckBox, IconChevron, IconPaperclip, IconPlus } from "@/components
 import { CompleteTick } from "./board";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
+import { CommentsPanel, type FeedItem } from "./comments-panel";
+import { CustomFieldsSection } from "./custom-fields";
+import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
@@ -62,13 +65,17 @@ export type PanelCard = {
   links: CardLink[];
   scripts: ScriptVersion[];
   checklists: Checklist[];
+  // phase 4.7
+  fieldValues: FieldValue[];
+  feed: FeedItem[];
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
 
 export function CardPanel({
-  card, lists, closeHref, canEdit, canManage, boardId, labels, people, boardCode, meId,
+  card, lists, closeHref, canEdit, canManage, boardId, labels, people, boardCode, meId, fields,
 }: {
+  fields: CustomField[];
   boardCode: string;
   meId: string;
   boardId: string;
@@ -282,6 +289,9 @@ export function CardPanel({
             <Description value={card.description} editable={editable} busy={pending}
               onSave={(v) => act(() => saveDescription(card.id, v), "Description saved.")} />
 
+            <CustomFieldsSection cardId={card.id} boardId={boardId} fields={fields} values={card.fieldValues} people={people}
+              editable={editable} canManage={canManage} notify={(k, t) => notify(k, t)} />
+
             <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
 
             <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify} />
@@ -315,6 +325,8 @@ export function CardPanel({
             </ul>
             <p className="side-label">Created</p>
             <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
+            <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
+              canComment={canEdit} canModerate={canManage} />
           </aside>
         </div>
       </article>

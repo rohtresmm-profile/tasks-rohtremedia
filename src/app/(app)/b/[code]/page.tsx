@@ -4,6 +4,14 @@ import { LiveBoard, type LBCard, type LBList } from "@/components/board/live-boa
 import { cardCode } from "@/lib/card-code";
 import { BoardMenu } from "@/components/board/board-menu";
 import { LabelPrefs } from "@/components/board/card-labels";
+import type { FeedItem } from "@/components/board/comments-panel";
+import type { CustomField, FieldType } from "@/lib/custom-fields";
+import { dueShort } from "@/lib/due";
+
+type ValueRow = {
+  card_id: string; field_id: string; value_text: string | null; value_number: number | null; value_date: string | null;
+  value_bool: boolean | null; option_id: string | null; member_id: string | null;
+};
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";
 import { BottomDock } from "@/components/shell/bottom-dock";
@@ -78,6 +86,40 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const labelsOf = (cardId: string) => (cardLabelRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.label_id);
   const membersOf = (cardId: string) => (cardMemberRows ?? []).filter((r) => r.card_id === cardId).map((r) => r.user_id);
 
+  // ---------------------------------------------------------------- phase 4.7: custom fields, comment counts
+  const VALUE_COLS = "card_id, field_id, value_text, value_number, value_date, value_bool, option_id, member_id";
+  const [{ data: fieldRows }, { data: commentRows }] = await Promise.all([
+    supabase.from("custom_fields").select("id, name, type, show_on_front, required, position, custom_field_options(id, name, color, position)")
+      .eq("board_id", board.id).order("position"),
+    cardIds.length ? supabase.from("comments").select("card_id").in("card_id", cardIds) : none<{ card_id: string }>(),
+  ]);
+  const boardFields: CustomField[] = (fieldRows ?? []).map((f) => ({
+    id: f.id, name: f.name, type: f.type as FieldType, showOnFront: f.show_on_front, required: f.required,
+    options: [...(f.custom_field_options ?? [])].sort((a, b) => a.position - b.position).map((o) => ({ id: o.id, name: o.name, color: o.color as LabelColor })),
+  }));
+  const frontFields = boardFields.filter((f) => f.showOnFront);
+  const { data: frontValueRows } = frontFields.length && cardIds.length
+    ? await supabase.from("card_field_values").select(VALUE_COLS).in("field_id", frontFields.map((f) => f.id))
+    : { data: [] as ValueRow[] };
+  const nameOfPerson = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
+  const clip = (t: string, n = 28) => (t.length > n ? `${t.slice(0, n - 1)}…` : t);
+  const frontOf = (cardId: string) => frontFields.flatMap((f) => {
+    const v = (frontValueRows ?? []).find((r) => r.card_id === cardId && r.field_id === f.id);
+    if (!v) return [];
+    if (f.type === "dropdown") {
+      const o = f.options.find((x) => x.id === v.option_id);
+      return o ? [{ text: o.name, color: o.color, title: `${f.name}: ${o.name}` }] : [];
+    }
+    if (f.type === "member") {
+      const who = (v.member_id && nameOfPerson.get(v.member_id)) || "Someone";
+      return [{ text: who, color: "none" as LabelColor, title: `${f.name}: ${who}` }];
+    }
+    if (f.type === "checkbox") return v.value_bool ? [{ text: f.name, color: "none" as LabelColor, title: `${f.name}: yes` }] : [];
+    const raw = f.type === "date" ? (v.value_date ? dueShort(v.value_date) : "") : f.type === "number" ? String(v.value_number ?? "") : v.value_text ?? "";
+    return raw ? [{ text: `${f.name}: ${clip(raw)}`, color: "none" as LabelColor, title: `${f.name}: ${raw}` }] : [];
+  });
+  const commentsOf = (cardId: string) => (commentRows ?? []).filter((r) => r.card_id === cardId).length;
+
   const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
   const canManage = me.isOwner || myRole === "manager";
   const canEdit = canManage || myRole === "editor";
@@ -120,7 +162,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       cover: c.thumbnail_chosen,
       complete: Boolean(c.completed_at),
       template: c.is_template,
-      counts: { attachments: attachmentsOf(c.id), checks: checksOf(c.id) },
+      counts: { attachments: attachmentsOf(c.id), checks: checksOf(c.id), comments: commentsOf(c.id) },
+      fields: frontOf(c.id),
       listId: c.list_id,
       position: c.position,
       hasRender: Boolean(c.final_render_url),
@@ -162,6 +205,24 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         supabase.from("script_versions").select("id, body, source, file_name, created_at, created_by").eq("card_id", card.id).order("created_at", { ascending: false }),
         supabase.from("checklists").select("id, title, hide_checked, position").eq("card_id", card.id).order("position"),
       ]);
+      // phase 4.7: this card's field values, comments and activity
+      const [{ data: openValues }, { data: openComments }, { data: openActivity }] = await Promise.all([
+        supabase.from("card_field_values").select(VALUE_COLS).eq("card_id", card.id),
+        supabase.from("comments").select("id, author_id, body, created_at, edited_at").eq("card_id", card.id).order("created_at", { ascending: false }).limit(200),
+        supabase.from("activity").select("id, actor_id, action, data, at").eq("card_id", card.id).order("at", { ascending: false }).limit(200),
+      ]);
+      const feedIds = [...new Set([
+        ...(openComments ?? []).map((c) => c.author_id), ...(openActivity ?? []).map((a) => a.actor_id),
+      ].filter((x): x is string => Boolean(x)))];
+      const { data: feedPeople } = feedIds.length
+        ? await supabase.from("profiles").select("id, name, email").in("id", feedIds)
+        : { data: [] as { id: string; name: string; email: string }[] };
+      const feedName = new Map((feedPeople ?? []).map((p) => [p.id, p.name || p.email]));
+      const whoIs = (id: string | null) => (id ? feedName.get(id) ?? "A former member" : "Rohtrello");
+      const feed: FeedItem[] = [
+        ...(openComments ?? []).map((c) => ({ kind: "comment" as const, id: c.id, at: c.created_at, who: whoIs(c.author_id), authorId: c.author_id, body: c.body, editedAt: c.edited_at })),
+        ...(openActivity ?? []).map((a) => ({ kind: "activity" as const, id: String(a.id), at: a.at, who: whoIs(a.actor_id), action: a.action, data: a.data })),
+      ].sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
       const openChecklistIds = (openChecklists ?? []).map((c) => c.id);
       const { data: openItems } = openChecklistIds.length
         ? await supabase.from("checklist_items").select("id, checklist_id, text, done, position, due_at, assignee_id").in("checklist_id", openChecklistIds).order("position")
@@ -220,6 +281,11 @@ export default async function BoardPage({ params, searchParams }: { params: Para
               id: cl.id, title: cl.title, hideChecked: cl.hide_checked,
               items: (openItems ?? []).filter((i) => i.checklist_id === cl.id).map((i) => ({ id: i.id, text: i.text, done: i.done, position: i.position, due: i.due_at, assignee: i.assignee_id })),
             })),
+            fieldValues: (openValues ?? []).map((v) => ({
+              fieldId: v.field_id, text: v.value_text, number: v.value_number === null ? null : Number(v.value_number),
+              date: v.value_date, bool: v.value_bool, optionId: v.option_id, memberId: v.member_id,
+            })),
+            feed,
           }}
           boardCode={board.code}
           meId={me.id}
@@ -230,6 +296,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           closeHref={`/b/${board.code}`}
           canEdit={canEdit}
           canManage={canManage}
+          fields={boardFields}
         />
       );
     }

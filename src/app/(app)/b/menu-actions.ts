@@ -7,7 +7,10 @@
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/admin-tools";
 import { requireAdmin, requireMe } from "@/lib/auth";
+import { activityParts, type Part } from "@/lib/activity";
 import { fmtAgo } from "@/lib/format";
+import type { FieldType } from "@/lib/custom-fields";
+import { seedFields } from "@/lib/custom-fields-seed";
 import { isLabelColor, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -115,7 +118,7 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "board.reopen": () => "reopened the board",
 };
 
-export type BoardActivity = { id: number; who: string; text: string; when: string; cardNumber: number | null };
+export type BoardActivity = { id: number; who: string; text: string; when: string; at: string; cardNumber: number | null; parts: Part[] | null };
 
 export async function loadActivity(boardId: string): Promise<BoardActivity[]> {
   await requireMe();
@@ -131,13 +134,23 @@ export async function loadActivity(boardId: string): Promise<BoardActivity[]> {
   ]);
   const who = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
   const num = new Map((cards ?? []).map((c) => [c.id, c.number]));
-  return (rows ?? []).map((r) => ({
-    id: r.id,
-    who: (r.actor_id && who.get(r.actor_id)) || "Someone",
-    text: (WORDS[r.action] ?? (() => r.action))((r.data ?? {}) as Record<string, unknown>),
-    when: fmtAgo(r.at),
-    cardNumber: r.card_id ? num.get(r.card_id) ?? null : null,
-  }));
+  const { data: board } = await supabase.from("boards").select("code").eq("id", boardId).maybeSingle();
+  const code = board?.code ?? "";
+  return (rows ?? []).map((r) => {
+    const n = r.card_id ? num.get(r.card_id) ?? null : null;
+    // Phase 4.7C: card entries use the shared wording (src/lib/activity.ts), naming the card as a link.
+    const cardPart: Part = n !== null ? { text: `${code}-${String(n).padStart(3, "0")}`, href: `/b/${code}?card=${n}` } : "a card";
+    const isCard = r.action.startsWith("card.") || r.action.startsWith("check.") || r.action.startsWith("file.");
+    return {
+      id: r.id,
+      who: r.actor_id ? who.get(r.actor_id) || "A former member" : "Rohtrello",
+      text: (WORDS[r.action] ?? (() => r.action))((r.data ?? {}) as Record<string, unknown>),
+      when: fmtAgo(r.at),
+      at: r.at,
+      cardNumber: n,
+      parts: isCard && r.action !== "card.delete" ? activityParts(r.action, r.data, cardPart, code) : null,
+    };
+  });
 }
 
 // ---------------------------------------------------------------- archived items
@@ -237,6 +250,15 @@ export async function copyBoard(boardId: string, name: string, code: string, wit
   for (const lb of labels ?? []) {
     const { data: nlb } = await supabase.from("board_labels").insert({ board_id: nb.id, name: lb.name, color: lb.color, position: lb.position }).select("id").single();
     if (nlb) labelMap.set(lb.id, nlb.id);
+  }
+  // Phase 4.7B: custom field definitions and dropdown options (never values).
+  const { data: srcFields } = await supabase.from("custom_fields").select("name, type, show_on_front, position, custom_field_options(name, color, position)")
+    .eq("board_id", boardId).order("position");
+  if (srcFields?.length) {
+    await seedFields(supabase, nb.id, srcFields.map((f) => ({
+      name: f.name, type: f.type as FieldType, showOnFront: f.show_on_front,
+      options: [...(f.custom_field_options ?? [])].sort((a, b) => a.position - b.position).map((o) => ({ name: o.name, color: o.color as LabelColor })),
+    })));
   }
 
   let copied = 0;

@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheckBox, IconClock, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
+import { IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
 import type { LabelColor } from "@/lib/labels";
 import { CardLabels } from "./card-labels";
 
@@ -24,7 +24,8 @@ export type CardFaceData = {
   due?: { text: string; state: "overdue" | "soon" | "later" | "done" }; // due date badge (phase 4.5C)
   complete?: boolean; // phase 4.6: complete tick
   template?: boolean;
-  counts?: { attachments: number; checks: [number, number] };
+  counts?: { attachments: number; checks: [number, number]; comments?: number };
+  fields?: { text: string; color: LabelColor; title: string }[]; // phase 4.7B: custom fields shown on the front
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
@@ -103,11 +104,19 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
           <CompleteTick on={Boolean(card.complete)} onToggle={onToggleComplete} />
           {card.title}
         </p>
+        {card.fields && card.fields.length > 0 && (
+          <div className="cf-badges">
+            {card.fields.map((f, i) => <span key={`${f.title}-${i}`} className={`cf-badge lbl lc-${f.color}`} title={f.title}>{f.text}</span>)}
+          </div>
+        )}
         <div className="card-meta">
           <span className="card-code">{card.code}</span>
           {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
           {card.counts && card.counts.attachments > 0 && (
             <span className="badge" title={`${card.counts.attachments} attachment${card.counts.attachments === 1 ? "" : "s"}`}><IconPaperclip size={13} /> {card.counts.attachments}</span>
+          )}
+          {card.counts && (card.counts.comments ?? 0) > 0 && (
+            <span className="badge" title={`${card.counts.comments} comment${card.counts.comments === 1 ? "" : "s"}`}><IconComment size={13} /> {card.counts.comments}</span>
           )}
           {card.counts && card.counts.checks[1] > 0 && (
             <span className={`badge badge-check${card.counts.checks[0] === card.counts.checks[1] ? " is-full" : ""}`} title="Checklist items done">
@@ -120,7 +129,7 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
             </span>
           )}
           {card.daysLeft !== undefined && (
-            <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={`Deleted in ${card.daysLeft} days`}>
+            <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={`Deleted in ${card.daysLeft} days, with its files, comments and activity`}>
               <IconClock size={13} /> D-{String(card.daysLeft).padStart(2, "0")}
             </span>
           )}

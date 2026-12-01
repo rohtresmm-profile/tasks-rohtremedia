@@ -43,7 +43,7 @@ export function CardDetail({ card, list, closeHref }: { card: CardFaceData; list
         {card.daysLeft !== undefined && (
           <div className="expiry-bar">
             <IconAlert size={16} />
-            <span>This card, its files, text and links are deleted in <b>{card.daysLeft} days</b>.</span>
+            <span>This card, its files, text, links, comments and activity are deleted in <b>{card.daysLeft} days</b>.</span>
             <button type="button" className="btn btn-light btn-sm"><IconKeep size={14} /> Keep 15 more days</button>
           </div>
         )}
