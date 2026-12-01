@@ -2304,6 +2304,11 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 /* description editor */
 .desc-editor.is-open { border: 1.5px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 35%, transparent); }
 .desc-editor.is-open .area { border: 0; border-radius: 0; box-shadow: none; min-height: 200px; }
+/* The description box grows with its text (no drag handle that can squash it), up to most of the window, then scrolls. */
+.desc-editor .area { min-height: 110px; max-height: 60vh; resize: none; overflow-y: auto; field-sizing: content; }
+.desc-editor.is-open .area { min-height: 200px; }
+/* Other text boxes keep their handle but can never be dragged smaller than a few lines. */
+.area { min-height: 96px; }
 .desc-tools { display: flex; align-items: center; gap: 2px; padding: 6px 8px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
 .desc-tools button { display: grid; place-items: center; width: 32px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--fg-2); cursor: pointer; }
 .desc-tools button:hover, .desc-tools button.is-on { background: var(--surface-3); color: var(--fg); }
