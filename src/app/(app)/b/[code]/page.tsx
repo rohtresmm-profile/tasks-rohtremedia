@@ -15,7 +15,7 @@ import { BottomDock } from "@/components/shell/bottom-dock";
 import { InboxPanel } from "@/components/shell/inbox-panel";
 import type { BoardLabel, LabelColor } from "@/lib/labels";
 import { BoardShare, type ShareMember, type SharePerson } from "@/components/board/board-share";
-import { Avatar } from "@/components/brand";
+import { BoardAvatars, type BoardPerson } from "@/components/board/board-avatars";
 import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
@@ -165,6 +165,11 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const shareMembers: ShareMember[] = (people ?? [])
     .map((p) => ({ id: p.id, name: p.name, email: p.email, role: roleOf.get(p.id) ?? "client" }))
     .sort((a, b) => ["manager", "editor", "client"].indexOf(a.role) - ["manager", "editor", "client"].indexOf(b.role) || a.name.localeCompare(b.name));
+  // Everyone on the board for the avatar group by Share; an admin who opens a board they are not a member of is shown too.
+  const boardPeople: BoardPerson[] = [
+    ...shareMembers.map((m) => ({ id: m.id, name: m.name || m.email, role: (m.id === me.id && me.isOwner ? "admin" : m.role) as BoardPerson["role"] })),
+    ...(me.isOwner && !roleOf.has(me.id) ? [{ id: me.id, name: me.name || me.email, role: "admin" as const }] : []),
+  ];
   const sharePeople: SharePerson[] = (visiblePeople ?? [])
     .filter((p) => !roleOf.has(p.id) && !p.suspended_at)
     .map((p) => ({ id: p.id, name: p.name, email: p.email, isAdmin: p.is_owner }));
@@ -333,12 +338,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <span className="board-code">{board.code}</span>
         <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
-        <span className="board-bar-sep" />
-        <div className="avatar-stack">
-          {(people ?? []).slice(0, 6).map((p) => <Avatar key={p.id} name={p.name || p.email} size={28} />)}
-          {(people ?? []).length > 6 && <span className="avatar-more">+{(people ?? []).length - 6}</span>}
-        </div>
         <div className="board-bar-end">
+          <BoardAvatars people={boardPeople} meId={me.id} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           <BoardShare
             boardId={board.id}
