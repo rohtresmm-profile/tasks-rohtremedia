@@ -10,7 +10,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { createPortal } from "react-dom";
 import { loadSwitcher, toggleStar, type SwitcherBoard } from "@/app/(app)/b/nav-actions";
 import { IconClose, IconGridView, IconListView, IconSearch, IconStar } from "@/components/icons";
-import { boardBg } from "@/lib/board-bg";
+import { boardBgThumb } from "@/lib/board-bg";
 import { OPEN_SWITCHER } from "./events";
 
 type Filter = "all" | "starred";
@@ -109,7 +109,7 @@ export function BoardSwitcher() {
           {items.map((b) => (
             <li key={`${title}-${b.id}`} className="sw-item">
               <button type="button" className="sw-open" onClick={() => go(b)} aria-label={`Open ${b.name}`}>
-                <span className="sw-thumb" style={{ background: boardBg(b.background, b.code) }} />
+                <span className="sw-thumb" style={{ background: boardBgThumb(b.background, b.code) }} />
                 <span className="sw-name"><b>{b.name}</b><small>{b.code}{b.client ? ` · ${b.client}` : ""}</small></span>
               </button>
               <button type="button" className={`sw-star${b.starred ? " is-on" : ""}`} aria-pressed={b.starred}

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Avatar, LogoMark } from "@/components/brand";
-import { boardBg } from "@/lib/board-bg";
+import { boardBgThumb } from "@/lib/board-bg";
 import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser, IconArchive } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { PageTransition } from "@/components/page-transition";
@@ -79,7 +79,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           {(boards ?? []).length === 0 && <p className="side-empty">No boards yet</p>}
           {(boards ?? []).map((b) => (
             <Link key={b.id} href={`/b/${b.code}`} className="side-board" title={b.name}>
-              <span className="board-chip" style={{ background: boardBg(b.background, b.code) }}>{b.code.slice(0, 2)}</span>
+              <span className="board-chip" style={{ background: boardBgThumb(b.background, b.code) }}>{b.code.slice(0, 2)}</span>
               <span className="side-board-name">{b.name}</span>
             </Link>
           ))}

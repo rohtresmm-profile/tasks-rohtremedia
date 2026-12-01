@@ -2,7 +2,7 @@ import { Planner, type PlannerCard } from "@/components/planner/planner";
 import { BottomDock } from "@/components/shell/bottom-dock";
 import { InboxPanel } from "@/components/shell/inbox-panel";
 import { requireMe } from "@/lib/auth";
-import { boardBg } from "@/lib/board-bg";
+import { boardTone } from "@/lib/board-bg";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export const metadata = { title: "Planner" };
@@ -38,7 +38,7 @@ export default async function PlannerPage({ searchParams }: { searchParams: Sear
       const title = (c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a) || c.title_a || "Untitled";
       return {
         id: c.id, number: c.number, title, due: c.due_at!, code: b.code, boardName: b.name,
-        color: boardBg(b.background, b.code), done: kindOf.get(c.list_id) === "done",
+        color: boardTone(b.background, b.code), done: kindOf.get(c.list_id) === "done",
       };
     });
   const lastCode = (lastVisit?.boards as { code: string } | null)?.code;

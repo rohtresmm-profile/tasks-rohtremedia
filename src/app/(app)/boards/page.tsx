@@ -2,7 +2,7 @@ import Link from "next/link";
 import { OpenCreateBoard } from "@/components/shell/open-create-board";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { BoardStar } from "@/components/board/board-star";
-import { boardBg } from "@/lib/board-bg";
+import { boardBgThumb } from "@/lib/board-bg";
 import { IconBoards, IconClock, IconPlus, IconStar } from "@/components/icons";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -42,7 +42,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
     const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
     return (
       <div key={`${where}-${b.id}`} className="bt-wrap">
-        <Link href={`/b/${b.code}`} className="board-tile" style={{ "--tile": boardBg(b.background, b.code) } as React.CSSProperties}>
+        <Link href={`/b/${b.code}`} className="board-tile" style={{ "--tile": boardBgThumb(b.background, b.code) } as React.CSSProperties}>
           <div className="board-tile-top">
             <span className="code">{b.code}</span>
             {myRole && <span className="role-pill">{myRole}</span>}

@@ -20,7 +20,7 @@ import {
   IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
   IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
-import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
+import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBg, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
 import { LabelsPanel } from "./labels-panel";
 import { Sentence } from "./comments-panel";
@@ -130,7 +130,7 @@ export function BoardMenu(p: Props) {
                       start(async () => { const r = await toggleStar(p.boardId, next); if (!r.ok) setStarred(!next); router.refresh(); });
                     }} />
                   <div className="dm-sep" />
-                  <Item icon={<span className="dm-swatch" style={{ background: boardBg(p.background, p.code) }} />} label="Change background" onClick={() => go("background")} />
+                  <Item icon={<span className="dm-swatch" style={{ background: boardBgThumb(p.background, p.code) }} />} label="Change background" onClick={() => go("background")} />
                   <Item icon={<IconTag size={18} />} label="Labels" hint={`${p.labels.length} on this board`} onClick={() => go("labels")} />
                   <Item icon={<IconClock size={18} />} label="Activity" onClick={() => go("activity")} />
                   <Item icon={<IconArchive size={18} />} label="Archived items" onClick={() => go("archived")} />
@@ -221,7 +221,7 @@ function Background({ background, canManage, pending, onPick, code }: Props & { 
   const Swatches = ({ items }: { items: BgPreset[] }) => (
     <div className="swatches">
       {items.map((x) => (
-        <button key={x.id} type="button" className={`swatch${background === `p:${x.id}` ? " is-on" : ""}`} style={{ background: x.css }}
+        <button key={x.id} type="button" className={`swatch${x.thumb ? " swatch-photo" : ""}${background === `p:${x.id}` ? " is-on" : ""}`} style={{ background: x.thumb ?? x.css }}
           title={x.name} aria-label={x.name} aria-pressed={background === `p:${x.id}`} disabled={!canManage || pending} onClick={() => onPick(`p:${x.id}`)} />
       ))}
     </div>
@@ -229,6 +229,7 @@ function Background({ background, canManage, pending, onPick, code }: Props & { 
   return (
     <div>
       {!canManage && <p className="muted-sm">Only managers and admins can change the background.</p>}
+      <h3 className="drawer-label">Photos <small className="bg-credit">from Unsplash</small></h3><Swatches items={BG_PHOTOS} />
       <h3 className="drawer-label">Colours</h3><Swatches items={BG_COLORS} />
       <h3 className="drawer-label">Gradients</h3><Swatches items={BG_GRADIENTS} />
       <h3 className="drawer-label">Patterns</h3><Swatches items={BG_PATTERNS} />

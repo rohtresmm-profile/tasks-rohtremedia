@@ -11,11 +11,11 @@ import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
 import { IconBack, IconClose, IconMore, IconPlus } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { OPEN_CREATE_BOARD } from "./events";
-import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, boardBg, type BgPreset } from "@/lib/board-bg";
+import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 
-const FEATURED = ["p:glow", "p:dusk", "p:ocean", "p:night"];
+const FEATURED = ["p:ph-alpine", "p:ph-milkyway", "p:ph-peaks", "p:glow"];
 const QUICK_COLORS = ["p:crimson", "p:royal", "p:forest", "p:plum", "p:graphite"];
-const ALL = [...BG_COLORS, ...BG_GRADIENTS, ...BG_PATTERNS];
+const ALL = [...BG_PHOTOS, ...BG_COLORS, ...BG_GRADIENTS, ...BG_PATTERNS];
 
 /** "TFV Gaming" -> "TFV"; "Daily Shorts Channel" -> "DSC". 2 to 6 letters or digits, starting with a letter. */
 function suggestCode(title: string): string {
@@ -95,7 +95,7 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
   }
 
   const Swatch = ({ token, label }: { token: string; label: string }) => (
-    <button type="button" className={`cb-swatch${bg === token ? " is-on" : ""}`} style={{ background: boardBg(token, "AA") }}
+    <button type="button" className={`cb-swatch${bg === token ? " is-on" : ""}`} style={{ background: boardBgThumb(token, "AA") }}
       aria-label={label} aria-pressed={bg === token} title={label} onClick={() => setBg(token)} />
   );
   const nameOf = (token: string) => ALL.find((p) => `p:${p.id}` === token)?.name ?? "Background";
@@ -120,6 +120,8 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
 
           {view === "bg" ? (
             <div className="cb-body">
+              <p className="cb-label">Photos <small>from Unsplash</small></p>
+              <Grid items={BG_PHOTOS} />
               <p className="cb-label">Colours</p>
               <Grid items={BG_COLORS} />
               <p className="cb-label">Gradients</p>
@@ -129,7 +131,7 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
             </div>
           ) : (
             <div className="cb-body">
-              <div className="cb-preview" style={{ background: boardBg(bg, "AA") }} aria-hidden="true">
+              <div className="cb-preview" style={{ background: boardBgThumb(bg, "AA") }} aria-hidden="true">
                 <span /><span /><span />
               </div>
 
