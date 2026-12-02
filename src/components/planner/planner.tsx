@@ -18,12 +18,15 @@ const MONTH = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric",
 const pad = (n: number) => String(n).padStart(2, "0");
 const ymd = (d: Date) => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 const cardCode = (code: string, n: number) => `${code}-${String(n).padStart(3, "0")}`;
+const SHOW = 3; // cards shown per day before "+N more"
+const STATE_NAME = { overdue: "Overdue", soon: "Due soon", later: "Upcoming", done: "Done" } as const;
 
 export function Planner({ month, cards: initial }: { month: string; cards: PlannerCard[] }) {
   const router = useRouter();
   const [cards, setCards] = useState(initial);
   const [msg, setMsg] = useState("");
   const [over, setOver] = useState<string | null>(null);
+  const [open, setOpen] = useState<Set<string>>(new Set()); // days showing every card
   const [, start] = useTransition();
   useEffect(() => setCards(initial), [initial]);
 
@@ -65,14 +68,19 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
   return (
     <section className="planner" aria-label="Planner">
       <header className="planner-head">
-        <IconCalendar size={20} />
-        <h1>{MONTH.format(first)}</h1>
-        <div className="planner-nav">
-          <Link href={`/planner?m=${prev}`} className="btn btn-light btn-sm" aria-label="Previous month"><IconBack size={16} /></Link>
-          <Link href="/planner" className="btn btn-light btn-sm">Today</Link>
-          <Link href={`/planner?m=${next}`} className="btn btn-light btn-sm planner-next" aria-label="Next month"><IconBack size={16} /></Link>
+        <span className="planner-icon" aria-hidden="true"><IconCalendar size={20} /></span>
+        <div className="planner-titles">
+          <h1>{MONTH.format(first)}</h1>
+          <p className="planner-sub">Due dates on every board you can open. Drag a card to another day to move its due date.</p>
         </div>
-        <p className="planner-sub">Cards with a due date on every board you can open. Drag a card to another day to move its due date.</p>
+        <nav className="planner-nav" aria-label="Month">
+          <Link href={`/planner?m=${prev}`} className="pn-btn" aria-label="Previous month" title="Previous month"><IconBack size={16} /></Link>
+          <Link href="/planner" className="pn-btn pn-today">Today</Link>
+          <Link href={`/planner?m=${next}`} className="pn-btn planner-next" aria-label="Next month" title="Next month"><IconBack size={16} /></Link>
+        </nav>
+        <ul className="planner-legend" aria-label="Colours">
+          {(["overdue", "soon", "later", "done"] as const).map((k) => <li key={k} className={`is-${k}`}><i aria-hidden="true" />{STATE_NAME[k]}</li>)}
+        </ul>
       </header>
       {msg && <p className="field-error planner-msg" role="alert">{msg}</p>}
       <div className="planner-grid" role="grid" aria-label={MONTH.format(first)}>
@@ -81,31 +89,49 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
           const key = ymd(d);
           const outside = d.getUTCMonth() !== m - 1;
           const list = byDay.get(key) ?? [];
+          const all = open.has(key);
+          const shown = all ? list : list.slice(0, SHOW);
+          const weekend = d.getUTCDay() === 0 || d.getUTCDay() === 6;
           return (
             <div
               key={key}
               role="gridcell"
               aria-label={`${key}, ${list.length} card${list.length === 1 ? "" : "s"}`}
-              className={`planner-day${outside ? " is-outside" : ""}${key === today ? " is-today" : ""}${over === key ? " is-over" : ""}`}
+              className={`planner-day${outside ? " is-outside" : ""}${weekend ? " is-weekend" : ""}${key === today ? " is-today" : ""}${over === key ? " is-over" : ""}`}
               onDragOver={(e) => { e.preventDefault(); setOver(key); }}
               onDragLeave={() => setOver((o) => (o === key ? null : o))}
               onDrop={(e) => { e.preventDefault(); setOver(null); drop(key, e.dataTransfer.getData("text/plain")); }}
             >
-              <span className="planner-date">{d.getUTCDate()}</span>
-              {list.map((c) => (
+              <span className="planner-day-head">
+                <span className="planner-date">{d.getUTCDate()}</span>
+                {list.length > 0 && <span className="planner-count" title={`${list.length} card${list.length === 1 ? "" : "s"} due`}>{list.length}</span>}
+              </span>
+              {shown.map((c) => (
                 <Link
                   key={c.id}
                   href={`/b/${c.code}?card=${c.number}`}
                   draggable
                   onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-                  className={`planner-card is-${dueState(c.due, c.done)}`}
+                  className={`planner-card is-${c.done ? "done" : dueState(c.due, c.done)}`}
                   style={{ "--chip": c.color } as React.CSSProperties}
                   title={`${cardCode(c.code, c.number)} · ${c.boardName} · ${istParts(c.due).time}`}
                 >
-                  <span className="planner-card-code">{cardCode(c.code, c.number)}</span>
+                  <span className="planner-card-top">
+                    <span className="planner-card-code">{cardCode(c.code, c.number)}</span>
+                    <span className="planner-card-time">{c.done ? "Done" : istParts(c.due).time}</span>
+                  </span>
                   <span className="planner-card-title">{c.title}</span>
                 </Link>
               ))}
+              {list.length > SHOW && (
+                <button type="button" className="planner-more" onClick={() => setOpen((cur) => {
+                  const n = new Set(cur);
+                  if (n.has(key)) n.delete(key); else n.add(key);
+                  return n;
+                })}>
+                  {all ? "Show less" : `+${list.length - SHOW} more`}
+                </button>
+              )}
             </div>
           );
         })}

@@ -3236,3 +3236,75 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .rt-options li.is-selected .rt-option-text small { color: rgba(255, 255, 255, 0.62); }
 .rt-options li.is-disabled { color: var(--fg-3); background: none; }
 .rt-option-text small { margin-top: 1px; font-weight: 500; }
+
+/* ================================================================ PLANNER
+   The month grid in the shared theme: ink icon tile, month nav on a sunken
+   track, a colour legend, a white calendar panel, cards as white chips with
+   the board colour as a thin bar and the due state as a dot. */
+.planner { padding: 22px 24px 110px; }
+.planner-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-bottom: 16px; }
+.planner-icon { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: linear-gradient(180deg, #2b2534, var(--ink)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.planner-titles { display: grid; gap: 2px; min-width: 0; }
+.planner-head h1 { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; }
+.planner-sub { flex-basis: auto; margin: 0; font-size: 13px; color: var(--fg-3); }
+.planner-nav { display: inline-flex; gap: 2px; margin-left: auto; padding: 3px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); }
+.pn-btn { display: inline-grid; place-items: center; min-width: 34px; height: 32px; padding: 0 10px; border-radius: 9px; color: var(--fg-2);
+  font-size: 13px; font-weight: 700; text-decoration: none; transition: background-color 140ms ease, color 140ms ease; }
+.pn-btn:hover { background: var(--surface); color: var(--fg); }
+.pn-today { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(27, 23, 34, 0.4); }
+.pn-today:hover { background: #352f3f; color: #fff; }
+.planner-legend { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0; padding: 0; list-style: none; font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.planner-legend li { display: inline-flex; align-items: center; gap: 6px; }
+.planner-legend i, .planner-card::after { width: 8px; height: 8px; border-radius: 999px; background: var(--fg-3); }
+.planner-legend .is-overdue i { background: var(--bad); }
+.planner-legend .is-soon i { background: var(--tape); }
+.planner-legend .is-later i { background: #3f73d6; }
+.planner-legend .is-done i { background: var(--ok); }
+
+/* the grid never shrinks to the page height (busy days were cut off) */
+.planner-grid { flex: none; gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-panel, 16px); overflow: hidden;
+  box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); }
+.planner-dow { padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-2); }
+.planner-dow:nth-child(n + 6) { color: var(--fg-3); }
+.planner-day { gap: 5px; min-height: 132px; padding: 8px; background: var(--surface); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.planner-day:nth-child(7n) { border-right: 0; }
+.planner-day.is-weekend { background: #fbfaf7; }
+.planner-day.is-outside { background: repeating-linear-gradient(135deg, #faf8f4 0 6px, #f6f3ee 6px 12px); }
+.planner-day.is-outside .planner-date { color: var(--fg-3); opacity: 0.7; }
+.planner-day.is-today { background: #fffaf0; box-shadow: inset 0 0 0 2px var(--tape); }
+.planner-day.is-over { background: var(--tape-soft); box-shadow: inset 0 0 0 2px var(--ink); }
+.planner-day-head { display: flex; align-items: center; justify-content: space-between; min-height: 26px; }
+.planner-date { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; font-size: 13px; font-weight: 700; color: var(--fg); }
+.planner-day.is-today .planner-date { background: var(--brand); color: #fff; box-shadow: 0 3px 8px -4px rgba(225, 29, 42, 0.8); }
+.planner-count { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--surface-2);
+  font-size: 11px; font-weight: 700; color: var(--fg-2); }
+
+.planner-card { position: relative; display: grid; gap: 2px; padding: 6px 22px 7px 11px; border: 1px solid var(--line); border-left: 0; border-image: none;
+  border-radius: 9px; background: var(--surface); color: var(--fg); font-size: 12.5px; text-decoration: none; cursor: grab;
+  box-shadow: inset 3px 0 0 var(--chip, var(--fg-3)), 0 1px 0 rgba(27, 23, 34, 0.04); transition: box-shadow 140ms ease, transform 140ms ease; }
+.planner-card:hover { background: var(--surface); transform: translateY(-1px); box-shadow: inset 3px 0 0 var(--chip, var(--fg-3)), 0 6px 14px -8px rgba(27, 23, 34, 0.45); }
+.planner-card:active { cursor: grabbing; }
+.planner-card::after { content: ""; position: absolute; top: 9px; right: 9px; background: #3f73d6; }
+.planner-card.is-overdue, .planner-card.is-soon { background: var(--surface); }
+.planner-card.is-overdue::after { background: var(--bad); }
+.planner-card.is-soon::after { background: var(--tape); }
+.planner-card.is-done { opacity: 1; }
+.planner-card.is-done::after { background: var(--ok); }
+.planner-card.is-done .planner-card-title { color: var(--fg-3); text-decoration: line-through; text-decoration-color: rgba(27, 23, 34, 0.25); }
+.planner-card-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.planner-card-code { font-family: var(--font-mono), monospace; font-size: 10.5px; letter-spacing: 0.03em; color: var(--fg-3); }
+.planner-card-time { margin-left: auto; font-size: 10.5px; font-weight: 700; color: var(--fg-2); white-space: nowrap; }
+.planner-card.is-overdue .planner-card-time { color: var(--bad); }
+.planner-card-title { font-weight: 700; line-height: 1.3; white-space: normal; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.planner-more { align-self: flex-start; height: 24px; padding: 0 8px; border: 0; border-radius: 7px; background: var(--surface-2); color: var(--fg-2);
+  font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.planner-more:hover { background: var(--ink); color: #fff; }
+@media (max-width: 960px) { .planner-day { min-height: 96px; } }
+@media (max-width: 760px) {
+  .planner { padding: 14px 8px 100px; }
+  .planner-day { padding: 5px; }
+  .planner-card { padding-right: 8px; }
+  .planner-card::after, .planner-card-time, .planner-count { display: none; }
+}
