@@ -3695,3 +3695,7 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .card-toolbar button:hover { background: var(--surface-2); border-color: #c9c1b4; }
 .card-toolbar button.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .card-toolbar button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+
+/* open card: section icons sit inside their panel, next to the title (they hung in the left margin) */
+.modal-left .bay-icon { position: static; left: auto; top: auto; }
+.modal-left .bay-head { min-height: 30px; }
