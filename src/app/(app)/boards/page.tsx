@@ -3,7 +3,7 @@ import { OpenCreateBoard } from "@/components/shell/open-create-board";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { BoardStar } from "@/components/board/board-star";
 import { boardBgThumb } from "@/lib/board-bg";
-import { IconBoards, IconClock, IconPlus, IconStar } from "@/components/icons";
+import { IconBoards, IconClock, IconPeople, IconPlus, IconShield, IconStar } from "@/components/icons";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -40,31 +40,42 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   const tile = (b: (typeof all)[number], where: string) => {
     const team = (members ?? []).filter((m) => m.board_id === b.id);
     const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
+    const on = starredIds.has(b.id);
     return (
-      <div key={`${where}-${b.id}`} className="bt-wrap">
-        <Link href={`/b/${b.code}`} className="board-tile" style={{ "--tile": boardBgThumb(b.background, b.code) } as React.CSSProperties}>
-          <div className="board-tile-top">
-            <span className="code">{b.code}</span>
-            {myRole && <span className="role-pill">{myRole}</span>}
-          </div>
-          <h2>{b.name}</h2>
-          <p>{b.client_name || "No client set"}</p>
-          <div className="board-tile-foot">
-            <div className="avatar-stack">
-              {team.slice(0, 4).map((m) => <Avatar key={m.user_id} name={nameOf.get(m.user_id) ?? "?"} size={24} />)}
-              {team.length > 4 && <span className="avatar-more">+{team.length - 4}</span>}
-            </div>
-          </div>
+      <div key={`${where}-${b.id}`} className="bh-wrap">
+        <Link href={`/b/${b.code}`} className="bh-tile">
+          <span className="bh-cover" style={{ background: boardBgThumb(b.background, b.code) }} aria-hidden="true">
+            <span className="bh-code">{b.code}</span>
+          </span>
+          <span className="bh-body">
+            <b className="bh-name">{b.name}</b>
+            <span className="bh-meta">
+              <span className="bh-sub">{b.client_name || (myRole ? myRole[0].toUpperCase() + myRole.slice(1) : "Board")}</span>
+              {team.length > 0 && (
+                <span className="avatar-stack bh-people">
+                  {team.slice(0, 3).map((m) => <Avatar key={m.user_id} name={nameOf.get(m.user_id) ?? "?"} size={22} />)}
+                  {team.length > 3 && <span className="avatar-more">+{team.length - 3}</span>}
+                </span>
+              )}
+            </span>
+          </span>
         </Link>
-        <span className={`bt-star${starredIds.has(b.id) ? " is-on" : ""}`}>
-          <BoardStar key={String(starredIds.has(b.id))} boardId={b.id} starred={starredIds.has(b.id)} />
+        <span className={`bh-star${on ? " is-on" : ""}`}>
+          <BoardStar key={String(on)} boardId={b.id} starred={on} />
         </span>
       </div>
     );
   };
 
+  const newTile = me.isOwner && (
+    <OpenCreateBoard className="bh-tile bh-new">
+      <span className="bh-new-plus"><IconPlus size={20} /></span>
+      <span>Create new board</span>
+    </OpenCreateBoard>
+  );
+
   return (
-    <div className="page-inner">
+    <div className="page-inner bh-page">
       <Flash error={error} />
       <div className="page-head bs-page-head">
         <span className="bs-page-icon" aria-hidden="true"><IconBoards size={20} /></span>
@@ -92,34 +103,36 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
       ) : (
         <>
           {starred.length > 0 && (
-            <section className="bs-section">
-              <h2 className="bs-head"><IconStar size={18} /> Starred boards</h2>
-              <div className="board-grid">{starred.map((b) => tile(b, "star"))}</div>
+            <section className="bh-section">
+              <h2 className="bh-head"><IconStar size={20} /> Starred boards</h2>
+              <div className="bh-grid">{starred.map((b) => tile(b, "star"))}</div>
             </section>
           )}
 
-          {/* Recently viewed only helps once there are more boards than fit in one row */}
-          {recent.length > 0 && all.length > 4 && (
-            <section className="bs-section">
-              <h2 className="bs-head"><IconClock size={18} /> Recently viewed</h2>
-              <div className="board-grid">{recent.map((b) => tile(b, "recent"))}</div>
+          {recent.length > 0 && (
+            <section className="bh-section">
+              <h2 className="bh-head"><IconClock size={20} /> Recently viewed</h2>
+              <div className="bh-grid">{recent.map((b) => tile(b, "recent"))}</div>
             </section>
           )}
 
-          <section className="bs-section">
-            <div className="bs-ws">
-              <span className="bs-ws-name"><LogoMark size={30} />
-                <span><b>RohTre Media</b><small>Workspace · {all.length} {all.length === 1 ? "board" : "boards"}</small></span>
+          <section className="bh-section">
+            <p className="bh-eyebrow">Your workspace</p>
+            <div className="bh-ws">
+              <span className="bh-ws-name"><LogoMark size={34} />
+                <span><b>RohTre Media</b><small>{all.length} {all.length === 1 ? "board" : "boards"}</small></span>
               </span>
-            </div>
-            <div className="board-grid">
-              {all.map((b) => tile(b, "all"))}
               {me.isOwner && (
-                <OpenCreateBoard className="board-tile board-tile-new">
-                  <span className="board-tile-plus"><IconPlus size={22} /></span>
-                  <span>Create new board</span>
-                </OpenCreateBoard>
+                <span className="bh-ws-links">
+                  <Link href="/admin/boards" className="btn btn-light btn-sm"><IconBoards size={15} /> Manage boards</Link>
+                  <Link href="/admin/users" className="btn btn-light btn-sm"><IconPeople size={15} /> Members</Link>
+                  <Link href="/admin" className="btn btn-light btn-sm"><IconShield size={15} /> Admin panel</Link>
+                </span>
               )}
+            </div>
+            <div className="bh-grid">
+              {all.map((b) => tile(b, "all"))}
+              {newTile}
             </div>
           </section>
         </>
