@@ -3308,3 +3308,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
   .planner-card { padding-right: 8px; }
   .planner-card::after, .planner-card-time, .planner-count { display: none; }
 }
+
+/* planner cards: no coloured side bar, a plain bordered chip */
+.planner-card { padding-left: 10px; border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); }
+.planner-card:hover { box-shadow: 0 6px 14px -8px rgba(27, 23, 34, 0.45); }
