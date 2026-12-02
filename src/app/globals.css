@@ -3652,3 +3652,6 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .cm-themed .cm-item.is-danger .cm-ico { background: #fdeceb; color: var(--bad); }
 .cm-themed .cm-item.is-danger:hover { background: #fdeceb; }
 .cm-themed .cm-item.is-danger:hover .cm-ico { background: var(--bad); color: #fff; }
+
+/* dock top edge: a soft white sheen like the tabs' own top highlight (was a red-to-gold line) */
+.dock.dk::before { left: 18%; right: 18%; height: 1px; top: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); opacity: 1; }
