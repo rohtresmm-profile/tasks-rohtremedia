@@ -3780,3 +3780,77 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .bh-new, .bh-new:hover { background: transparent; box-shadow: none; transform: none; }
 .bh-new:hover { background: rgba(255, 255, 255, 0.35); border-color: var(--fg-3); }
 .bh-new:active { background: rgba(255, 255, 255, 0.5); }
+
+/* ================================================================ SETTINGS (like Trello's: menu on the left, the section on the right) */
+.st { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100%; }
+.st-nav { position: sticky; top: 0; align-self: start; display: grid; gap: 2px; padding: 28px 16px 40px; max-height: 100vh; overflow-y: auto;
+  border-right: 1px solid var(--line); background: var(--surface-2); min-height: 100%; }
+.st-nav-label { margin: 16px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
+.st-nav-label:first-child { margin-top: 0; }
+.st-ws { display: flex; align-items: center; gap: 8px; margin: 0 10px 6px; font-size: 14px; font-weight: 800; color: var(--fg); }
+.st-link { display: flex; align-items: center; gap: 10px; height: 38px; padding: 0 12px; border-radius: var(--r-ctl, 10px); color: var(--fg-2);
+  font-size: 14px; font-weight: 600; text-decoration: none; transition: background-color 140ms ease, color 140ms ease; }
+.st-link:hover { background: var(--surface-3); color: var(--fg); }
+.st-link.is-on { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+.st-link:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+.st-main { position: relative; display: grid; gap: 16px; align-content: start; max-width: 940px; width: 100%; padding: 32px 40px 80px; }
+.st-close { position: absolute; top: 24px; right: 24px; width: 38px; height: 38px; border: 1px solid var(--line-strong); border-radius: 999px; background: var(--surface); }
+.st-head { margin-bottom: 4px; padding-right: 56px; }
+.st-head h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; }
+.st-head p { margin-top: 4px; font-size: 14px; color: var(--fg-3); }
+.st-card { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: 0 1px 0 rgba(27, 23, 34, 0.03); }
+.st-card h3 { margin: 0 0 4px; font-size: 15.5px; font-weight: 800; }
+.st-card .form { margin-top: 12px; }
+.st-flush { padding: 0; overflow: hidden; }
+.st-hint { margin: 0; font-size: 13px; color: var(--fg-3); line-height: 1.5; }
+.st-profile { display: flex; align-items: center; gap: 16px; }
+.st-profile > div { display: grid; gap: 3px; justify-items: start; }
+.st-profile b { font-size: 19px; font-weight: 800; }
+.st-profile span:not(.role-pill) { font-size: 13.5px; color: var(--fg-3); }
+.st-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; }
+.st-row:first-child { padding-top: 0; }
+.st-row-text { display: grid; gap: 3px; min-width: 0; }
+.st-row-text b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+.st-row-text span { font-size: 13px; line-height: 1.5; color: var(--fg-3); }
+.st-err { color: var(--bad) !important; }
+.st-stats { display: flex; flex-wrap: wrap; gap: 12px; }
+.st-stats > div { display: grid; gap: 2px; min-width: 130px; padding: 12px 16px; border-radius: 12px; background: var(--surface-2); }
+.st-stats b { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.st-stats span { font-size: 12px; font-weight: 600; color: var(--fg-3); }
+.st-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.st-actions form { margin: 0; }
+.st-list { display: grid; gap: 6px; margin: 8px 0 12px; padding-left: 18px; font-size: 14px; color: var(--fg-2); }
+.st-keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 10px 0 0; }
+.st-keys dt { margin: 0; }
+.st-keys dd { margin: 0; font-size: 14px; color: var(--fg-2); }
+.st-keys kbd { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 8px; border-radius: 7px; background: var(--surface-2);
+  box-shadow: inset 0 -1px 0 var(--line-strong); font: 700 12px var(--font-sans); color: var(--fg); }
+.st-feed { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.st-feed li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.st-feed li:last-child { border-bottom: 0; }
+.st-feed p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--fg-2); }
+.st-feed p b { color: var(--fg); }
+.st-feed a { color: var(--brand); font-weight: 700; text-decoration: none; }
+.st-dot { width: 10px; height: 10px; margin-top: 6px; border-radius: 999px; box-shadow: inset 0 0 0 2.5px var(--brand); }
+.st-meta { font-size: 12px; color: var(--fg-3); }
+.st-meta a { color: var(--fg-2) !important; font-weight: 600 !important; }
+.st-empty { margin: 0; padding: 28px 20px; text-align: center; font-size: 14px; color: var(--fg-3); }
+.st-table td, .st-table th { padding-left: 20px; padding-right: 20px; }
+.st-card-link { color: var(--fg); font-weight: 700; text-decoration: none; }
+.st-card-link:hover { color: var(--brand); }
+.st-code { margin-right: 4px; font-family: var(--font-mono), monospace; font-size: 11.5px; font-weight: 500; color: var(--fg-3); }
+.st-muted { color: var(--fg-3); }
+.st-right { text-align: right; }
+.st-tag { display: inline-flex; align-items: center; height: 22px; margin-left: 8px; padding: 0 8px; border-radius: 6px; background: var(--surface-2); font-size: 11.5px; font-weight: 700; color: var(--fg-2); }
+.st-tag-ok { background: #e3f3ea; color: #1f6b45; }
+.st-tag-bad { background: #fdeceb; color: var(--bad); }
+.st-table td:first-child .st-tag { margin-left: 8px; }
+.st-person { display: inline-flex; align-items: center; gap: 10px; }
+.st-person > span { display: grid; line-height: 1.25; }
+.st-person small { font-size: 12px; color: var(--fg-3); }
+@media (max-width: 860px) {
+  .st { grid-template-columns: 1fr; }
+  .st-nav { position: static; max-height: none; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); border-right: 0; border-bottom: 1px solid var(--line); padding: 14px; }
+  .st-nav-label, .st-ws { grid-column: 1 / -1; }
+  .st-main { padding: 22px 16px 60px; }
+}

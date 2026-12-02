@@ -1,0 +1,384 @@
+// Settings, laid out like Trello's settings: a left menu with Personal
+// settings (Profile, Activity, Cards, Notifications, Display) and Workspace
+// (Overview, Boards, Members, Automations), and the chosen section on the
+// right. Everything shown here is real data from Rohtrello; row-level
+// security decides what each person sees.
+import Link from "next/link";
+import { Avatar, Flash, LogoMark } from "@/components/brand";
+import { Sentence } from "@/components/board/comments-panel";
+import {
+  IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconClose, IconEye, IconPeople, IconSettings, IconShield, IconUser,
+} from "@/components/icons";
+import { PasswordInput } from "@/components/password-input";
+import { activityParts, type Part } from "@/lib/activity";
+import { requireMe } from "@/lib/auth";
+import { cardCode } from "@/lib/card-code";
+import { dueShort } from "@/lib/due";
+import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { supabaseServer } from "@/lib/supabase/server";
+import { changePassword, clearReadNotices, readAllNotices, updateName } from "./actions";
+import { PatternsToggle } from "./display-toggle";
+
+export const metadata = { title: "Settings" };
+type Search = Promise<Record<string, string | string[] | undefined>>;
+
+type Tab = "profile" | "activity" | "cards" | "notifications" | "display" | "workspace" | "boards" | "members" | "automations";
+const PERSONAL: [Tab, string, React.ReactNode][] = [
+  ["profile", "Profile", <IconUser key="i" size={17} />],
+  ["activity", "Activity", <IconClock key="i" size={17} />],
+  ["cards", "Cards", <IconCheckBox key="i" size={17} />],
+  ["notifications", "Notifications", <IconBell key="i" size={17} />],
+  ["display", "Display", <IconEye key="i" size={17} />],
+];
+const WORKSPACE: [Tab, string, React.ReactNode, boolean][] = [
+  ["workspace", "Overview", <IconSettings key="i" size={17} />, false],
+  ["boards", "Boards", <IconBoards key="i" size={17} />, false],
+  ["members", "Members", <IconPeople key="i" size={17} />, true],
+  ["automations", "Automations", <IconBolt key="i" size={17} />, false],
+];
+const RULE_KIND: Record<string, string> = { schedule: "Scheduled", due: "Due date", card_button: "Card button", board_button: "Board button" };
+const ROLE_NAME: Record<string, string> = { manager: "Manager", editor: "Editor", client: "Client", admin: "Admin" };
+const titleOf = (c: { title_a: string | null; title_b: string | null; title_c: string | null; title_chosen: string | null }) =>
+  (c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a) || c.title_a || "Untitled";
+
+export default async function SettingsPage({ searchParams }: { searchParams: Search }) {
+  const me = await requireMe();
+  const sp = await searchParams;
+  const error = typeof sp.error === "string" ? sp.error : "";
+  const ok = typeof sp.ok === "string" ? sp.ok : "";
+  const asked = (typeof sp.tab === "string" ? sp.tab : "profile") as Tab;
+  const allowed = [...PERSONAL.map((t) => t[0]), ...WORKSPACE.filter((t) => !t[3] || me.isOwner).map((t) => t[0])];
+  const tab: Tab = allowed.includes(asked) ? asked : "profile";
+  const supabase = await supabaseServer();
+  const display = me.name || me.email;
+
+  let body: React.ReactNode = null;
+
+  if (tab === "profile") {
+    body = (
+      <>
+        <Head title="Profile" text="How you appear to people on your boards." />
+        <section className="st-card st-profile">
+          <Avatar name={display} size={64} />
+          <div>
+            <b>{me.name || "No name yet"}</b>
+            <span>{me.email}</span>
+            <span className={`role-pill ${me.isOwner ? "role-admin" : "role-client"}`}>{me.isOwner ? "Admin" : "Member"}</span>
+          </div>
+        </section>
+        <section className="st-card">
+          <h3>Display name</h3>
+          <p className="st-hint">Shown on cards, comments and activity.</p>
+          <form action={updateName} className="form">
+            <label className="field"><span>Name</span><input name="name" defaultValue={me.name} maxLength={80} required /></label>
+            <div className="form-actions"><button type="submit" className="btn btn-primary">Save name</button></div>
+          </form>
+        </section>
+        <section className="st-card">
+          <h3>Password</h3>
+          <p className="st-hint">At least 12 characters. You stay signed in on this device.</p>
+          <form action={changePassword} className="form">
+            <div className="form-grid">
+              <label className="field"><span>New password</span><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></label>
+              <label className="field"><span>Repeat it</span><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></label>
+            </div>
+            <div className="form-actions"><button type="submit" className="btn btn-dark">Change password</button></div>
+          </form>
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "activity") {
+    const { data } = await supabase.from("activity").select("id, action, data, at, card_id, boards(code, name), cards(number)")
+      .eq("actor_id", me.id).order("at", { ascending: false }).limit(60);
+    body = (
+      <>
+        <Head title="Activity" text="What you did lately, on every board." />
+        <section className="st-card">
+          {!data?.length ? <p className="st-empty">Nothing yet.</p> : (
+            <ol className="st-feed">
+              {data.map((r) => {
+                const b = r.boards as unknown as { code: string; name: string } | null;
+                const n = (r.cards as unknown as { number: number } | null)?.number;
+                const code = b?.code ?? "";
+                const card: Part = n ? { text: cardCode(code, n), href: `/b/${code}?card=${n}` } : "a card";
+                return (
+                  <li key={r.id}>
+                    <span className="st-dot" aria-hidden="true" />
+                    <div>
+                      <p><b>You</b> <Sentence parts={activityParts(r.action, r.data, card, code)} /></p>
+                      <span className="st-meta">{b ? <Link href={`/b/${code}`}>{b.name}</Link> : null}{b ? " · " : ""}<time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time></span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "cards") {
+    const { data } = await supabase.from("card_members")
+      .select("cards(id, number, title_a, title_b, title_c, title_chosen, due_at, completed_at, archived_at, boards(code, name), lists(name))")
+      .eq("user_id", me.id);
+    type Row = { id: string; number: number; title_a: string | null; title_b: string | null; title_c: string | null; title_chosen: string | null;
+      due_at: string | null; completed_at: string | null; archived_at: string | null; boards: { code: string; name: string } | null; lists: { name: string } | null };
+    const cards = (data ?? []).map((r) => r.cards as unknown as Row | null).filter((c): c is Row => Boolean(c) && !c!.archived_at)
+      .sort((a, b) => (a.due_at ?? "9") < (b.due_at ?? "9") ? -1 : 1);
+    body = (
+      <>
+        <Head title="Cards" text="Cards you are a member of, soonest due first." />
+        <section className="st-card st-flush">
+          {!cards.length ? <p className="st-empty">You are not on any open card.</p> : (
+            <table className="table st-table">
+              <thead><tr><th>Card</th><th>Board</th><th>List</th><th>Due</th></tr></thead>
+              <tbody>
+                {cards.map((c) => (
+                  <tr key={c.id}>
+                    <td><Link href={`/b/${c.boards?.code}?card=${c.number}`} className="st-card-link">
+                      <span className="st-code">{cardCode(c.boards?.code ?? "", c.number)}</span> {titleOf(c)}
+                    </Link>{c.completed_at && <span className="st-tag st-tag-ok">Complete</span>}</td>
+                    <td>{c.boards?.name}</td>
+                    <td>{c.lists?.name}</td>
+                    <td>{c.due_at ? dueShort(c.due_at) : <span className="st-muted">None</span>}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "notifications") {
+    const [{ count: unread }, { count: total }] = await Promise.all([
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id).is("read_at", null),
+      supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id),
+    ]);
+    body = (
+      <>
+        <Head title="Notifications" text="What reaches your bell, and keeping it tidy." />
+        <section className="st-card">
+          <div className="st-stats">
+            <div><b>{unread ?? 0}</b><span>Unread</span></div>
+            <div><b>{total ?? 0}</b><span>In total</span></div>
+          </div>
+          <div className="st-actions">
+            <form action={readAllNotices}><button type="submit" className="btn btn-light btn-sm" disabled={!unread}>Mark all as read</button></form>
+            <form action={clearReadNotices}><button type="submit" className="btn btn-light btn-sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</button></form>
+          </div>
+        </section>
+        <section className="st-card">
+          <h3>You are notified when</h3>
+          <ul className="st-list">
+            <li>someone adds you to a card</li>
+            <li>someone comments on a card you are on</li>
+            <li>someone assigns you a checklist item</li>
+            <li>someone adds you to a board</li>
+            <li>a card you are on is due within 24 hours</li>
+            <li>one of your automation rules could not run</li>
+          </ul>
+          <p className="st-hint">Never about your own actions. Read notifications are removed after 60 days. New ones arrive live in the bell on any board.</p>
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "display") {
+    const { data: prefs } = await supabase.from("profiles").select("label_patterns").eq("id", me.id).maybeSingle();
+    body = (
+      <>
+        <Head title="Display" text="How boards look for you. Saved on your profile, on every device." />
+        <section className="st-card"><PatternsToggle on={Boolean(prefs?.label_patterns)} /></section>
+        <section className="st-card">
+          <h3>Keyboard shortcuts</h3>
+          <dl className="st-keys">
+            <dt><kbd>/</kbd></dt><dd>Search cards</dd>
+            <dt><kbd>B</kbd></dt><dd>Switch boards</dd>
+            <dt><kbd>F</kbd></dt><dd>Filter the cards on a board</dd>
+            <dt><kbd>E</kbd></dt><dd>Quick edit the card under the pointer</dd>
+            <dt><kbd>C</kbd></dt><dd>Archive the card under the pointer</dd>
+            <dt><kbd>Esc</kbd></dt><dd>Close the open panel</dd>
+          </dl>
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "workspace") {
+    const [{ count: boards }, { count: people }, { count: rules }] = await Promise.all([
+      supabase.from("boards").select("id", { count: "exact", head: true }).is("archived_at", null),
+      supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("automation_rules").select("id", { count: "exact", head: true }),
+    ]);
+    body = (
+      <>
+        <Head title="Workspace settings" text="How RohTre Media's Rohtrello works." />
+        <section className="st-card st-profile">
+          <LogoMark size={64} />
+          <div>
+            <b>RohTre Media</b>
+            <span>Private workspace · invite only</span>
+          </div>
+        </section>
+        <section className="st-card">
+          <div className="st-stats">
+            <div><b>{boards ?? 0}</b><span>Open boards</span></div>
+            <div><b>{people ?? 0}</b><span>People you can see</span></div>
+            <div><b>{rules ?? 0}</b><span>Automations</span></div>
+          </div>
+        </section>
+        <section className="st-card">
+          <h3>Visibility</h3>
+          <div className="st-row"><div className="st-row-text"><b><IconShield size={14} /> Private, invite only</b>
+            <span>Only people the admin invites can sign in. Each person sees only the boards they are on; admins see every board.</span></div>
+            {me.isOwner && <Link href="/admin/invites" className="btn btn-light btn-sm">Invites</Link>}</div>
+        </section>
+        <section className="st-card">
+          <h3>The 15-day rule</h3>
+          <div className="st-row"><div className="st-row-text"><b>Finished cards are deleted after 15 days</b>
+            <span>The clock starts when a card is marked complete, reaches a Done list or is archived. Managers can keep a card 15 more days, twice. Archived lists follow the same rule.</span></div></div>
+        </section>
+        {me.isOwner && (
+          <section className="st-card">
+            <h3>Admin</h3>
+            <div className="st-actions">
+              <Link href="/admin" className="btn btn-dark btn-sm">Admin panel</Link>
+              <Link href="/admin/users" className="btn btn-light btn-sm">People</Link>
+              <Link href="/admin/boards" className="btn btn-light btn-sm">Boards</Link>
+              <Link href="/admin/audit" className="btn btn-light btn-sm">Audit log</Link>
+            </div>
+          </section>
+        )}
+      </>
+    );
+  }
+
+  if (tab === "boards") {
+    const [{ data: boards }, { data: members }] = await Promise.all([
+      supabase.from("boards").select("id, name, code, client_name").is("archived_at", null).order("name"),
+      supabase.from("board_members").select("board_id, user_id, role"),
+    ]);
+    body = (
+      <>
+        <Head title="Boards" text="Every board you can open, with your role on it." />
+        <section className="st-card st-flush">
+          {!boards?.length ? <p className="st-empty">No boards yet.</p> : (
+            <table className="table st-table">
+              <thead><tr><th>Board</th><th>Client</th><th>People</th><th>Your role</th><th aria-label="Open" /></tr></thead>
+              <tbody>
+                {boards.map((b) => {
+                  const team = (members ?? []).filter((m) => m.board_id === b.id);
+                  const mine = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
+                  return (
+                    <tr key={b.id}>
+                      <td><Link href={`/b/${b.code}`} className="st-card-link"><span className="st-code">{b.code}</span> {b.name}</Link></td>
+                      <td>{b.client_name || <span className="st-muted">None</span>}</td>
+                      <td>{team.length}</td>
+                      <td>{mine && <span className={`role-pill role-${mine}`}>{ROLE_NAME[mine] ?? mine}</span>}</td>
+                      <td className="st-right">{me.isOwner && <Link href={`/admin/boards/${b.id}`} className="btn btn-light btn-sm">Manage</Link>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "members" && me.isOwner) {
+    const [{ data: people }, { data: members }] = await Promise.all([
+      supabase.from("profiles").select("id, name, email, is_owner, suspended_at").order("name"),
+      supabase.from("board_members").select("user_id"),
+    ]);
+    body = (
+      <>
+        <Head title="Members" text="Everyone in the workspace. Change access in the Admin panel." />
+        <section className="st-card st-flush">
+          <table className="table st-table">
+            <thead><tr><th>Person</th><th>Role</th><th>Boards</th><th aria-label="Open" /></tr></thead>
+            <tbody>
+              {(people ?? []).map((p) => (
+                <tr key={p.id}>
+                  <td><span className="st-person"><Avatar name={p.name || p.email} size={28} /><span><b>{p.name || "No name"}</b><small>{p.email}</small></span></span></td>
+                  <td>{p.suspended_at ? <span className="st-tag st-tag-bad">Suspended</span> : <span className={`role-pill ${p.is_owner ? "role-admin" : "role-client"}`}>{p.is_owner ? "Admin" : "Member"}</span>}</td>
+                  <td>{(members ?? []).filter((m) => m.user_id === p.id).length}</td>
+                  <td className="st-right"><Link href={`/admin/users/${p.id}`} className="btn btn-light btn-sm">Manage</Link></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "automations") {
+    const { data } = await supabase.from("automation_rules").select("id, trigger, enabled, run_count, last_run_at, last_error, boards(code, name)").order("created_at");
+    type T = { type?: string; name?: string };
+    body = (
+      <>
+        <Head title="Automations" text="Rules, schedules and buttons on every board you can open. Open a board's lightning button to change them." />
+        <section className="st-card st-flush">
+          {!data?.length ? <p className="st-empty">No automations yet. Open a board and press the lightning button to make one.</p> : (
+            <table className="table st-table">
+              <thead><tr><th>Board</th><th>Kind</th><th>Status</th><th>Runs</th><th>Last run</th></tr></thead>
+              <tbody>
+                {data.map((r) => {
+                  const t = r.trigger as unknown as T;
+                  const b = r.boards as unknown as { code: string; name: string } | null;
+                  return (
+                    <tr key={r.id}>
+                      <td><Link href={`/b/${b?.code}`} className="st-card-link">{b?.name}</Link></td>
+                      <td>{RULE_KIND[t?.type ?? ""] ?? "Rule"}{t?.name ? <span className="st-muted"> · {t.name}</span> : null}</td>
+                      <td>{r.last_error ? <span className="st-tag st-tag-bad" title={r.last_error}>Problem</span>
+                        : r.enabled ? <span className="st-tag st-tag-ok">On</span> : <span className="st-tag">Off</span>}</td>
+                      <td>{r.run_count}</td>
+                      <td>{r.last_run_at ? <time dateTime={r.last_run_at} title={fmtDateTime(r.last_run_at)}>{fmtAgo(r.last_run_at)}</time> : <span className="st-muted">Never</span>}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <div className="st">
+      <aside className="st-nav" aria-label="Settings">
+        <p className="st-nav-label">Personal settings</p>
+        {PERSONAL.map(([id, name, icon]) => (
+          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
+        ))}
+        <p className="st-nav-label">Workspace</p>
+        <p className="st-ws"><LogoMark size={22} /> RohTre Media</p>
+        {WORKSPACE.filter((t) => !t[3] || me.isOwner).map(([id, name, icon]) => (
+          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
+        ))}
+      </aside>
+      <main className="st-main">
+        <Link href="/boards" className="icon-btn st-close" aria-label="Close settings" title="Close"><IconClose size={17} /></Link>
+        <Flash ok={ok} error={error} />
+        {body}
+      </main>
+    </div>
+  );
+}
+
+function Head({ title, text }: { title: string; text: string }) {
+  return (
+    <header className="st-head">
+      <h1>{title}</h1>
+      <p>{text}</p>
+    </header>
+  );
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Avatar, LogoMark } from "@/components/brand";
 import { boardBgThumb } from "@/lib/board-bg";
-import { IconBoards, IconCalendar, IconKey, IconLogout, IconPeople, IconSearch, IconUser, IconArchive } from "@/components/icons";
+import { IconBoards, IconCalendar, IconLogout, IconPeople, IconSearch, IconUser, IconArchive, IconSettings } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/components/search-shortcut";
@@ -50,7 +50,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                   <span>{me.email}</span>
                 </div>
               </div>
-              <Link href="/account" className="menu-item"><IconUser size={16} /> Account</Link>
+              <Link href="/settings" className="menu-item"><IconUser size={16} /> Settings</Link>
               <form action={signOut}>
                 <button type="submit" className="menu-item"><IconLogout size={16} /> Sign out</button>
               </form>
@@ -72,7 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>
           <SideLink href="/archived"><IconArchive size={18} /> Archived</SideLink>
           {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
-          <SideLink href="/account"><IconKey size={18} /> Account</SideLink>
+          <SideLink href="/settings"><IconSettings size={18} /> Settings</SideLink>
         </nav>
         <div className="side-section">Your boards</div>
         <nav className="side-boards" aria-label="Your boards">

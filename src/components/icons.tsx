@@ -209,3 +209,6 @@ export const IconBell = (p: P) => (
 export const IconBolt = (p: P) => (
   <Svg {...p}><path d="M11 2.75 4.75 11.25H10l-1 6 6.25-8.5H10l1-6Z" /></Svg>
 );
+export const IconSettings = (p: P) => (
+  <Svg {...p}><circle cx="10" cy="10" r="2.5" /><path d="M10 2.75v1.6M10 15.65v1.6M17.25 10h-1.6M4.35 10h-1.6M15.13 4.87l-1.13 1.13M6 14l-1.13 1.13M15.13 15.13 14 14M6 6 4.87 4.87" /><circle cx="10" cy="10" r="5.25" /></Svg>
+);
