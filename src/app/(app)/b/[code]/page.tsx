@@ -16,6 +16,8 @@ import { InboxPanel } from "@/components/shell/inbox-panel";
 import type { BoardLabel, LabelColor } from "@/lib/labels";
 import { BoardShare, type ShareMember, type SharePerson } from "@/components/board/board-share";
 import { BoardAvatars, type BoardPerson } from "@/components/board/board-avatars";
+import { AutomationButton } from "@/components/board/automation-center";
+import { NotificationBell } from "@/components/board/notification-bell";
 import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
@@ -122,7 +124,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const memberIds = (members ?? []).map((m) => m.user_id);
 
   // Round 3: the people on the board (and, for managers, who Share can suggest and the invite link).
-  const [{ data: people }, { data: visiblePeople }, { data: link }] = await Promise.all([
+  const [{ data: people }, { data: visiblePeople }, { data: link }, { count: unread }] = await Promise.all([
     supabase.from("profiles").select("id, name, email").in("id", memberIds),
     // Admins see everyone; managers see the people they already share a board with (row-level security decides).
     canManage
@@ -131,6 +133,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     canManage
       ? supabase.from("board_links").select("token, role").eq("board_id", board.id).maybeSingle()
       : Promise.resolve({ data: null }),
+    // the bell's unread count (the database only shows your own notifications)
+    supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id).is("read_at", null),
   ]);
 
   // ---------------------------------------------------------------- board data, shaped for the screen
@@ -339,6 +343,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
         <div className="board-bar-end">
+          <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
+          <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at} />
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           <BoardShare

@@ -26,6 +26,12 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.create": return ["added ", card, d.list ? ` to ${s(d.list)}` : ""];
     case "card.copy": return ["copied ", card, " from ", cardLink(d.from_number, s(d.from_board) || boardCode)];
     case "card.move": return ["moved ", card, ` from ${s(d.from)} to ${s(d.to)}`];
+    case "card.automation": return d.do === "copy"
+      ? ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card]
+      : ["a board rule moved ", card, ` to ${s(d.to)}`, d.board ? ` on ${s(d.board)}` : ""];
+    case "automation.create": return ["added an automation rule"];
+    case "automation.edit": return ["changed an automation rule"];
+    case "automation.delete": return ["deleted an automation rule"];
     case "card.move_board": return ["moved ", card, ` to this board from ${s(d.from_board)}`, d.to ? ` (list ${s(d.to)})` : ""];
     case "card.titles": return d.from ? ["changed the title of ", card, ` from ${q(d.from)} to ${q(d.to)}`] : ["set the title of ", card, ` to ${q(d.to)}`];
     case "card.rename": return ["renamed ", card, d.title ? ` to ${q(d.title)}` : ""];

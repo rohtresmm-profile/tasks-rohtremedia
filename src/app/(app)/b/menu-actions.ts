@@ -93,6 +93,10 @@ export async function deleteLabel(labelId: string): Promise<Result> {
 const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "card.create": (d) => `added a card${d.list ? ` to ${d.list}` : ""}`,
   "card.move": (d) => `moved a card from ${d.from} to ${d.to}`,
+  "card.automation": (d) => (d.do === "copy" ? `a board rule copied a card to ${d.to}` : `a board rule moved a card to ${d.to}`),
+  "automation.create": () => "added an automation rule",
+  "automation.edit": () => "changed an automation rule",
+  "automation.delete": () => "deleted an automation rule",
   "card.move_board": (d) => `moved a card here from ${d.from_board}`,
   "card.copy": (d) => `copied a card from ${d.from_board}-${String(d.from_number ?? "").padStart(3, "0")}`,
   "card.rename": () => "renamed a card",

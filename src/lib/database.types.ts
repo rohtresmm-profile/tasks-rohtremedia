@@ -21,16 +21,17 @@ export type Database = {
           at: string
           board_id: string
           card_id: string | null
-          data: Json
+          data: NonNullable<Json>
           id: number
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           at?: string
           board_id: string
           card_id?: string | null
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
         }
         Update: {
@@ -39,7 +40,7 @@ export type Database = {
           at?: string
           board_id?: string
           card_id?: string | null
-          data?: Json
+          data?: NonNullable<Json>
           id?: never
         }
         Relationships: [
@@ -72,16 +73,17 @@ export type Database = {
           actor_id: string | null
           actor_label: string
           at: string
-          details: Json
+          details: NonNullable<Json>
           id: number
           target_label: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id?: string | null
           actor_label?: string
           at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           target_label?: string
         }
@@ -90,7 +92,7 @@ export type Database = {
           actor_id?: string | null
           actor_label?: string
           at?: string
-          details?: Json
+          details?: NonNullable<Json>
           id?: never
           target_label?: string
         }
@@ -122,6 +124,7 @@ export type Database = {
           uploaded_by: string | null
           width: number | null
         }
+        ComputedFields: never
         Insert: {
           bytes: number
           card_id: string
@@ -173,6 +176,90 @@ export type Database = {
           },
         ]
       }
+      automation_rules: {
+        Row: {
+          action_kind: string
+          action_list: string
+          action_place: string
+          board_id: string
+          created_at: string
+          created_by: string | null
+          enabled: boolean
+          id: string
+          last_error: string | null
+          last_run_at: string | null
+          run_count: number
+          trigger_by: string
+          trigger_kind: string
+          trigger_list: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_kind: string
+          action_list: string
+          action_place?: string
+          board_id: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          run_count?: number
+          trigger_by?: string
+          trigger_kind: string
+          trigger_list: string
+          updated_at?: string
+        }
+        Update: {
+          action_kind?: string
+          action_list?: string
+          action_place?: string
+          board_id?: string
+          created_at?: string
+          created_by?: string | null
+          enabled?: boolean
+          id?: string
+          last_error?: string | null
+          last_run_at?: string | null
+          run_count?: number
+          trigger_by?: string
+          trigger_kind?: string
+          trigger_list?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_rules_action_list_fkey"
+            columns: ["action_list"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_rules_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_rules_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automation_rules_trigger_list_fkey"
+            columns: ["trigger_list"]
+            isOneToOne: false
+            referencedRelation: "lists"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_invites: {
         Row: {
           board_id: string
@@ -181,6 +268,7 @@ export type Database = {
           invited_by: string | null
           role: Database["public"]["Enums"]["member_role"]
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           created_at?: string
@@ -221,6 +309,7 @@ export type Database = {
           name: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           color: string
@@ -255,6 +344,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
           token: string
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           created_at?: string
@@ -293,6 +383,7 @@ export type Database = {
           role: Database["public"]["Enums"]["member_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           board_id: string
@@ -328,6 +419,7 @@ export type Database = {
           created_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           created_at?: string
@@ -361,6 +453,7 @@ export type Database = {
           user_id: string
           visited_at: string
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           user_id: string
@@ -404,6 +497,7 @@ export type Database = {
           next_card_number: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           background?: string | null
@@ -457,6 +551,7 @@ export type Database = {
           value_number: number | null
           value_text: string | null
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           field_id: string
@@ -524,6 +619,7 @@ export type Database = {
           card_id: string
           label_id: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           label_id: string
@@ -560,6 +656,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           created_at?: string
@@ -603,6 +700,7 @@ export type Database = {
           card_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           card_id: string
@@ -659,6 +757,7 @@ export type Database = {
           trello_card_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           board_id: string
@@ -750,6 +849,7 @@ export type Database = {
           position: number
           text: string
         }
+        ComputedFields: never
         Insert: {
           assignee_id?: string | null
           checklist_id: string
@@ -796,6 +896,7 @@ export type Database = {
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           card_id: string
           created_at?: string
@@ -831,6 +932,7 @@ export type Database = {
           edited_at: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           author_id?: string | null
           body: string
@@ -872,6 +974,7 @@ export type Database = {
           name: string
           position: number
         }
+        ComputedFields: never
         Insert: {
           color?: string
           field_id: string
@@ -907,6 +1010,7 @@ export type Database = {
           show_on_front: boolean
           type: string
         }
+        ComputedFields: never
         Insert: {
           board_id: string
           created_at?: string
@@ -945,6 +1049,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -982,6 +1087,7 @@ export type Database = {
           position: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           board_id: string
@@ -1026,6 +1132,7 @@ export type Database = {
           invite_expires_at: string | null
           invited_name: string | null
         }
+        ComputedFields: never
         Insert: {
           added_at?: string
           claimed_at?: string | null
@@ -1046,6 +1153,75 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          board_id: string | null
+          card_id: string | null
+          created_at: string
+          data: NonNullable<Json>
+          dedupe: string | null
+          id: number
+          kind: string
+          read_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          board_id?: string | null
+          card_id?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          dedupe?: string | null
+          id?: never
+          kind: string
+          read_at?: string | null
+          user_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          board_id?: string | null
+          card_id?: string | null
+          created_at?: string
+          data?: NonNullable<Json>
+          dedupe?: string | null
+          id?: never
+          kind?: string
+          read_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -1057,6 +1233,7 @@ export type Database = {
           suspended_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string
@@ -1089,6 +1266,7 @@ export type Database = {
           id: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           card_id: string
@@ -1130,6 +1308,7 @@ export type Database = {
           queued_at: string
           reason: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           queued_at?: string

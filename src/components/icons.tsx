@@ -203,3 +203,9 @@ export const IconBullets = (p: P) => (
 export const IconNumbers = (p: P) => (
   <Svg {...p}><path d="M4 4.75h1v3.5M4 8.25h2M4 12.25c0-.6.45-1 1-1s1 .4 1 .95c0 .7-2 1.45-2 2.55h2M9 6h7M9 10h7M9 14h7" /></Svg>
 );
+export const IconBell = (p: P) => (
+  <Svg {...p}><path d="M5.25 13.75V9a4.75 4.75 0 0 1 9.5 0v4.75l1.25 1.5H4l1.25-1.5ZM8.25 16.75a1.9 1.9 0 0 0 3.5 0" /></Svg>
+);
+export const IconBolt = (p: P) => (
+  <Svg {...p}><path d="M11 2.75 4.75 11.25H10l-1 6 6.25-8.5H10l1-6Z" /></Svg>
+);
