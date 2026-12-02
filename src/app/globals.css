@@ -201,8 +201,8 @@ button { font: inherit; color: inherit; }
   background: rgba(255, 255, 255, 0.2); color: #fff;
 }
 .role-pill-dark { background: var(--ink); color: #fff; }
-.role-manager { background: var(--brand-soft); color: #a10f19; }
-.role-editor { background: #e7eefb; color: #1f4685; }
+.role-manager { background: var(--ink); color: #fff; }
+.role-editor { background: #e3f3ea; color: #1f6b45; }
 .role-client { background: var(--surface-2); color: var(--fg-2); }
 
 /* ================================================================ LANDING */
@@ -1122,8 +1122,6 @@ html[data-sidebar="closed"] .sidebar { visibility: hidden; padding: 0; border: 0
 .swatch:hover:not(:disabled) { transform: translateY(-2px); }
 .swatch.is-on { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
 .swatch:disabled { cursor: not-allowed; opacity: 0.6; }
-.seg button { padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--fg-2); font-size: 13px; font-weight: 600; cursor: pointer; }
-.seg button.is-on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(27, 23, 34, 0.12); }
 .seg-sm { margin-bottom: 10px; }
 .custom-bg { display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: start; }
 .custom-preview { aspect-ratio: 16 / 10; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08); }
@@ -1267,18 +1265,6 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
   border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.55);
   backdrop-filter: blur(8px);
 }
-.dock-btn {
-  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px;
-  border: 0; border-radius: 10px; background: transparent; color: var(--on-dark); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
-  transition: background var(--dur) var(--ease);
-}
-.dock-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); }
-.dock-btn.is-on { background: rgba(255, 255, 255, 0.12); }
-.dock-btn.is-on::after { content: ""; position: absolute; left: 40%; right: 40%; bottom: 4px; height: 2px; border-radius: 2px; background: var(--tape); }
-.dock-btn:disabled { color: var(--on-dark-2); cursor: default; }
-.dock-btn em { font-style: normal; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
-.dock-btn:focus-visible { outline: 2px solid var(--tape); outline-offset: 1px; }
-.dock-sep { width: 1px; height: 24px; margin: 0 4px; background: rgba(255, 255, 255, 0.14); }
 
 /* switch boards overlay */
 .sw-wrap { position: fixed; inset: 0; z-index: 95; display: flex; justify-content: center; align-items: flex-start; padding: 56px 16px 24px; animation: sw-fade 140ms ease-out; }
@@ -1378,8 +1364,6 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
 
 @media (max-width: 760px) {
   .dock { bottom: 10px; gap: 2px; padding: 4px; max-width: calc(100vw - 16px); }
-  .dock-btn { padding: 0 10px; font-size: 13px; gap: 6px; }
-  .dock-btn em { display: none; }
   .sw-grid { grid-template-columns: 1fr 1fr; }
   .cb-pop { position: fixed; left: 8px; right: 8px; top: calc(var(--topbar-h) + 6px); width: auto; }
 }
@@ -1689,11 +1673,11 @@ a.apps-item:hover { background: rgba(255, 255, 255, 0.08); }
 .secret, .flash, .field-error { animation: vt-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
 
 /* Buttons: a gentle press, so every click feels answered */
-.btn, .bar-btn, .dock-btn, .icon-btn, .side-link, .side-action, .menu-item, .dm-item, .qe-btn, .add-card, .add-list, .seg a, .seg button, .admin-tab, .topbar-menu, .sw-open {
+.btn, .bar-btn, .icon-btn, .side-link, .side-action, .menu-item, .dm-item, .qe-btn, .add-card, .add-list, .seg a, .seg button, .admin-tab, .topbar-menu, .sw-open {
   transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease),
               box-shadow 150ms var(--ease), transform 120ms var(--ease), opacity 150ms var(--ease);
 }
-.btn:active:not(:disabled), .bar-btn:active:not(:disabled), .dock-btn:active:not(:disabled), .icon-btn:active:not(:disabled),
+.btn:active:not(:disabled), .bar-btn:active:not(:disabled), .icon-btn:active:not(:disabled),
 .side-link:active, .side-action:active:not(:disabled), .menu-item:active, .dm-item:active, .add-card:active, .add-list:active,
 .topbar-menu:active, .admin-tab:active, .seg a:active, .seg button:active {
   transform: scale(0.97);
@@ -1703,7 +1687,7 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(*), ::view-transition-new(*), ::view-transition-group(*) { animation-duration: 0s !important; animation-delay: 0s !important; }
   .modal, .modal-scrim, .reader, .list-menu-pop, .menu-pop, .secret, .flash, .field-error { animation: none !important; }
-  .btn:active, .bar-btn:active, .dock-btn:active, .icon-btn:active, a.card:hover { transform: none !important; }
+  .btn:active, .bar-btn:active, .icon-btn:active, a.card:hover { transform: none !important; }
 }
 
 /* ================================================================ PHASE 4.6 */
@@ -2019,10 +2003,10 @@ label.btn { cursor: pointer; }
 .lchip {
   display: inline-flex; align-items: center; gap: 6px; max-width: 100%; margin: 1px 0; padding: 1px 8px 1px 6px;
   border: 1px solid var(--line-strong); border-radius: 6px; background: var(--surface);
-  color: #1d5bd6; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+  color: var(--brand); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
   vertical-align: baseline; white-space: normal; cursor: pointer; transition: background 120ms ease, border-color 120ms ease;
 }
-.lchip:hover { background: var(--surface-2); border-color: #1d5bd6; }
+.lchip:hover { background: var(--surface-2); border-color: var(--brand); }
 .lchip .plogo { flex: none; }
 .lchip .plogo-link { width: 16px; height: 16px; }
 .lchip span { overflow-wrap: anywhere; }
@@ -2554,21 +2538,11 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 @media (prefers-reduced-motion: reduce) { .board-page .card-wrap.is-dragging .card { transform: none; } }
 
 /* Dock tabs: no link underline, smooth highlight, sliding underline, press spring, loading bar */
-.dock-btn, .dock-btn:hover, .dock-btn:visited { text-decoration: none; color: var(--on-dark); }
-.dock-btn { position: relative; overflow: hidden; transition: background-color 180ms ease, color 180ms ease, transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.dock-btn svg { transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.dock-btn:hover:not(:disabled) svg { transform: translateY(-1px); }
-.dock-btn:active:not(:disabled) { transform: scale(0.94); }
-.dock-btn.is-on svg { transform: scale(1.08); }
-.dock-btn::after { content: ""; position: absolute; left: 28%; right: 28%; bottom: 4px; height: 2px; border-radius: 2px; background: var(--tape); transform: scaleX(0); opacity: 0; transition: transform 260ms cubic-bezier(0.2, 0, 0, 1), opacity 160ms ease; }
-.dock-btn.is-on::after { left: 28%; right: 28%; transform: scaleX(1); opacity: 1; }
 .dock-pending { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; overflow: hidden; opacity: 0; transition: opacity 120ms ease; }
 .dock-pending.is-on { opacity: 1; }
 .dock-pending.is-on::before { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: var(--tape); animation: dock-load 900ms ease-in-out infinite; }
 @keyframes dock-load { from { left: -40%; } to { left: 100%; } }
 @media (prefers-reduced-motion: reduce) {
-  .dock-btn, .dock-btn svg, .dock-btn::after { transition: none; }
-  .dock-btn:active:not(:disabled), .dock-btn.is-on svg { transform: none; }
   .dock-pending.is-on::before { animation: none; left: 0; width: 100%; }
 }
 
@@ -2729,7 +2703,7 @@ html.labels-slim .board-page .card-label-hit .lbl { height: 8px; padding: 0; }
 .bp-badge { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 14px; height: 14px; border-radius: 999px;
   color: #fff; box-shadow: 0 0 0 1.5px #fff; }
 .bp-admin { background: var(--brand); }
-.bp-manager { background: #1f57c9; }
+.bp-manager { background: var(--ink); box-shadow: 0 0 0 1.5px #fff; }
 .bp-more { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 6px; margin-left: -7px; border-radius: 999px;
   background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25); cursor: default; }
 
@@ -2811,7 +2785,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .pp-tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .pp-pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.14); }
 .pp-pill-admin { background: var(--brand); }
-.pp-pill-manager { background: #1f57c9; }
+.pp-pill-manager { background: #fff; color: var(--ink); }
 .pp-pill-editor { background: #2f8f5b; }
 .pp-you { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--ink); background: var(--tape); }
 .pp-x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.08); }
@@ -2921,9 +2895,6 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .search-box { display: flex; align-items: center; gap: 8px; flex: 0 1 320px; height: 38px; padding: 0 12px; border-radius: var(--r-sm); background: var(--surface); border: 1.5px solid var(--line-strong); color: var(--fg-3); }
 .search-box:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 55%, transparent); }
 .search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; color: var(--fg); }
-.seg { display: inline-flex; padding: 3px; border-radius: 10px; background: var(--surface-2); }
-.seg a { padding: 6px 12px; border-radius: 8px; color: var(--fg-2); text-decoration: none; font-size: 13px; font-weight: 600; }
-.seg a.is-on { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgba(27, 23, 34, 0.12); }
 
 .table-wrap { overflow-x: auto; }
 .panel.table-wrap { padding: 0; overflow: hidden; } /* rows reach the rounded edges: no white strip */
@@ -3077,8 +3048,9 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
   outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 55%, transparent); }
 
 /* segmented tabs (light pages): a sunken track, the selected tab is an ink pill */
-.seg { padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); }
-.seg a, .seg button { border-radius: 9px; padding: 7px 14px; font-weight: 700; color: var(--fg-2); transition: background-color 160ms ease, color 160ms ease; }
+.seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); }
+.seg a, .seg button { border: 0; border-radius: 9px; padding: 7px 14px; background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--fg-2); text-decoration: none; cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease; }
 .seg a:hover, .seg button:hover { color: var(--fg); }
 .seg a.is-on, .seg button.is-on { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(27, 23, 34, 0.4); }
 
@@ -3612,3 +3584,54 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .bf-head b { min-width: 0; }
 /* Automation tile: yellow, no red strip */
 .au-brand-icon { background: var(--tape); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 8px -4px rgba(180, 120, 0, 0.55); }
+
+/* ================================================================ ONE THEME, second pass (audit 2026-12-02) */
+/* 2. keyboard focus: the yellow outline everywhere (the old default was red) */
+:root { --focus: #e0a21b; }
+:focus-visible { outline-color: var(--focus); }
+/* 6. Admin is red wherever a role is shown */
+.role-pill-dark { background: var(--brand); color: #fff; }
+.role-admin { background: var(--brand); color: #fff; }
+/* 1. Share dialog tabs: the ink pill on a sunken track, like every other tab */
+.share-tabs { display: inline-flex; gap: 2px; padding: 3px; margin-bottom: 12px; border: 0; border-radius: 12px; background: var(--surface-2);
+  box-shadow: inset 0 1px 2px rgba(27, 23, 34, 0.08); }
+.share-tab { display: inline-flex; align-items: center; padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--fg-2); }
+.share-tab.is-on { background: var(--ink); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 2px 6px -2px rgba(27, 23, 34, 0.4); }
+.share-tab.is-on::after { display: none; }
+.share-tab.is-on em { background: rgba(255, 255, 255, 0.16); color: #fff; }
+/* 7. planner: "Upcoming" is ink, so the only colours are the states */
+.planner-legend .is-later i, .planner-card::after { background: var(--ink); }
+.planner-card.is-overdue::after { background: var(--bad); }
+.planner-card.is-soon::after { background: var(--tape); }
+.planner-card.is-done::after { background: var(--ok); }
+/* 10. corners: chips 6px, small badges 6px, day cells 8px */
+.lbl, .board-page .card-label-hit .lbl, .card-labels .lbl { border-radius: 6px; }
+html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
+.badge-check.is-full, .badge-time, .badge-due { border-radius: 6px; }
+.dc-day { border-radius: 8px; }
+/* 4. sign-in pages: decoration cards in the brand colours */
+.deco-label.deco-red { background: var(--brand); }
+.deco-label.deco-tape { background: var(--tape); }
+/* 5. landing: the second bubble in ink */
+.bob.bob-ink { background: var(--ink); color: #fff; }
+.bob.bob-tape { background: var(--tape); color: var(--ink); }
+
+/* ================================================================ ONE THEME: older pages and panels (audit 2026-12-02)
+   Account, Search, Archived, Admin tables, the open card's side column,
+   the board menu drawer: same corners, labels, focus and borders as the rest. */
+/* section labels: small uppercase, like the Filter panel and the planner */
+.side-label, .drawer-label, .table th, .dm-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
+/* side column of the open card: 10px controls, bolder text, yellow focus */
+.side-action { height: 36px; padding: 0 12px; border-radius: var(--r-ctl); font-weight: 600; }
+.side-action:focus-visible, .dm-item:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+/* board menu drawer items */
+.dm-item { border-radius: var(--r-ctl); }
+/* search box: thin border, control corners */
+.search-box { border-width: 1px; border-radius: var(--r-ctl); }
+/* archived rows and admin tables sit on the same panel style */
+.arch-row { border-radius: 12px; }
+.table tbody tr:hover { background: var(--surface-2); }
+/* invite and secret boxes: 1px dashed tape border */
+.secret, .invite-code { border-width: 1px; border-radius: 12px; }
+/* the open card and the drawer: panel corners */
+.modal { border-radius: 18px; }

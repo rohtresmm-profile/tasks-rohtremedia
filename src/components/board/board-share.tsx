@@ -249,7 +249,7 @@ export function BoardShare({ boardId, boardName, members, people, link, isAdmin,
                       <small>{m.email}</small>
                     </span>
                     {locked ? (
-                      <span className="role-pill role-pill-soft">{m.role[0].toUpperCase() + m.role.slice(1)}</span>
+                      <span className={`role-pill role-${m.role}`}>{m.role[0].toUpperCase() + m.role.slice(1)}</span>
                     ) : (
                       <Select ariaLabel={`Role of ${m.name || m.email}`} value={m.role} size="sm" options={options}
                         onChange={(v) => v === "__remove"

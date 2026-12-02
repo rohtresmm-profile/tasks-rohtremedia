@@ -9,8 +9,8 @@ export function AuthShell({ children, foot }: { children: React.ReactNode; foot?
       <div className="auth-deco auth-deco-left" aria-hidden="true">
         <div className="deco-list">
           <span className="deco-head">SCRIPTING · 02</span>
-          <span className="deco-card"><i className="deco-label" style={{ background: "#7c5cd6" }} />Best 5 comps<em>●●●○○○○</em></span>
-          <span className="deco-card"><i className="deco-label" style={{ background: "#14a38b" }} />Patch notes<em>●○○○○○○</em></span>
+          <span className="deco-card"><i className="deco-label deco-red" />Best 5 comps<em>●●●○○○○</em></span>
+          <span className="deco-card"><i className="deco-label deco-tape" />Patch notes<em>●○○○○○○</em></span>
         </div>
       </div>
       <div className="auth-deco auth-deco-right" aria-hidden="true">

@@ -103,8 +103,8 @@ export default async function Landing() {
         </div>
 
         <div className="hero-art">
-          <span className="bob bob-1" aria-hidden="true" style={{ background: "#ffc23d", color: "#1b1722" }}>B</span>
-          <span className="bob bob-2" aria-hidden="true" style={{ background: "#1f4685" }}>C</span>
+          <span className="bob bob-1 bob-tape" aria-hidden="true">B</span>
+          <span className="bob bob-2 bob-ink" aria-hidden="true">C</span>
           <span className="bob-pill bob-3" aria-hidden="true"><IconCheck size={14} /> Frame.io link checked</span>
           <HeroBoard />
         </div>
