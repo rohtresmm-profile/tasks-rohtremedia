@@ -3630,8 +3630,8 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .search-box { border-width: 1px; border-radius: var(--r-ctl); }
 /* archived rows and admin tables sit on the same panel style */
 .arch-row { border-radius: 12px; }
-.table tbody tr:hover { background: var(--surface-2); }
+.table tbody tr:hover { background: #f7f4ee; }   /* soft, not a dark band */
 /* invite and secret boxes: 1px dashed tape border */
 .secret, .invite-code { border-width: 1px; border-radius: 12px; }
 /* the open card and the drawer: panel corners */
-.modal { border-radius: 18px; }
+@media (min-width: 761px) { .modal { border-radius: 18px; } }   /* phones keep the full-screen card without corners */
