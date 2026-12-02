@@ -45,11 +45,13 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
     // Fit the menu to the room on screen: open downwards unless there is clearly more room above.
     // First a guess from the options; after the menu renders, its real height (hints can wrap).
     const rows = measured.current ?? options.reduce((h, o) => h + (o.hint ? 54 : 40), 0) + 14;
-    const below = window.innerHeight - r.bottom - 16;
-    const above = r.top - 16;
-    const up = rows > below && above > below;
-    const max = Math.max(120, Math.min(360, rows, up ? above : below));
-    const width = Math.max(r.width, 200);
+    const below = window.innerHeight - r.bottom - 12;
+    const above = r.top - 12;
+    // below if the whole menu fits there, else above if it fits there, else the side with more room
+    const up = rows <= below ? false : rows <= above ? true : above > below;
+    const max = Math.min(420, rows, up ? above : below);
+    // wider for options with a hint, so hints stay on one line where possible
+    const width = Math.max(r.width, options.some((o) => o.hint) ? 300 : 200);
     const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
     setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, up, max });
   }

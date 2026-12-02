@@ -3869,3 +3869,5 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .board-page .card-quick.card-archive { right: 48px; }
 .board-page .card-quick.card-archive:hover { background: var(--bad); border-color: transparent; }
 .board-page .card-quick:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 70%, transparent); }
+/* dropdown menus: no fixed height cap in CSS (the component sizes them to fit), so short lists never scroll */
+.rt-options { max-height: none; }
