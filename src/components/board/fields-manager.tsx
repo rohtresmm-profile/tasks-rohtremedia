@@ -16,6 +16,7 @@ import { IconBack, IconCheck, IconChevron, IconClose, IconGrip, IconPlus, IconTr
 import { Select } from "@/components/ui/select";
 import { FIELD_NAME_MAX, FIELD_TYPES, OPTION_NAME_MAX, SUGGESTED_FIELDS, type CustomField, type FieldOption, type FieldType } from "@/lib/custom-fields";
 import { colorName, hueOf, LABEL_COLORS, type LabelColor } from "@/lib/labels";
+import { useDragSort } from "@/lib/use-drag-sort";
 import { FIELD_ICON } from "./custom-fields";
 
 type Notify = (kind: "ok" | "bad", text: string) => void;
@@ -156,23 +157,22 @@ export function FieldsManager({ boardId, fields, onClose, notify }: {
 
 // ---------------------------------------------------------------- list rows (drag to reorder)
 function FieldRows({ items, busy, onMove, onOpen }: { items: CustomField[]; busy: boolean; onMove: (from: number, to: number) => void; onOpen: (id: string) => void }) {
-  const [drag, setDrag] = useState<number | null>(null);
-  const [over, setOver] = useState<number | null>(null);
+  const sort = useDragSort(items.map((f) => f.id), (_id, from, to) => onMove(from, to));
   if (!items.length) return null;
+  const byId = new Map(items.map((f) => [f.id, f]));
   return (
-    <ul className="fm-rows" aria-label="Fields. Drag a grip, or focus it and press Alt and an arrow key, to reorder.">
-      {items.map((f, i) => {
+    <ul className="fm-rows" aria-label="Fields. Drag a grip, or focus it and press Alt and an arrow key, to reorder." {...sort.listProps}>
+      {sort.order.map((id) => {
+        const f = byId.get(id);
+        if (!f) return null;
+        const i = items.indexOf(f);
         const Icon = FIELD_ICON[f.type];
         return (
           <li
             key={f.id}
-            className={`fm-row${drag === i ? " is-drag" : ""}${over === i && drag !== null && drag !== i ? " is-over" : ""}`}
+            className={`fm-row${sort.dragId === f.id ? " is-drag" : ""}`}
             draggable={!busy}
-            onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", f.id); }}
-            onDragOver={(e) => { if (drag !== null) { e.preventDefault(); setOver(i); } }}
-            onDragLeave={() => setOver((o) => (o === i ? null : o))}
-            onDrop={(e) => { e.preventDefault(); if (drag !== null) onMove(drag, i); setDrag(null); setOver(null); }}
-            onDragEnd={() => { setDrag(null); setOver(null); }}
+            {...sort.itemProps(f.id)}
           >
             <button type="button" className="fm-grip" aria-label={`Move ${f.name}. Alt and arrow up or down`} title="Drag to reorder"
               onKeyDown={(e) => {
@@ -260,8 +260,6 @@ function Options({ field, busy, run, onLocal }: {
   const [adding, setAdding] = useState("");
   const [color, setColor] = useState<LabelColor>("blue");
   const [picker, setPicker] = useState<string | "new" | null>(null);
-  const [drag, setDrag] = useState<number | null>(null);
-  const [over, setOver] = useState<number | null>(null);
   const opts = field.options;
   const set = (options: FieldOption[]) => onLocal({ ...field, options });
   const move = (i: number, to: number) => {
@@ -272,6 +270,8 @@ function Options({ field, busy, run, onLocal }: {
     set(next);
     run(() => reorderOptions(field.id, next.map((o) => o.id)));
   };
+  const sort = useDragSort(opts.map((o) => o.id), (_id, from, to) => move(from, to));
+  const optById = new Map(opts.map((o) => [o.id, o]));
   const add = () => {
     const n = adding.trim();
     if (!n) return;
@@ -285,15 +285,12 @@ function Options({ field, busy, run, onLocal }: {
     <div className="fm-options">
       <p className="lp-sub">Options</p>
       {opts.length === 0 && <p className="muted-sm">No options yet. Add the choices people can pick.</p>}
-      <ul className="fm-opt-rows">
-        {opts.map((o, i) => (
+      <ul className="fm-opt-rows" {...sort.listProps}>
+        {sort.order.map((id) => optById.get(id)).filter((o): o is FieldOption => !!o).map((o) => { const i = opts.indexOf(o); return (
           <li key={o.id}
-            className={`${drag === i ? "is-drag" : ""}${over === i && drag !== null && drag !== i ? " is-over" : ""}`}
+            className={sort.dragId === o.id ? "is-drag" : undefined}
             draggable={!busy}
-            onDragStart={(e) => { setDrag(i); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", o.id); }}
-            onDragOver={(e) => { if (drag !== null) { e.preventDefault(); setOver(i); } }}
-            onDrop={(e) => { e.preventDefault(); if (drag !== null) move(drag, i); setDrag(null); setOver(null); }}
-            onDragEnd={() => { setDrag(null); setOver(null); }}>
+            {...sort.itemProps(o.id)}>
             <div className="fm-opt">
               <button type="button" className="fm-grip fm-grip-sm" aria-label={`Move ${o.name}. Alt and arrow up or down`} title="Drag to reorder"
                 onKeyDown={(e) => {
@@ -313,7 +310,7 @@ function Options({ field, busy, run, onLocal }: {
               <Swatches value={o.color} onPick={(c) => { set(opts.map((x) => (x.id === o.id ? { ...x, color: c } : x))); setPicker(null); run(() => updateOption(o.id, { color: c })); }} />
             )}
           </li>
-        ))}
+        ); })}
       </ul>
       <div className="fm-opt fm-opt-new">
         <button type="button" className={`fm-swatch lbl lc-${color} lh-${hueOf(color)}`} aria-label={`Colour of the new item: ${colorName(color)}. Change`}

@@ -27,6 +27,7 @@ import { dueShort, dueState } from "@/lib/due";
 import { DateCalendar } from "@/components/ui/date-calendar";
 import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { useDragSort } from "@/lib/use-drag-sort";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
 export type ScriptVersion = { id: string; body: string; source: "paste" | "upload"; fileName: string; createdAt: string; by: string };
@@ -434,11 +435,12 @@ function ChecklistBlock({ list, people, editable, notify }: { list: Checklist; p
   const [text, setText] = useState("");
   const [editingTitle, setEditingTitle] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [dragId, setDragId] = useState<string | null>(null);
   useEffect(() => setItems(list.items), [list.items]);
 
   const sorted = useMemo(() => [...items].sort((a, b) => a.position - b.position), [items]);
   const shown = list.hideChecked ? sorted.filter((i) => !i.done) : sorted;
+  const shownById = new Map(shown.map((i) => [i.id, i]));
+  const sort = useDragSort(shown.map((i) => i.id), (id, _from, to) => moveTo(id, to));
   const done = items.filter((i) => i.done).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : 0;
 
@@ -479,17 +481,15 @@ function ChecklistBlock({ list, people, editable, notify }: { list: Checklist; p
         <span className="cl-pct">{pct}%</span>
         <span className={`cl-bar${pct === 100 ? " is-full" : ""}`}><i style={{ width: `${pct}%` }} /></span>
       </div>
-      <ul className="cl-items">
-        {shown.map((it, idx) => (
+      <ul className="cl-items" {...sort.listProps}>
+        {sort.order.map((id) => shownById.get(id)).filter((it): it is ChecklistItem => !!it).map((it) => (
           <ChecklistRow
             key={it.id}
             item={it}
             people={people}
             editable={editable}
-            dragging={dragId === it.id}
-            onDragStart={() => setDragId(it.id)}
-            onDragEnd={() => setDragId(null)}
-            onDropHere={() => { if (dragId && dragId !== it.id) moveTo(dragId, idx); setDragId(null); }}
+            dragging={sort.dragId === it.id}
+            sortProps={sort.itemProps(it.id)}
             onMove={(dir) => moveTo(it.id, Math.max(0, Math.min(sorted.length - 1, sorted.findIndex((x) => x.id === it.id) + dir)))}
             onToggle={() => { setItems(items.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x))); run(() => updateChecklistItem(it.id, { done: !it.done })); }}
             onText={(v) => run(() => updateChecklistItem(it.id, { text: v }))}
@@ -534,10 +534,10 @@ function ChecklistBlock({ list, people, editable, notify }: { list: Checklist; p
 }
 
 function ChecklistRow({
-  item, people, editable, dragging, onDragStart, onDragEnd, onDropHere, onMove, onToggle, onText, onDue, onAssign, onDelete, onConvert,
+  item, people, editable, dragging, sortProps, onMove, onToggle, onText, onDue, onAssign, onDelete, onConvert,
 }: {
   item: ChecklistItem; people: Person[]; editable: boolean; dragging: boolean;
-  onDragStart: () => void; onDragEnd: () => void; onDropHere: () => void; onMove: (dir: -1 | 1) => void;
+  sortProps: ReturnType<ReturnType<typeof useDragSort>["itemProps"]>; onMove: (dir: -1 | 1) => void;
   onToggle: () => void; onText: (v: string) => void; onDue: (iso: string | null) => void; onAssign: (uid: string | null) => void;
   onDelete: () => void; onConvert: () => void;
 }) {
@@ -553,10 +553,7 @@ function ChecklistRow({
     <li
       className={`cl-row${item.done ? " is-done" : ""}${dragging ? " is-dragging" : ""}${pop ? " has-pop" : ""}`}
       draggable={editable && !editing}
-      onDragStart={(e) => { e.dataTransfer.effectAllowed = "move"; onDragStart(); }}
-      onDragEnd={onDragEnd}
-      onDragOver={(e) => e.preventDefault()}
-      onDrop={(e) => { e.preventDefault(); onDropHere(); }}
+      {...sortProps}
       onKeyDown={(e) => {
         if (!editable || !e.altKey) return;
         if (e.key === "ArrowUp") { e.preventDefault(); onMove(-1); }
