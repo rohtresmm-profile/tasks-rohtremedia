@@ -3,7 +3,8 @@
 // The Filter button in the board bar and its panel (shortcut: F).
 // Filters the cards on the board as you choose; nothing is saved. While a
 // filter is on, cards cannot be dragged (their order would be unclear).
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconClock, IconClose, IconFilter, IconSearch, IconTag, IconUser } from "@/components/icons";
 import { Select } from "@/components/ui/select";
@@ -21,6 +22,16 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
   const { filter, open } = useBoardFilter(boardId);
   const n = activeCount(filter);
   const panel = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const [top, setTop] = useState<number | null>(null);
+  // the panel sits just under the Filter button, against the right edge of the window
+  useLayoutEffect(() => {
+    if (!open) return;
+    const place = () => { const r = btn.current?.getBoundingClientRect(); if (r) setTop(Math.round(r.bottom + 10)); };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open]);
 
   // F toggles the panel (not while typing or with another window open); Esc closes it
   useEffect(() => {
@@ -49,7 +60,7 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
   return (
     <>
       <span className={`bf-btn-wrap${n ? " is-on" : ""}`}>
-        <button type="button" className={`bar-btn bf-btn${open ? " is-open" : ""}`} aria-label={n ? `Filter, ${n} on` : "Filter cards (F)"} title="Filter cards (F)"
+        <button ref={btn} type="button" className={`bar-btn bf-btn${open ? " is-open" : ""}`} aria-label={n ? `Filter, ${n} on` : "Filter cards (F)"} title="Filter cards (F)"
           aria-expanded={open} onClick={() => setFilterOpen(boardId, !open)}>
           <IconFilter size={16} />
           {n > 0 && <span className="bf-count">{n}</span>}
@@ -61,8 +72,9 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
         )}
       </span>
 
-      {open && (
-        <div className="bf" ref={panel} role="dialog" aria-label="Filter cards">
+      {open && createPortal(
+        <div className="bf" ref={panel} role="dialog" aria-label="Filter cards"
+          style={top !== null ? { top, maxHeight: `calc(100vh - ${top + 16}px)` } : undefined}>
           <header className="bf-head">
             <span className="bf-head-icon" aria-hidden="true"><IconFilter size={15} /></span>
             <b>Filter</b>
@@ -143,7 +155,8 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
               ]} />
             <button type="button" className="btn btn-light btn-sm" disabled={!n} onClick={() => setFilter(boardId, EMPTY_FILTER)}>Clear all</button>
           </footer>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );
