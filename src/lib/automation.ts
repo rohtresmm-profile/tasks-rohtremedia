@@ -34,7 +34,9 @@ export const TRIGGERS: Record<TriggerType, { need: Need }> = {
   schedule: { need: null }, due: { need: null },
 };
 
-export const TRIGGER_GROUPS: { id: string; name: string; items: TriggerType[] }[] = [
+/** Triggers picked from the Rules tabs (Scheduled and Due date have their own forms). */
+export type EventTrigger = Exclude<TriggerType, "schedule" | "due">;
+export const TRIGGER_GROUPS: { id: string; name: string; items: EventTrigger[] }[] = [
   { id: "move", name: "Card move", items: ["card_added_board", "card_added_list", "card_moved_into", "card_moved_out", "card_archived", "card_unarchived"] },
   { id: "changes", name: "Card changes", items: ["card_complete", "card_incomplete", "label_added", "label_removed", "member_added", "member_removed"] },
   { id: "dates", name: "Dates", items: ["due_set", "due_removed"] },

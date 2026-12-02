@@ -99,7 +99,7 @@ export async function saveRule(boardId: string, trigger: Trigger, actions: Actio
   const acts = actions.map(cleanAction);
   const bad = ruleProblem(t, acts);
   if (bad) return { ok: false, error: bad };
-  const row = { trigger: t as unknown as Json, actions: acts as unknown as Json };
+  const row = { trigger: t as unknown as NonNullable<Json>, actions: acts as unknown as NonNullable<Json> };
   const supabase = await supabaseServer();
   const { data, error } = ruleId
     ? await supabase.from("automation_rules").update(row).eq("id", ruleId).eq("board_id", boardId).select("id").maybeSingle()

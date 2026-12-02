@@ -20,7 +20,7 @@ import {
 import { Select, type Option } from "@/components/ui/select";
 import {
   ACTION_GROUPS, actionPieces, hourText, kindOf, MAX_ACTIONS, piecesText, ruleProblem, SCHEDULE_ACTION_GROUPS, TRIGGER_GROUPS, TRIGGERS, triggerPieces, WEEKDAYS,
-  type Action, type ActionType, type Names, type Piece, type RuleKind, type Trigger, type TriggerType,
+  type Action, type ActionType, type EventTrigger, type Names, type Piece, type RuleKind, type Trigger,
 } from "@/lib/automation";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { hueOf, type BoardLabel } from "@/lib/labels";
@@ -413,7 +413,8 @@ function Tabs({ groups, icons, value, onChange }: { groups: { id: string; name: 
 }
 
 // ---------------------------------------------------------------- one trigger template row
-const TRIGGER_ROW: Record<TriggerType, { before: string; after?: string; hint?: string }> = {
+// Scheduled and Due date rules have their own forms (ScheduleForm, DueForm), not template rows.
+const TRIGGER_ROW: Record<EventTrigger, { before: string; after?: string; hint?: string }> = {
   card_added_board: { before: "when a card is added to the board", hint: "Made here, copied here or moved in from another board." },
   card_added_list: { before: "when a card is added to list", hint: "Made in the list, copied into it or moved into it." },
   card_moved_into: { before: "when a card is moved into list", hint: "Only cards moved in from another list." },
@@ -435,7 +436,7 @@ const TRIGGER_ROW: Record<TriggerType, { before: string; after?: string; hint?: 
   field_set: { before: "when the custom field", after: "is set on a card", hint: "Also when its value changes." },
 };
 
-function TriggerRow({ type, ctx, targets, initial, onPick }: { type: TriggerType; ctx: Ctx; targets: MoveTarget[]; initial?: Trigger; onPick: (t: Trigger) => void }) {
+function TriggerRow({ type, ctx, targets, initial, onPick }: { type: EventTrigger; ctx: Ctx; targets: MoveTarget[]; initial?: Trigger; onPick: (t: Trigger) => void }) {
   const need = TRIGGERS[type].need;
   const [param, setParam] = useState(initial ? (initial.list ?? initial.label ?? initial.member ?? initial.field ?? "") : "");
   const [by, setBy] = useState<"anyone" | "me">(initial?.by ?? "anyone");
@@ -448,7 +449,7 @@ function TriggerRow({ type, ctx, targets, initial, onPick }: { type: TriggerType
   const ok = need !== "list" || Boolean(param);
   const pick = () => {
     const t: Trigger = { type, by };
-    if (need && param) (t as Record<string, string>)[need] = param;
+    if (need && param) Object.assign(t, { [need]: param });
     onPick(t);
   };
   return (
