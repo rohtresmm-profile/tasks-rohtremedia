@@ -283,7 +283,7 @@ function Builder({ start, targets, ctx, names, busy, onCancel, onSave }: {
   const [trigger, setTrigger] = useState<Trigger | null>(start.trigger);
   const [actions, setActions] = useState<Action[]>(start.actions);
   const [step, setStep] = useState<1 | 2 | 3>(start.trigger && start.actions.length ? 3 : start.trigger && start.kind === "rule" ? 2 : 1);
-  const [tTab, setTTab] = useState(TRIGGER_GROUPS.find((g) => start.trigger && g.items.includes(start.trigger.type))?.id ?? "move");
+  const [tTab, setTTab] = useState(TRIGGER_GROUPS.find((g) => g.items.some((t) => t === start.trigger?.type))?.id ?? "move");
   const [aTab, setATab] = useState(start.kind === "schedule" ? "create" : "move");
   const problem = ruleProblem(trigger, actions);
   const isNew = !start.id;
