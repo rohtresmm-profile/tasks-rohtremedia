@@ -3,9 +3,10 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheck, IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus, IconTrash } from "@/components/icons";
+import { IconCheck, IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus } from "@/components/icons";
 import type { LabelColor } from "@/lib/labels";
 import { CardLabels } from "./card-labels";
+import { TrashLid } from "./expiry";
 
 export const SLOT_NAMES = ["Titles", "Thumbnails", "Description", "Script", "Audio", "Render", "Copyright"] as const;
 
@@ -148,7 +149,7 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
               {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
               {card.daysLeft !== undefined && (
                 <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
-                  <IconTrash size={13} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
+                  <TrashLid size={14} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
                 </span>
               )}
               <span className="card-meta-end" title={people.length ? `On this card: ${people.join(", ")}` : undefined}>
