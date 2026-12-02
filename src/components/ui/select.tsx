@@ -38,11 +38,13 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   const id = useId();
   const selected = options.find((o) => o.value === current);
 
+  const measured = useRef<number | null>(null); // the menu's real height once it has rendered
   function place() {
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
     // Fit the menu to the room on screen: open downwards unless there is clearly more room above.
-    const rows = options.reduce((h, o) => h + (o.hint ? 54 : 40), 0) + 14;
+    // First a guess from the options; after the menu renders, its real height (hints can wrap).
+    const rows = measured.current ?? options.reduce((h, o) => h + (o.hint ? 54 : 40), 0) + 14;
     const below = window.innerHeight - r.bottom - 16;
     const above = r.top - 16;
     const up = rows > below && above > below;
@@ -53,9 +55,19 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   }
 
   useLayoutEffect(() => {
+    measured.current = null;
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // once the menu is on screen, measure its full height and place it again if the guess was off
+  useLayoutEffect(() => {
+    const ul = list.current;
+    if (!open || !ul || measured.current !== null) return;
+    measured.current = ul.scrollHeight + 2;
+    place();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, pos]);
 
   // keep the highlighted option in view (on open and with the arrow keys)
   useLayoutEffect(() => {

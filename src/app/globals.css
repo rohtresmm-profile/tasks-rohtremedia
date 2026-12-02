@@ -3856,3 +3856,7 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 }
 /* boards home without the big title: the first section starts at the top */
 .bh-page { padding-top: 28px; }
+/* dropdown options with a long hint: the hint wraps under the name, aligned and readable */
+.rt-option-text small { line-height: 1.4; white-space: normal; }
+.rt-options li { align-items: flex-start; }
+.rt-options li > svg { margin-top: 2px; }
