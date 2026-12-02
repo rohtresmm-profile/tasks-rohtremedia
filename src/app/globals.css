@@ -3699,3 +3699,7 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 /* open card: section icons sit inside their panel, next to the title (they hung in the left margin) */
 .modal-left .bay-icon { position: static; left: auto; top: auto; }
 .modal-left .bay-head { min-height: 30px; }
+
+/* board pages: the board fills the page and scrolls inside itself (lists, cards, sideways),
+   so the page's own right-hand scrollbar is not needed */
+.page:has(> .board-page) { overflow: hidden; }
