@@ -3775,3 +3775,8 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .modal-tool:hover { background: var(--surface-2); border-color: #c9c1b4; color: var(--fg); }
 .modal-tool[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .modal-tool:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+
+/* Create new board tile: stays see-through on hover (no white panel, no lift); the dashed border and the + square react instead */
+.bh-new, .bh-new:hover { background: transparent; box-shadow: none; transform: none; }
+.bh-new:hover { background: rgba(255, 255, 255, 0.35); border-color: var(--fg-3); }
+.bh-new:active { background: rgba(255, 255, 255, 0.5); }
