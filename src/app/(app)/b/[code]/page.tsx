@@ -18,6 +18,7 @@ import { BoardShare, type ShareMember, type SharePerson } from "@/components/boa
 import { BoardAvatars, type BoardPerson } from "@/components/board/board-avatars";
 import { AutomationButton } from "@/components/board/automation-center";
 import { NotificationBell } from "@/components/board/notification-bell";
+import { BoardFilterButton } from "@/components/board/board-filter";
 import { boardBg } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
@@ -69,7 +70,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template, expires_at")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template, expires_at, updated_at")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -221,6 +222,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       fields: frontOf(c.id),
       // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
       expiresAt: c.expires_at, // the 15-day rule (phase 6)
+      activeAt: c.updated_at,
       coverImg: c.thumbnail_chosen ? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,
       position: c.position,
@@ -343,6 +345,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
         <div className="board-bar-end">
+          <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at} />
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />

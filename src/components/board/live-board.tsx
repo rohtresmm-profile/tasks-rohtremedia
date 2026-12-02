@@ -31,6 +31,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 import { CardSkeleton } from "@/components/ui/skeletons";
 import { daysLeft } from "@/lib/expiry";
+import { activeCount, cardMatches, useBoardFilter } from "@/lib/board-filter";
 
 export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number; color: string | null; pinned: boolean };
 export type LBCard = {
@@ -41,6 +42,7 @@ export type LBCard = {
   fields: { text: string; color: LabelColor; title: string }[]; // phase 4.7B
   coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
   expiresAt: string | null; // the 15-day rule: when this card is deleted
+  activeAt: string | null; // last change to the card (Filter: activity)
 };
 
 type Props = {
@@ -257,6 +259,19 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
 
   const sortedLists = [...lists].sort((a, b) => a.position - b.position);
   const cardsIn = (listId: string) => cards.filter((c) => c.listId === listId).sort((a, b) => a.position - b.position);
+  // Filter (F): cards that do not match are hidden; dragging waits until the filter is cleared.
+  const { filter } = useBoardFilter(boardId);
+  const filtering = activeCount(filter) > 0;
+  const labelName = (id: string) => labels.find((l) => l.id === id)?.name ?? "";
+  const personName = (id: string) => people.find((p) => p.id === id)?.name ?? "";
+  const shownIn = (listId: string) => (filtering
+    ? cardsIn(listId).filter((c) => cardMatches({
+        title: c.title, code: cardCode(code, c.number), labelIds: c.labelIds, memberIds: c.memberIds, due: c.due, complete: c.complete,
+        activeAt: c.activeAt, fieldText: c.fields.map((f) => f.title),
+      }, filter, { labelName, personName }))
+    : cardsIn(listId));
+  const matchCount = filtering ? sortedListsIds().reduce((n, id) => n + shownIn(id).length, 0) : 0;
+  function sortedListsIds() { return lists.map((l) => l.id); }
   const kindOf = (listId: string) => lists.find((l) => l.id === listId)?.kind;
 
   function onDragEnd(r: DropResult) {
@@ -314,6 +329,11 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setError("")}><IconClose size={14} /></button>
         </div>
       )}
+      {filtering && (
+        <div className="bf-banner" role="status">
+          <b>{matchCount}</b> card{matchCount === 1 ? "" : "s"} match the filter. Cards cannot be dragged while it is on.
+        </div>
+      )}
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
@@ -356,7 +376,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                         onAddCard={() => window.dispatchEvent(new CustomEvent("rt:add-card", { detail: list.id }))}
                         onCollapse={() => toggleCollapsed(list.id)}
                         list={list}
-                        count={cardsIn(list.id).length}
+                        count={shownIn(list.id).length}
                         canManage={canManage}
                         dragHandle={listDrag.dragHandleProps}
                         onRename={(name) => {
@@ -374,8 +394,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                             {...cardDrop.droppableProps}
                             className={`list-cards${cardSnap.isDraggingOver ? " is-over" : ""}`}
                           >
-                            {cardsIn(list.id).map((card, ci) => (
-                              <Draggable key={card.id} draggableId={card.id} index={ci} isDragDisabled={!canEdit}>
+                            {shownIn(list.id).map((card, ci) => (
+                              <Draggable key={card.id} draggableId={card.id} index={ci} isDragDisabled={!canEdit || filtering}>
                                 {(cardDrag, snap) => (
                                   <div
                                     ref={cardDrag.innerRef}
