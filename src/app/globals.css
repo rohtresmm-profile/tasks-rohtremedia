@@ -3495,3 +3495,16 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 /* the board wrapper is display: contents, so the filter note floats above the dock */
 .bf-banner { position: fixed; left: 50%; bottom: 92px; z-index: 45; margin: 0; transform: translateX(-50%); white-space: nowrap;
   box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6); }
+
+/* dropdown menus: sized to the room on screen (set in select.tsx), whole rows,
+   a slim inset scrollbar and a soft fade where more options are hidden */
+.rt-options { max-height: 360px; padding: 6px; overscroll-behavior: contain; scroll-padding: 6px;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.rt-options::-webkit-scrollbar { width: 10px; }
+.rt-options::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: var(--line-strong); background-clip: padding-box; }
+.rt-options.more-down { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
+.rt-options.more-up { -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
+.rt-options.more-up.more-down { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+.rt-options li { flex: none; }
+.rt-options li .rt-option-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

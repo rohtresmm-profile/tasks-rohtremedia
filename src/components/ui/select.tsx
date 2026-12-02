@@ -31,7 +31,8 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   const current = value ?? inner;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
-  const [pos, setPos] = useState<{ left: number; top: number; width: number; up: boolean } | null>(null);
+  const [pos, setPos] = useState<{ left: number; top: number; width: number; up: boolean; max: number } | null>(null);
+  const [edges, setEdges] = useState({ top: false, bottom: false }); // more options above / below (soft fade)
   const btn = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const id = useId();
@@ -40,15 +41,33 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   function place() {
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
-    const want = Math.min(280, options.length * 40 + 12);
-    const up = r.bottom + want > window.innerHeight - 8 && r.top > want;
-    setPos({ left: r.left, top: up ? r.top - 6 : r.bottom + 6, width: Math.max(r.width, 180), up });
+    // Fit the menu to the room on screen: open downwards unless there is clearly more room above.
+    const rows = options.reduce((h, o) => h + (o.hint ? 54 : 40), 0) + 14;
+    const below = window.innerHeight - r.bottom - 16;
+    const above = r.top - 16;
+    const up = rows > below && above > below;
+    const max = Math.max(120, Math.min(360, rows, up ? above : below));
+    const width = Math.max(r.width, 200);
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
+    setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, up, max });
   }
 
   useLayoutEffect(() => {
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
+
+  // keep the highlighted option in view (on open and with the arrow keys)
+  useLayoutEffect(() => {
+    const ul = list.current;
+    if (!open || !ul) return;
+    const li = ul.children[active] as HTMLElement | undefined;
+    if (li) {
+      if (li.offsetTop < ul.scrollTop + 6) ul.scrollTop = li.offsetTop - 6;
+      else if (li.offsetTop + li.offsetHeight > ul.scrollTop + ul.clientHeight - 6) ul.scrollTop = li.offsetTop + li.offsetHeight - ul.clientHeight + 6;
+    }
+    setEdges({ top: ul.scrollTop > 2, bottom: ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2 });
+  }, [open, active, pos]);
 
   useEffect(() => {
     if (!open) return;
@@ -139,8 +158,12 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
           id={id}
           role="listbox"
           aria-label={ariaLabel}
-          className={`rt-options${pos.up ? " is-up" : ""}`}
-          style={{ left: pos.left, top: pos.top, minWidth: pos.width }}
+          className={`rt-options${pos.up ? " is-up" : ""}${edges.top ? " more-up" : ""}${edges.bottom ? " more-down" : ""}`}
+          style={{ left: pos.left, top: pos.top, minWidth: pos.width, maxHeight: pos.max }}
+          onScroll={(e) => {
+            const ul = e.currentTarget;
+            setEdges({ top: ul.scrollTop > 2, bottom: ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2 });
+          }}
         >
           {options.map((o, i) => (
             <li
