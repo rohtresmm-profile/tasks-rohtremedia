@@ -3104,3 +3104,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 
 /* keep the header search and Create on the same corners as everything else */
 .topbar .topbar-search, .topbar .topbar-create { border-radius: var(--r-ctl); }
+
+/* Admin > Boards Delete: red on hover (beats the light-button hover above, which left white text on grey) */
+.btn.adm-del:hover:not(:disabled) { background: var(--bad); border-color: var(--bad); color: #fff; box-shadow: 0 4px 12px -6px rgba(180, 30, 40, 0.6); }
+.btn.adm-del:hover:not(:disabled) svg { color: #fff; }
