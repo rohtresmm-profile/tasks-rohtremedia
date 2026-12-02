@@ -3655,3 +3655,36 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 
 /* dock top edge: a soft white sheen like the tabs' own top highlight (was a red-to-gold line) */
 .dock.dk::before { left: 18%; right: 18%; height: 1px; top: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent); opacity: 1; }
+
+/* ================================================================ OPEN CARD: easier to read
+   Each section is its own white panel with a clear header (icon square,
+   title, hint, action); small uppercase labels; a calm reading size; in the
+   right column, comments stand out and activity lines stay quiet. */
+.modal-left .modal-main { gap: 14px; font-size: 14.5px; line-height: 1.6; }
+.modal-title-row h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.2; }
+
+/* sections as panels (a section inside a section stays plain) */
+.modal-main .bay:not(.bay .bay) { padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface);
+  box-shadow: 0 1px 0 rgba(27, 23, 34, 0.03); }
+.modal-main .bay .bay-head { gap: 10px; margin-bottom: 12px; }
+.modal-main .bay-icon { width: 30px; height: 30px; border-radius: 9px; background: var(--surface-2); color: var(--ink); flex: none; }
+.modal-main .bay-head h3 { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; color: var(--fg); }
+.modal-main .bay-note { font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.modal-main .bay-actions { margin-top: 12px; }
+
+/* field labels above chips (Labels, Due date, Members) */
+.chip-label { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
+.card-chips { gap: 18px 24px; }
+
+/* right column: comments as white bubbles, activity as quiet one-liners */
+.modal-right .feed-head { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 16px 20px 12px; background: var(--surface-2); }
+.modal-right .feed-head h3 { font-size: 15.5px; font-weight: 800; }
+.feed-list { gap: 10px; }
+.feed-bubble { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04);
+  font-size: 14px; line-height: 1.55; }
+.feed-item:not(:has(.feed-bubble)) { grid-template-columns: 24px minmax(0, 1fr); gap: 10px; }
+.feed-item:not(:has(.feed-bubble)) .avatar { width: 24px !important; height: 24px !important; font-size: 9.5px !important; }
+.feed-item:not(:has(.feed-bubble)) .feed-line { font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
+.feed-item:not(:has(.feed-bubble)) .feed-line b { color: var(--fg); font-weight: 700; }
+.feed-time { font-size: 11.5px; }
+@media (max-width: 760px) { .modal-main .bay:not(.bay .bay) { padding: 12px; } }
