@@ -3127,3 +3127,44 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 [data-sort-id][draggable="true"] { cursor: grab; }
 [data-sort-id][draggable="true"] :is(input, textarea, button:not(.fm-grip)) { cursor: auto; }
 [data-sort-id][draggable="true"] button:not(.fm-grip) { cursor: pointer; }
+
+/* ================================================================ CARD FRONT (list view)
+   Easy to read from the list: labels, title, field chips that all read
+   "Name Value", then one footer row (date, checklist, files, comments on the
+   left, the people on the card on the right), then the card code and the
+   seven section dots. */
+.board-page .card { border-radius: 12px; box-shadow: 0 1px 0 rgba(27, 23, 34, 0.08), 0 0 0 1px rgba(27, 23, 34, 0.06); }
+.board-page .card-cover { margin: 6px 6px 0; border-radius: 8px; }
+.board-page .card-body { gap: 8px; padding: 10px 12px 10px; }
+.board-page .card-title { font-size: 14.5px; font-weight: 600; line-height: 1.38; color: var(--fg); }
+
+/* field chips: muted name, bold value */
+.board-page .cf-badges { gap: 4px; }
+.board-page .cf-badge { gap: 5px; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 700; max-width: 100%; justify-content: flex-start; }
+.board-page .cf-badge .cf-k { font-weight: 500; opacity: 0.78; white-space: nowrap; }
+.board-page .cf-badge .cf-v { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.board-page .cf-badge.cf-plain { background: var(--surface-2); color: var(--fg); box-shadow: none; }
+.board-page .cf-badge.cf-plain .cf-k { color: var(--fg-2); opacity: 1; }
+
+/* footer: icons left, people right, on a thin line */
+.board-page .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 28px; padding-top: 8px; border-top: 1px solid var(--line); }
+.board-page .card-meta .badge { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 7px; border-radius: 7px;
+  background: var(--surface-2); color: var(--fg-2); font-size: 12px; font-weight: 700; white-space: nowrap; }
+.board-page .card-meta .badge svg { flex: none; }
+.board-page .card-meta .badge-due.is-overdue { background: var(--bad); color: #fff; }
+.board-page .card-meta .badge-due.is-soon { background: var(--tape); color: var(--ink); }
+.board-page .card-meta .badge-due.is-done, .board-page .card-meta .badge-check.is-full { background: var(--ok); color: #fff; }
+.board-page .card-meta .badge-time.is-warn { background: var(--bad); color: #fff; }
+.board-page .card-meta-end { margin-left: auto; display: flex; align-items: center; padding-left: 4px; }
+.board-page .card-meta-end .avatar { width: 26px !important; height: 26px !important; font-size: 10.5px !important; box-shadow: 0 0 0 2px var(--surface); }
+.board-page .card-meta-end .avatar + .avatar, .board-page .card-meta-end .avatar + .card-more { margin-left: -6px; }
+.board-page .card-meta-end .rec { margin-right: 8px; }
+.card-more { display: inline-grid; place-items: center; min-width: 26px; height: 26px; padding: 0 5px; border-radius: 999px;
+  background: var(--ink); color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px var(--surface); }
+
+/* bottom: card code and the seven section dots */
+.card-track { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.board-page .card-track .card-code { font-family: var(--font-mono), monospace; font-size: 11px; font-weight: 500; letter-spacing: 0.03em; color: var(--fg-3); }
+.board-page .card-track .pips { gap: 2px; opacity: 1; }
+.board-page .card-track .pips i { width: 9px; height: 4px; border-radius: 2px; }
+.board-page .card-track .pips b { margin-left: 6px; font-family: var(--font-sans); font-size: 11px; font-weight: 700; color: var(--fg-3); }

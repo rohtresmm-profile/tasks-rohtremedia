@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus, IconTrash } from "@/components/icons";
+import { IconCheck, IconCheckBox, IconClock, IconComment, IconFilm, IconMore, IconPaperclip, IconPlus, IconTrash } from "@/components/icons";
 import type { LabelColor } from "@/lib/labels";
 import { CardLabels } from "./card-labels";
 
@@ -109,41 +109,60 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
         </p>
         {card.fields && card.fields.length > 0 && (
           <div className="cf-badges">
-            {card.fields.map((f, i) => <span key={`${f.title}-${i}`} className={`cf-badge lbl lc-${f.color}`} title={f.title}>{f.text}</span>)}
+            {card.fields.map((f, i) => {
+              // "Priority: High" -> name "Priority", value "High", so every chip reads the same way
+              const cut = f.title.indexOf(": ");
+              const name = cut > 0 ? f.title.slice(0, cut) : "";
+              const value = name && f.text.startsWith(`${name}: `) ? f.text.slice(name.length + 2) : f.text;
+              const flag = name && f.text === name; // a ticked checkbox field: just its name
+              return (
+                <span key={`${f.title}-${i}`} className={`cf-badge lbl lc-${f.color}${f.color === "none" ? " cf-plain" : ""}`} title={f.title}>
+                  {flag ? <><IconCheck size={11} /> {name}</> : <>{name && <span className="cf-k">{name}</span>}<span className="cf-v">{value}</span></>}
+                </span>
+              );
+            })}
           </div>
         )}
-        <div className="card-meta">
+        {(() => {
+          const people = card.people ?? [];
+          const icons = card.due || card.hasRender || card.daysLeft !== undefined || (card.counts && (card.counts.attachments > 0 || (card.counts.comments ?? 0) > 0 || card.counts.checks[1] > 0));
+          if (!icons && people.length === 0 && !card.editingBy) return null;
+          return (
+            <div className="card-meta">
+              {card.due && (
+                <span className={`badge badge-due is-${card.due.state}`} title={card.due.state === "overdue" ? "Overdue" : card.due.state === "soon" ? "Due within a day" : "Due date"}>
+                  <IconClock size={13} /> {card.due.text}
+                </span>
+              )}
+              {card.counts && card.counts.checks[1] > 0 && (
+                <span className={`badge badge-check${card.counts.checks[0] === card.counts.checks[1] ? " is-full" : ""}`} title="Checklist items done">
+                  <IconCheckBox size={13} /> {card.counts.checks[0]}/{card.counts.checks[1]}
+                </span>
+              )}
+              {card.counts && card.counts.attachments > 0 && (
+                <span className="badge" title={`${card.counts.attachments} attachment${card.counts.attachments === 1 ? "" : "s"}`}><IconPaperclip size={14} /> {card.counts.attachments}</span>
+              )}
+              {card.counts && (card.counts.comments ?? 0) > 0 && (
+                <span className="badge" title={`${card.counts.comments} comment${card.counts.comments === 1 ? "" : "s"}`}><IconComment size={14} /> {card.counts.comments}</span>
+              )}
+              {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
+              {card.daysLeft !== undefined && (
+                <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
+                  <IconTrash size={13} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
+                </span>
+              )}
+              <span className="card-meta-end" title={people.length ? `On this card: ${people.join(", ")}` : undefined}>
+                {card.editingBy && <span className="rec" title={`${card.editingBy} is editing`} />}
+                {people.slice(0, people.length > 3 ? 2 : 3).map((p) => <Avatar key={p} name={p} size={26} />)}
+                {people.length > 3 && <span className="card-more">+{people.length - 2}</span>}
+              </span>
+            </div>
+          );
+        })()}
+        <div className="card-track">
           <span className="card-code">{card.code}</span>
-          {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
-          {card.counts && card.counts.attachments > 0 && (
-            <span className="badge" title={`${card.counts.attachments} attachment${card.counts.attachments === 1 ? "" : "s"}`}><IconPaperclip size={13} /> {card.counts.attachments}</span>
-          )}
-          {card.counts && (card.counts.comments ?? 0) > 0 && (
-            <span className="badge" title={`${card.counts.comments} comment${card.counts.comments === 1 ? "" : "s"}`}><IconComment size={13} /> {card.counts.comments}</span>
-          )}
-          {card.counts && card.counts.checks[1] > 0 && (
-            <span className={`badge badge-check${card.counts.checks[0] === card.counts.checks[1] ? " is-full" : ""}`} title="Checklist items done">
-              <IconCheckBox size={13} /> {card.counts.checks[0]}/{card.counts.checks[1]}
-            </span>
-          )}
-          {card.due && (
-            <span className={`badge badge-due is-${card.due.state}`} title={card.due.state === "overdue" ? "Overdue" : card.due.state === "soon" ? "Due within a day" : "Due date"}>
-              <IconClock size={13} /> {card.due.text}
-            </span>
-          )}
-          {card.daysLeft !== undefined && (
-            <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
-              <IconTrash size={13} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
-            </span>
-          )}
-          <span className="card-meta-end">
-            {card.editingBy && <span className="rec" title={`${card.editingBy} is editing`} />}
-            {(card.people ?? []).slice(0, 2).map((p) => (
-              <Avatar key={p} name={p} size={22} />
-            ))}
-          </span>
+          <SlotPips slots={card.slots} />
         </div>
-        <SlotPips slots={card.slots} />
       </div>
     </>
   );
