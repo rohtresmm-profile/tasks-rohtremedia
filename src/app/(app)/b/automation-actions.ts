@@ -37,6 +37,20 @@ function cleanTrigger(t: Trigger): Trigger {
   if (need === "label" && isId(t.label)) out.label = t.label;
   if (need === "field" && isId(t.field)) out.field = t.field;
   if (need === "member" && (isId(t.member) || t.member === "maker")) out.member = t.member;
+  if (t.type === "schedule") {
+    out.every = t.every === "week" || t.every === "month" ? t.every : "day";
+    out.hour = Math.max(0, Math.min(23, Math.round(Number(t.hour) || 0)));
+    if (out.every === "week") out.days = [...new Set((t.days ?? []).map(Number).filter((d) => d >= 1 && d <= 7))].sort();
+    if (out.every === "month") out.day = Math.max(1, Math.min(28, Math.round(Number(t.day) || 1)));
+    if (isId(t.list)) out.list = t.list;
+  }
+  if (t.type === "due") {
+    out.amount = Math.max(0, Math.min(365, Math.round(Number(t.amount) || 0)));
+    out.unit = t.unit === "hours" ? "hours" : "days";
+    out.when = t.when === "after" ? "after" : "before";
+    out.open_only = t.open_only !== false;
+    if (isId(t.list)) out.list = t.list;
+  }
   return out;
 }
 function cleanAction(a: Action): Action {
@@ -46,6 +60,7 @@ function cleanAction(a: Action): Action {
   if ((a.type === "add_member" || a.type === "remove_member") && (isId(a.member) || a.member === "maker")) out.member = a.member;
   if (a.type === "set_due") out.days = Math.max(0, Math.min(365, Math.round(Number(a.days) || 0)));
   if (a.type === "comment") out.text = String(a.text ?? "").trim().slice(0, 1000);
+  if (a.type === "create_card") { if (isId(a.list)) out.list = a.list; out.text = String(a.text ?? "").replace(/\s+/g, " ").trim().slice(0, 100); }
   return out;
 }
 
@@ -113,4 +128,15 @@ export async function deleteRule(ruleId: string): Promise<Result> {
   if (error || !data) return { ok: false, error: say(error, "Only managers and admins can delete rules.") };
   await supabase.from("activity").insert({ board_id: data.board_id, actor_id: me.id, action: "automation.delete", data: {} });
   return { ok: true };
+}
+
+/** Run a scheduled rule right away (managers). */
+export async function runRuleNow(ruleId: string): Promise<{ ok: true; n: number } | { ok: false; error: string }> {
+  await requireMe();
+  if (!isId(ruleId)) return { ok: false, error: "Unknown rule." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("run_rule_now", { p_rule: ruleId });
+  if (error) return { ok: false, error: say(error, "Could not run the rule.") };
+  if (data === -1) return { ok: false, error: "The rule could not run. The reason is shown on the rule." };
+  return { ok: true, n: data ?? 0 };
 }

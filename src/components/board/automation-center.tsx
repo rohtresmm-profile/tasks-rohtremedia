@@ -11,7 +11,7 @@
 //   the maker when a rule could not run.
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
-import { deleteRule, loadRules, saveRule, setRuleEnabled, type Rule } from "@/app/(app)/b/automation-actions";
+import { deleteRule, loadRules, runRuleNow, saveRule, setRuleEnabled, type Rule } from "@/app/(app)/b/automation-actions";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import {
   IconAlert, IconArrowRight, IconBack, IconBolt, IconCalendar, IconCheck, IconCheckBox, IconChevron, IconClock, IconClose, IconComment, IconCopy,
@@ -19,8 +19,8 @@ import {
 } from "@/components/icons";
 import { Select, type Option } from "@/components/ui/select";
 import {
-  ACTION_GROUPS, actionPieces, MAX_ACTIONS, piecesText, ruleProblem, TRIGGER_GROUPS, TRIGGERS, triggerPieces,
-  type Action, type ActionType, type Names, type Piece, type Trigger, type TriggerType,
+  ACTION_GROUPS, actionPieces, hourText, kindOf, MAX_ACTIONS, piecesText, ruleProblem, SCHEDULE_ACTION_GROUPS, TRIGGER_GROUPS, TRIGGERS, triggerPieces, WEEKDAYS,
+  type Action, type ActionType, type Names, type Piece, type RuleKind, type Trigger, type TriggerType,
 } from "@/lib/automation";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { hueOf, type BoardLabel } from "@/lib/labels";
@@ -46,15 +46,15 @@ const TRIGGER_TAB_ICON: Record<string, React.ReactNode> = {
   checklists: <IconCheckBox size={18} />, content: <IconComment size={18} />, fields: <IconFields size={18} />,
 };
 const ACTION_TAB_ICON: Record<string, React.ReactNode> = {
-  move: <IconMove size={18} />, status: <IconCheck size={18} />, labels: <IconTag size={18} />,
+  create: <IconPlus size={18} />, move: <IconMove size={18} />, status: <IconCheck size={18} />, labels: <IconTag size={18} />,
   members: <IconPeople size={18} />, dates: <IconCalendar size={18} />, comment: <IconComment size={18} />,
 };
 
 function AutomationCenter({ boardId, boardName, meId, canManage, labels, people, fields, onClose }: Ctx & { boardName: string; onClose: () => void }) {
   const [rules, setRules] = useState<Rule[] | null>(null);
   const [targets, setTargets] = useState<MoveTarget[]>([]);
-  const [view, setView] = useState<"rules" | "help">("rules");
-  const [editing, setEditing] = useState<{ id?: string; trigger: Trigger | null; actions: Action[] } | null>(null);
+  const [view, setView] = useState<RuleKind | "help">("rule");
+  const [editing, setEditing] = useState<{ id?: string; kind: RuleKind; trigger: Trigger | null; actions: Action[] } | null>(null);
   const [query, setQuery] = useState("");
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
@@ -105,8 +105,28 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
     setMsg({ kind: "ok", text: "Rule deleted." });
   });
 
+  const runNow = (r: Rule) => start(async () => {
+    const res = await runRuleNow(r.id);
+    if (!res.ok) { setMsg({ kind: "bad", text: res.error }); await reload(); return; }
+    setMsg({ kind: "ok", text: `Ran now: ${res.n} card${res.n === 1 ? "" : "s"}.` });
+    await reload();
+  });
+  const fresh = (kind: RuleKind): { kind: RuleKind; trigger: Trigger | null; actions: Action[] } => ({
+    kind,
+    trigger: kind === "schedule" ? { type: "schedule", by: "anyone", every: "day", hour: 9 }
+      : kind === "due" ? { type: "due", by: "anyone", amount: 1, unit: "days", when: "before", open_only: true } : null,
+    actions: [],
+  });
+  const ofKind = (k: RuleKind) => (rules ?? []).filter((r) => kindOf(r.trigger) === k);
+  const HEAD: Record<RuleKind, [string, string]> = {
+    rule: ["Rules", "When something happens on this board, do something to the card."],
+    schedule: ["Scheduled", "Every day, week or month at a set hour, change the cards in a list or create a card."],
+    due: ["Due date", "A set time before or after a card's due date, do something to that card."],
+  };
   const text = (r: Rule) => [piecesText(triggerPieces(r.trigger, namesFor(r))), ...r.actions.map((a) => piecesText(actionPieces(a, namesFor(r))))].join(" ");
-  const shown = (rules ?? []).filter((r) => !query.trim() || text(r).toLowerCase().includes(query.trim().toLowerCase()));
+  const kind: RuleKind = view === "help" ? "rule" : view;
+  const mine = ofKind(kind);
+  const shown = mine.filter((r) => !query.trim() || text(r).toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <div className="au-scrim" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
@@ -114,9 +134,11 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
         <aside className="au-side">
           <p className="au-brand"><span className="au-brand-icon"><IconBolt size={16} /></span> Automation</p>
           <p className="au-side-label">Automations</p>
-          <button type="button" className={`au-nav${view === "rules" ? " is-on" : ""}`} onClick={() => { setView("rules"); setEditing(null); }}>
-            Rules {rules && rules.length > 0 && <span>{rules.length}</span>}
-          </button>
+          {(["rule", "schedule", "due"] as RuleKind[]).map((k) => (
+            <button key={k} type="button" className={`au-nav${view === k ? " is-on" : ""}`} onClick={() => { setView(k); setEditing(null); setQuery(""); }}>
+              {HEAD[k][0]} {ofKind(k).length > 0 && <span>{ofKind(k).length}</span>}
+            </button>
+          ))}
           <p className="au-side-label">More</p>
           <button type="button" className={`au-nav${view === "help" ? " is-on" : ""}`} onClick={() => { setView("help"); setEditing(null); }}>How rules work</button>
           <p className="au-side-note">{canManage ? "Managers and admins can create and change rules." : "Only managers and admins can change rules. You can see them here."}</p>
@@ -134,12 +156,14 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
                 <li><b>Actions.</b> Up to six, run in order on that card: move or copy it (this or another board you can edit), mark it complete or not, archive it, add or remove a label or a person, set or remove the due date, or post a comment as the rule&apos;s maker.</li>
                 <li><b>Always on.</b> Rules run in the database, so they work however the change was made, even when nobody has the board open. A rule&apos;s actions can trigger other rules, up to a few steps.</li>
                 <li><b>Safe.</b> If a rule cannot run (a list was archived, its maker lost access, the Ready list refuses an incomplete card), your own change still happens. The rule shows the reason and its maker gets a notification.</li>
+                <li><b>Scheduled</b> rules run every day, on chosen weekdays or on a day of the month, at the hour you pick (India time, within 15 minutes). Their actions change every open card in one list, and they can create a new card. Managers can press <em>Run now</em> to try one.</li>
+                <li><b>Due date</b> rules run once per card when its due date is the chosen time away (checked every 15 minutes), for example one day before. Changing the due date lets the rule run again for the new date.</li>
                 <li><b>Moving to another board</b> gives the card that board&apos;s next number, and drops labels and members that do not belong there.</li>
               </ol>
             </section>
           ) : editing ? (
             <Builder
-              key={editing.id ?? "new"}
+              key={editing.id ?? `new-${editing.kind}`}
               start={editing}
               targets={targets}
               ctx={{ boardId, meId, canManage, labels, people, fields }}
@@ -152,22 +176,24 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
             <section className="au-rules">
               <header className="au-head">
                 <div>
-                  <h2>Rules</h2>
-                  <p>When something happens on this board, do something to the card.</p>
+                  <h2>{HEAD[kind][0]}</h2>
+                  <p>{HEAD[kind][1]}</p>
                 </div>
                 <label className="au-search"><IconSearch size={15} />
                   <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search rules" aria-label="Search rules" />
                 </label>
-                {canManage && <button type="button" className="btn btn-primary" onClick={() => setEditing({ trigger: null, actions: [] })}><IconPlus size={16} /> Create rule</button>}
+                {canManage && <button type="button" className="btn btn-primary" onClick={() => setEditing(fresh(kind))}><IconPlus size={16} /> {kind === "rule" ? "Create rule" : kind === "schedule" ? "Create scheduled rule" : "Create due date rule"}</button>}
               </header>
 
               {rules === null ? <p className="au-empty">Loading rules…</p>
-                : rules.length === 0 ? (
+                : mine.length === 0 ? (
                   <div className="au-empty">
                     <span className="au-empty-icon" aria-hidden="true"><IconBolt size={24} /></span>
-                    <b>No rules on this board yet</b>
-                    <p>For example: when a card is added to Thumbnail Requests, move it to the top of To Do on the graphics board and add the Urgent label.</p>
-                    {canManage && <button type="button" className="btn btn-dark btn-sm" onClick={() => setEditing({ trigger: null, actions: [] })}><IconPlus size={15} /> Create your first rule</button>}
+                    <b>{kind === "rule" ? "No rules on this board yet" : kind === "schedule" ? "No scheduled rules yet" : "No due date rules yet"}</b>
+                    <p>{kind === "rule" ? "For example: when a card is added to Thumbnail Requests, move it to the top of To Do on the graphics board and add the Urgent label."
+                      : kind === "schedule" ? "For example: every Monday at 09:00, create a card titled Weekly planning in Ideas."
+                      : "For example: one day before a card is due, add the Urgent label and post a reminder comment."}</p>
+                    {canManage && <button type="button" className="btn btn-dark btn-sm" onClick={() => setEditing(fresh(kind))}><IconPlus size={15} /> Create one</button>}
                   </div>
                 ) : shown.length === 0 ? <p className="au-empty">No rule matches {`"${query}"`}.</p>
                 : (
@@ -176,8 +202,13 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
                       <li key={r.id} className={`au-rule${r.enabled ? "" : " is-off"}`}>
                         <div className="au-rule-tools">
                           {canManage && <>
-                            <button type="button" className="icon-btn" title="Edit" aria-label="Edit rule" onClick={() => setEditing({ id: r.id, trigger: r.trigger, actions: r.actions })}><IconPencil size={15} /></button>
-                            <button type="button" className="icon-btn" title="Duplicate" aria-label="Duplicate rule" onClick={() => setEditing({ trigger: r.trigger, actions: r.actions })}><IconCopy size={15} /></button>
+                            <button type="button" className="icon-btn" title="Edit" aria-label="Edit rule" onClick={() => setEditing({ id: r.id, kind: kindOf(r.trigger), trigger: r.trigger, actions: r.actions })}><IconPencil size={15} /></button>
+                            <button type="button" className="icon-btn" title="Duplicate" aria-label="Duplicate rule" onClick={() => setEditing({ kind: kindOf(r.trigger), trigger: r.trigger, actions: r.actions })}><IconCopy size={15} /></button>
+                            {kindOf(r.trigger) === "schedule" && (
+                              <button type="button" className="btn btn-light btn-sm au-run" disabled={pending || !r.enabled} title={r.enabled ? "Run this rule once now" : "Switch the rule on first"} onClick={() => runNow(r)}>
+                                <IconBolt size={13} /> Run now
+                              </button>
+                            )}
                             {confirmDel === r.id
                               ? <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => remove(r)}>Delete rule</button>
                               : <button type="button" className="icon-btn" title="Delete" aria-label="Delete rule" onClick={() => setConfirmDel(r.id)}><IconTrash size={15} /></button>}
@@ -246,16 +277,18 @@ function RuleSentence({ trigger, actions, names }: { trigger: Trigger; actions: 
 
 // ---------------------------------------------------------------- builder
 function Builder({ start, targets, ctx, names, busy, onCancel, onSave }: {
-  start: { id?: string; trigger: Trigger | null; actions: Action[] }; targets: MoveTarget[]; ctx: Ctx; names: Names;
+  start: { id?: string; kind: RuleKind; trigger: Trigger | null; actions: Action[] }; targets: MoveTarget[]; ctx: Ctx; names: Names;
   busy: boolean; onCancel: () => void; onSave: (t: Trigger, a: Action[]) => void;
 }) {
   const [trigger, setTrigger] = useState<Trigger | null>(start.trigger);
   const [actions, setActions] = useState<Action[]>(start.actions);
-  const [step, setStep] = useState<1 | 2 | 3>(start.trigger ? (start.actions.length ? 3 : 2) : 1);
+  const [step, setStep] = useState<1 | 2 | 3>(start.trigger && start.actions.length ? 3 : start.trigger && start.kind === "rule" ? 2 : 1);
   const [tTab, setTTab] = useState(TRIGGER_GROUPS.find((g) => start.trigger && g.items.includes(start.trigger.type))?.id ?? "move");
-  const [aTab, setATab] = useState("move");
+  const [aTab, setATab] = useState(start.kind === "schedule" ? "create" : "move");
   const problem = ruleProblem(trigger, actions);
   const isNew = !start.id;
+  const mode = start.kind;
+  const actionGroups = mode === "schedule" ? SCHEDULE_ACTION_GROUPS : ACTION_GROUPS;
 
   const Step = ({ n, label }: { n: 1 | 2 | 3; label: string }) => {
     const done = (n === 1 && trigger) || (n === 2 && actions.length > 0);
@@ -271,18 +304,24 @@ function Builder({ start, targets, ctx, names, busy, onCancel, onSave }: {
     <section className="au-build">
       <header className="au-head">
         <button type="button" className="icon-btn" aria-label="Back to rules" onClick={onCancel}><IconBack size={16} /></button>
-        <div><h2>{isNew ? "Create a rule" : "Edit rule"}</h2></div>
+        <div><h2>{isNew ? (mode === "schedule" ? "Create a scheduled rule" : mode === "due" ? "Create a due date rule" : "Create a rule") : "Edit rule"}</h2></div>
         <button type="button" className="btn btn-light" onClick={onCancel}>Cancel</button>
         <button type="button" className="btn btn-primary" disabled={Boolean(problem) || busy} onClick={() => trigger && onSave(trigger, actions)}>{busy ? "Saving…" : "Save"}</button>
       </header>
 
       <nav className="au-stepper" aria-label="Steps">
-        <Step n={1} label="Select trigger" /><IconChevron size={14} className="au-stepper-sep" />
+        <Step n={1} label={mode === "rule" ? "Select trigger" : mode === "schedule" ? "Set the schedule" : "Set the timing"} /><IconChevron size={14} className="au-stepper-sep" />
         <Step n={2} label="Select actions" /><IconChevron size={14} className="au-stepper-sep" />
         <Step n={3} label="Review and save" />
       </nav>
 
-      {step === 1 && (
+      {step === 1 && mode === "schedule" && trigger && (
+        <ScheduleForm t={trigger} lists={targets.find((b) => b.id === ctx.boardId)?.lists ?? []} onChange={setTrigger} onNext={() => setStep(2)} />
+      )}
+      {step === 1 && mode === "due" && trigger && (
+        <DueForm t={trigger} lists={targets.find((b) => b.id === ctx.boardId)?.lists ?? []} onChange={setTrigger} onNext={() => setStep(2)} />
+      )}
+      {step === 1 && mode === "rule" && (
         <div className="au-pick">
           <p className="au-pick-title">Select trigger</p>
           <Tabs groups={TRIGGER_GROUPS} icons={TRIGGER_TAB_ICON} value={tTab} onChange={setTTab} />
@@ -298,7 +337,7 @@ function Builder({ start, targets, ctx, names, busy, onCancel, onSave }: {
       {step === 2 && trigger && (
         <div className="au-pick">
           <div className="au-picked">
-            <span className="au-picked-tag">Trigger</span>
+            <span className="au-picked-tag">{mode === "rule" ? "Trigger" : "When"}</span>
             <p><Pieces pieces={triggerPieces(trigger, names)} /></p>
             <button type="button" className="btn btn-light btn-sm" onClick={() => setStep(1)}>Change</button>
           </div>
@@ -320,9 +359,10 @@ function Builder({ start, targets, ctx, names, busy, onCancel, onSave }: {
             </div>
           )}
           <p className="au-pick-title">{actions.length ? "Add another action" : "Select action"}{actions.length >= MAX_ACTIONS && <small> (up to {MAX_ACTIONS})</small>}</p>
-          <Tabs groups={ACTION_GROUPS} icons={ACTION_TAB_ICON} value={aTab} onChange={setATab} />
+          {mode === "schedule" && !trigger.list && <p className="au-note">No list is picked in step 1, so only Create a card can be used. Pick a list there to change its cards.</p>}
+          <Tabs groups={actionGroups} icons={ACTION_TAB_ICON} value={aTab} onChange={setATab} />
           <div className="au-rows">
-            {ACTION_GROUPS.find((g) => g.id === aTab)!.items.map((type) => (
+            {(actionGroups.find((g) => g.id === aTab) ?? actionGroups[0]).items.map((type) => (
               <ActionRow key={type} type={type} ctx={ctx} targets={targets} trigger={trigger} disabled={actions.length >= MAX_ACTIONS}
                 onPick={(a) => setActions((cur) => [...cur, a])} />
             ))}
@@ -494,6 +534,19 @@ function ActionRow({ type, ctx, targets, trigger, disabled, onPick }: {
       action = { type, days };
       break;
     case "remove_due": line = <span>remove the due date</span>; action = { type }; break;
+    case "create_card":
+      line = <>
+        <span>create a card titled</span>
+        <input className="au-text" value={text} maxLength={100} placeholder="Card title" aria-label="New card title" onChange={(e) => setText(e.target.value)} />
+        <span>in list</span>
+        <Select ariaLabel="List" size="sm" value={boardLists.some((l) => l.id === list) ? list : ""} placeholder="Pick a list" onChange={setList}
+          options={boardLists.filter((l) => l.kind === "normal").map((l) => ({ value: l.id, label: l.name }))} />
+        <span>on board</span>
+        <Select ariaLabel="Board" size="sm" value={board} onChange={(v) => { setBoard(v); setList(""); }}
+          options={targets.map((b) => ({ value: b.id, label: b.id === ctx.boardId ? `${b.name} (this board)` : b.name }))} />
+      </>;
+      action = text.trim() && !/[<>]/.test(text) && list && boardLists.some((l) => l.id === list) ? { type, list, text: text.trim() } : null;
+      break;
     case "comment":
       line = <>
         <span>post the comment</span>
@@ -502,7 +555,8 @@ function ActionRow({ type, ctx, targets, trigger, disabled, onPick }: {
       action = text.trim() ? { type, text: text.trim() } : null;
       break;
   }
-  const hint = type === "comment" ? "Posted as the rule's maker." : type === "copy" ? "Makes a new card; the original stays." : undefined;
+  const hint = type === "comment" ? "Posted as the rule's maker." : type === "copy" ? "Makes a new card; the original stays."
+    : type === "create_card" ? "Made by the rule's maker, at the bottom of the list." : undefined;
 
   return (
     <div className="au-row">
@@ -510,6 +564,97 @@ function ActionRow({ type, ctx, targets, trigger, disabled, onPick }: {
       {hint && <p className="au-row-hint">{hint}</p>}
       <button type="button" className="au-add" aria-label="Add this action" title="Add this action" disabled={!action || disabled}
         onClick={() => { if (action) { onPick(action); setText(""); } }}><IconPlus size={16} /></button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- step 1 for Scheduled and Due date rules
+type ListOpt = { id: string; name: string; kind: string };
+const HOURS = Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: hourText(h) }));
+
+function ScheduleForm({ t, lists, onChange, onNext }: { t: Trigger; lists: ListOpt[]; onChange: (t: Trigger) => void; onNext: () => void }) {
+  const set = (p: Partial<Trigger>) => onChange({ ...t, ...p });
+  const ok = !(t.every === "week" && !(t.days ?? []).length);
+  return (
+    <div className="au-pick">
+      <p className="au-pick-title">When should it run?</p>
+      <div className="au-form">
+        <div className="au-form-row">
+          <span className="au-form-label">Repeat</span>
+          <div className="seg" role="tablist">
+            {(["day", "week", "month"] as const).map((e) => (
+              <button key={e} type="button" role="tab" aria-selected={t.every === e} className={t.every === e ? "is-on" : ""}
+                onClick={() => set({ every: e, days: e === "week" ? (t.days?.length ? t.days : [1]) : undefined, day: e === "month" ? t.day ?? 1 : undefined })}>
+                {e === "day" ? "Every day" : e === "week" ? "Every week" : "Every month"}
+              </button>
+            ))}
+          </div>
+        </div>
+        {t.every === "week" && (
+          <div className="au-form-row">
+            <span className="au-form-label">On</span>
+            <div className="au-days">
+              {WEEKDAYS.map((d, i) => {
+                const on = (t.days ?? []).includes(i + 1);
+                return <button key={d} type="button" aria-pressed={on} className={`au-day${on ? " is-on" : ""}`}
+                  onClick={() => set({ days: on ? (t.days ?? []).filter((x) => x !== i + 1) : [...(t.days ?? []), i + 1].sort() })}>{d}</button>;
+              })}
+            </div>
+          </div>
+        )}
+        {t.every === "month" && (
+          <div className="au-form-row">
+            <span className="au-form-label">On day</span>
+            <Select ariaLabel="Day of the month" size="sm" value={String(t.day ?? 1)} onChange={(v) => set({ day: Number(v) })}
+              options={Array.from({ length: 28 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))} />
+            <span className="au-form-note">Days 1 to 28, so every month has it.</span>
+          </div>
+        )}
+        <div className="au-form-row">
+          <span className="au-form-label">At</span>
+          <Select ariaLabel="Hour" size="sm" value={String(t.hour ?? 9)} onChange={(v) => set({ hour: Number(v) })} options={HOURS} />
+          <span className="au-form-note">India time. Runs within 15 minutes of the hour.</span>
+        </div>
+        <div className="au-form-row">
+          <span className="au-form-label">Cards in</span>
+          <Select ariaLabel="List" size="sm" value={t.list ?? ""} onChange={(v) => set({ list: v || undefined })}
+            options={[{ value: "", label: "No list (only create cards)" }, ...lists.map((l) => ({ value: l.id, label: l.name }))]} />
+          <span className="au-form-note">The actions change every open card in this list.</span>
+        </div>
+      </div>
+      <div className="au-actions"><button type="button" className="btn btn-dark" disabled={!ok} onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
+    </div>
+  );
+}
+
+function DueForm({ t, lists, onChange, onNext }: { t: Trigger; lists: ListOpt[]; onChange: (t: Trigger) => void; onNext: () => void }) {
+  const set = (p: Partial<Trigger>) => onChange({ ...t, ...p });
+  return (
+    <div className="au-pick">
+      <p className="au-pick-title">When should it run?</p>
+      <div className="au-form">
+        <div className="au-form-row">
+          <span className="au-form-label">When a card is</span>
+          <input className="au-num" type="number" min={0} max={365} value={t.amount ?? 1} aria-label="How many"
+            onChange={(e) => set({ amount: Math.max(0, Math.min(365, Math.round(Number(e.target.value) || 0))) })} />
+          <Select ariaLabel="Hours or days" size="sm" value={t.unit ?? "days"} onChange={(v) => set({ unit: v as "hours" | "days" })}
+            options={[{ value: "hours", label: "hours" }, { value: "days", label: "days" }]} />
+          <Select ariaLabel="Before or after" size="sm" value={t.when ?? "before"} onChange={(v) => set({ when: v as "before" | "after" })}
+            options={[{ value: "before", label: "before" }, { value: "after", label: "after" }]} />
+          <span>its due date</span>
+        </div>
+        <div className="au-form-row">
+          <span className="au-form-label">Only in</span>
+          <Select ariaLabel="List" size="sm" value={t.list ?? ""} onChange={(v) => set({ list: v || undefined })}
+            options={[{ value: "", label: "any list" }, ...lists.map((l) => ({ value: l.id, label: l.name }))]} />
+        </div>
+        <label className="au-form-check">
+          <input type="checkbox" checked={t.open_only !== false} onChange={(e) => set({ open_only: e.target.checked })} />
+          <span>Skip cards marked complete</span>
+        </label>
+        <p className="au-form-note">Checked every 15 minutes. Runs once per card for each due date; moving the due date lets it run again.</p>
+      </div>
+      <div className="au-actions"><button type="button" className="btn btn-dark" onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
     </div>
   );
 }

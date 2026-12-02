@@ -5,12 +5,21 @@
 export type TriggerType =
   | "card_added_board" | "card_added_list" | "card_moved_into" | "card_moved_out" | "card_archived" | "card_unarchived"
   | "card_complete" | "card_incomplete" | "label_added" | "label_removed" | "member_added" | "member_removed"
-  | "due_set" | "due_removed" | "item_checked" | "checklist_done" | "comment_added" | "link_added" | "field_set";
+  | "due_set" | "due_removed" | "item_checked" | "checklist_done" | "comment_added" | "link_added" | "field_set"
+  | "schedule" | "due"; // timed rules (Scheduled, Due date)
 export type ActionType =
   | "move" | "copy" | "archive" | "complete" | "incomplete" | "add_label" | "remove_label"
-  | "add_member" | "remove_member" | "set_due" | "remove_due" | "comment";
+  | "add_member" | "remove_member" | "set_due" | "remove_due" | "comment" | "create_card";
 
-export type Trigger = { type: TriggerType; by: "anyone" | "me"; list?: string; label?: string; member?: string; field?: string };
+export type Trigger = {
+  type: TriggerType; by: "anyone" | "me"; list?: string; label?: string; member?: string; field?: string;
+  // schedule: every day / chosen weekdays (1 = Monday) / a day of the month, at an hour (India time)
+  every?: "day" | "week" | "month"; days?: number[]; day?: number; hour?: number;
+  // due: N hours or days before or after the due date; open_only skips cards marked complete
+  amount?: number; unit?: "hours" | "days"; when?: "before" | "after"; open_only?: boolean;
+};
+export type RuleKind = "rule" | "schedule" | "due";
+export const kindOf = (t: Trigger): RuleKind => (t.type === "schedule" ? "schedule" : t.type === "due" ? "due" : "rule");
 export type Action = { type: ActionType; list?: string; place?: "top" | "bottom"; label?: string; member?: string; days?: number; text?: string };
 
 /** What a trigger asks for: a list (required), or a label / member / field (optional: empty means any). */
@@ -22,6 +31,7 @@ export const TRIGGERS: Record<TriggerType, { need: Need }> = {
   label_added: { need: "label" }, label_removed: { need: "label" }, member_added: { need: "member" }, member_removed: { need: "member" },
   due_set: { need: null }, due_removed: { need: null }, item_checked: { need: null }, checklist_done: { need: null },
   comment_added: { need: null }, link_added: { need: null }, field_set: { need: "field" },
+  schedule: { need: null }, due: { need: null },
 };
 
 export const TRIGGER_GROUPS: { id: string; name: string; items: TriggerType[] }[] = [
@@ -41,6 +51,11 @@ export const ACTION_GROUPS: { id: string; name: string; items: ActionType[] }[] 
   { id: "dates", name: "Dates", items: ["set_due", "remove_due"] },
   { id: "comment", name: "Comment", items: ["comment"] },
 ];
+/** Scheduled rules can also make a new card. */
+export const SCHEDULE_ACTION_GROUPS = [{ id: "create", name: "Create", items: ["create_card"] as ActionType[] }, ...ACTION_GROUPS];
+
+export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export const hourText = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 export const MAX_ACTIONS = 6;
 
@@ -84,9 +99,23 @@ export function triggerPieces(t: Trigger, n: Names): Piece[] {
       case "comment_added": return ["when a ", { b: "comment" }, " is posted on a card"];
       case "link_added": return ["when a ", { b: "link or file" }, " is added to a card"];
       case "field_set": return ["when ", t.field ? { chip: n.field(t.field) ?? "a deleted field" } : { b: "any custom field" }, " is ", { b: "set" }, " on a card"];
+      case "schedule": {
+        const when: Piece[] = t.every === "week"
+          ? ["every ", { b: (t.days ?? []).slice().sort().map((d) => WEEKDAYS[d - 1]).join(", ") || "week" }]
+          : t.every === "month" ? ["on day ", { b: String(t.day ?? 1) }, " of every month"] : [{ b: "every day" }];
+        return [...when, " at ", { b: hourText(t.hour ?? 9) }, " (India time)",
+          ...(t.list ? [", for every card in list ", { chip: n.list(t.list)?.name ?? "a deleted list" }] : [])];
+      }
+      case "due": {
+        const amt = t.amount ?? 1;
+        const unit = t.unit === "hours" ? (amt === 1 ? "hour" : "hours") : (amt === 1 ? "day" : "days");
+        return [amt === 0 ? "when a card is " : "", ...(amt === 0 ? [{ b: t.when === "after" ? "past its due date" : "due" }] as Piece[] : ["when a card is ", { b: `${amt} ${unit} ${t.when === "after" ? "past" : "before"}` }, " its due date"] as Piece[]),
+          ...(t.list ? [" in list ", { chip: n.list(t.list)?.name ?? "a deleted list" }] as Piece[] : []),
+          ...(t.open_only !== false ? [" and not marked complete"] : [])];
+      }
     }
   })();
-  return [...s, ...by];
+  return t.type === "schedule" || t.type === "due" ? s : [...s, ...by];
 }
 
 export function actionPieces(a: Action, n: Names): Piece[] {
@@ -107,6 +136,11 @@ export function actionPieces(a: Action, n: Names): Piece[] {
     case "set_due": return [{ b: "set the due date" }, a.days === 0 ? " to now" : ` ${a.days ?? 1} day${a.days === 1 ? "" : "s"} from now`];
     case "remove_due": return [{ b: "remove" }, " the due date"];
     case "comment": return [{ b: "post the comment" }, " ", { chip: `"${(a.text ?? "").slice(0, 80)}${(a.text ?? "").length > 80 ? "…" : ""}"` }];
+    case "create_card": {
+      const l = n.list(a.list);
+      return [{ b: "create a card" }, " titled ", { chip: `"${a.text ?? ""}"` }, " in list ", { chip: l?.name ?? "a deleted list" },
+        ...(l && l.boardId !== n.boardId ? [" on board ", { chip: l.boardName, tone: "board" as const }] : [])];
+    }
   }
 }
 
@@ -116,6 +150,12 @@ export const piecesText = (p: Piece[]) => p.map((x) => (typeof x === "string" ? 
 export function ruleProblem(t: Trigger | null, actions: Action[]): string | null {
   if (!t || !(t.type in TRIGGERS)) return "Pick a trigger.";
   if (TRIGGERS[t.type].need === "list" && !t.list) return "Pick the list for the trigger.";
+  if (t.type === "schedule") {
+    if (t.every === "week" && !(t.days ?? []).length) return "Pick at least one weekday.";
+    if (t.every === "month" && !(t.day && t.day >= 1 && t.day <= 28)) return "Pick a day of the month from 1 to 28.";
+    if (actions.some((a) => a.type !== "create_card") && !t.list) return "Pick the list whose cards the scheduled actions change.";
+  }
+  if (t.type !== "schedule" && actions.some((a) => a.type === "create_card")) return "Only scheduled rules can create cards.";
   if (!actions.length) return "Add at least one action.";
   if (actions.length > MAX_ACTIONS) return `A rule has up to ${MAX_ACTIONS} actions.`;
   for (const a of actions) {
@@ -123,6 +163,7 @@ export function ruleProblem(t: Trigger | null, actions: Action[]): string | null
     if ((a.type === "add_label" || a.type === "remove_label") && !a.label) return "Pick a label.";
     if ((a.type === "add_member" || a.type === "remove_member") && !a.member) return "Pick a person.";
     if (a.type === "comment" && !a.text?.trim()) return "Write the comment.";
+    if (a.type === "create_card" && (!a.list || !a.text?.trim() || /[<>]/.test(a.text))) return "Give the new card a title (no < or >) and a list.";
     if ((a.type === "move" || a.type === "copy") && a.list === t.list && (t.type === "card_added_list" || t.type === "card_moved_into")) {
       return "A rule cannot move or copy a card into the list it watches.";
     }

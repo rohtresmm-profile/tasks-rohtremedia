@@ -29,6 +29,7 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.automation": switch (s(d.do)) {
       case "copy": return ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card];
       case "move": return ["a board rule moved ", card, ` to ${s(d.to)}`, d.board ? ` on ${s(d.board)}` : ""];
+      case "create_card": return ["a scheduled rule created ", card, ` in ${s(d.to)}`];
       case "archive": return ["a board rule archived ", card];
       case "complete": return ["a board rule marked ", card, " complete"];
       case "incomplete": return ["a board rule marked ", card, " not complete"];

@@ -234,6 +234,33 @@ export type Database = {
           },
         ]
       }
+      automation_runs: {
+        Row: {
+          key: string
+          ran_at: string
+          rule_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          key: string
+          ran_at?: string
+          rule_id: string
+        }
+        Update: {
+          key?: string
+          ran_at?: string
+          rule_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automation_runs_rule_id_fkey"
+            columns: ["rule_id"]
+            isOneToOne: false
+            referencedRelation: "automation_rules"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_invites: {
         Row: {
           board_id: string
@@ -1400,6 +1427,7 @@ export type Database = {
       }
       rebalance_list: { Args: { p_list: string }; Returns: undefined }
       rebalance_lists: { Args: { p_board: string }; Returns: undefined }
+      run_rule_now: { Args: { p_rule: string }; Returns: number }
     }
     Enums: {
       attach_slot:

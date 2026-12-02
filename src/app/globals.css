@@ -3565,3 +3565,20 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .au-then { display: grid; gap: 2px; padding: 0 0 0 18px; }
 .au-then li::marker { color: var(--fg-3); font-weight: 700; }
 .au-chip-label { padding: 1px 9px; border-radius: 6px; font-size: 13px; }
+
+/* ================================================================ AUTOMATION: Scheduled and Due date forms */
+.au-form { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.au-form-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: 14px; font-weight: 600; color: var(--fg); }
+.au-form-label { min-width: 104px; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+.au-form-row .rt-select { min-width: 120px; background: var(--surface); }
+.au-form-row .seg { background: var(--surface-3); }
+.au-form-note { font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.au-form-check { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--fg); cursor: pointer; }
+.au-form-check input { width: 18px; height: 18px; accent-color: var(--ink); }
+.au-days { display: flex; flex-wrap: wrap; gap: 4px; }
+.au-day { min-width: 46px; height: 32px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 9px; background: var(--surface); color: var(--fg-2);
+  font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color 120ms ease, color 120ms ease; }
+.au-day:hover { color: var(--fg); border-color: var(--fg-3); }
+.au-day.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.au-run { gap: 5px; margin-left: 4px; }
+.au-build .au-actions .btn svg { margin-left: 2px; }
