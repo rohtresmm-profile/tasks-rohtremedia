@@ -66,9 +66,9 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   return (
     <div className="page-inner">
       <Flash error={error} />
-      <div className="page-head">
+      <div className="page-head bs-page-head">
+        <span className="bs-page-icon" aria-hidden="true"><IconBoards size={20} /></span>
         <div>
-          <p className="eyebrow">Workspace</p>
           <h1>Boards</h1>
           <p className="lede">Welcome back, {firstName}. {me.isOwner ? "You can see every board." : "These are the boards you are on."}</p>
         </div>
@@ -98,7 +98,8 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             </section>
           )}
 
-          {recent.length > 0 && (
+          {/* Recently viewed only helps once there are more boards than fit in one row */}
+          {recent.length > 0 && all.length > 4 && (
             <section className="bs-section">
               <h2 className="bs-head"><IconClock size={18} /> Recently viewed</h2>
               <div className="board-grid">{recent.map((b) => tile(b, "recent"))}</div>
@@ -106,10 +107,10 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
           )}
 
           <section className="bs-section">
-            <p className="bs-eyebrow">Your workspace</p>
             <div className="bs-ws">
-              <span className="bs-ws-name"><LogoMark size={30} /> RohTre Media</span>
-              <span className="bs-ws-count"><IconBoards size={15} /> {all.length} {all.length === 1 ? "board" : "boards"}</span>
+              <span className="bs-ws-name"><LogoMark size={30} />
+                <span><b>RohTre Media</b><small>Workspace · {all.length} {all.length === 1 ? "board" : "boards"}</small></span>
+              </span>
             </div>
             <div className="board-grid">
               {all.map((b) => tile(b, "all"))}

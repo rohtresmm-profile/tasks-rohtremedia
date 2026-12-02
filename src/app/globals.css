@@ -3703,3 +3703,28 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 /* board pages: the board fills the page and scrolls inside itself (lists, cards, sideways),
    so the page's own right-hand scrollbar is not needed */
 .page:has(> .board-page) { overflow: hidden; }
+
+/* board: lists scroll inside themselves, the board only scrolls sideways (no right-hand scrollbar) */
+.board-page .board-canvas { overflow-x: auto; overflow-y: hidden; }
+
+/* ================================================================ BOARDS PAGE (home) */
+.bs-page-head { display: flex; align-items: center; gap: 16px; margin-bottom: 26px; }
+.bs-page-head > div:not(.page-head-actions) { flex: 1; min-width: 0; }
+.bs-page-head h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+.bs-page-head .lede { margin-top: 4px; font-size: 14.5px; color: var(--fg-2); }
+.bs-page-head .page-head-actions { flex: none; align-self: center; }
+.bs-page-icon { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px;
+  background: linear-gradient(180deg, #2b2534, var(--ink)); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.bs-section { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--line); }
+.bs-section:first-of-type { margin-top: 0; padding-top: 0; border-top: 0; }
+.bs-head { gap: 10px; margin: 0 0 14px; font-size: 16px; font-weight: 800; }
+.bs-head svg { width: 30px; height: 30px; padding: 7px; border-radius: 9px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg-2); box-sizing: border-box; }
+.bs-ws { justify-content: flex-start; margin-bottom: 14px; }
+.bs-ws-name > span { display: grid; gap: 1px; line-height: 1.2; }
+.bs-ws-name b { font-size: 16px; font-weight: 800; }
+.bs-ws-name small { font-size: 12.5px; font-weight: 500; color: var(--fg-3); }
+.board-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.board-tile-new { border: 1.5px dashed var(--line-strong); border-radius: 14px; background: transparent; color: var(--fg-2); font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.board-tile-new:hover { background: var(--surface); border-color: var(--fg-3); color: var(--fg); }
+@media (max-width: 600px) { .bs-page-head { flex-wrap: wrap; } .bs-page-head .page-head-actions { width: 100%; } }
