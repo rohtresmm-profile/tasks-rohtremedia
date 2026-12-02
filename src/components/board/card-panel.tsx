@@ -10,6 +10,7 @@ import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
+import { CardButtons, type AutoButton } from "./automation-buttons";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
 import { CommentsPanel, type FeedItem } from "./comments-panel";
@@ -80,8 +81,9 @@ export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "
 type Res = { ok: boolean; error?: string; note?: string };
 
 export function CardPanel({
-  card, lists, closeHref, canEdit, canManage, boardId, labels, people, boardCode, meId, fields,
+  card, lists, closeHref, canEdit, canManage, boardId, labels, people, boardCode, meId, fields, buttons = [],
 }: {
+  buttons?: AutoButton[];
   fields: CustomField[];
   boardCode: string;
   meId: string;
@@ -401,6 +403,7 @@ export function CardPanel({
           </div>
 
           <div className="modal-facts">
+            <CardButtons buttons={buttons} cardId={card.id} canEdit={editable} />
             {canEdit && card.archived && (
               <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
                 <IconMove size={16} /> Restore to the board

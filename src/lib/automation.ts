@@ -6,7 +6,8 @@ export type TriggerType =
   | "card_added_board" | "card_added_list" | "card_moved_into" | "card_moved_out" | "card_archived" | "card_unarchived"
   | "card_complete" | "card_incomplete" | "label_added" | "label_removed" | "member_added" | "member_removed"
   | "due_set" | "due_removed" | "item_checked" | "checklist_done" | "comment_added" | "link_added" | "field_set"
-  | "schedule" | "due"; // timed rules (Scheduled, Due date)
+  | "schedule" | "due" // timed rules (Scheduled, Due date)
+  | "card_button" | "board_button"; // buttons people press
 export type ActionType =
   | "move" | "copy" | "archive" | "complete" | "incomplete" | "add_label" | "remove_label"
   | "add_member" | "remove_member" | "set_due" | "remove_due" | "comment" | "create_card";
@@ -17,9 +18,13 @@ export type Trigger = {
   every?: "day" | "week" | "month"; days?: number[]; day?: number; hour?: number;
   // due: N hours or days before or after the due date; open_only skips cards marked complete
   amount?: number; unit?: "hours" | "days"; when?: "before" | "after"; open_only?: boolean;
+  // card_button / board_button: the button's name
+  name?: string;
 };
-export type RuleKind = "rule" | "schedule" | "due";
-export const kindOf = (t: Trigger): RuleKind => (t.type === "schedule" ? "schedule" : t.type === "due" ? "due" : "rule");
+export type RuleKind = "rule" | "schedule" | "due" | "card_button" | "board_button";
+export const kindOf = (t: Trigger): RuleKind =>
+  t.type === "schedule" || t.type === "due" || t.type === "card_button" || t.type === "board_button" ? t.type : "rule";
+export const BUTTON_NAME_MAX = 30;
 export type Action = { type: ActionType; list?: string; place?: "top" | "bottom"; label?: string; member?: string; days?: number; text?: string };
 
 /** What a trigger asks for: a list (required), or a label / member / field (optional: empty means any). */
@@ -31,11 +36,11 @@ export const TRIGGERS: Record<TriggerType, { need: Need }> = {
   label_added: { need: "label" }, label_removed: { need: "label" }, member_added: { need: "member" }, member_removed: { need: "member" },
   due_set: { need: null }, due_removed: { need: null }, item_checked: { need: null }, checklist_done: { need: null },
   comment_added: { need: null }, link_added: { need: null }, field_set: { need: "field" },
-  schedule: { need: null }, due: { need: null },
+  schedule: { need: null }, due: { need: null }, card_button: { need: null }, board_button: { need: null },
 };
 
 /** Triggers picked from the Rules tabs (Scheduled and Due date have their own forms). */
-export type EventTrigger = Exclude<TriggerType, "schedule" | "due">;
+export type EventTrigger = Exclude<TriggerType, "schedule" | "due" | "card_button" | "board_button">;
 export const TRIGGER_GROUPS: { id: string; name: string; items: EventTrigger[] }[] = [
   { id: "move", name: "Card move", items: ["card_added_board", "card_added_list", "card_moved_into", "card_moved_out", "card_archived", "card_unarchived"] },
   { id: "changes", name: "Card changes", items: ["card_complete", "card_incomplete", "label_added", "label_removed", "member_added", "member_removed"] },
@@ -108,6 +113,9 @@ export function triggerPieces(t: Trigger, n: Names): Piece[] {
         return [...when, " at ", { b: hourText(t.hour ?? 9) }, " (India time)",
           ...(t.list ? [", for every card in list ", { chip: n.list(t.list)?.name ?? "a deleted list" }] : [])];
       }
+      case "card_button": return ["when the card button ", { chip: t.name || "Unnamed" }, " is ", { b: "pressed" }, " on a card"];
+      case "board_button": return ["when the board button ", { chip: t.name || "Unnamed" }, " is ", { b: "pressed" },
+        ...(t.list ? [", for every card in list ", { chip: n.list(t.list)?.name ?? "a deleted list" }] as Piece[] : [])];
       case "due": {
         const amt = t.amount ?? 1;
         const unit = t.unit === "hours" ? (amt === 1 ? "hour" : "hours") : (amt === 1 ? "day" : "days");
@@ -117,7 +125,7 @@ export function triggerPieces(t: Trigger, n: Names): Piece[] {
       }
     }
   })();
-  return t.type === "schedule" || t.type === "due" ? s : [...s, ...by];
+  return (["schedule", "due", "card_button", "board_button"] as TriggerType[]).includes(t.type) ? s : [...s, ...by];
 }
 
 export function actionPieces(a: Action, n: Names): Piece[] {
@@ -155,9 +163,15 @@ export function ruleProblem(t: Trigger | null, actions: Action[]): string | null
   if (t.type === "schedule") {
     if (t.every === "week" && !(t.days ?? []).length) return "Pick at least one weekday.";
     if (t.every === "month" && !(t.day && t.day >= 1 && t.day <= 28)) return "Pick a day of the month from 1 to 28.";
-    if (actions.some((a) => a.type !== "create_card") && !t.list) return "Pick the list whose cards the scheduled actions change.";
   }
-  if (t.type !== "schedule" && actions.some((a) => a.type === "create_card")) return "Only scheduled rules can create cards.";
+  if (t.type === "card_button" || t.type === "board_button") {
+    const name = (t.name ?? "").trim();
+    if (!name || name.length > BUTTON_NAME_MAX || /[<>]/.test(name)) return `Give the button a name of 1 to ${BUTTON_NAME_MAX} characters.`;
+  }
+  if ((t.type === "schedule" || t.type === "board_button") && actions.some((a) => a.type !== "create_card") && !t.list) {
+    return "Pick the list whose cards the actions change.";
+  }
+  if (t.type !== "schedule" && t.type !== "board_button" && actions.some((a) => a.type === "create_card")) return "Only scheduled rules and board buttons can create cards.";
   if (!actions.length) return "Add at least one action.";
   if (actions.length > MAX_ACTIONS) return `A rule has up to ${MAX_ACTIONS} actions.`;
   for (const a of actions) {

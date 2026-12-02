@@ -3582,3 +3582,27 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .au-day.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .au-run { gap: 5px; margin-left: 4px; }
 .au-build .au-actions .btn svg { margin-left: 2px; }
+
+/* ================================================================ AUTOMATION: card and board buttons */
+.ab-board { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.ab-board-btn { gap: 6px; padding: 0 11px; font-weight: 700; }
+.ab-board-btn svg { color: var(--tape); }
+.ab-board-btn.is-busy { opacity: 0.7; cursor: progress; }
+.ab-board-btn.is-busy svg { animation: ab-spin 0.9s linear infinite; }
+@keyframes ab-spin { to { transform: rotate(360deg); } }
+.ab-toast { position: absolute; top: calc(100% + 8px); right: 0; z-index: 30; padding: 8px 12px; border-radius: 10px; background: var(--ink); color: #fff;
+  font-size: 12.5px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.6); }
+.ab-toast.is-bad { background: var(--bad); }
+.ab-card { display: grid; gap: 6px; }
+.ab-card-list { display: grid; gap: 4px; }
+.ab-card-btn { justify-content: flex-start; gap: 8px; }
+.ab-card-btn svg { color: var(--brand); }
+.ab-card-btn.is-busy { opacity: 0.7; cursor: progress; }
+.ab-note { margin: 0; padding: 6px 10px; border-radius: 8px; background: var(--ok-soft, #e6f4ec); color: var(--ok); font-size: 12.5px; font-weight: 600; }
+.ab-note.is-bad { background: #fdeceb; color: var(--bad); }
+.au-preview-board { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 10px; background: rgba(27, 23, 34, 0.85); color: #fff; font-size: 13px; font-weight: 700; }
+.au-preview-board svg { color: var(--tape); }
+.au-preview-card { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line-strong);
+  color: var(--fg); font-size: 13px; font-weight: 700; }
+.au-preview-card svg { color: var(--brand); }
+@media (prefers-reduced-motion: reduce) { .ab-board-btn.is-busy svg { animation: none; } }

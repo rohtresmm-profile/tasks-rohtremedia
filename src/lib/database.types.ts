@@ -1425,6 +1425,11 @@ export type Database = {
         Args: { p_card: string; p_list: string; p_position: number }
         Returns: number
       }
+      press_board_button: { Args: { p_rule: string }; Returns: Json }
+      press_card_button: {
+        Args: { p_card: string; p_rule: string }
+        Returns: Json
+      }
       rebalance_list: { Args: { p_list: string }; Returns: undefined }
       rebalance_lists: { Args: { p_board: string }; Returns: undefined }
       run_rule_now: { Args: { p_rule: string }; Returns: number }

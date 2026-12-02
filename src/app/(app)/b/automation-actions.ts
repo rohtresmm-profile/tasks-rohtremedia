@@ -44,6 +44,10 @@ function cleanTrigger(t: Trigger): Trigger {
     if (out.every === "month") out.day = Math.max(1, Math.min(28, Math.round(Number(t.day) || 1)));
     if (isId(t.list)) out.list = t.list;
   }
+  if (t.type === "card_button" || t.type === "board_button") {
+    out.name = String(t.name ?? "").replace(/\s+/g, " ").trim().slice(0, 30);
+    if (t.type === "board_button" && isId(t.list)) out.list = t.list;
+  }
   if (t.type === "due") {
     out.amount = Math.max(0, Math.min(365, Math.round(Number(t.amount) || 0)));
     out.unit = t.unit === "hours" ? "hours" : "days";
@@ -139,4 +143,38 @@ export async function runRuleNow(ruleId: string): Promise<{ ok: true; n: number 
   if (error) return { ok: false, error: say(error, "Could not run the rule.") };
   if (data === -1) return { ok: false, error: "The rule could not run. The reason is shown on the rule." };
   return { ok: true, n: data ?? 0 };
+}
+
+type Press = { ok: true; n: number } | { ok: false; error: string };
+
+async function pressed(boardId: string | null) {
+  if (!boardId) return;
+  const code = await boardCode(boardId);
+  if (code) revalidatePath(`/b/${code}`);
+}
+
+/** Press a card button: its actions run on this card. */
+export async function pressCardButton(ruleId: string, cardId: string): Promise<Press> {
+  await requireMe();
+  if (!isId(ruleId) || !isId(cardId)) return { ok: false, error: "Unknown button." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("press_card_button", { p_rule: ruleId, p_card: cardId });
+  if (error) return { ok: false, error: say(error, "The button could not run.") };
+  const r = (data ?? {}) as { ok?: boolean; n?: number; error?: string };
+  const { data: card } = await supabase.from("cards").select("board_id").eq("id", cardId).maybeSingle();
+  await pressed(card?.board_id ?? null);
+  return r.ok ? { ok: true, n: r.n ?? 0 } : { ok: false, error: r.error ?? "The button could not run." };
+}
+
+/** Press a board button: its actions run on the cards of its list (and it may create a card). */
+export async function pressBoardButton(ruleId: string): Promise<Press> {
+  await requireMe();
+  if (!isId(ruleId)) return { ok: false, error: "Unknown button." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("press_board_button", { p_rule: ruleId });
+  if (error) return { ok: false, error: say(error, "The button could not run.") };
+  const r = (data ?? {}) as { ok?: boolean; n?: number; error?: string };
+  const { data: rule } = await supabase.from("automation_rules").select("board_id").eq("id", ruleId).maybeSingle();
+  await pressed(rule?.board_id ?? null);
+  return r.ok ? { ok: true, n: r.n ?? 0 } : { ok: false, error: r.error ?? "The button could not run." };
 }
