@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
 import { Avatar } from "@/components/brand";
-import { IconBack, IconChevron, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
+import { IconBack, IconCheck, IconChevron, IconClock, IconClose, IconCopy, IconShield, IconUser } from "@/components/icons";
 import { Popover } from "@/components/ui/popover";
 import { fmtDateTime } from "@/lib/format";
 import { Sentence } from "./comments-panel";
@@ -80,34 +80,36 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
 
   return (
     <div className="pp">
-      <header className="pp-band">
-        <button type="button" className="icon-btn pp-x" aria-label="Close" onClick={onClose}><IconClose size={16} /></button>
-      </header>
-      <div className="pp-who">
-        <span className="pp-avatar"><Avatar name={person.name} size={72} /></span>
+      <header className="pp-head">
+        <span className="pp-avatar"><Avatar name={person.name} size={56} /></span>
         <div className="pp-names">
-          <b>{person.name}{isMe && <em> (you)</em>}</b>
-          <span>{person.email}</span>
+          <b title={person.name}>{person.name}</b>
+          <span title={person.email}>{person.email}</span>
+          <span className="pp-tags">
+            <span className={`pp-pill pp-pill-${person.role}`}>{(person.role === "admin" || person.role === "manager") && <IconShield size={11} />}{ROLE[person.role]}</span>
+            {isMe && <span className="pp-you">You</span>}
+          </span>
         </div>
-      </div>
-      {view === "card" && <div className="pp-role">
-        <span className={`pp-pill pp-pill-${person.role}`}>{(person.role === "admin" || person.role === "manager") && <IconShield size={12} />} {ROLE[person.role]}</span>
-        <small>{ROLE_NOTE[person.role]}</small>
-      </div>}
+        <button type="button" className="icon-btn pp-x" aria-label="Close" onClick={onClose}><IconClose size={15} /></button>
+      </header>
+      {view === "card" && <p className="pp-role">{ROLE_NOTE[person.role]}</p>}
 
       {view === "card" ? (
         <div className="pp-actions">
           <button type="button" className="pp-row" onClick={showActivity}>
-            <span>View {isMe ? "your" : `${person.name.split(" ")[0]}'s`} board activity</span><IconChevron size={15} />
+            <span className="pp-ico"><IconClock size={15} /></span>
+            <span className="pp-label">View {isMe ? "your" : `${person.name.split(" ")[0]}'s`} board activity</span><IconChevron size={15} />
           </button>
           <button type="button" className="pp-row" onClick={() => {
             void navigator.clipboard?.writeText(person.email).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); });
           }}>
-            <span>{copied ? "Email copied" : "Copy email"}</span><IconCopy size={15} />
+            <span className={`pp-ico${copied ? " is-done" : ""}`}>{copied ? <IconCheck size={15} /> : <IconCopy size={15} />}</span>
+            <span className="pp-label">{copied ? "Email copied" : "Copy email"}</span>
           </button>
           {isAdmin && (
             <Link href={`/admin/users/${person.id}`} className="pp-row" onClick={onClose}>
-              <span>Manage in Admin panel</span><IconUser size={15} />
+              <span className="pp-ico"><IconUser size={15} /></span>
+              <span className="pp-label">Manage in Admin panel</span><IconChevron size={15} />
             </Link>
           )}
           {others.length > 1 && (

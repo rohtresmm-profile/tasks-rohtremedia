@@ -2800,35 +2800,42 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .pp-pop { padding: 0 !important; overflow: hidden; }   /* the band reaches the popup edges: no white strip */
 .pop.pp-pop .pop-body { padding: 0 !important; }   /* beats .pop:not(:has(.pop-head)) .pop-body, which added the 8px white strip */
 .pp { overflow: hidden; border-radius: inherit; }
-.pp-band { position: relative; height: 72px; margin: 0; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0;   /* one brand band for everyone, so any avatar colour stands out */
-  background:
-    radial-gradient(120px 90px at 88% 0%, rgba(255, 194, 61, 0.45), transparent 70%),
-    linear-gradient(120deg, #241d2e 0%, #4a2140 40%, #b3192a 78%, #e11d2a 100%); }
-.pp-x { position: absolute; z-index: 2; top: 8px; right: 8px; color: #fff; background: rgba(0, 0, 0, 0.25); }
-.pp-x:hover { background: rgba(0, 0, 0, 0.45); color: #fff; }
-.pp-who { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 14px; padding: 0 16px; margin-top: -36px; }
-.pp-avatar { display: grid; border-radius: 999px; box-shadow: 0 8px 18px -8px rgba(27, 23, 34, 0.55); }
-.pp-avatar .avatar { box-shadow: 0 0 0 3px var(--surface); font-weight: 700; }
-.pp-names { display: grid; gap: 3px; min-width: 0; padding-top: 42px; }
-.pp-names b { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-names b em { font-style: normal; font-weight: 500; color: var(--fg-3); font-size: 13px; }
-.pp-names span { font-size: 12.5px; color: var(--fg-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-role { display: grid; gap: 6px; padding: 12px 14px; margin: 14px 16px 0; border-radius: 12px; background: var(--surface-2); }
-.pp-pill { justify-self: start; display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; color: #fff; background: var(--fg-2); }
+/* header: ink like the top bar, with its thin red line at the bottom */
+.pp-head { position: relative; display: flex; align-items: center; gap: 14px; padding: 18px 48px 18px 18px;
+  background: linear-gradient(180deg, #2a2433, var(--ink)); color: #fff; box-shadow: inset 0 -2px 0 var(--brand); }
+.pp-avatar { flex: none; display: grid; border-radius: 999px; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 6px 14px -6px rgba(0, 0, 0, 0.6); }
+.pp-avatar .avatar { font-weight: 700; }
+.pp-names { display: grid; gap: 2px; min-width: 0; }
+.pp-names > b { font-size: 16px; font-weight: 800; letter-spacing: -0.01em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-names > span:not(.pp-tags) { font-size: 12.5px; color: rgba(255, 255, 255, 0.62); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-tags { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.pp-pill { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, 0.14); }
 .pp-pill-admin { background: var(--brand); }
 .pp-pill-manager { background: #1f57c9; }
 .pp-pill-editor { background: #2f8f5b; }
-.pp-role small { font-size: 12px; color: var(--fg-2); }
-.pp-actions { display: grid; padding: 10px 8px 10px; }
-.pp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 10px; border: 0; border-radius: 10px;
-  background: none; color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer; }
+.pp-you { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--ink); background: var(--tape); }
+.pp-x { position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; color: rgba(255, 255, 255, 0.75); background: rgba(255, 255, 255, 0.08); }
+.pp-x:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+/* what the role means, one quiet line */
+.pp-role { margin: 0; padding: 12px 18px 4px; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
+/* actions: icon square, label, chevron (like the dock) */
+.pp-actions { display: grid; gap: 2px; padding: 8px 8px 10px; }
+.pp-row { display: flex; align-items: center; gap: 12px; padding: 6px 10px 6px 6px; border: 0; border-radius: var(--r-ctl, 10px);
+  background: none; color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+  transition: background-color 140ms ease; }
 .pp-row:hover { background: var(--surface-2); }
-.pp-row svg { color: var(--fg-3); }
+.pp-row:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+.pp-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--surface-2); color: var(--fg-2);
+  transition: background-color 140ms ease, color 140ms ease; }
+.pp-row:hover .pp-ico { background: var(--ink); color: #fff; }
+.pp-ico.is-done, .pp-row:hover .pp-ico.is-done { background: #2f8f5b; color: #fff; }
+.pp-label { flex: 1; min-width: 0; }
+.pp-row > svg { flex: none; color: var(--fg-3); }
 .pp-others { margin: 6px 10px 2px; padding-top: 10px; border-top: 1px solid var(--line); }
 .pp-others p { font-size: 12px; font-weight: 600; color: var(--fg-3); margin-bottom: 6px; }
 .pp-others div { display: flex; flex-wrap: wrap; gap: 6px; }
 .pp-others button { padding: 0; border: 0; background: none; border-radius: 999px; cursor: pointer; }
-.pp-activity { display: flex; flex-direction: column; min-height: 0; margin-top: 12px; border-top: 1px solid var(--line); }
+.pp-activity { display: flex; flex-direction: column; min-height: 0; padding-top: 4px; }
 .pp-act-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px 8px 8px; }
 .pp-act-head b { flex: 1; font-size: 14px; font-weight: 700; }
 .pp-act-count { padding: 2px 8px; border-radius: 999px; background: var(--surface-2); font-size: 12px; font-weight: 700; color: var(--fg-2); }
