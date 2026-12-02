@@ -3635,3 +3635,20 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .secret, .invite-code { border-width: 1px; border-radius: 12px; }
 /* the open card and the drawer: panel corners */
 @media (min-width: 761px) { .modal { border-radius: 18px; } }   /* phones keep the full-screen card without corners */
+
+/* ================================================================ CARD ACTIONS MENU (card ⋯), like the profile popup actions */
+.cm-themed { display: grid; gap: 2px; padding: 2px 0 4px; }
+.cm-themed .cm-label { margin: 6px 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
+.cm-themed .cm-sep { height: 1px; margin: 6px 4px 2px; background: var(--line); }
+.cm-themed .cm-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 5px 10px 5px 5px; border: 0; border-radius: var(--r-ctl, 10px);
+  background: none; color: var(--fg); font: inherit; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 140ms ease; }
+.cm-themed .cm-item:hover { background: var(--surface-2); }
+.cm-themed .cm-item:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+.cm-themed .cm-ico { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; background: var(--surface-2); color: var(--fg-2);
+  transition: background-color 140ms ease, color 140ms ease; }
+.cm-themed .cm-item:hover .cm-ico { background: var(--ink); color: #fff; }
+.cm-themed .cm-text { flex: 1; min-width: 0; }
+.cm-themed .cm-item.is-danger { color: var(--bad); }
+.cm-themed .cm-item.is-danger .cm-ico { background: #fdeceb; color: var(--bad); }
+.cm-themed .cm-item.is-danger:hover { background: #fdeceb; }
+.cm-themed .cm-item.is-danger:hover .cm-ico { background: var(--bad); color: #fff; }

@@ -652,7 +652,9 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, canM
   const [open, setOpen] = useState(false);
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${code}?card=${number}` : "";
   const item = (icon: React.ReactNode, label: string, onClick: () => void, cls = "") => (
-    <button type="button" role="menuitem" className={cls} onClick={() => { setOpen(false); onClick(); }}>{icon} {label}</button>
+    <button type="button" role="menuitem" className={`cm-item ${cls}`} onClick={() => { setOpen(false); onClick(); }}>
+      <span className="cm-ico" aria-hidden="true">{icon}</span><span className="cm-text">{label}</span>
+    </button>
   );
   return (
     <>
@@ -665,20 +667,24 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, canM
       )}
       {open && !asking && (
         <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Card actions" width={250} align="end">
-        <div className="cm-list" role="menu">
+        <div className="cm-list cm-themed" role="menu">
+          {canEdit && <p className="cm-label">Card</p>}
           {canEdit && item(<IconPeople size={16} />, joined ? "Leave" : "Join", () => run(() => joinCard(cardId, !joined), joined ? "You left the card." : "You joined the card."))}
           {canEdit && item(<IconMove size={16} />, "Move", () => onOpenMove(btn.current))}
           {canEdit && item(<IconCopy size={16} />, "Copy", () => onOpenCopy(btn.current))}
           {canEdit && item(<IconCheckBox size={16} />, template ? "Stop using as template" : "Make template", () => run(() => setCardTemplate(cardId, !template), template ? "No longer a template." : "This card is now a template: copy it to start new cards."))}
           <span className="cm-sep" />
+          <p className="cm-label">Share and remove</p>
           {item(<IconShare size={16} />, "Share (copy link)", async () => { try { await navigator.clipboard.writeText(link); notify("ok", "Card link copied. Only people on this board can open it."); } catch { notify("bad", "Could not copy the link."); } })}
           {canEdit && item(<IconArchive size={16} />, "Archive", () => start(async () => {
             const r = await setCardArchived(cardId, true);
             if (!r.ok) return notify("bad", r.error);
             onArchived();
-          }), "is-danger")}
+          }))}
           {canManage && (
-            <button type="button" role="menuitem" className="is-danger" onClick={() => setAsking(true)}><IconTrash size={16} /> Delete for good</button>
+            <button type="button" role="menuitem" className="cm-item is-danger" onClick={() => setAsking(true)}>
+              <span className="cm-ico" aria-hidden="true"><IconTrash size={16} /></span><span className="cm-text">Delete for good</span>
+            </button>
           )}
         </div>
         </Popover>
