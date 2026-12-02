@@ -3688,3 +3688,10 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .feed-item:not(:has(.feed-bubble)) .feed-line b { color: var(--fg); font-weight: 700; }
 .feed-time { font-size: 11.5px; }
 @media (max-width: 760px) { .modal-main .bay:not(.bay .bay) { padding: 12px; } }
+
+/* open card toolbar (Add, Labels, Checklist, Members, Attachment): like the light buttons, no black outline on hover */
+.card-toolbar button { border-radius: var(--r-ctl, 10px); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 700;
+  box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); transition: background-color 140ms ease, border-color 140ms ease; }
+.card-toolbar button:hover { background: var(--surface-2); border-color: #c9c1b4; }
+.card-toolbar button.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.card-toolbar button:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
