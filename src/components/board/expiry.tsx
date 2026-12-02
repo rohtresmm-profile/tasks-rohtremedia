@@ -42,29 +42,24 @@ export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep }: {
   const h = Math.floor((ms % DAY) / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
   const s = Math.floor((ms % 60_000) / 1000);
-  const R = 21;
-  const C = 2 * Math.PI * R;
-  const frac = Math.min(1, ms / SPAN);
+  const total = SPAN / DAY; // one bar segment per day of the rule (15)
   const stop = reason === "complete" ? "Untick complete to stop the clock."
     : reason === "done" ? "Move it out of the Done list to stop the clock."
     : reason === "archived" ? "Restore it to stop the clock." : "";
 
   return (
     <div className={`xp${warn ? " is-warn" : ""}`} role="status" aria-label={`Deleted ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}`}>
-      <span className="xp-ring" aria-hidden="true">
-        <svg viewBox="0 0 48 48">
-          <circle className="xp-track" cx="24" cy="24" r={R} />
-          <circle className="xp-fill" cx="24" cy="24" r={R} strokeDasharray={C} strokeDashoffset={C * (1 - frac)} />
-        </svg>
-        <TrashLid size={18} />
-      </span>
+      <span className="xp-icon" aria-hidden="true"><TrashLid size={20} /></span>
       <div className="xp-main">
         <p className="xp-title">
-          <b>{days === 0 ? "Deleted today" : <>Deleted in <span className="xp-days">{days}</span> day{days === 1 ? "" : "s"}</>}</b>
+          <b>{days === 0 ? "Deleted today" : <>Deleted in <em>{days} day{days === 1 ? "" : "s"}</em></>}</b>
           <span className="xp-timer" aria-hidden={now === null}>
             {now === null ? " " : <>{d}d {two(h)}:{two(m)}:<span key={s} className="xp-sec">{two(s)}</span></>}
           </span>
         </p>
+        <span className="xp-days" title={`${Math.min(days, total)} of ${total} days left`} aria-hidden="true">
+          {Array.from({ length: total }, (_, i) => <i key={i} className={i < Math.min(days, total) ? "on" : ""} />)}
+        </span>
         <p className="xp-note">
           On {fmtDateTime(at)}, because {EXPIRY_REASON[reason] ?? "of the 15-day rule"}: the card, its files, comments and activity. {stop}
         </p>
