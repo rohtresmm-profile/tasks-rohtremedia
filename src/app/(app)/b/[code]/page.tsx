@@ -347,7 +347,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <div className="board-bar-end">
           <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
-          <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at} />
+          <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
+            labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           <BoardShare

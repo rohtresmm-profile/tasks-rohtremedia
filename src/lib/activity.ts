@@ -26,9 +26,20 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.create": return ["added ", card, d.list ? ` to ${s(d.list)}` : ""];
     case "card.copy": return ["copied ", card, " from ", cardLink(d.from_number, s(d.from_board) || boardCode)];
     case "card.move": return ["moved ", card, ` from ${s(d.from)} to ${s(d.to)}`];
-    case "card.automation": return d.do === "copy"
-      ? ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card]
-      : ["a board rule moved ", card, ` to ${s(d.to)}`, d.board ? ` on ${s(d.board)}` : ""];
+    case "card.automation": switch (s(d.do)) {
+      case "copy": return ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card];
+      case "move": return ["a board rule moved ", card, ` to ${s(d.to)}`, d.board ? ` on ${s(d.board)}` : ""];
+      case "archive": return ["a board rule archived ", card];
+      case "complete": return ["a board rule marked ", card, " complete"];
+      case "incomplete": return ["a board rule marked ", card, " not complete"];
+      case "add_label": return [`a board rule added the ${q(d.label)} label to `, card];
+      case "remove_label": return [`a board rule removed the ${q(d.label)} label from `, card];
+      case "add_member": return [`a board rule added ${s(d.member)} to `, card];
+      case "remove_member": return [`a board rule removed ${s(d.member)} from `, card];
+      case "set_due": return ["a board rule set the due date of ", card, ` ${s(d.days)} day${d.days === 1 ? "" : "s"} ahead`];
+      case "remove_due": return ["a board rule removed the due date from ", card];
+      default: return ["a board rule changed ", card];
+    }
     case "automation.create": return ["added an automation rule"];
     case "automation.edit": return ["changed an automation rule"];
     case "automation.delete": return ["deleted an automation rule"];

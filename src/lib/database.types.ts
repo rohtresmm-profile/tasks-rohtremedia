@@ -178,9 +178,7 @@ export type Database = {
       }
       automation_rules: {
         Row: {
-          action_kind: string
-          action_list: string
-          action_place: string
+          actions: NonNullable<Json>
           board_id: string
           created_at: string
           created_by: string | null
@@ -189,16 +187,12 @@ export type Database = {
           last_error: string | null
           last_run_at: string | null
           run_count: number
-          trigger_by: string
-          trigger_kind: string
-          trigger_list: string
+          trigger: NonNullable<Json>
           updated_at: string
         }
         ComputedFields: never
         Insert: {
-          action_kind: string
-          action_list: string
-          action_place?: string
+          actions: NonNullable<Json>
           board_id: string
           created_at?: string
           created_by?: string | null
@@ -207,15 +201,11 @@ export type Database = {
           last_error?: string | null
           last_run_at?: string | null
           run_count?: number
-          trigger_by?: string
-          trigger_kind: string
-          trigger_list: string
+          trigger: NonNullable<Json>
           updated_at?: string
         }
         Update: {
-          action_kind?: string
-          action_list?: string
-          action_place?: string
+          actions?: NonNullable<Json>
           board_id?: string
           created_at?: string
           created_by?: string | null
@@ -224,19 +214,10 @@ export type Database = {
           last_error?: string | null
           last_run_at?: string | null
           run_count?: number
-          trigger_by?: string
-          trigger_kind?: string
-          trigger_list?: string
+          trigger?: NonNullable<Json>
           updated_at?: string
         }
         Relationships: [
-          {
-            foreignKeyName: "automation_rules_action_list_fkey"
-            columns: ["action_list"]
-            isOneToOne: false
-            referencedRelation: "lists"
-            referencedColumns: ["id"]
-          },
           {
             foreignKeyName: "automation_rules_board_id_fkey"
             columns: ["board_id"]
@@ -249,13 +230,6 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "automation_rules_trigger_list_fkey"
-            columns: ["trigger_list"]
-            isOneToOne: false
-            referencedRelation: "lists"
             referencedColumns: ["id"]
           },
         ]

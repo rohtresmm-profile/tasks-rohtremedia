@@ -1,9 +1,11 @@
 "use server";
 
-// Board automation rules (see supabase/migrations/20261202100000_automation_notifications.sql).
+// Board automation rules (supabase/migrations/20261202110000_automation_v2.sql).
 // Managers and admins save rules; the database checks again and runs them.
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
+import { ruleProblem, TRIGGERS, type Action, type Trigger } from "@/lib/automation";
+import type { Json } from "@/lib/database.types";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -11,22 +13,14 @@ const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 type Result = { ok: true } | { ok: false; error: string };
 
 function say(e: { code?: string; message?: string } | null, fallback: string) {
-  if (e && ["42501", "P0002", "22023", "P0001"].includes(e.code ?? "")) return e.message ?? fallback;
-  if (e?.code === "23514") return "The \"when\" list and the target list must be different.";
+  if (e && ["42501", "P0002", "22023", "P0001", "23514"].includes(e.code ?? "")) return e.code === "23514" ? "That rule is not complete." : e.message ?? fallback;
   return fallback;
 }
 
-export type RuleInput = {
-  triggerKind: "added" | "moved_into";
-  triggerList: string;
-  triggerBy: "anyone" | "me";
-  actionKind: "move" | "copy";
-  actionList: string;
-  actionPlace: "top" | "bottom";
-};
-
-export type Rule = RuleInput & {
+export type Rule = {
   id: string;
+  trigger: Trigger;
+  actions: Action[];
   enabled: boolean;
   createdBy: string | null;
   createdByName: string;
@@ -35,19 +29,25 @@ export type Rule = RuleInput & {
   lastError: string | null;
 };
 
-function valid(r: RuleInput): string | null {
-  if (!["added", "moved_into"].includes(r.triggerKind) || !["anyone", "me"].includes(r.triggerBy)) return "Pick when the rule runs.";
-  if (!["move", "copy"].includes(r.actionKind) || !["top", "bottom"].includes(r.actionPlace)) return "Pick what the rule does.";
-  if (!isId(r.triggerList)) return "Pick the list for \"when\".";
-  if (!isId(r.actionList)) return "Pick the list to move or copy to.";
-  if (r.triggerList === r.actionList) return "The \"when\" list and the target list must be different.";
-  return null;
+/** Keep only the keys each part uses, with the right types. */
+function cleanTrigger(t: Trigger): Trigger {
+  const need = TRIGGERS[t.type]?.need;
+  const out: Trigger = { type: t.type, by: t.by === "me" ? "me" : "anyone" };
+  if (need === "list" && isId(t.list)) out.list = t.list;
+  if (need === "label" && isId(t.label)) out.label = t.label;
+  if (need === "field" && isId(t.field)) out.field = t.field;
+  if (need === "member" && (isId(t.member) || t.member === "maker")) out.member = t.member;
+  return out;
 }
-
-const row = (r: RuleInput) => ({
-  trigger_kind: r.triggerKind, trigger_list: r.triggerList, trigger_by: r.triggerBy,
-  action_kind: r.actionKind, action_list: r.actionList, action_place: r.actionPlace,
-});
+function cleanAction(a: Action): Action {
+  const out: Action = { type: a.type };
+  if (a.type === "move" || a.type === "copy") { if (isId(a.list)) out.list = a.list; out.place = a.place === "bottom" ? "bottom" : "top"; }
+  if ((a.type === "add_label" || a.type === "remove_label") && isId(a.label)) out.label = a.label;
+  if ((a.type === "add_member" || a.type === "remove_member") && (isId(a.member) || a.member === "maker")) out.member = a.member;
+  if (a.type === "set_due") out.days = Math.max(0, Math.min(365, Math.round(Number(a.days) || 0)));
+  if (a.type === "comment") out.text = String(a.text ?? "").trim().slice(0, 1000);
+  return out;
+}
 
 async function boardCode(boardId: string) {
   const supabase = await supabaseServer();
@@ -65,12 +65,8 @@ export async function loadRules(boardId: string): Promise<Rule[]> {
   const name = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
   return (data ?? []).map((r) => ({
     id: r.id,
-    triggerKind: r.trigger_kind as Rule["triggerKind"],
-    triggerList: r.trigger_list,
-    triggerBy: r.trigger_by as Rule["triggerBy"],
-    actionKind: r.action_kind as Rule["actionKind"],
-    actionList: r.action_list,
-    actionPlace: r.action_place as Rule["actionPlace"],
+    trigger: r.trigger as unknown as Trigger,
+    actions: (Array.isArray(r.actions) ? r.actions : []) as unknown as Action[],
     enabled: r.enabled,
     createdBy: r.created_by,
     createdByName: (r.created_by && name.get(r.created_by)) || "Someone",
@@ -80,15 +76,19 @@ export async function loadRules(boardId: string): Promise<Rule[]> {
   }));
 }
 
-export async function saveRule(boardId: string, input: RuleInput, ruleId?: string): Promise<Result> {
+export async function saveRule(boardId: string, trigger: Trigger, actions: Action[], ruleId?: string): Promise<Result> {
   const me = await requireMe();
   if (!isId(boardId) || (ruleId !== undefined && !isId(ruleId))) return { ok: false, error: "Unknown board." };
-  const bad = valid(input);
+  if (!trigger || !(trigger.type in TRIGGERS) || !Array.isArray(actions)) return { ok: false, error: "That rule is not complete." };
+  const t = cleanTrigger(trigger);
+  const acts = actions.map(cleanAction);
+  const bad = ruleProblem(t, acts);
   if (bad) return { ok: false, error: bad };
+  const row = { trigger: t as unknown as Json, actions: acts as unknown as Json };
   const supabase = await supabaseServer();
   const { data, error } = ruleId
-    ? await supabase.from("automation_rules").update(row(input)).eq("id", ruleId).eq("board_id", boardId).select("id").maybeSingle()
-    : await supabase.from("automation_rules").insert({ board_id: boardId, ...row(input) }).select("id").maybeSingle();
+    ? await supabase.from("automation_rules").update(row).eq("id", ruleId).eq("board_id", boardId).select("id").maybeSingle()
+    : await supabase.from("automation_rules").insert({ board_id: boardId, ...row }).select("id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "Only managers and admins can save rules on this board.") };
   await supabase.from("activity").insert({ board_id: boardId, actor_id: me.id, action: ruleId ? "automation.edit" : "automation.create", data: {} });
   const code = await boardCode(boardId);
