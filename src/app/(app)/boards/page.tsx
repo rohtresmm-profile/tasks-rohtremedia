@@ -30,7 +30,6 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
     supabase.from("board_visits").select("board_id, visited_at").eq("user_id", me.id).order("visited_at", { ascending: false }).limit(20),
   ]);
   const nameOf = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
-  const firstName = (me.name || me.email).split(/[\s@]/)[0];
   const all = boards ?? [];
   const byId = new Map(all.map((b) => [b.id, b]));
   const starredIds = new Set((stars ?? []).map((s) => s.board_id));
@@ -77,21 +76,6 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   return (
     <div className="page-inner bh-page">
       <Flash error={error} />
-      <div className="page-head bs-page-head">
-        <span className="bs-page-icon" aria-hidden="true"><IconBoards size={20} /></span>
-        <div>
-          <h1>Boards</h1>
-          <p className="lede">Welcome back, {firstName}. {me.isOwner ? "You can see every board." : "These are the boards you are on."}</p>
-        </div>
-        <div className="page-head-actions">
-          {me.isOwner && (
-            <OpenCreateBoard className="btn btn-primary">
-              <IconPlus size={16} /> Create board
-            </OpenCreateBoard>
-          )}
-        </div>
-      </div>
-
       {all.length === 0 ? (
         <div className="empty">
           <h2>No boards yet</h2>
