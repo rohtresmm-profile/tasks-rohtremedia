@@ -9,6 +9,41 @@
 import { usePathname } from "next/navigation";
 import { ViewTransition } from "react";
 
+// Background tabs: Chrome aborts a view transition while the tab is hidden
+// (e.g. a live board refresh while you are on another tab) with
+// "Transition was aborted because of invalid state. Document hidden".
+// React ignores that error only when the text matches exactly, and newer
+// Chrome adds ". Document hidden", so the dev overlay showed it as an issue.
+// Here: when the tab is hidden, skip the animation (React then applies the
+// change instantly), and if the tab is hidden mid-animation, pass the
+// error on in the exact wording React already ignores.
+type VTDoc = Document & { startViewTransition?: (arg: unknown) => { ready: Promise<void> }; __rtVtGuard?: boolean };
+if (typeof document !== "undefined") {
+  const doc = document as VTDoc;
+  const original = doc.startViewTransition;
+  if (original && !doc.__rtVtGuard) {
+    doc.__rtVtGuard = true;
+    doc.startViewTransition = function (arg: unknown) {
+      if (doc.visibilityState === "hidden") throw new DOMException("Document hidden", "InvalidStateError");
+      const t = original.call(doc, arg);
+      const ready = t.ready.catch((e: unknown) => {
+        const err = e as { name?: string; message?: string } | null;
+        if (err?.name === "InvalidStateError" && /hidden|invalid state/i.test(err.message ?? "")) {
+          throw new DOMException("Transition was aborted because of invalid state", "InvalidStateError");
+        }
+        throw e;
+      });
+      return new Proxy(t, {
+        get(target, key) {
+          if (key === "ready") return ready;
+          const v = Reflect.get(target, key);
+          return typeof v === "function" ? v.bind(target) : v;
+        },
+      });
+    };
+  }
+}
+
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
