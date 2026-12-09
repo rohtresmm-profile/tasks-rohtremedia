@@ -27,7 +27,7 @@ export type CardFaceData = {
   template?: boolean;
   counts?: { attachments: number; checks: [number, number]; comments?: number };
   fields?: { text: string; color: LabelColor; title: string }[]; // phase 4.7B: custom fields shown on the front
-  coverImg?: string; // cover image (temporary: a YouTube thumbnail until uploads in phase 5)
+  coverImg?: string; // cover image: the uploaded chosen thumbnail, else a YouTube preview
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 

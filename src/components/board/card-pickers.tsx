@@ -99,7 +99,7 @@ export function CoverPicker({ cardId, current, onDone, onFail }: {
   return (
     <div className="pk">
       <p className="pk-title">Cover</p>
-      <p className="pk-note">The cover is the chosen thumbnail. Thumbnail images arrive with file uploads (phase 5); you can already pick which one ships.</p>
+      <p className="pk-note">The cover is the thumbnail that ships. Upload thumbnails A, B and C in the card, then pick one here.</p>
       <div className="pk-covers">
         {(["a", "b", "c"] as const).map((o) => (
           <button key={o} type="button" className={`pk-cover${current === o ? " is-on" : ""}`} disabled={pending} aria-pressed={current === o}

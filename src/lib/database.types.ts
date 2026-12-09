@@ -1442,6 +1442,7 @@ export type Database = {
         | "audio"
         | "copyright"
         | "to_sort"
+        | "file"
       delete_reason: "replaced" | "expired" | "manual"
       list_kind: "normal" | "ready" | "done"
       member_role: "manager" | "editor" | "client"
@@ -1580,6 +1581,7 @@ export const Constants = {
         "audio",
         "copyright",
         "to_sort",
+        "file",
       ],
       delete_reason: ["replaced", "expired", "manual"],
       list_kind: ["normal", "ready", "done"],

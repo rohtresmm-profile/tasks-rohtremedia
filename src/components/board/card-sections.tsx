@@ -1,8 +1,8 @@
 "use client";
 
 // Phase 4.6 card sections, used inside the opened card (card-panel.tsx):
-//   Attachments   links (YouTube, Frame.io, any site) and files (.txt scripts now;
-//                 images and MP3 with file storage), detected automatically
+//   Attachments   links (YouTube, Frame.io, any site) and files (.txt scripts as
+//                 text; every other file uploaded to R2), detected automatically
 //   Checklists    items with due date, assignee and a menu (Convert to card, Delete)
 //   CardMenu      the ⋯ in the card header: Join, Move, Copy, Make template, Share, Archive
 import { useRouter } from "next/navigation";
@@ -28,6 +28,8 @@ import { DateCalendar } from "@/components/ui/date-calendar";
 import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { useDragSort } from "@/lib/use-drag-sort";
+import type { StoredFile } from "@/lib/file-rules";
+import { UploadedFileRow, uploadToCard } from "./card-files";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
 export type ScriptVersion = { id: string; body: string; source: "paste" | "upload"; fileName: string; createdAt: string; by: string };
@@ -77,11 +79,11 @@ function MiniMenu({ label, children }: { label: string; children: (close: () => 
 // ================================================================ Attachments
 // One section, like Trello: links (any site) and files. The type is detected
 // automatically. YouTube and Frame.io links show their logo and real title.
-// Files: .txt scripts are stored as text now (the newest is the current
-// script, 3 older ones are kept). Images and MP3 need file storage (phase 5).
+// Files: .txt scripts are stored as text (the newest is the current script,
+// 3 older ones are kept). Every other file (images, audio, PDFs, documents)
+// is uploaded to file storage (Phase 5, R2). Videos stay on Frame.io.
 
 const SHOW_FIRST = 4;
-const FILE_LATER = /\.(mp3|wav|m4a|jpe?g|png|webp)$/i;
 
 export function ProviderLogo({ url, size = 22 }: { url: string; size?: number }) {
   const p = providerOf(url);
@@ -119,10 +121,9 @@ async function attachFiles(cardId: string, list: FileList | null, notify: Notify
       const body = await f.text();
       if (!body.trim()) { notify("bad", `${f.name} is empty.`); continue; }
       run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} attached as the current script.`);
-    } else if (FILE_LATER.test(f.name)) {
-      notify("bad", `${f.name}: images and MP3 files can be attached once file storage is switched on (the next phase).`);
     } else {
-      notify("bad", `${f.name}: attach .txt, .mp3, .jpg or .png files, or paste a link.`);
+      notify("ok", `Uploading ${f.name}…`);
+      run(() => uploadToCard(cardId, "file", f), `${f.name} attached.`);
     }
   }
 }
@@ -153,10 +154,10 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
         <p className="ap-help">You can also drag and drop files onto the Attachments section to upload them.</p>
         <label className="btn btn-light btn-sm ap-file">
           Choose a file
-          <input type="file" hidden multiple accept=".txt,text/plain,.mp3,.wav,.m4a,.jpg,.jpeg,.png,.webp"
+          <input type="file" hidden multiple
             onChange={(e) => { const files = e.target.files; void attachFiles(cardId, files, notify, run); onClose(); }} />
         </label>
-        <p className="ap-help">Text (.txt) scripts attach now. Images and MP3 files arrive with file storage.</p>
+        <p className="ap-help">A .txt file becomes the card&apos;s script. Images, audio, PDFs and other files up to 250 MB are stored with the card. Videos stay on Frame.io: paste their link below.</p>
         <hr className="ap-sep" />
         <label className="ap-label" htmlFor="ap-url">Search or paste a link <span className="req">*</span></label>
         <div className={`ap-input${info && !info.ok ? " is-bad" : ""}`}>
@@ -209,9 +210,10 @@ export function AttachPopover({ cardId, anchor, onClose, notify }: { cardId: str
   );
 }
 
-export function Attachments({ cardId, code, links, scripts, editable, notify, coverImg = null }: {
+export function Attachments({ cardId, code, links, scripts, editable, notify, coverImg = null, uploads = [] }: {
   cardId: string; code: string; links: CardLink[]; scripts: ScriptVersion[]; editable: boolean; notify: Notify;
-  coverImg?: string | null; // the card's current cover picture (temporary preview until uploads)
+  coverImg?: string | null; // YouTube preview cover, shown only while no thumbnail is uploaded for the chosen slot
+  uploads?: StoredFile[]; // files uploaded to the card (Phase 5)
 }) {
   const { pending, run } = useRun(notify);
   const [addEl, setAddEl] = useState<HTMLElement | null>(null);
@@ -243,6 +245,8 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
 
   const shownLinks = allLinks ? links : links.slice(0, SHOW_FIRST);
   const shownFiles = allFiles ? scripts : scripts.slice(0, SHOW_FIRST);
+  const shownUploads = allFiles ? uploads : uploads.slice(0, SHOW_FIRST);
+  const fileCount = scripts.length + uploads.length;
 
   return (
     <section
@@ -261,8 +265,8 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
         )}
       </Head>
 
-      {links.length === 0 && scripts.length === 0 && (
-        <p className="att-empty">Nothing attached yet. Paste YouTube, Frame.io or any link, or drop a .txt script here.</p>
+      {links.length === 0 && scripts.length === 0 && uploads.length === 0 && !coverImg && (
+        <p className="att-empty">Nothing attached yet. Paste YouTube, Frame.io or any link, or drop files here (a .txt file becomes the script).</p>
       )}
 
       {links.length > 0 && (
@@ -317,12 +321,22 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
         </div>
       )}
 
-      {(scripts.length > 0 || coverImg) && (
+      {(fileCount > 0 || coverImg) && (
         <div className="att-group">
           <p className="att-title">Files</p>
           <ul className="att-list">
+            {shownUploads.map((f) => (
+              <UploadedFileRow key={f.id} file={f} editable={editable} notify={notify}
+                menu={(items) => (
+                  <MiniMenu label={`Actions for ${f.name}`}>
+                    {(close) => items.map((it) => (
+                      <button key={it.label} type="button" role="menuitem" className={it.danger ? "is-danger" : undefined} onClick={() => { close(); it.onClick(); }}>{it.label}</button>
+                    ))}
+                  </MiniMenu>
+                )} />
+            ))}
             {coverImg && (
-              // The cover picture shown as an image file, like Trello. Until uploads (Phase 5) it is
+              // The cover picture shown as an image file, like Trello. Until the chosen thumbnail is uploaded it is
               // the YouTube thumbnail of the card's own video, so it is labelled as a preview.
               <li className="att-row att-img-row">
                 <a className="att-thumb" href={coverImg} target="_blank" rel="noopener noreferrer" aria-label="Open the cover image">
@@ -331,7 +345,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
                 </a>
                 <span className="att-text">
                   <a className="att-link" href={coverImg} target="_blank" rel="noopener noreferrer">Cover image (preview)</a>
-                  <small><b className="tag-current">Cover</b> From the card&apos;s YouTube video · uploaded images arrive with file storage</small>
+                  <small><b className="tag-current">Cover</b> From the card&apos;s YouTube video until the chosen thumbnail is uploaded</small>
                 </span>
                 <a className="icon-btn att-open" href={coverImg} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" title="Open"><IconExternal size={16} /></a>
               </li>
@@ -371,9 +385,9 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
               );
             })}
           </ul>
-          {scripts.length > SHOW_FIRST && (
+          {(scripts.length > SHOW_FIRST || uploads.length > SHOW_FIRST) && (
             <button type="button" className="btn btn-light btn-sm att-more" onClick={() => setAllFiles((v) => !v)}>
-              {allFiles ? "Show fewer files" : `Show ${scripts.length - SHOW_FIRST} more file${scripts.length - SHOW_FIRST === 1 ? "" : "s"}`}
+              {allFiles ? "Show fewer files" : `Show all ${fileCount} files`}
             </button>
           )}
         </div>

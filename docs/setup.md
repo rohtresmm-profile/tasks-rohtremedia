@@ -110,3 +110,42 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
 - Themed dropdown `src/components/ui/select.tsx` replaces every native select.
 - App switcher (four squares): rohtremedia.com, vault.rohtremedia.com,
   seller.rohtremedia.com, with their own icons in `public/apps/`.
+
+# Phase 5: file uploads on Cloudflare R2 (built 2026-12-09)
+
+Migration `20261209100000_file_uploads.sql` (applied): the `file` slot for any
+attachment (never video), type and size rules per slot, storage keys tied to
+their card, and removed or replaced files queued for deletion.
+
+## 6. Connect R2 (you do this; Claude never creates accounts or keys)
+1. Cloudflare dashboard -> **R2** -> **Create bucket**, e.g. `rohtrello-files`.
+   Keep it **private** (no public access, no r2.dev URL).
+2. R2 -> **Manage API tokens** -> **Create API token**: permission
+   **Object Read & Write**, limited to that one bucket.
+3. Put these in `.env.local` (and later in the host's server settings):
+   `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, and
+   `CRON_SECRET` (any long random string). Never in chat or git.
+4. Bucket -> **Settings** -> **CORS policy**, paste (add the live address when known):
+   ```json
+   [
+     {
+       "AllowedOrigins": ["http://localhost:3000"],
+       "AllowedMethods": ["PUT", "GET", "HEAD"],
+       "AllowedHeaders": ["content-type"],
+       "MaxAgeSeconds": 3600
+     }
+   ]
+   ```
+   Without it the browser cannot upload ("The upload was blocked").
+5. Bucket -> **Settings** -> **Object lifecycle rules** -> add: prefix `boards/`,
+   delete objects **45 days** after upload (safety net for leftovers; see
+   PROJECT_DEVELOPMENT.md section 5. Check it against real production times first).
+6. Restart `npm run dev`. Open a card: Thumbnails, Voice-over, Copyright check
+   and Attachments now accept files.
+
+## How files are removed
+- Remove or replace a file: its R2 copy is deleted at once.
+- A card deleted by the 15-day rule, a deleted list or board: the keys go into
+  `storage_deletions`, and `/api/cron/storage` deletes them (daily at 03:17 UTC
+  from `vercel.json`; hourly is possible on Vercel Pro). By hand:
+  `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/storage`

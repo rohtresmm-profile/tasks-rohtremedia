@@ -8,6 +8,8 @@ import type { FeedItem } from "@/components/board/comments-panel";
 import type { CustomField, FieldType } from "@/lib/custom-fields";
 import { dueShort } from "@/lib/due";
 import { previewCover } from "@/lib/cover";
+import { r2Ready, viewR2 } from "@/lib/r2";
+import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 
 import { BoardStar } from "@/components/board/board-star";
 import { BoardVisit } from "@/components/board/board-visit";
@@ -79,7 +81,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("board_labels").select("id, name, color").eq("board_id", board.id).order("position"),
     supabase.from("custom_fields").select("id, name, type, show_on_front, required, position, custom_field_options(id, name, color, position)")
       .eq("board_id", board.id).order("position"),
-    supabase.from("attachments").select("card_id, slot, cards!inner(board_id)").eq("cards.board_id", board.id).eq("is_current", true).is("deleted_at", null),
+    supabase.from("attachments").select("card_id, slot, storage_key, file_name, cards!inner(board_id)").eq("cards.board_id", board.id).eq("is_current", true).is("deleted_at", null),
     supabase.from("card_labels").select("card_id, label_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("card_members").select("card_id, user_id, cards!inner(board_id)").eq("cards.board_id", board.id),
     supabase.from("card_links").select("card_id, kind, url, position, cards!inner(board_id)").eq("cards.board_id", board.id).order("position"),
@@ -98,7 +100,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
           due_at, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
           author:profiles!cards_created_by_fkey(name, email),
-          attachments(slot, is_current, deleted_at),
+          attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, uploaded_at, by:profiles!attachments_uploaded_by_fkey(name, email)),
           card_labels(label_id),
           card_members(user_id),
           card_links(id, kind, title, url, created_at, position),
@@ -173,6 +175,19 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     checks.set(cardId, [c[0] + (i.done ? 1 : 0), c[1] + 1]);
   }
   const has = (cardId: string, slots: string[]) => (slotsByCard.get(cardId) ?? []).some((s) => slots.includes(s));
+  // Phase 5: uploaded files. Signed viewing links stay the same for an hour,
+  // so cover images are cached by the browser between refreshes.
+  const storage = r2Ready();
+  const thumbKey = new Map<string, { key: string; name: string }>();
+  const uploadCount = new Map<string, number>();
+  for (const f of files ?? []) {
+    if (f.slot.startsWith("thumb_")) thumbKey.set(`${f.card_id}:${f.slot}`, { key: f.storage_key, name: f.file_name });
+    if (f.slot === "file") uploadCount.set(f.card_id, (uploadCount.get(f.card_id) ?? 0) + 1);
+  }
+  const uploadedCover = (cardId: string, chosen: string | null) => {
+    const t = chosen && storage ? thumbKey.get(`${cardId}:thumb_${chosen}`) : undefined;
+    return t ? viewR2(t.key, t.name) : null;
+  };
 
   const boardLabels: BoardLabel[] = (labelRows ?? []).map((l) => ({ id: l.id, name: l.name, color: l.color as LabelColor }));
   const roleOf = new Map((members ?? []).map((m) => [m.user_id, m.role]));
@@ -227,12 +242,12 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       cover: c.thumbnail_chosen,
       complete: Boolean(c.completed_at),
       template: c.is_template,
-      counts: { attachments: (linkCount.get(c.id) ?? 0) + (scriptCount.get(c.id) ?? 0), checks: checks.get(c.id) ?? [0, 0], comments: commentCount.get(c.id) ?? 0 },
+      counts: { attachments: (linkCount.get(c.id) ?? 0) + (scriptCount.get(c.id) ?? 0) + (uploadCount.get(c.id) ?? 0), checks: checks.get(c.id) ?? [0, 0], comments: commentCount.get(c.id) ?? 0 },
       fields: frontOf(c.id),
       // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
       expiresAt: c.expires_at, // the 15-day rule (phase 6)
       activeAt: c.updated_at,
-      coverImg: c.thumbnail_chosen ? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
+      coverImg: c.thumbnail_chosen ? uploadedCover(c.id, c.thumbnail_chosen) ?? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,
       position: c.position,
       hasRender: Boolean(c.final_render_url),
@@ -270,7 +285,18 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         who: a.actor_id ? nameOf(a.actor) ?? "A former member" : "Rohtrello",
       })),
     ].sort((x, y) => (x.at < y.at ? 1 : x.at > y.at ? -1 : 0));
-    const slotsHere = new Set<string>((card.attachments ?? []).filter((f) => f.is_current && !f.deleted_at).map((f) => f.slot));
+    const liveFiles = (card.attachments ?? []).filter((f) => f.is_current && !f.deleted_at);
+    const slotsHere = new Set<string>(liveFiles.map((f) => f.slot));
+    const stored = (f: (typeof liveFiles)[number]): StoredFile => ({
+      id: f.id, slot: f.slot as UploadSlot, name: f.file_name || "file", mime: f.mime, bytes: f.bytes, width: f.width, height: f.height,
+      by: nameOf(f.by) ?? "Someone", at: f.uploaded_at,
+      view: storage ? viewR2(f.storage_key, f.file_name) : "#",
+      download: storage ? viewR2(f.storage_key, f.file_name, true) : "#",
+    });
+    const slotFile = (slot: string) => { const f = liveFiles.find((x) => x.slot === slot); return f ? stored(f) : undefined; };
+    const thumbs: Partial<Record<"a" | "b" | "c", StoredFile>> = {};
+    for (const o of ["a", "b", "c"] as const) { const f = slotFile(`thumb_${o}`); if (f) thumbs[o] = f; }
+    const chosenThumb = card.thumbnail_chosen ? thumbs[card.thumbnail_chosen] : undefined;
     const listOfCard = lbLists.find((l) => l.id === card.list_id);
     const lastPos = new Map<string, number>();
     for (const c of lbCards) lastPos.set(c.listId, Math.max(lastPos.get(c.listId) ?? 0, c.position));
@@ -326,7 +352,14 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           })),
           feed,
           expiry: card.expires_at ? { at: card.expires_at, reason: card.expiry_reason ?? "", keeps: card.keep_count } : null,
-          coverImg: card.thumbnail_chosen
+          uploads: {
+            thumbs,
+            audio: slotFile("audio"),
+            copyright: slotFile("copyright"),
+            files: liveFiles.filter((f) => f.slot === "file").sort((a, b) => (a.uploaded_at < b.uploaded_at ? 1 : -1)).map(stored),
+          },
+          coverIsUpload: Boolean(chosenThumb && storage),
+          coverImg: chosenThumb && storage ? chosenThumb.view : card.thumbnail_chosen
             ? previewCover([card.published_url, ...[...(card.card_links ?? [])].sort((a, b) => a.position - b.position).map((l) => l.url)])
             : null,
         }}

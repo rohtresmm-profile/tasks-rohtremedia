@@ -2,8 +2,8 @@
 
 // The opened card (phase 4): every section of a video with live checks.
 // Each section saves on its own; the server checks again and so does the
-// database. File slots (thumbnails, voice-over, copyright screenshot) get
-// their uploads in phase 5.
+// database. File slots (thumbnails, voice-over, copyright screenshot) upload
+// to the private R2 bucket (phase 5, card-files.tsx).
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
@@ -11,6 +11,8 @@ import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, 
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
+import { OneFileSlot, ThumbnailSlots } from "./card-files";
+import type { StoredFile } from "@/lib/file-rules";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
 import { CommentsPanel, type FeedItem } from "./comments-panel";
@@ -34,7 +36,7 @@ import {
   moveCard, saveDescription, savePublished, saveRender, saveTitles, setCardArchived,
 } from "@/app/(app)/b/actions";
 import {
-  IconAlert, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
+  IconAlert, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
 } from "@/components/icons";
 import {
   byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing, TITLE_MAX, titleProblem,
@@ -74,7 +76,9 @@ export type PanelCard = {
   fieldValues: FieldValue[];
   feed: FeedItem[];
   references: ReferenceVideo[];
-  coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
+  coverImg: string | null; // the chosen thumbnail if uploaded, else a YouTube preview
+  coverIsUpload: boolean;  // true when coverImg is the uploaded thumbnail
+  uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio?: StoredFile; copyright?: StoredFile; files: StoredFile[] };
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
@@ -243,10 +247,10 @@ export function CardPanel({
           <div className="modal-cover-img">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={card.coverImg} alt="" referrerPolicy="no-referrer" />
-            <span className="modal-cover-note">Preview from the card&apos;s YouTube video until thumbnails can be uploaded</span>
+            {!card.coverIsUpload && <span className="modal-cover-note">Preview from the card&apos;s YouTube video until thumbnail {card.cover.toUpperCase()} is uploaded</span>}
           </div>
         ) : card.cover && (
-          <div className="modal-cover-band"><span>Cover: thumbnail {card.cover.toUpperCase()}</span><small>The image shows here once thumbnails can be uploaded.</small></div>
+          <div className="modal-cover-band"><span>Cover: thumbnail {card.cover.toUpperCase()}</span><small>Upload thumbnail {card.cover.toUpperCase()} below and it shows here.</small></div>
         )}
 
         {/* Trello-style: the card on the left and Comments and activity on the right, each scrolling on its own. */}
@@ -375,8 +379,12 @@ export function CardPanel({
             <Titles card={card} editable={editable} busy={pending}
               onSave={(a, b, c, chosen, done) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.", done)} />
 
-            <FileSlot icon={<IconImage size={18} />} title="Thumbnails" note="JPG or PNG · at least 640 px wide · 16:9 · up to 10 MB"
-              text="Upload thumbnails A, B and C and pick the one that ships. Uploads arrive in the next phase (file storage)." />
+            <Bay icon={<IconImage size={18} />} title="Thumbnails" note="JPG or PNG · at least 640 px wide · 16:9 · up to 10 MB">
+              <ThumbnailSlots cardId={card.id} files={card.uploads.thumbs} chosen={card.cover} editable={editable} notify={notify} />
+              {editable && !card.cover && Object.keys(card.uploads.thumbs).length > 0 && (
+                <p className="th-hint">Press <b>Choose</b> on the thumbnail that ships. It becomes the card&apos;s cover.</p>
+              )}
+            </Bay>
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
               onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)} />
@@ -389,13 +397,18 @@ export function CardPanel({
             <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
 
             <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
-              coverImg={card.cover ? card.coverImg : null} />
+              coverImg={card.cover && !card.coverIsUpload ? card.coverImg : null} uploads={card.uploads.files} />
+
+            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV or M4A · up to 30 MB">
+              <OneFileSlot cardId={card.id} slot="audio" file={card.uploads.audio} editable={editable} notify={notify} empty="Upload the voice-over" />
+            </Bay>
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
               onSave={(v, done) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.", done)} />
 
-            <FileSlot icon={<IconShield size={18} />} title="Copyright check" note="Screenshot · needed before Ready to publish"
-              text="Upload the copyright-check screenshot. It is never used as a thumbnail. Uploads arrive in the next phase." />
+            <Bay icon={<IconShield size={18} />} title="Copyright check" note="Screenshot · needed before Ready to publish">
+              <OneFileSlot cardId={card.id} slot="copyright" file={card.uploads.copyright} editable={editable} notify={notify} empty="Upload the copyright-check screenshot" />
+            </Bay>
 
             <Published value={card.publishedUrl} editable={editable} busy={pending}
               onSave={(v, done) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.", done)} />
@@ -758,10 +771,4 @@ function Published({ value, editable, busy, onSave }: { value: string; editable:
   );
 }
 
-function FileSlot({ icon, title, note, text }: { icon: React.ReactNode; title: string; note: string; text: string }) {
-  return (
-    <Bay icon={icon} title={title} note={note}>
-      <div className="dropzone dropzone-soon">{text}</div>
-    </Bay>
-  );
-}
+
