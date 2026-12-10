@@ -143,7 +143,7 @@ export function ThumbTile({ cardId, option, file, chosen, editable, notify, choo
         {chosen && <span className="th-chosen"><IconCheck size={12} /> Ships</span>}
         <Progress pct={pct} />
       </div>
-      {file && (
+      {file && !confirm && (
         <div className="th-foot">
           <span className="th-meta" title={file.name}>
             {file.width && file.height ? `${file.width} × ${file.height}` : file.name} · {fmtBytes(file.bytes)}

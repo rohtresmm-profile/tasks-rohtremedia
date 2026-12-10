@@ -4236,3 +4236,10 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
   .ab-row { grid-template-columns: minmax(0, 1fr); }
   .ab-title { min-height: 120px; }
 }
+/* remove confirmation on the thumbnail: one solid dark bar, the tools hide meanwhile */
+.ab-row .th-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; border-radius: 10px;
+  background: rgba(27, 23, 34, 0.9); color: #fff; box-shadow: 0 6px 18px rgba(27, 23, 34, 0.3);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); font-size: 13px; font-weight: 600; }
+.ab-row .th-confirm > span { margin-right: auto; }
+.ab-row .th-confirm .btn-text { color: #fff; opacity: 0.85; }
+.ab-row .th-confirm .btn-text:hover { opacity: 1; text-decoration: underline; }
