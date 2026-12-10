@@ -4199,3 +4199,40 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
   .card-toolbar button:active, .th-btn:active, .add-menu button:active, [role="menuitem"]:active, .modal-label-btn:active,
   .modal-tool:active, .ap-speed:active, .ap-mute:active, .ap-play:active, .abs-pair:active { transform: none !important; }
 }
+
+/* ================================================================ A/B popup rows: tidy layout like YouTube's */
+/* fixed thumbnail column, title box exactly as tall as the thumbnail */
+.ab-row { grid-template-columns: 300px minmax(0, 1fr); align-items: stretch; gap: 14px; padding: 12px; }
+.ab-row .th-tile { position: relative; gap: 0; }
+.ab-row .th-frame { border-radius: 10px; }
+.ab-title { min-height: 0; height: 100%; grid-template-rows: auto 1fr auto; padding: 12px 14px 10px; }
+.ab-title textarea { min-height: 0; height: 100%; resize: none; font-size: 16px; }
+/* thumbnail tools sit on the image (dark glass, white icons), like the card hover buttons */
+.ab-row .th-foot { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+  gap: 6px; min-height: 0; pointer-events: none; }
+.ab-row .th-foot > * { pointer-events: auto; }
+.ab-row .th-meta { padding: 3px 8px; border-radius: 7px; background: rgba(27, 23, 34, 0.62); color: #fff; font-size: 11.5px; font-weight: 600;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ab-row .th-tools { flex-wrap: nowrap; gap: 4px; }
+.ab-row .th-btn { min-width: 30px; height: 30px; border: 0; border-radius: 8px; background: rgba(27, 23, 34, 0.62); color: #fff;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.ab-row .th-btn:hover { background: var(--ink); color: #fff; }
+.ab-row .th-btn.th-del:hover { background: var(--brand); color: #fff; }
+.ab-row .th-btn.th-pick { padding: 0 12px; background: #fff; color: var(--ink); }
+.ab-row .th-btn.th-pick:hover { background: var(--tape); color: var(--ink); }
+.ab-row .th-tools .th-pick { flex: none; }
+/* with a mouse the tools show on hover (or keyboard focus); on touch screens they always show */
+@media (hover: hover) {
+  .ab-row .th-foot { opacity: 0; transform: translateY(4px); transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out); }
+  .ab-row .th-tile:hover .th-foot, .ab-row .th-tile:focus-within .th-foot { opacity: 1; transform: none; }
+}
+.ab-row .th-confirm { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 3; margin: 0; }
+/* empty slot: one clean dashed box */
+.ab-row .th-tile.is-empty .th-frame { background: var(--surface); }
+.ab-row .th-empty { border-radius: 10px; }
+/* card messages sit above the popup's Save bar while the A/B popup is open */
+.modal.modal-card:has(.abd-wrap:not([hidden])) .panel-msg { bottom: 92px; z-index: 70; }
+@media (max-width: 760px) {
+  .ab-row { grid-template-columns: minmax(0, 1fr); }
+  .ab-title { min-height: 120px; }
+}

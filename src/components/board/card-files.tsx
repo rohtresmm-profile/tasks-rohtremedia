@@ -15,7 +15,7 @@ import { setCover } from "@/app/(app)/b/card-actions";
 import { canPreviewImage, checkUpload, extOf, fmtBytes, fmtDuration, SLOT_RULES, THUMB_MIN_WIDTH, type StoredFile, type UploadSlot } from "@/lib/file-rules";
 import { fmtAgo } from "@/lib/format";
 import { AudioPlayer } from "./audio-player";
-import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconTrash, IconUpload } from "@/components/icons";
+import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconReplace, IconTrash, IconUpload } from "@/components/icons";
 
 type Notify = (kind: "ok" | "bad", text: string) => void;
 type Result = { ok: true } | { ok: false; error: string };
@@ -154,13 +154,13 @@ export function ThumbTile({ cardId, option, file, chosen, editable, notify, choo
             )}
             {editable && (
               <label className="th-btn" title="Replace">
-                <IconUpload size={14} /><span className="sr-only">Replace thumbnail {letter}</span>
+                <IconReplace size={15} /><span className="sr-only">Replace thumbnail {letter}</span>
                 <input type="file" hidden accept={SLOT_RULES[slot].accept} disabled={pending} onChange={(e) => { send(firstFile(e.target.files)); e.target.value = ""; }} />
               </label>
             )}
-            <a className="th-btn" href={file.download} title="Download" aria-label={`Download thumbnail ${letter}`}><IconDownload size={14} /></a>
+            <a className="th-btn" href={file.download} title="Download" aria-label={`Download thumbnail ${letter}`}><IconDownload size={15} /></a>
             {editable && (
-              <button type="button" className="th-btn th-del" title="Remove" aria-label={`Remove thumbnail ${letter}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={14} /></button>
+              <button type="button" className="th-btn th-del" title="Remove" aria-label={`Remove thumbnail ${letter}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={15} /></button>
             )}
           </span>
         </div>

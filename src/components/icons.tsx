@@ -72,6 +72,9 @@ export const IconAudio = (p: P) => (
 export const IconSpark = (p: P) => (
   <Svg {...p}><path d="M9 3.25c.45 3.1 1.9 4.75 5 5.25-3.1.5-4.55 2.15-5 5.25-.45-3.1-1.9-4.75-5-5.25 3.1-.5 4.55-2.15 5-5.25Z" /><path d="M15 12.75c.2 1.3.8 1.95 2 2.15-1.2.2-1.8.85-2 2.1-.2-1.25-.8-1.9-2-2.1 1.2-.2 1.8-.85 2-2.15Z" /></Svg>
 );
+export const IconReplace = (p: P) => (
+  <Svg {...p}><path d="M15.75 8.25A6 6 0 0 0 5 6.1M4.25 11.75A6 6 0 0 0 15 13.9" /><path d="M15.9 4.5v3.9H12M4.1 15.5v-3.9H8" /></Svg>
+);
 export const IconPlay = (p: P) => (
   <Svg {...p}><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" /></Svg>
 );
