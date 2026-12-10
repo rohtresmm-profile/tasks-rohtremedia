@@ -12,6 +12,7 @@ import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
 import { MultiFileSlot, ThumbnailSlots } from "./card-files";
+import { AiRewrite, type AiSuggestion } from "./ai-rewrite";
 import type { StoredFile } from "@/lib/file-rules";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -23,7 +24,7 @@ import { ExpiryCountdown } from "./expiry";
 import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
+import { IconCalendar, IconPeople, IconSpark, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
 import { colorName, type BoardLabel } from "@/lib/labels";
@@ -78,6 +79,7 @@ export type PanelCard = {
   references: ReferenceVideo[];
   coverImg: string | null; // the chosen thumbnail if uploaded, else a YouTube preview
   coverIsUpload: boolean;  // true when coverImg is the uploaded thumbnail
+  ai: { ready: boolean; latest: AiSuggestion | null };  // Phase 8
   uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio: StoredFile[]; copyright: StoredFile[]; files: StoredFile[] };
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
 };
@@ -384,6 +386,13 @@ export function CardPanel({
               {editable && !card.cover && Object.keys(card.uploads.thumbs).length > 0 && (
                 <p className="th-hint">Press <b>Choose</b> on the thumbnail that ships. It becomes the card&apos;s cover.</p>
               )}
+            </Bay>
+
+            <Bay icon={<IconSpark size={18} />} title="AI rewrite" note="Titles per thumbnail · description · hashtags">
+              <AiRewrite cardId={card.id} editable={editable} ready={card.ai.ready} thumbs={card.uploads.thumbs}
+                scriptWords={card.script.trim() ? card.script.trim().split(/\s+/).length : 0}
+                current={{ a: card.titleA, b: card.titleB, c: card.titleC, description: card.description }}
+                suggestion={card.ai.latest} notify={notify} />
             </Bay>
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}

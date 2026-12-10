@@ -156,3 +156,21 @@ production time is known, as it counts from the upload, not from completion.
   `storage_deletions`, and `/api/cron/storage` deletes them (daily at 03:17 UTC
   from `vercel.json`; hourly is possible on Vercel Pro). By hand:
   `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/storage`
+
+# Phase 8: AI rewrite (built 2026-12-10)
+
+Migration `20261210120000_ai_rewrite.sql` (applied): `ai_suggestions` keeps each
+run (titles per thumbnail, description, hashtags, model, token counts, who, when).
+
+## 7. Connect OpenAI (you do this; Claude never creates accounts or keys)
+1. platform.openai.com -> Settings -> Billing: add credit (start with $5 to $10).
+2. API keys -> Create new secret key, name `rohtrello-server`.
+3. Add `OPENAI_API_KEY=...` to `.env.local` (and later to the host's server settings).
+   Optional: `OPENAI_MODEL` (default `gpt-5.4-mini`).
+4. Restart `npm run dev`. On a card with thumbnails and a script, press
+   **Write titles and description** in the AI rewrite section.
+
+How it works: the server reads the thumbnails from R2 and the card's current
+script, sends them to OpenAI (images at low detail to keep the cost small),
+and saves the answer on the card. Nothing on the card changes until someone
+presses Use. Limits: one run per card every 15 seconds, 60 runs per person a day.

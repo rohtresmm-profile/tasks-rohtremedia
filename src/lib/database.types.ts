@@ -106,6 +106,61 @@ export type Database = {
           },
         ]
       }
+      ai_suggestions: {
+        Row: {
+          card_id: string
+          created_at: string
+          created_by: string | null
+          description: string
+          hashtags: string[]
+          id: string
+          input_tokens: number | null
+          model: string
+          output_tokens: number | null
+          titles: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          hashtags?: string[]
+          id?: string
+          input_tokens?: number | null
+          model: string
+          output_tokens?: number | null
+          titles?: NonNullable<Json>
+        }
+        Update: {
+          card_id?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string
+          hashtags?: string[]
+          id?: string
+          input_tokens?: number | null
+          model?: string
+          output_tokens?: number | null
+          titles?: NonNullable<Json>
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_suggestions_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ai_suggestions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attachments: {
         Row: {
           bytes: number

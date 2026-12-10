@@ -9,6 +9,7 @@ import type { CustomField, FieldType } from "@/lib/custom-fields";
 import { dueShort } from "@/lib/due";
 import { previewCover } from "@/lib/cover";
 import { r2Ready, viewR2 } from "@/lib/r2";
+import { aiReady } from "@/lib/ai-rewrite";
 import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 
 import { BoardStar } from "@/components/board/board-star";
@@ -108,7 +109,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           checklists(id, title, hide_checked, position, checklist_items(id, text, done, position, due_at, assignee_id)),
           card_field_values(${VALUE_COLS}),
           comments(id, author_id, body, created_at, edited_at, author:profiles!comments_author_id_fkey(name, email)),
-          activity(id, actor_id, action, data, at, actor:profiles!activity_actor_id_fkey(name, email))`)
+          activity(id, actor_id, action, data, at, actor:profiles!activity_actor_id_fkey(name, email)),
+          ai_suggestions(id, titles, description, hashtags, model, created_at, by:profiles!ai_suggestions_created_by_fkey(name, email))`)
         .eq("board_id", board.id)
         .eq("number", openNum)
         .order("position", { referencedTable: "card_links" })
@@ -118,6 +120,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         .limit(200, { referencedTable: "comments" })
         .order("at", { referencedTable: "activity", ascending: false })
         .limit(200, { referencedTable: "activity" })
+        .order("created_at", { referencedTable: "ai_suggestions", ascending: false })
+        .limit(1, { referencedTable: "ai_suggestions" })
         .maybeSingle()
       : Promise.resolve({ data: null }),
   ]);
@@ -363,6 +367,16 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             files: liveFiles.filter((f) => f.slot === "file").sort((a, b) => (a.uploaded_at < b.uploaded_at ? 1 : -1)).map(stored),
           },
           coverIsUpload: Boolean(chosenThumb && storage),
+          ai: {
+            ready: aiReady() && storage,
+            latest: (() => {
+              const s = (card.ai_suggestions ?? [])[0];
+              return s ? {
+                id: s.id, titles: (s.titles ?? {}) as Partial<Record<"a" | "b" | "c", string>>, description: s.description,
+                hashtags: s.hashtags ?? [], model: s.model, at: s.created_at, by: nameOf(s.by) ?? "Someone",
+              } : null;
+            })(),
+          },
           coverImg: chosenThumb && storage ? chosenThumb.view : card.thumbnail_chosen
             ? previewCover([card.published_url, ...[...(card.card_links ?? [])].sort((a, b) => a.position - b.position).map((l) => l.url)])
             : null,
