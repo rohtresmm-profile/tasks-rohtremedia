@@ -381,7 +381,8 @@ export function CardPanel({
         )}
 
           <div className="modal-main">
-            <Bay icon={<IconTitle size={18} />} title="Titles and thumbnails" note="A/B test pairs · the marked pair ships">
+            <Bay icon={<IconTitle size={18} />} title="Titles and thumbnails" note="A/B test pairs · the marked pair ships"
+              action={<button type="button" className="btn btn-light btn-sm bay-edit" onClick={() => setAbOpen(true)}>Open A/B test</button>}>
               <AbSummary thumbs={card.uploads.thumbs} titles={{ a: card.titleA, b: card.titleB, c: card.titleC }}
                 cover={card.cover} titleChosen={card.chosen} onOpen={() => setAbOpen(true)} />
             </Bay>

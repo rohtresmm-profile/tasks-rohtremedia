@@ -229,13 +229,13 @@ export function AbSummary({ thumbs, titles, cover, titleChosen, onOpen }: {
                     <b>{titles[o] || <em>No title {o.toUpperCase()}</em>}</b>
                     {(cover === o || titleChosen === o) && <small><IconCheck size={12} /> Ships</small>}
                   </span>
+                  <span className="abs-go" aria-hidden="true">Open</span>
                 </button>
               </li>
             );
           })}
         </ul>
       )}
-      <button type="button" className="btn btn-dark btn-sm abs-open" onClick={onOpen}>Open A/B test</button>
     </div>
   );
 }
