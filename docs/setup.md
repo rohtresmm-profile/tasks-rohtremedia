@@ -168,7 +168,7 @@ run (titles per thumbnail, description, hashtags, model, token counts, who, when
 3. Add `OPENAI_API_KEY=...` to `.env.local` (and later to the host's server settings).
    Optional: `OPENAI_MODEL` (default `gpt-5.4-mini`).
 4. Restart `npm run dev`. On a card with thumbnails and a script, press
-   **Write titles and description** in the AI rewrite section.
+   **Generate** in the A/B test section (thumbnail + title pairs A, B, C).
 
 How it works: the server reads the thumbnails from R2 and the card's current
 script, sends them to OpenAI (images at low detail to keep the cost small),
