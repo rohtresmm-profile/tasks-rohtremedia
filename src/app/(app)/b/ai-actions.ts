@@ -43,8 +43,12 @@ export async function runAiRewrite(cardId: string): Promise<{ ok: true } | Fail>
   const c = await editableCard(cardId);
   if (!c) return { ok: false, error: "You cannot run AI rewrite on this card." };
 
-  const script = (c.card.script ?? "").trim();
-  if (!script) return { ok: false, error: "Add the script first (Attachments: upload a .txt file or paste it). The AI writes from the script." };
+  // The script is the newest version in Attachments (the .txt file uploaded or pasted last);
+  // the card's own script text is only used if the card has no versions.
+  const { data: version } = await c.supabase.from("script_versions").select("body")
+    .eq("card_id", cardId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  const script = (version?.body ?? c.card.script ?? "").trim();
+  if (!script) return { ok: false, error: "Add the script first: attach the script .txt file under Attachments. The AI writes from the script." };
   const { data: files } = await c.supabase.from("attachments").select("slot, storage_key, mime")
     .eq("card_id", cardId).in("slot", ["thumb_a", "thumb_b", "thumb_c"]).eq("is_current", true).is("deleted_at", null);
   const thumbs: AiThumb[] = (files ?? []).map((f) => ({ option: f.slot.slice(-1) as Abc, key: f.storage_key, mime: f.mime }))

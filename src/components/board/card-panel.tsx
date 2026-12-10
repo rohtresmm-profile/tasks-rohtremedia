@@ -390,7 +390,8 @@ export function CardPanel({
 
             <Bay icon={<IconSpark size={18} />} title="AI rewrite" note="Titles per thumbnail · description · hashtags">
               <AiRewrite cardId={card.id} editable={editable} ready={card.ai.ready} thumbs={card.uploads.thumbs}
-                scriptWords={card.script.trim() ? card.script.trim().split(/\s+/).length : 0}
+                scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
+                scriptName={card.scripts[0]?.fileName ?? ""}
                 current={{ a: card.titleA, b: card.titleB, c: card.titleC, description: card.description }}
                 suggestion={card.ai.latest} notify={notify} />
             </Bay>

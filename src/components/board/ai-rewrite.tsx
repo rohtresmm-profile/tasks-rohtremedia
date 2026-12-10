@@ -24,9 +24,9 @@ export type AiSuggestion = {
   by: string;
 };
 
-export function AiRewrite({ cardId, editable, ready, thumbs, scriptWords, current, suggestion, notify }: {
+export function AiRewrite({ cardId, editable, ready, thumbs, scriptWords, scriptName, current, suggestion, notify }: {
   cardId: string; editable: boolean; ready: boolean;
-  thumbs: Partial<Record<Abc, StoredFile>>; scriptWords: number;
+  thumbs: Partial<Record<Abc, StoredFile>>; scriptWords: number; scriptName: string;
   current: { a: string; b: string; c: string; description: string };
   suggestion: AiSuggestion | null; notify: Notify;
 }) {
@@ -36,7 +36,7 @@ export function AiRewrite({ cardId, editable, ready, thumbs, scriptWords, curren
   const thumbCount = Object.keys(thumbs).length;
   const missing = [
     !thumbCount && "at least one thumbnail",
-    !scriptWords && "the script",
+    !scriptWords && "the script .txt file (Attachments)",
   ].filter(Boolean) as string[];
   const canRun = editable && ready && !missing.length && !running;
 
@@ -66,7 +66,7 @@ export function AiRewrite({ cardId, editable, ready, thumbs, scriptWords, curren
     <div className={`ai-box${running ? " is-running" : ""}`}>
       {!suggestion && !running && (
         <p className="ai-intro">
-          OpenAI looks at thumbnails A, B and C and reads the current script, then writes one title for each thumbnail and a description with hashtags.
+          OpenAI looks at thumbnails A, B and C and reads the script file in Attachments (the newest version), then writes one title for each thumbnail and a description with hashtags.
           Nothing on the card changes until you press <b>Use</b>.
         </p>
       )}
@@ -74,7 +74,7 @@ export function AiRewrite({ cardId, editable, ready, thumbs, scriptWords, curren
       <div className="ai-run">
         <span className="ai-ready">
           <span className={thumbCount ? "is-ok" : ""}><IconImage size={14} /> {thumbCount} of 3 thumbnails</span>
-          <span className={scriptWords ? "is-ok" : ""}>{scriptWords ? <IconCheck size={14} /> : null} {scriptWords ? `Script, ${scriptWords.toLocaleString("en-IN")} words` : "No script yet"}</span>
+          <span className={scriptWords ? "is-ok" : ""}>{scriptWords ? <IconCheck size={14} /> : null} {scriptWords ? `${scriptName || "Script"}, ${scriptWords.toLocaleString("en-IN")} words` : "No script .txt yet"}</span>
         </span>
         {editable && (
           <button type="button" className="btn btn-dark btn-sm ai-go" disabled={!canRun} onClick={run}
