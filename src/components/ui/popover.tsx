@@ -25,6 +25,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<React.CSSProperties | null>(null);
+  const [up, setUp] = useState(false); // opened above the button (it then grows upward)
 
   const place = useCallback(() => {
     if (!anchor || !anchor.isConnected) return;
@@ -42,6 +43,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     const h = Math.min(natural || room, room);
     const top = up ? Math.max(EDGE, r.top - GAP - h) : r.bottom + GAP;
     setPos({ left, width: w, top, maxHeight: room });
+    setUp(up);
   }, [anchor, width, align]);
 
   useLayoutEffect(() => { place(); }, [place]);
@@ -77,7 +79,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
 
   if (!anchor || typeof document === "undefined") return null;
   return createPortal(
-    <div ref={box} className={`pop ${className}`} role="dialog" aria-label={title} style={pos ?? { visibility: "hidden", top: 0, left: 0 }}>
+    <div ref={box} className={`pop${up ? " is-up" : ""}${pos ? " is-placed" : ""} ${className}`} role="dialog" aria-label={title} style={pos ?? { visibility: "hidden", top: 0, left: 0 }}>
       {title && (
         <div className="pop-head">
           <span />

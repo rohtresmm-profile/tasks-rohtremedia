@@ -4161,3 +4161,41 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
 .abs-text { gap: 6px; }
 .abs-text b { font-size: 15.5px; }
 @media (max-width: 560px) { .abs-thumb { width: 120px; } }
+
+/* ================================================================ Smooth everywhere (2026-12-10)
+   One feel for every tap: controls ease their colour and shadow, press in a
+   little, and every popup, menu, dialog and confirm box eases in. */
+:root { --ease-out: cubic-bezier(0.2, 0, 0, 1); }
+
+/* controls that were missing from the shared button rules */
+.card-toolbar button, .th-btn, .ap-play, .ap-speed, .ap-mute, .add-menu button, [role="menuitem"], .abs-pair, .modal-label-btn,
+.att-row, .fs-row, .ab-row, .rt-select, .feed-bubble, .modal-tool, .panel-undo {
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out),
+              box-shadow 160ms var(--ease-out), transform 120ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+.card-toolbar button:active, .th-btn:active:not(:disabled), .add-menu button:active, [role="menuitem"]:active,
+.modal-label-btn:active, .modal-tool:active, .ap-speed:active, .ap-mute:active { transform: scale(0.97); }
+
+/* popups: fade and grow from the button (down when below it, up when above it) */
+.pop { transform-origin: top left; animation: rt-pop-in 180ms var(--ease-out) both; }
+.pop.is-up { transform-origin: bottom left; animation-name: rt-pop-in-up; }
+.pop:not(.is-placed) { animation: none; }
+@keyframes rt-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes rt-pop-in-up { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+/* confirm boxes, inline messages and folded sections */
+.att-confirm { animation: vt-in 180ms var(--ease-out) both; }
+details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
+
+/* A/B test popup: the dim layer fades, the panel rises into place */
+.abd-wrap:not([hidden]) .abd-scrim { animation: vt-fade 180ms ease-out both; }
+.abd-wrap:not([hidden]) .abd { animation: card-in 220ms var(--ease-out) both; }
+
+/* list rows and pairs lift softly on hover */
+.att-row:hover, .fs-row:hover { box-shadow: 0 0 0 1px var(--line-strong), 0 2px 8px rgba(27, 23, 34, 0.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .pop.is-up, .att-confirm, details[open] > :not(summary), .abd-wrap .abd-scrim, .abd-wrap .abd { animation: none !important; }
+  .card-toolbar button:active, .th-btn:active, .add-menu button:active, [role="menuitem"]:active, .modal-label-btn:active,
+  .modal-tool:active, .ap-speed:active, .ap-mute:active, .ap-play:active, .abs-pair:active { transform: none !important; }
+}
