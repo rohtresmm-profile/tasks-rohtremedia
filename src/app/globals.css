@@ -3960,3 +3960,13 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
   box-shadow: 0 12px 32px rgba(27, 23, 34, 0.22), 0 0 0 1px var(--line); font-size: 13.5px; line-height: 1.4; }
 .modal.modal-card .panel-msg.field-error { background: linear-gradient(var(--bad-soft), var(--bad-soft)), #fff; }
 .modal.modal-card .panel-msg.flash-ok { background: linear-gradient(var(--ok-soft), var(--ok-soft)), #fff; }
+/* audio players: one look everywhere (voice-over list and audio files in Attachments) */
+.fs-player { display: block; width: 100%; max-width: 440px; height: 36px; margin-top: 8px; border-radius: 10px; }
+.fs-player::-webkit-media-controls-panel { background: var(--surface-2); }
+/* an audio file in Attachments: dark icon tile like the voice-over list, player under the name */
+.att-list .att-audio-row { align-items: flex-start; gap: 12px; padding: 10px 10px 10px 12px; }
+.att-list .att-audio-row .att-thumb { width: 40px; height: 40px; border-radius: 10px; background: var(--ink); box-shadow: none; }
+.att-list .att-audio-row .att-thumb svg { color: #fff; }
+.att-list .att-audio-row .att-text { gap: 2px; }
+.att-list .att-audio-row .att-text .fs-player { max-width: 440px; }
+.att-list .att-audio-row > * { align-self: flex-start; }

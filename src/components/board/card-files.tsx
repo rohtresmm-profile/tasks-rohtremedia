@@ -310,18 +310,22 @@ export function UploadedFileRow({ file, editable, notify, menu }: {
   const [confirm, setConfirm] = useState(false);
   const isImage = canPreviewImage(file.mime);
   const ext = extOf(file.name).toUpperCase().slice(0, 4) || "FILE";
+  const isAudio = file.mime.startsWith("audio/");
+  const ago = fmtAgo(file.at);
   return (
-    <li className="att-row">
+    <li className={`att-row${isAudio ? " att-audio-row" : ""}`}>
       <a className="att-thumb" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
         {isImage
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={file.view} alt="" loading="lazy" />
-          : file.mime.startsWith("audio/") ? <IconAudio size={18} /> : ext}
+          : isAudio ? <IconAudio size={18} /> : ext}
       </a>
       <span className="att-text">
         <a className="att-link" href={file.view} target="_blank" rel="noopener noreferrer" title={file.name}>{file.name}</a>
-        <small>{fmtBytes(file.bytes)} · {file.by} · added {fmtAgo(file.at)}</small>
-        {file.mime.startsWith("audio/") && <audio className="fs-player" controls preload="none" src={file.view} />}
+        <small>
+          {file.duration ? `${fmtDuration(file.duration)} · ` : ""}{fmtBytes(file.bytes)} · {file.by} · added {ago === "Just now" ? "just now" : ago}
+        </small>
+        {isAudio && <audio className="fs-player" controls preload="none" src={file.view} />}
       </span>
       <a className="icon-btn att-open" href={file.view} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" title="Open"><IconExternal size={16} /></a>
       {menu([
