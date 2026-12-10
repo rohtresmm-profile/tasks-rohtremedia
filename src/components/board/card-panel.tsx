@@ -12,7 +12,7 @@ import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
 import { MultiFileSlot } from "./card-files";
-import { AbTest, type AiSuggestion } from "./ab-test";
+import { AbSummary, AbTestDialog, type AiSuggestion } from "./ab-test";
 import type { StoredFile } from "@/lib/file-rules";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -107,6 +107,7 @@ export function CardPanel({
   const notify: Notify = (kind, text, undo) => setMsg({ kind, text, undo });
   const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
   const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
+  const [abOpen, setAbOpen] = useState(false);
   // Trello-style: once the title scrolls out of view, a slim bar with the tick,
   // the title and "+ Add" slides down at the top of the card column.
   // Remember this card in this browser for "Recently viewed" in the Attach popup.
@@ -159,6 +160,7 @@ export function CardPanel({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (document.querySelector(".reader")) return; // the script reader closes first
+      if (document.querySelector(".abd-wrap:not([hidden])")) return; // the A/B test popup closes first
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
       setClosing(true);
@@ -309,6 +311,7 @@ export function CardPanel({
               <button type="button" className={tool?.key === "checklist" ? "is-on" : ""} onClick={(e) => openTool("checklist", e.currentTarget)}><IconCheckBox size={15} /> Checklist</button>
               <button type="button" className={pick === "members" ? "is-on" : ""} onClick={(e) => openPick("members", e.currentTarget)}><IconPeople size={15} /> Members</button>
               <button type="button" className={tool?.key === "attach" ? "is-on" : ""} onClick={(e) => openTool("attach", e.currentTarget)}><IconPaperclip size={15} /> Attachment</button>
+              <button type="button" className={abOpen ? "is-on" : ""} onClick={() => setAbOpen(true)}><IconTitle size={15} /> A/B test</button>
             </div>
           )}
           {tool?.key === "attach" && <AttachPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
@@ -378,13 +381,9 @@ export function CardPanel({
         )}
 
           <div className="modal-main">
-            <Bay icon={<IconTitle size={18} />} title="A/B test: titles and thumbnails"
-              note="Up to 3 pairs · JPG or PNG, 640 px wide or more · titles up to 100 characters">
-              <AbTest cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
-                titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
-                ai={card.ai} notify={notify}
-                scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
-                scriptName={card.scripts[0]?.fileName ?? ""} />
+            <Bay icon={<IconTitle size={18} />} title="Titles and thumbnails" note="A/B test pairs · the marked pair ships">
+              <AbSummary thumbs={card.uploads.thumbs} titles={{ a: card.titleA, b: card.titleB, c: card.titleC }}
+                cover={card.cover} titleChosen={card.chosen} onOpen={() => setAbOpen(true)} />
             </Bay>
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
@@ -449,6 +448,12 @@ export function CardPanel({
             canComment={canEdit} canModerate={canManage} />
         </aside>
         </div>
+        <AbTestDialog open={abOpen} onClose={() => setAbOpen(false)}
+          cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
+          titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
+          ai={card.ai} notify={notify}
+          scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
+          scriptName={card.scripts[0]?.fileName ?? ""} />
       </article>
 
     </div>

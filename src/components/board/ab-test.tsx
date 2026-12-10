@@ -7,14 +7,14 @@
 // that ships (the card's cover and chosen title). The test itself runs on
 // YouTube (Studio, Test & Compare).
 import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { applyAiSuggestion, runAiRewrite } from "@/app/(app)/b/ai-actions";
 import { saveTitles } from "@/app/(app)/b/actions";
 import { choosePair } from "@/app/(app)/b/card-actions";
 import { titleProblem, TITLE_MAX } from "@/lib/card-rules";
 import type { StoredFile } from "@/lib/file-rules";
 import { fmtAgo } from "@/lib/format";
-import { IconCheck, IconCopy, IconSpark } from "@/components/icons";
+import { IconCheck, IconClose, IconCopy, IconImage, IconSpark } from "@/components/icons";
 import { ThumbTile } from "./card-files";
 
 type Abc = "a" | "b" | "c";
@@ -171,5 +171,71 @@ function AiDescription({ s, current, editable, notify }: { cardId: string; s: Ai
         <span className="ai-meta">{s.model}. Check facts before publishing.</span>
       </div>
     </details>
+  );
+}
+
+/** The A/B test as a popup over the card (like YouTube's Test & Compare). It stays
+ *  mounted while hidden, so unsaved title drafts survive closing and reopening. */
+export function AbTestDialog({ open, onClose, ...props }: Parameters<typeof AbTest>[0] & { open: boolean; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    box.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); onClose(); } };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open, onClose]);
+  return (
+    <div className="abd-wrap" hidden={!open}>
+      <button type="button" className="abd-scrim" aria-label="Close A/B test" tabIndex={-1} onClick={onClose} />
+      <div className="abd" role="dialog" aria-modal="true" aria-labelledby="abd-title" ref={box} tabIndex={-1}>
+        <header className="abd-head">
+          <h3 id="abd-title">A/B test</h3>
+          <button type="button" className="icon-btn" aria-label="Close" title="Close" onClick={onClose}><IconClose size={18} /></button>
+        </header>
+        <div className="abd-body">
+          <p className="abd-lead">Test and compare your thumbnails and titles. Prepare up to 3 pairs here, then set the test in YouTube Studio (Test &amp; Compare).</p>
+          <AbTest {...props} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** On the card: the pairs at a glance, and the button that opens the A/B test. */
+export function AbSummary({ thumbs, titles, cover, titleChosen, onOpen }: {
+  thumbs: Partial<Record<Abc, StoredFile>>; titles: Record<Abc, string>; cover: Abc | null; titleChosen: Abc | null; onOpen: () => void;
+}) {
+  const rows = ROWS.filter((o) => thumbs[o] || titles[o].trim());
+  return (
+    <div className="abs">
+      {rows.length === 0 ? (
+        <p className="att-empty">No thumbnails or titles yet. Open the A/B test to add up to 3 pairs.</p>
+      ) : (
+        <ul className="abs-list">
+          {rows.map((o) => {
+            const f = thumbs[o];
+            return (
+              <li key={o} className={cover === o ? "is-chosen" : ""}>
+                <button type="button" className="abs-pair" onClick={onOpen} aria-label={`Open A/B test, pair ${o.toUpperCase()}`}>
+                  <span className="abs-thumb">
+                    {f
+                      // eslint-disable-next-line @next/next/no-img-element
+                      ? <img src={f.view} alt="" loading="lazy" />
+                      : <IconImage size={16} />}
+                    <i>{o.toUpperCase()}</i>
+                  </span>
+                  <span className="abs-text">
+                    <b>{titles[o] || <em>No title {o.toUpperCase()}</em>}</b>
+                    {(cover === o || titleChosen === o) && <small><IconCheck size={12} /> Ships</small>}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <button type="button" className="btn btn-dark btn-sm abs-open" onClick={onOpen}>Open A/B test</button>
+    </div>
   );
 }

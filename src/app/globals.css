@@ -4103,3 +4103,40 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
 .ab-desc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 14px 12px; }
 .ab-desc-tools .btn { gap: 6px; }
 @media (max-width: 680px) { .ab-row { grid-template-columns: minmax(0, 1fr); } }
+
+/* ================================================================ A/B test as a popup over the card */
+.modal.modal-card { position: relative; }
+.abd-wrap { position: absolute; inset: 0; z-index: 60; display: flex; align-items: flex-start; justify-content: center; padding: 28px 20px; }
+.abd-wrap[hidden] { display: none; }
+.abd-scrim { position: absolute; inset: 0; border: 0; padding: 0; background: rgba(27, 23, 34, 0.42); cursor: default; }
+.abd { position: relative; display: flex; flex-direction: column; width: 100%; max-width: 860px; max-height: 100%; overflow: hidden; border-radius: 16px;
+  background: var(--surface); box-shadow: 0 24px 60px rgba(27, 23, 34, 0.32), 0 0 0 1px var(--line); outline: none; animation: vt-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
+.abd-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 14px 22px; border-bottom: 1px solid var(--line); }
+.abd-head h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.abd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 0; overscroll-behavior: contain; scrollbar-width: thin; }
+.abd-lead { margin: 0 0 14px; font-size: 13.5px; color: var(--fg-2); }
+.abd .ab-foot { position: sticky; bottom: 0; z-index: 2; margin: 0 -22px; padding: 12px 22px; background: var(--surface); }
+.abd .ab-desc { margin-bottom: 18px; }
+@media (max-width: 900px) { .abd-wrap { position: fixed; padding: 12px 8px; } }
+/* no black borders: the "Ships" badge marks the pair that ships */
+.ab-row.is-chosen { box-shadow: inset 0 0 0 1px var(--line); }
+.ab-row .th-tile.is-chosen .th-frame { box-shadow: inset 0 0 0 1px var(--line); }
+.ab-row .th-tile.is-empty .th-frame { box-shadow: none; }
+/* on the card: the pairs at a glance */
+.abs { display: grid; gap: 10px; }
+.abs-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.abs-pair { display: flex; align-items: center; gap: 12px; width: 100%; padding: 6px 10px 6px 6px; border: 0; border-radius: 12px; background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line); font: inherit; text-align: left; color: inherit; cursor: pointer; transition: background-color 140ms ease; }
+.abs-pair:hover { background: var(--surface-2); }
+.abs-pair:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 60%, transparent); }
+.abs-thumb { position: relative; flex: none; display: grid; place-items: center; width: 88px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 8px;
+  background: var(--surface-2); color: var(--fg-3); }
+.abs-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.abs-thumb i { position: absolute; top: 4px; left: 4px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 5px;
+  background: rgba(27, 23, 34, 0.75); color: #fff; font-size: 10.5px; font-style: normal; font-weight: 800; }
+.abs-text { display: grid; gap: 3px; min-width: 0; }
+.abs-text b { font-size: 14px; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+.abs-text b em { font-weight: 500; color: var(--fg-3); }
+.abs-text small { display: inline-flex; align-items: center; gap: 4px; justify-self: start; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--ink); color: #fff;
+  font-size: 11px; font-weight: 700; }
+.abs-open { justify-self: start; }
