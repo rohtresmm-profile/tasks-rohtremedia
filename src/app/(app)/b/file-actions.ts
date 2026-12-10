@@ -13,7 +13,7 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
-import { checkUpload, isUploadSlot, type UploadSlot } from "@/lib/file-rules";
+import { checkUpload, isUploadSlot, SINGLE_SLOTS, type UploadSlot } from "@/lib/file-rules";
 import { removeStoredFiles } from "@/lib/file-store";
 import { deleteR2, headR2, r2Ready, signR2 } from "@/lib/r2";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -22,7 +22,6 @@ type Fail = { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 const NOT_CONNECTED = "File storage is not connected yet. Add the R2 settings to the server (docs/setup.md, step 6).";
-const FIXED: UploadSlot[] = ["thumb_a", "thumb_b", "thumb_c", "audio", "copyright"];
 
 async function editableCard(cardId: string) {
   const me = await requireMe();
@@ -69,9 +68,10 @@ export async function finishUpload(cardId: string, slot: string, key: string, na
   const int = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 100000 ? Math.round(v) : null);
   const dur = typeof meta.duration === "number" && Number.isFinite(meta.duration) && meta.duration > 0 && meta.duration < 999999 ? Math.round(meta.duration * 100) / 100 : null;
 
-  // A fixed slot holds one file: the old one is marked replaced (its stored copy is removed below).
+  // Thumbnails A, B and C hold one file: the old one is marked replaced (its stored copy is removed below).
+  // Voice-over, copyright screenshots and attachments hold many.
   let oldKeys: string[] = [];
-  if (FIXED.includes(slot)) {
+  if (SINGLE_SLOTS.includes(slot)) {
     const { data: old } = await c.supabase.from("attachments")
       .update({ deleted_at: new Date().toISOString(), delete_reason: "replaced", is_current: false })
       .eq("card_id", cardId).eq("slot", slot).eq("is_current", true).is("deleted_at", null)

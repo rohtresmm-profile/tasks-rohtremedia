@@ -11,7 +11,7 @@ import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, 
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
-import { OneFileSlot, ThumbnailSlots } from "./card-files";
+import { MultiFileSlot, ThumbnailSlots } from "./card-files";
 import type { StoredFile } from "@/lib/file-rules";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -78,7 +78,7 @@ export type PanelCard = {
   references: ReferenceVideo[];
   coverImg: string | null; // the chosen thumbnail if uploaded, else a YouTube preview
   coverIsUpload: boolean;  // true when coverImg is the uploaded thumbnail
-  uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio?: StoredFile; copyright?: StoredFile; files: StoredFile[] };
+  uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio: StoredFile[]; copyright: StoredFile[]; files: StoredFile[] };
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
@@ -399,15 +399,17 @@ export function CardPanel({
             <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
               coverImg={card.cover && !card.coverIsUpload ? card.coverImg : null} uploads={card.uploads.files} />
 
-            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV or M4A · up to 30 MB">
-              <OneFileSlot cardId={card.id} slot="audio" file={card.uploads.audio} editable={editable} notify={notify} empty="Upload the voice-over" />
+            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV, M4A, OGG · many files · up to 30 MB each">
+              <MultiFileSlot cardId={card.id} slot="audio" files={card.uploads.audio} editable={editable} notify={notify}
+                empty="Upload the voice-over" more="Add more voice-over files" />
             </Bay>
 
             <Render value={card.renderUrl} editable={editable} busy={pending}
               onSave={(v, done) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.", done)} />
 
-            <Bay icon={<IconShield size={18} />} title="Copyright check" note="Screenshot · needed before Ready to publish">
-              <OneFileSlot cardId={card.id} slot="copyright" file={card.uploads.copyright} editable={editable} notify={notify} empty="Upload the copyright-check screenshot" />
+            <Bay icon={<IconShield size={18} />} title="Copyright check" note="Screenshots · any image · needed before Ready to publish">
+              <MultiFileSlot cardId={card.id} slot="copyright" files={card.uploads.copyright} editable={editable} notify={notify}
+                empty="Upload the copyright-check screenshots" more="Add more screenshots" />
             </Bay>
 
             <Published value={card.publishedUrl} editable={editable} busy={pending}

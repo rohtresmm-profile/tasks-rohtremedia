@@ -100,7 +100,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
           due_at, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
           author:profiles!cards_created_by_fkey(name, email),
-          attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, uploaded_at, by:profiles!attachments_uploaded_by_fkey(name, email)),
+          attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, duration_s, uploaded_at, by:profiles!attachments_uploaded_by_fkey(name, email)),
           card_labels(label_id),
           card_members(user_id),
           card_links(id, kind, title, url, created_at, position),
@@ -289,11 +289,15 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     const slotsHere = new Set<string>(liveFiles.map((f) => f.slot));
     const stored = (f: (typeof liveFiles)[number]): StoredFile => ({
       id: f.id, slot: f.slot as UploadSlot, name: f.file_name || "file", mime: f.mime, bytes: f.bytes, width: f.width, height: f.height,
+      duration: f.duration_s === null ? null : Number(f.duration_s),
       by: nameOf(f.by) ?? "Someone", at: f.uploaded_at,
       view: storage ? viewR2(f.storage_key, f.file_name) : "#",
       download: storage ? viewR2(f.storage_key, f.file_name, true) : "#",
     });
     const slotFile = (slot: string) => { const f = liveFiles.find((x) => x.slot === slot); return f ? stored(f) : undefined; };
+    // Voice-over parts and copyright screenshots: many per card, in name order (1-1, 1-2, 2-1 ...).
+    const byName = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+    const slotFiles = (slot: string) => liveFiles.filter((x) => x.slot === slot).map(stored).sort((a, b) => byName.compare(a.name, b.name));
     const thumbs: Partial<Record<"a" | "b" | "c", StoredFile>> = {};
     for (const o of ["a", "b", "c"] as const) { const f = slotFile(`thumb_${o}`); if (f) thumbs[o] = f; }
     const chosenThumb = card.thumbnail_chosen ? thumbs[card.thumbnail_chosen] : undefined;
@@ -354,8 +358,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           expiry: card.expires_at ? { at: card.expires_at, reason: card.expiry_reason ?? "", keeps: card.keep_count } : null,
           uploads: {
             thumbs,
-            audio: slotFile("audio"),
-            copyright: slotFile("copyright"),
+            audio: slotFiles("audio"),
+            copyright: slotFiles("copyright"),
             files: liveFiles.filter((f) => f.slot === "file").sort((a, b) => (a.uploaded_at < b.uploaded_at ? 1 : -1)).map(stored),
           },
           coverIsUpload: Boolean(chosenThumb && storage),

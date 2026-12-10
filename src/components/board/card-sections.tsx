@@ -28,7 +28,7 @@ import { DateCalendar } from "@/components/ui/date-calendar";
 import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { useDragSort } from "@/lib/use-drag-sort";
-import type { StoredFile } from "@/lib/file-rules";
+import { checkUpload, isVideoFile, type StoredFile } from "@/lib/file-rules";
 import { UploadedFileRow, uploadToCard } from "./card-files";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
@@ -113,15 +113,21 @@ const hostOf = (url: string) => { try { return new URL(url).hostname.replace(/^w
 
 type Run = (fn: () => Promise<{ ok: boolean; error?: string }>, okText?: string, after?: () => void) => void;
 
-/** .txt files become script versions; images and MP3 wait for file storage. */
+/** .txt files become script versions; other files are stored with the card. Videos are refused at once (they stay on Frame.io). */
 async function attachFiles(cardId: string, list: FileList | null, notify: Notify, run: Run) {
   for (const f of Array.from(list ?? [])) {
+    if (isVideoFile(f.name, f.type)) {
+      notify("bad", `${f.name} is a video. Videos are not uploaded to Rohtrello: they stay on Frame.io. Paste the Frame.io link in Attachments or Final render instead.`);
+      continue;
+    }
     if (/\.txt$/i.test(f.name)) {
       if (f.size > 1_000_000) { notify("bad", `${f.name} is too large (1 MB at most).`); continue; }
       const body = await f.text();
       if (!body.trim()) { notify("bad", `${f.name} is empty.`); continue; }
       run(() => saveScriptVersion(cardId, body, "upload", f.name), `${f.name} attached as the current script.`);
     } else {
+      const fit = checkUpload("file", f.name, f.type, f.size);
+      if (!fit.ok) { notify("bad", fit.error); continue; }
       notify("ok", `Uploading ${f.name}…`);
       run(() => uploadToCard(cardId, "file", f), `${f.name} attached.`);
     }
@@ -266,7 +272,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
       </Head>
 
       {links.length === 0 && scripts.length === 0 && uploads.length === 0 && !coverImg && (
-        <p className="att-empty">Nothing attached yet. Paste YouTube, Frame.io or any link, or drop files here (a .txt file becomes the script).</p>
+        <p className="att-empty">Nothing attached yet. Paste YouTube, Frame.io or any link, or drop files here (a .txt file becomes the script). Videos stay on Frame.io: paste their link.</p>
       )}
 
       {links.length > 0 && (

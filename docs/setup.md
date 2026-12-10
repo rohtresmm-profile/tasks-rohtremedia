@@ -143,6 +143,13 @@ their card, and removed or replaced files queued for deletion.
 6. Restart `npm run dev`. Open a card: Thumbnails, Voice-over, Copyright check
    and Attachments now accept files.
 
+Follow-up `20261210100000_multi_voice_copyright.sql` (applied 2026-12-10): voice-over
+and copyright check hold many files (only thumbnails A, B, C hold one each);
+voice-over also takes OGG, Opus, AAC and FLAC; copyright screenshots take any
+common image (JPG, PNG, WebP, GIF, HEIC/HEIF, AVIF, BMP, TIFF) up to 20 MB.
+The 45-day lifecycle rule (point 5) is not set yet: add it only once the longest
+production time is known, as it counts from the upload, not from completion.
+
 ## How files are removed
 - Remove or replace a file: its R2 copy is deleted at once.
 - A card deleted by the 15-day rule, a deleted list or board: the keys go into

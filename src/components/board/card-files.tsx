@@ -5,13 +5,14 @@
 //                    R2 with progress, then has the server record it
 //   ThumbnailSlots   thumbnails A, B and C side by side: upload, replace,
 //                    choose the one that ships (= the cover), download, remove
-//   OneFileSlot      the copyright screenshot (image) and the voice-over (audio)
+//   MultiFileSlot    voice-over parts (audio) and copyright screenshots (images):
+//                    many files each, several picked or dropped at once
 //   UploadedFileRow  one uploaded file in the Attachments section
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { finishUpload, removeFile, startUpload } from "@/app/(app)/b/file-actions";
 import { setCover } from "@/app/(app)/b/card-actions";
-import { checkUpload, extOf, fmtBytes, SLOT_RULES, THUMB_MIN_WIDTH, type StoredFile, type UploadSlot } from "@/lib/file-rules";
+import { canPreviewImage, checkUpload, extOf, fmtBytes, fmtDuration, SLOT_RULES, THUMB_MIN_WIDTH, type StoredFile, type UploadSlot } from "@/lib/file-rules";
 import { fmtAgo } from "@/lib/format";
 import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconTrash, IconUpload } from "@/components/icons";
 
@@ -185,63 +186,118 @@ function ThumbTile({ cardId, option, file, chosen, editable, notify }: {
   );
 }
 
-// ================================================================ Copyright screenshot and voice-over
-export function OneFileSlot({ cardId, slot, file, editable, notify, empty }: {
-  cardId: string; slot: "audio" | "copyright"; file?: StoredFile; editable: boolean; notify: Notify; empty: string;
+// ================================================================ Voice-over parts and copyright screenshots (many files)
+export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, more }: {
+  cardId: string; slot: "audio" | "copyright"; files: StoredFile[]; editable: boolean; notify: Notify; empty: string; more: string;
 }) {
-  const { pending, pct, upload, run } = useFileAction(notify);
+  const router = useRouter();
+  const [pending, start] = useTransition();
   const [drop, setDrop] = useState(false);
-  const [confirm, setConfirm] = useState(false);
-  const label = SLOT_RULES[slot].label;
-  const send = (f: File | undefined) => upload(cardId, slot, f, `${label} uploaded.`);
-  const picker = (text: React.ReactNode, cls: string) => (
+  const [now, setNow] = useState<{ name: string; n: number; total: number; pct: number } | null>(null);
+  const rule = SLOT_RULES[slot];
+  const sendAll = (list: FileList | null | undefined) => {
+    const picked = Array.from(list ?? []);
+    if (!picked.length || pending) return;
+    start(async () => {
+      let done = 0;
+      for (let i = 0; i < picked.length; i++) {
+        const f = picked[i];
+        setNow({ name: f.name, n: i + 1, total: picked.length, pct: 0 });
+        const r = await uploadToCard(cardId, slot, f, (pct) => setNow({ name: f.name, n: i + 1, total: picked.length, pct }));
+        if (r.ok) done++;
+        else notify("bad", r.error);
+      }
+      setNow(null);
+      router.refresh();
+      if (done) notify("ok", done === 1 ? `${rule.label} uploaded.` : `${done} files uploaded.`);
+    });
+  };
+  const total = slot === "audio" ? files.reduce((t, f) => t + (f.duration ?? 0), 0) : 0;
+  const picker = (body: React.ReactNode, cls: string) => (
     <label className={cls}>
-      {text}
-      <input type="file" hidden accept={SLOT_RULES[slot].accept} disabled={pending} onChange={(e) => { send(firstFile(e.target.files)); e.target.value = ""; }} />
+      {body}
+      <input type="file" hidden multiple accept={rule.accept} disabled={pending} onChange={(e) => { sendAll(e.target.files); e.target.value = ""; }} />
     </label>
   );
   return (
     <div
       className={`fs-slot${drop ? " is-drop" : ""}`}
-      onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDrop(true); } }}
+      onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); e.stopPropagation(); setDrop(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(false); }}
-      onDrop={(e) => { if (!editable) return; e.preventDefault(); setDrop(false); send(firstFile(e.dataTransfer.files)); }}
+      onDrop={(e) => { if (!editable) return; e.preventDefault(); e.stopPropagation(); setDrop(false); sendAll(e.dataTransfer.files); }}
     >
-      {file ? (
-        <div className="fs-file">
-          {slot === "copyright" ? (
-            <a className="fs-shot" href={file.view} target="_blank" rel="noopener noreferrer" aria-label="Open the screenshot">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={file.view} alt="Copyright check screenshot" loading="lazy" />
-            </a>
-          ) : (
-            <span className="fs-audio-ico"><IconAudio size={18} /></span>
-          )}
-          <span className="fs-text">
-            <b title={file.name}>{file.name}</b>
-            <small>{fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}</small>
-            {slot === "audio" && <audio className="fs-player" controls preload="none" src={file.view} />}
-          </span>
-          <span className="fs-tools">
-            {editable && picker(<><IconUpload size={14} /> Replace</>, "btn btn-light btn-sm")}
-            <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
-            {editable && <button type="button" className="icon-btn fs-del" title="Remove" aria-label={`Remove ${file.name}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={16} /></button>}
-          </span>
-        </div>
-      ) : editable ? (
-        picker(<><IconUpload size={18} /><span><b>{empty}</b><small>Drop a file here or click · {SLOT_RULES[slot].types} · up to {Math.round(SLOT_RULES[slot].maxBytes / 1048576)} MB</small></span></>, "dropzone fs-drop")
-      ) : (
-        <p className="att-empty">Nothing uploaded yet.</p>
+      {files.length > 0 && (
+        <>
+          <p className="fs-sum">
+            {files.length} {slot === "audio" ? (files.length === 1 ? "file" : "files") : (files.length === 1 ? "screenshot" : "screenshots")}
+            {total > 0 && <> · {fmtDuration(total)} in total</>}
+          </p>
+          <ul className="fs-list">
+            {files.map((f) => <MultiFileRow key={f.id} file={f} slot={slot} editable={editable} notify={notify} />)}
+          </ul>
+        </>
       )}
-      <Progress pct={pct} />
-      {confirm && file && (
-        <div className="att-confirm">
-          <span>Remove {file.name}?</span>
-          <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `${label} removed.`); }}>Remove</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
+      {editable ? (
+        picker(
+          <>
+            <IconUpload size={18} />
+            <span>
+              <b>{files.length ? more : empty}</b>
+              <small>Drop files here or click · pick several at once · {rule.types} · up to {Math.round(rule.maxBytes / 1048576)} MB each</small>
+            </span>
+          </>,
+          `dropzone fs-drop${files.length ? " fs-drop-more" : ""}`,
+        )
+      ) : files.length === 0 ? (
+        <p className="att-empty">Nothing uploaded yet.</p>
+      ) : null}
+      {now && (
+        <div className="fs-queue" aria-live="polite">
+          <span>Uploading {now.total > 1 ? `${now.n} of ${now.total}: ` : ""}<b>{now.name}</b></span>
+          <Progress pct={now.pct} />
         </div>
       )}
     </div>
+  );
+}
+
+function MultiFileRow({ file, slot, editable, notify }: { file: StoredFile; slot: "audio" | "copyright"; editable: boolean; notify: Notify }) {
+  const { pending, run } = useFileAction(notify);
+  const [confirm, setConfirm] = useState(false);
+  const ext = extOf(file.name).toUpperCase().slice(0, 4) || "IMG";
+  return (
+    <li className="fs-row">
+      {slot === "copyright" ? (
+        <a className="fs-shot" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
+          {canPreviewImage(file.mime)
+            // eslint-disable-next-line @next/next/no-img-element
+            ? <img src={file.view} alt="" loading="lazy" />
+            : <span className="fs-ext">{ext}</span>}
+        </a>
+      ) : (
+        <span className="fs-audio-ico"><IconAudio size={18} /></span>
+      )}
+      <span className="fs-text">
+        <b title={file.name}>{file.name}</b>
+        <small>
+          {file.duration ? `${fmtDuration(file.duration)} · ` : ""}
+          {file.width && file.height ? `${file.width} × ${file.height} · ` : ""}
+          {fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}
+        </small>
+        {slot === "audio" && <audio className="fs-player" controls preload="none" src={file.view} />}
+      </span>
+      <span className="fs-tools">
+        <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
+        {editable && <button type="button" className="icon-btn fs-del" title="Remove" aria-label={`Remove ${file.name}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={16} /></button>}
+      </span>
+      {confirm && (
+        <div className="att-confirm">
+          <span>Remove {file.name}?</span>
+          <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `${file.name} removed.`); }}>Remove</button>
+          <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -252,7 +308,7 @@ export function UploadedFileRow({ file, editable, notify, menu }: {
 }) {
   const { pending, run } = useFileAction(notify);
   const [confirm, setConfirm] = useState(false);
-  const isImage = file.mime.startsWith("image/");
+  const isImage = canPreviewImage(file.mime);
   const ext = extOf(file.name).toUpperCase().slice(0, 4) || "FILE";
   return (
     <li className="att-row">
