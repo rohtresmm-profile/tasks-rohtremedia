@@ -4252,8 +4252,11 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 /* One button feel everywhere, the same as Edit: on hover the colour shifts one step
    (light: cream with a darker border; dark: a softer ink), on click it presses in.
    No glow, no lift, no purple. */
-.btn-dark:hover:not(:disabled) { background: #2c2636; border-color: rgba(0, 0, 0, 0.2); box-shadow: none; }
-.btn-dark:active:not(:disabled) { background: var(--ink); }
+/* dark: the resting look is a gradient from #2b2534 to ink, so hover must be clearly lighter
+   than that, and click clearly darker (flat ink-black) with the press */
+.btn-dark:hover:not(:disabled) { background: linear-gradient(180deg, #463d53, #342d3f); border-color: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.btn-dark:active:not(:disabled) { background: #120f17; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35); }
 .btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: #c9c1b4; box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
 /* A/B test (popup and card section): same button feel as the rest of Rohtrello.
