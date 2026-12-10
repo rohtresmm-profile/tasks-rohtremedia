@@ -4153,3 +4153,11 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
 /* dark buttons: a hover you can see (lighter ink and a soft lift) */
 .btn-dark:hover:not(:disabled) { background: #453c52; border-color: rgba(0, 0, 0, 0.25); box-shadow: 0 4px 12px rgba(27, 23, 34, 0.22); }
 .btn-dark:active:not(:disabled) { background: var(--ink); box-shadow: none; }
+/* card summary, a little bigger so the thumbnail preview is easy to see */
+.abs-list { gap: 8px; }
+.abs-pair { min-height: 0; gap: 16px; padding: 10px 16px 10px 10px; }
+.abs-thumb { width: 168px; border-radius: 10px; }
+.abs-thumb i { top: 6px; left: 6px; min-width: 22px; height: 22px; font-size: 12px; border-radius: 6px; }
+.abs-text { gap: 6px; }
+.abs-text b { font-size: 15.5px; }
+@media (max-width: 560px) { .abs-thumb { width: 120px; } }
