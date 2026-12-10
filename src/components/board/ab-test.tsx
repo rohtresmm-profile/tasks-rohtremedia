@@ -180,7 +180,7 @@ export function AbTestDialog({ open, onClose, ...props }: Parameters<typeof AbTe
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    box.current?.focus();
+    box.current?.focus({ preventScroll: true }); // never move the card underneath
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); onClose(); } };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
