@@ -4243,3 +4243,8 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .ab-row .th-confirm > span { margin-right: auto; }
 .ab-row .th-confirm .btn-text { color: #fff; opacity: 0.85; }
 .ab-row .th-confirm .btn-text:hover { opacity: 1; text-decoration: underline; }
+/* remove bar on the thumbnail: one line inside the image (base confirm boxes are full width and wrap) */
+.ab-row .th-tile .th-confirm { width: auto; flex-wrap: nowrap; gap: 6px; padding: 6px 6px 6px 12px; animation: none; }
+.ab-row .th-tile .th-confirm > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.ab-row .th-tile .th-confirm .btn { flex: none; height: 30px; padding: 0 12px; font-size: 12.5px; }
+.ab-row .th-tile .th-confirm .btn-text { flex: none; height: 30px; padding: 0 8px; font-size: 12.5px; }
