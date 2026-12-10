@@ -3955,8 +3955,8 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
 .fs-queue b { font-weight: 700; color: var(--fg); overflow-wrap: anywhere; }
 .fs-queue .fs-progress { position: relative; left: 0; right: 0; bottom: 0; margin: 0; }
 /* card messages float at the bottom of the screen, so an error is seen wherever the card is scrolled to */
-.modal.modal-card .panel-msg { position: fixed; z-index: 1200; left: 50%; bottom: 24px; transform: translateX(-50%);
-  width: max-content; max-width: min(620px, calc(100vw - 32px)); margin: 0; padding: 12px 16px; border-radius: 12px;
+.modal.modal-card .panel-msg { position: fixed; z-index: 1200; left: 16px; right: 16px; bottom: 24px;
+  width: fit-content; max-width: min(620px, calc(100% - 32px)); margin: 0 auto; padding: 12px 16px; border-radius: 12px;
   box-shadow: 0 12px 32px rgba(27, 23, 34, 0.22), 0 0 0 1px var(--line); font-size: 13.5px; line-height: 1.4; }
 .modal.modal-card .panel-msg.field-error { background: linear-gradient(var(--bad-soft), var(--bad-soft)), #fff; }
 .modal.modal-card .panel-msg.flash-ok { background: linear-gradient(var(--ok-soft), var(--ok-soft)), #fff; }
