@@ -24,7 +24,8 @@ import { ExpiryCountdown } from "./expiry";
 import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
+import { IconCalendar, IconPeople, IconSpark, IconTag } from "@/components/icons";
+import { runAiRewrite } from "@/app/(app)/b/ai-actions";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
 import { colorName, type BoardLabel } from "@/lib/labels";
@@ -388,7 +389,15 @@ export function CardPanel({
             </Bay>
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
-              onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)} />
+              onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)}
+              notify={notify}
+              ai={{
+                ready: card.ai.ready,
+                missing: [
+                  !Object.keys(card.uploads.thumbs).length && "at least one thumbnail (A/B test)",
+                  !(card.scripts[0]?.body ?? card.script).trim() && "the script .txt file in Attachments",
+                ].filter(Boolean).join(" and "),
+              }} />
 
             <ReferenceVideos cardId={card.id} items={card.references} editable={editable} notify={notify} />
 
@@ -524,9 +533,12 @@ const writeDraft = (cardId: string, v: string | null) => {
   try { if (v === null) localStorage.removeItem(draftKey(cardId)); else localStorage.setItem(draftKey(cardId), v); } catch { /* private mode */ }
 };
 
-function Description({ cardId, value, editable, busy, onSave }: {
+function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
   cardId: string; value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void;
+  notify: Notify; ai: { ready: boolean; missing: string };
 }) {
+  const router = useRouter();
+  const [generating, startGen] = useTransition();
   const [editing, setEditing] = useState(false);
   const [v, setV] = useState(value);
   const [draft, setDraft] = useState<string | null>(null);
@@ -547,6 +559,22 @@ function Description({ cardId, value, editable, busy, onSave }: {
   const open = () => { setV(draft ?? value); setEditing(true); };
   const discard = () => { writeDraft(cardId, null); setDraft(null); setV(value); setEditing(false); setHelp(false); };
   const save = () => onSave(v, () => { writeDraft(cardId, null); setDraft(null); setEditing(false); setHelp(false); });
+  // AI: reads the thumbnails and the script .txt, writes a description with hashtags into the editor (saved only with Save).
+  const generate = () => startGen(async () => {
+    const r = await runAiRewrite(cardId);
+    if (!r.ok) { notify("bad", r.error); return; }
+    if (!r.description.trim()) { notify("bad", "The AI did not return a description. Please try again."); return; }
+    change(r.description);
+    setEditing(true);
+    notify("ok", "Description written from the thumbnails and the script. Check it, then press Save.");
+    router.refresh();
+  });
+  const aiButton = editable ? (
+    <button type="button" className="btn-ai btn-ai-sm" disabled={!ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
+      title={!ai.ready ? "Add OPENAI_API_KEY to the server settings first" : ai.missing ? `Add ${ai.missing} first` : "Write the description with AI from the thumbnails and the script"}>
+      <IconSpark size={14} /> {generating ? "Generating..." : "Generate"} <span aria-hidden="true">&rarr;</span>
+    </button>
+  ) : null;
 
   // Toolbar: works on the selected lines (or the line with the cursor).
   const edit = (fn: (text: string, start: number, end: number) => { text: string; start: number; end: number }) => {
@@ -578,7 +606,7 @@ function Description({ cardId, value, editable, busy, onSave }: {
     <Bay icon={<IconText size={18} />} title="Description"
       note={editing || showEditor ? <span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span> : undefined}
       badge={unsaved ? <span className="unsaved-tag">Unsaved changes</span> : undefined}
-      action={editable && !editing && !showEditor ? <EditButton label="Edit description" onClick={open} /> : undefined}>
+      action={editable ? <>{aiButton}{!editing && !showEditor && <EditButton label="Edit description" onClick={open} />}</> : undefined}>
       {showEditor ? (
         <div className={`desc-editor${editing ? " is-open" : ""}`}>
           {editing && (

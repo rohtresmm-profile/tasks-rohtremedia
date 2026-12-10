@@ -45,7 +45,10 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "automation.edit": return ["changed an automation rule"];
     case "automation.delete": return ["deleted an automation rule"];
     case "card.move_board": return ["moved ", card, ` to this board from ${s(d.from_board)}`, d.to ? ` (list ${s(d.to)})` : ""];
-    case "card.titles": return d.from ? ["changed the title of ", card, ` from ${q(d.from)} to ${q(d.to)}`] : ["set the title of ", card, ` to ${q(d.to)}`];
+    case "card.titles":
+      // The chosen title did not change: only the other A/B options (B or C) were edited.
+      if (d.from && d.from === d.to) return ["edited the A/B title options of ", card];
+      return d.from ? ["changed the title of ", card, ` from ${q(d.from)} to ${q(d.to)}`] : ["set the title of ", card, ` to ${q(d.to)}`];
     case "card.rename": return ["renamed ", card, d.title ? ` to ${q(d.title)}` : ""];
     case "card.description": return ["edited the description of ", card];
     case "card.complete": return ["marked ", card, " as complete"];

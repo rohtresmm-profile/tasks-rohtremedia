@@ -91,7 +91,7 @@ export function AbTest({ cardId, editable, thumbs, cover, titles, titleChosen, d
                     : `Reads thumbnail ${ROWS.filter((o) => thumbs[o]).map((o) => o.toUpperCase()).join(", then ")} and ${scriptName || "the script"} (${scriptWords.toLocaleString("en-IN")} words), then writes one title for each.`}
             </small>
           </span>
-          <button type="button" className="btn btn-dark btn-sm ab-gen-btn" disabled={!ai.ready || missing.length > 0 || generating || saving} onClick={generate}>
+          <button type="button" className="btn-ai ab-gen-btn" disabled={!ai.ready || missing.length > 0 || generating || saving} onClick={generate}>
             {generating ? "Generating..." : "Generate"} <span aria-hidden="true">&rarr;</span>
           </button>
         </div>
