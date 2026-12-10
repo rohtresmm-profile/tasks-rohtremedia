@@ -69,6 +69,18 @@ export const IconScript = (p: P) => (
 export const IconAudio = (p: P) => (
   <Svg {...p}><path d="M3.5 9v2M6.5 6.5v7M9.5 4v12M12.5 7v6M15.5 8.5v3" /></Svg>
 );
+export const IconPlay = (p: P) => (
+  <Svg {...p}><path d="M6.5 4.6v10.8a.6.6 0 0 0 .9.5l8.4-5.4a.6.6 0 0 0 0-1L7.4 4.1a.6.6 0 0 0-.9.5Z" fill="currentColor" /></Svg>
+);
+export const IconPause = (p: P) => (
+  <Svg {...p}><rect x="5.25" y="4.25" width="3" height="11.5" rx="1" fill="currentColor" /><rect x="11.75" y="4.25" width="3" height="11.5" rx="1" fill="currentColor" /></Svg>
+);
+export const IconVolume = (p: P) => (
+  <Svg {...p}><path d="M3.25 8v4h3l4 3.25V4.75l-4 3.25h-3Z" /><path d="M13.25 7.5a3.5 3.5 0 0 1 0 5M15.5 5.5a6.4 6.4 0 0 1 0 9" /></Svg>
+);
+export const IconVolumeOff = (p: P) => (
+  <Svg {...p}><path d="M3.25 8v4h3l4 3.25V4.75l-4 3.25h-3Z" /><path d="m13.5 8 4 4M17.5 8l-4 4" /></Svg>
+);
 export const IconFilm = (p: P) => (
   <Svg {...p}><rect x="2.75" y="4.75" width="10.5" height="10.5" rx="2" /><path d="m13.25 8.25 4-2.25v8l-4-2.25" /></Svg>
 );

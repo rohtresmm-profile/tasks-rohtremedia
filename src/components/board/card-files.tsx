@@ -14,6 +14,7 @@ import { finishUpload, removeFile, startUpload } from "@/app/(app)/b/file-action
 import { setCover } from "@/app/(app)/b/card-actions";
 import { canPreviewImage, checkUpload, extOf, fmtBytes, fmtDuration, SLOT_RULES, THUMB_MIN_WIDTH, type StoredFile, type UploadSlot } from "@/lib/file-rules";
 import { fmtAgo } from "@/lib/format";
+import { AudioPlayer } from "./audio-player";
 import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconTrash, IconUpload } from "@/components/icons";
 
 type Notify = (kind: "ok" | "bad", text: string) => void;
@@ -284,7 +285,7 @@ function MultiFileRow({ file, slot, editable, notify }: { file: StoredFile; slot
           {file.width && file.height ? `${file.width} × ${file.height} · ` : ""}
           {fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}
         </small>
-        {slot === "audio" && <audio className="fs-player" controls preload="none" src={file.view} />}
+        {slot === "audio" && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
       </span>
       <span className="fs-tools">
         <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
@@ -325,7 +326,7 @@ export function UploadedFileRow({ file, editable, notify, menu }: {
         <small>
           {file.duration ? `${fmtDuration(file.duration)} · ` : ""}{fmtBytes(file.bytes)} · {file.by} · added {ago === "Just now" ? "just now" : ago}
         </small>
-        {isAudio && <audio className="fs-player" controls preload="none" src={file.view} />}
+        {isAudio && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
       </span>
       <a className="icon-btn att-open" href={file.view} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" title="Open"><IconExternal size={16} /></a>
       {menu([
