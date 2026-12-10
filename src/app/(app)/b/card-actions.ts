@@ -70,6 +70,21 @@ export async function setCover(cardId: string, option: Abc | null): Promise<Resu
   return { ok: true };
 }
 
+/** A/B test: the pair that ships. Sets the cover thumbnail and, when that row has a title, the chosen title. */
+export async function choosePair(cardId: string, option: Abc): Promise<Result> {
+  await requireMe();
+  if (!isId(cardId) || !["a", "b", "c"].includes(option)) return { ok: false, error: "Pick A, B or C." };
+  const supabase = await supabaseServer();
+  const { data: card } = await supabase.from("cards").select("title_a, title_b, title_c").eq("id", cardId).maybeSingle();
+  if (!card) return { ok: false, error: "You cannot change this card." };
+  const title = option === "a" ? card.title_a : option === "b" ? card.title_b : card.title_c;
+  const patch = title?.trim() ? { thumbnail_chosen: option, title_chosen: option } : { thumbnail_chosen: option };
+  const { data, error } = await supabase.from("cards").update(patch).eq("id", cardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: say(error, "You cannot change this card.") };
+  await done(cardId, "card.cover", { cover: option });
+  return { ok: true };
+}
+
 export async function setDue(cardId: string, iso: string | null): Promise<Result> {
   await requireMe();
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };

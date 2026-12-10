@@ -4060,3 +4060,46 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
   .ai-thumb { width: 72px; }
   .ai-title > .btn, .ai-title > .ai-used, .ai-title > .icon-btn { grid-column: 2; justify-self: start; }
 }
+
+/* ================================================================ A/B test: thumbnail + title pairs (replaces Titles, Thumbnails, AI rewrite) */
+.ab { display: grid; gap: 12px; }
+.ab-gen { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.ab-gen-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--ink); color: #fff; }
+.ab-gen-text { flex: 1; min-width: 200px; display: grid; gap: 2px; }
+.ab-gen-text b { font-size: 14px; }
+.ab-gen-text small { font-size: 12.5px; color: var(--fg-3); line-height: 1.45; }
+.ab-gen-btn { gap: 6px; margin-left: auto; }
+.ab-gen.is-running .ab-gen-icon { animation: ap-pulse 1100ms ease-in-out infinite; }
+.ab-rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.ab-row { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; align-items: start; padding: 10px; border-radius: 14px;
+  background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.ab-row.is-chosen { box-shadow: inset 0 0 0 2px var(--ink); }
+.ab-thumb { min-width: 0; }
+.ab-title { position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 4px; min-height: 100%; padding: 10px 12px 8px; border-radius: 12px;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); cursor: text; transition: box-shadow 140ms ease; }
+.ab-title:focus-within { box-shadow: inset 0 0 0 1.5px var(--ink), 0 0 0 3px color-mix(in srgb, var(--tape) 55%, transparent); }
+.ab-title.is-bad { box-shadow: inset 0 0 0 1.5px var(--bad); }
+.ab-title-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: var(--fg-3); }
+.ab-title-label em { display: inline-flex; align-items: center; gap: 3px; height: 20px; padding: 0 7px; border-radius: 6px; background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 11px; font-style: normal; font-weight: 700; color: var(--fg-2); }
+.ab-title-label em.ab-chosen { background: var(--ink); color: #fff; box-shadow: none; }
+.ab-title.is-ai .ab-title-label em:not(.ab-chosen) { background: #fff4d6; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tape) 60%, transparent); color: var(--fg); }
+.ab-title textarea { width: 100%; min-height: 64px; resize: vertical; border: 0; padding: 0; background: transparent; outline: none;
+  font: inherit; font-size: 15px; font-weight: 600; line-height: 1.45; color: var(--fg); }
+.ab-title textarea::placeholder { color: var(--fg-3); font-weight: 500; }
+.ab-title-view { font-size: 15px; font-weight: 600; line-height: 1.45; }
+.ab-title-view em { color: var(--fg-3); font-weight: 500; }
+.ab-count { justify-self: end; font-size: 11.5px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.ab-count.is-bad, .ab-msg { color: var(--bad); }
+.ab-msg { font-size: 12px; font-weight: 600; }
+.ab-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.ab-foot-msg { margin-right: auto; font-size: 12.5px; color: var(--fg-3); }
+.ab-desc { border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.ab-desc summary { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 10px 14px; cursor: pointer; font-size: 13px; font-weight: 700; list-style: none; }
+.ab-desc summary::-webkit-details-marker { display: none; }
+.ab-desc summary small { margin-left: auto; font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.ab-desc[open] summary { border-bottom: 1px solid var(--line); }
+.ab-desc-body { max-height: 260px; overflow: auto; padding: 12px 14px; font-size: 13.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ab-desc-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 0 14px 12px; }
+.ab-desc-tools .btn { gap: 6px; }
+@media (max-width: 680px) { .ab-row { grid-template-columns: minmax(0, 1fr); } }

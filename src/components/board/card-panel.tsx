@@ -11,8 +11,8 @@ import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, 
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
-import { MultiFileSlot, ThumbnailSlots } from "./card-files";
-import { AiRewrite, type AiSuggestion } from "./ai-rewrite";
+import { MultiFileSlot } from "./card-files";
+import { AbTest, type AiSuggestion } from "./ab-test";
 import type { StoredFile } from "@/lib/file-rules";
 import { Popover } from "@/components/ui/popover";
 import { LinkedText } from "./linked-text";
@@ -24,7 +24,7 @@ import { ExpiryCountdown } from "./expiry";
 import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconPeople, IconSpark, IconTag } from "@/components/icons";
+import { IconCalendar, IconPeople, IconTag } from "@/components/icons";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
 import { colorName, type BoardLabel } from "@/lib/labels";
@@ -34,13 +34,13 @@ import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  moveCard, saveDescription, savePublished, saveRender, saveTitles, setCardArchived,
+  moveCard, saveDescription, savePublished, saveRender, setCardArchived,
 } from "@/app/(app)/b/actions";
 import {
   IconAlert, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
 } from "@/components/icons";
 import {
-  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing, TITLE_MAX, titleProblem,
+  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing,
 } from "@/lib/card-rules";
 
 export type PanelCard = {
@@ -378,22 +378,13 @@ export function CardPanel({
         )}
 
           <div className="modal-main">
-            <Titles card={card} editable={editable} busy={pending}
-              onSave={(a, b, c, chosen, done) => act(() => saveTitles(card.id, a, b, c, chosen), "Titles saved.", done)} />
-
-            <Bay icon={<IconImage size={18} />} title="Thumbnails" note="JPG or PNG · at least 640 px wide · 16:9 · up to 10 MB">
-              <ThumbnailSlots cardId={card.id} files={card.uploads.thumbs} chosen={card.cover} editable={editable} notify={notify} />
-              {editable && !card.cover && Object.keys(card.uploads.thumbs).length > 0 && (
-                <p className="th-hint">Press <b>Choose</b> on the thumbnail that ships. It becomes the card&apos;s cover.</p>
-              )}
-            </Bay>
-
-            <Bay icon={<IconSpark size={18} />} title="AI rewrite" note="Titles per thumbnail · description · hashtags">
-              <AiRewrite cardId={card.id} editable={editable} ready={card.ai.ready} thumbs={card.uploads.thumbs}
+            <Bay icon={<IconTitle size={18} />} title="A/B test: titles and thumbnails"
+              note="Up to 3 pairs · JPG or PNG, 640 px wide or more · titles up to 100 characters">
+              <AbTest cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
+                titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
+                ai={card.ai} notify={notify}
                 scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
-                scriptName={card.scripts[0]?.fileName ?? ""}
-                current={{ a: card.titleA, b: card.titleB, c: card.titleC, description: card.description }}
-                suggestion={card.ai.latest} notify={notify} />
+                scriptName={card.scripts[0]?.fileName ?? ""} />
             </Bay>
 
             <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
@@ -514,70 +505,6 @@ function EditButton({ onClick, label }: { onClick: () => void; label: string }) 
 }
 
 // ---------------------------------------------------------------- titles
-function Titles({ card, editable, busy, onSave }: {
-  card: PanelCard; editable: boolean; busy: boolean;
-  onSave: (a: string, b: string, c: string, chosen: "a" | "b" | "c", done: () => void) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [t, setT] = useState({ a: card.titleA, b: card.titleB, c: card.titleC });
-  const [chosen, setChosen] = useState<"a" | "b" | "c">(card.chosen ?? "a");
-  const reset = () => { setT({ a: card.titleA, b: card.titleB, c: card.titleC }); setChosen(card.chosen ?? "a"); };
-  useEffect(() => { if (!editing) reset(); }, [card.titleA, card.titleB, card.titleC, card.chosen, editing]); // eslint-disable-line react-hooks/exhaustive-deps
-  const problems = { a: titleProblem(t.a) ?? (t.a.trim() ? null : "Title A is required."), b: titleProblem(t.b), c: titleProblem(t.c) };
-  const dirty = t.a !== card.titleA || t.b !== card.titleB || t.c !== card.titleC || chosen !== (card.chosen ?? "a");
-  const chosenEmpty = !t[chosen].trim();
-  const valid = !problems.a && !problems.b && !problems.c && !chosenEmpty;
-
-  if (!editing) {
-    const current = card.chosen ?? "a";
-    return (
-      <Bay icon={<IconTitle size={18} />} title="Titles" note={`Pick one · up to ${TITLE_MAX} characters`}
-        action={editable ? <EditButton label="Edit titles" onClick={() => setEditing(true)} /> : undefined}>
-        <ul className="title-view">
-          {(["a", "b", "c"] as const).map((k) => {
-            const text = k === "a" ? card.titleA : k === "b" ? card.titleB : card.titleC;
-            if (!text && k !== "a") return null;
-            return (
-              <li key={k} className={current === k ? "is-chosen" : ""}>
-                <span className="opt">{k.toUpperCase()}</span>
-                <span className="title-text">{text || <em>Empty</em>}</span>
-                {current === k && <span className="title-chosen-tag">Chosen</span>}
-              </li>
-            );
-          })}
-        </ul>
-      </Bay>
-    );
-  }
-
-  return (
-    <Bay icon={<IconTitle size={18} />} title="Titles" note={`Pick one · up to ${TITLE_MAX} characters · no < or >`}>
-      <div className="title-opts">
-        {(["a", "b", "c"] as const).map((k) => (
-          <div key={k}>
-            <label className={`title-opt${chosen === k ? " is-chosen" : ""}`}>
-              <input type="radio" name="chosen-title" checked={chosen === k} onChange={() => setChosen(k)} aria-label={`Use title ${k.toUpperCase()}`} />
-              <span className="opt">{k.toUpperCase()}</span>
-              <input className="title-field" value={t[k]} maxLength={TITLE_MAX + 20} autoFocus={k === "a"}
-                placeholder={k === "a" ? "Title A (required)" : `Title ${k.toUpperCase()} (optional)`}
-                onChange={(e) => setT({ ...t, [k]: e.target.value })} aria-label={`Title ${k.toUpperCase()}`}
-                onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); reset(); setEditing(false); } }} />
-              <span className={`counter${t[k].trim().length > TITLE_MAX ? " is-bad" : ""}`}>{t[k].trim().length}/{TITLE_MAX}</span>
-            </label>
-            {problems[k] && <p className="field-msg">{problems[k]}</p>}
-          </div>
-        ))}
-      </div>
-      {chosenEmpty && <p className="field-msg">The chosen title is empty. Write it or pick another one.</p>}
-      <div className="bay-actions">
-        <button type="button" className="btn btn-dark btn-sm" disabled={!dirty || !valid || busy}
-          onClick={() => onSave(t.a, t.b, t.c, chosen, () => setEditing(false))}>Save</button>
-        <button type="button" className="btn-text btn-text-plain" onClick={() => { reset(); setEditing(false); }}>Cancel</button>
-      </div>
-    </Bay>
-  );
-}
-
 // ---------------------------------------------------------------- description
 // View mode shows links as chips; Edit (or a click on the text) opens the
 // editor. What you type is kept as a draft in this browser until you save or

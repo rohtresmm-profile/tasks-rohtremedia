@@ -21,7 +21,9 @@ const INSTRUCTIONS = `You write YouTube packaging (titles and descriptions) for 
 
 You receive the video's script and up to three thumbnail options, labelled A, B and C.
 
-Titles
+Titles (for a YouTube A/B test of title and thumbnail pairs)
+- Look at the thumbnails one at a time, in order: A, then B, then C. For each one, notice what it shows (people, expressions, objects, any text on it), then write its title before moving to the next.
+- The pairs will be tested against each other on YouTube, so each title must take a clearly different angle (for example curiosity, result, challenge), not three rewordings of one idea.
 - Write exactly one title for each thumbnail you receive, made to be shown next to that thumbnail. Title and thumbnail must work as a pair: the title adds curiosity or context the image does not already say, and never just repeats text that is written on the thumbnail.
 - Base every claim on the script. Do not invent numbers, names, events or results that are not in the script. No clickbait the video does not deliver.
 - Each title at most ${TITLE_MAX} characters; aim for 40 to 70 so it is not cut off on phones. No < or > characters. No emoji. No hashtags in titles.

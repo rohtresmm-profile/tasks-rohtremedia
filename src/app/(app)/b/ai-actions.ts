@@ -36,7 +36,7 @@ async function editableCard(cardId: string) {
   return { me, supabase, card, code: (card.boards as { code: string } | null)?.code ?? "" };
 }
 
-export async function runAiRewrite(cardId: string): Promise<{ ok: true } | Fail> {
+export async function runAiRewrite(cardId: string): Promise<{ ok: true; titles: Partial<Record<Abc, string>>; description: string } | Fail> {
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };
   if (!aiReady()) return { ok: false, error: "AI rewrite is not connected yet. Add OPENAI_API_KEY to the server settings (.env.local), then restart." };
   if (!r2Ready()) return { ok: false, error: "File storage is not connected, so the thumbnails cannot be read." };
@@ -71,7 +71,7 @@ export async function runAiRewrite(cardId: string): Promise<{ ok: true } | Fail>
   });
   if (error) return { ok: false, error: "The suggestion was made but could not be saved. Please try again." };
   revalidatePath(`/b/${c.code}`);
-  return { ok: true };
+  return { ok: true, titles: r.result.titles, description: r.result.description };
 }
 
 export async function applyAiSuggestion(suggestionId: string, what: { titles?: Abc[]; description?: boolean }): Promise<{ ok: true } | Fail> {

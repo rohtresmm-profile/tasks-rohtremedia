@@ -3,8 +3,8 @@
 // Phase 5: files on a card, stored in the private R2 bucket.
 //   uploadToCard     checks the file, gets a signed link, uploads straight to
 //                    R2 with progress, then has the server record it
-//   ThumbnailSlots   thumbnails A, B and C side by side: upload, replace,
-//                    choose the one that ships (= the cover), download, remove
+//   ThumbTile        one thumbnail (A, B or C) in the A/B test: upload,
+//                    replace, choose the pair that ships, download, remove
 //   MultiFileSlot    voice-over parts (audio) and copyright screenshots (images):
 //                    many files each, several picked or dropped at once
 //   UploadedFileRow  one uploaded file in the Attachments section
@@ -105,21 +105,10 @@ function Progress({ pct }: { pct: number | null }) {
 
 const firstFile = (list: FileList | null | undefined) => (list && list.length ? list[0] : undefined);
 
-// ================================================================ Thumbnails A, B, C
-export function ThumbnailSlots({ cardId, files, chosen, editable, notify }: {
-  cardId: string; files: Partial<Record<"a" | "b" | "c", StoredFile>>; chosen: "a" | "b" | "c" | null; editable: boolean; notify: Notify;
-}) {
-  return (
-    <div className="th-grid">
-      {(["a", "b", "c"] as const).map((o) => (
-        <ThumbTile key={o} cardId={cardId} option={o} file={files[o]} chosen={chosen === o} editable={editable} notify={notify} />
-      ))}
-    </div>
-  );
-}
-
-function ThumbTile({ cardId, option, file, chosen, editable, notify }: {
+// ================================================================ Thumbnail A, B or C (used by the A/B test rows)
+export function ThumbTile({ cardId, option, file, chosen, editable, notify, choose, chooseText }: {
   cardId: string; option: "a" | "b" | "c"; file?: StoredFile; chosen: boolean; editable: boolean; notify: Notify;
+  choose?: () => Promise<Result>; chooseText?: string;
 }) {
   const slot = `thumb_${option}` as UploadSlot;
   const letter = option.toUpperCase();
@@ -161,7 +150,7 @@ function ThumbTile({ cardId, option, file, chosen, editable, notify }: {
           </span>
           <span className="th-tools">
             {editable && !chosen && (
-              <button type="button" className="th-btn th-pick" disabled={pending} onClick={() => run(() => setCover(cardId, option), `Thumbnail ${letter} ships and is the cover.`)}>Choose</button>
+              <button type="button" className="th-btn th-pick" disabled={pending} onClick={() => run(choose ?? (() => setCover(cardId, option)), chooseText ?? `Thumbnail ${letter} ships and is the cover.`)}>Choose</button>
             )}
             {editable && (
               <label className="th-btn" title="Replace">
