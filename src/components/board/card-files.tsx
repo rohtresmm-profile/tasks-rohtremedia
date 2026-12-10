@@ -234,7 +234,7 @@ export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, mo
             {total > 0 && <> · {fmtDuration(total)} in total</>}
           </p>
           <ul className="fs-list">
-            {files.map((f) => <MultiFileRow key={f.id} file={f} slot={slot} editable={editable} notify={notify} />)}
+            {files.map((f, i) => <MultiFileRow key={f.id} file={f} part={i + 1} slot={slot} editable={editable} notify={notify} />)}
           </ul>
         </>
       )}
@@ -244,7 +244,9 @@ export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, mo
             <IconUpload size={18} />
             <span>
               <b>{files.length ? more : empty}</b>
-              <small>Drop files here or click · pick several at once · {rule.types} · up to {Math.round(rule.maxBytes / 1048576)} MB each</small>
+              <small>{files.length
+                ? "Drop files here or click · several at once"
+                : `Drop files here or click · pick several at once · ${rule.types} · up to ${Math.round(rule.maxBytes / 1048576)} MB each`}</small>
             </span>
           </>,
           `dropzone fs-drop${files.length ? " fs-drop-more" : ""}`,
@@ -262,42 +264,55 @@ export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, mo
   );
 }
 
-function MultiFileRow({ file, slot, editable, notify }: { file: StoredFile; slot: "audio" | "copyright"; editable: boolean; notify: Notify }) {
+function MultiFileRow({ file, part, slot, editable, notify }: { file: StoredFile; part: number; slot: "audio" | "copyright"; editable: boolean; notify: Notify }) {
   const { pending, run } = useFileAction(notify);
   const [confirm, setConfirm] = useState(false);
   const ext = extOf(file.name).toUpperCase().slice(0, 4) || "IMG";
+  const tools = (
+    <span className="fs-tools">
+      <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
+      {editable && <button type="button" className="icon-btn fs-del" title="Remove" aria-label={`Remove ${file.name}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={16} /></button>}
+    </span>
+  );
+  const ask = confirm && (
+    <div className="att-confirm">
+      <span>Remove {file.name}?</span>
+      <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `${file.name} removed.`); }}>Remove</button>
+      <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
+    </div>
+  );
+  // Voice-over part: number and name with the tools on one line, details under it, the player across the row.
+  if (slot === "audio") {
+    return (
+      <li className="fs-row fs-row-audio">
+        <span className="fs-part" aria-label={`Part ${part}`}>{part}</span>
+        <span className="fs-text">
+          <b title={file.name}>{file.name}</b>
+          <small>{fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}</small>
+        </span>
+        {tools}
+        <AudioPlayer src={file.view} name={file.name} duration={file.duration} />
+        {ask}
+      </li>
+    );
+  }
   return (
     <li className="fs-row">
-      {slot === "copyright" ? (
-        <a className="fs-shot" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
-          {canPreviewImage(file.mime)
-            // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={file.view} alt="" loading="lazy" />
-            : <span className="fs-ext">{ext}</span>}
-        </a>
-      ) : (
-        <span className="fs-audio-ico"><IconAudio size={18} /></span>
-      )}
+      <a className="fs-shot" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
+        {canPreviewImage(file.mime)
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={file.view} alt="" loading="lazy" />
+          : <span className="fs-ext">{ext}</span>}
+      </a>
       <span className="fs-text">
         <b title={file.name}>{file.name}</b>
         <small>
-          {file.duration ? `${fmtDuration(file.duration)} · ` : ""}
           {file.width && file.height ? `${file.width} × ${file.height} · ` : ""}
           {fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}
         </small>
-        {slot === "audio" && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
       </span>
-      <span className="fs-tools">
-        <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
-        {editable && <button type="button" className="icon-btn fs-del" title="Remove" aria-label={`Remove ${file.name}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={16} /></button>}
-      </span>
-      {confirm && (
-        <div className="att-confirm">
-          <span>Remove {file.name}?</span>
-          <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `${file.name} removed.`); }}>Remove</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
-        </div>
-      )}
+      {tools}
+      {ask}
     </li>
   );
 }

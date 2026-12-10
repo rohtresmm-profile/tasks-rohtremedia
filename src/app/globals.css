@@ -4002,3 +4002,15 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
 .ap-play:focus-visible, .ap-speed:focus-visible, .ap-mute:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--tape) 70%, transparent); }
 .att-text .ap-player { max-width: 460px; }
 @media (max-width: 480px) { .ap-speed { display: none; } }
+/* voice-over part: [number] name + details | tools, then the player across the row */
+.fs-row.fs-row-audio { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 12px 12px 14px; }
+.fs-part { display: grid; place-items: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 8px; background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; font-weight: 800; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.fs-row-audio .fs-text { min-width: 0; }
+.fs-row-audio .fs-tools { margin-left: 0; gap: 2px; }
+.fs-row-audio .ap-player { grid-column: 1 / -1; max-width: none; margin-top: 0; }
+.fs-row-audio .att-confirm { grid-column: 1 / -1; }
+/* the add-more drop zone under a list: one slim line */
+.fs-drop.fs-drop-more { padding: 10px 14px; gap: 10px; }
+.fs-drop.fs-drop-more b { font-size: 13px; }
+.fs-drop.fs-drop-more small { font-size: 12px; }
