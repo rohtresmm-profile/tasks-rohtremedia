@@ -4256,3 +4256,18 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .btn-dark:active:not(:disabled) { background: var(--ink); }
 .btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: #c9c1b4; box-shadow: 0 1px 0 rgba(27, 23, 34, 0.04); }
 .btn:active:not(:disabled) { transform: scale(0.97); }
+/* A/B test (popup and card section): same button feel as the rest of Rohtrello.
+   Hover = one-step colour shift, click = press in, no glow or lift. */
+.ab-row .th-btn { transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms var(--ease-out), transform 120ms var(--ease-out); }
+.ab-row .th-btn:hover:not(:disabled) { background: rgba(27, 23, 34, 0.86); color: #fff; }
+.ab-row .th-btn.th-del:hover:not(:disabled) { background: var(--brand); }
+.ab-row .th-btn.th-pick { border: 1px solid rgba(255, 255, 255, 0.9); }
+.ab-row .th-btn.th-pick:hover:not(:disabled) { background: var(--surface-2); border-color: #c9c1b4; color: var(--ink); }
+.ab-row .th-btn:active:not(:disabled) { transform: scale(0.95); }
+.ab-row .th-confirm .btn:active:not(:disabled) { transform: scale(0.97); }
+/* card section: pair rows act like light buttons */
+.abs-pair:hover { background: var(--surface-2); box-shadow: 0 0 0 1px #c9c1b4; }
+.abs-pair:active { transform: scale(0.99); }
+/* empty thumbnail slot in the popup: hover like a light button */
+.ab-row label.th-empty:hover { background: var(--surface-2); border-color: #c9c1b4; color: var(--fg); }
+.ab-row label.th-empty:active { transform: scale(0.99); }
