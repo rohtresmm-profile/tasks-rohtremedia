@@ -4248,3 +4248,7 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .ab-row .th-tile .th-confirm > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
 .ab-row .th-tile .th-confirm .btn { flex: none; height: 30px; padding: 0 12px; font-size: 12.5px; }
 .ab-row .th-tile .th-confirm .btn-text { flex: none; height: 30px; padding: 0 8px; font-size: 12.5px; }
+/* A/B popup footer: Discard and Save titles behave like every other button (ease, hover, press) */
+.ab-foot .btn { min-width: 92px; justify-content: center; }
+.ab-foot .btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: #c9c1b4; box-shadow: 0 2px 8px rgba(27, 23, 34, 0.08); }
+.btn-text { transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), opacity 150ms var(--ease-out); }

@@ -134,7 +134,7 @@ export function AbTest({ cardId, editable, thumbs, cover, titles, titleChosen, d
           <span className="ab-foot-msg">
             {need ?? (dirty ? "Unsaved title changes." : thumbCount < 2 ? "Add a second thumbnail and title to test on YouTube (Studio, Test & Compare)." : "Ready for YouTube Test & Compare. Choose the pair that ships.")}
           </span>
-          {dirty && <button type="button" className="btn-text btn-text-plain" disabled={saving} onClick={discard}>Discard</button>}
+          {dirty && <button type="button" className="btn btn-light btn-sm" disabled={saving} onClick={discard}>Discard</button>}
           <button type="button" className="btn btn-dark btn-sm" disabled={!dirty || !valid || saving || generating} onClick={save}>
             {saving ? "Saving..." : "Save titles"}
           </button>
