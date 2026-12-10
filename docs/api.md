@@ -78,7 +78,7 @@ Inbox items are private and are never sent in webhooks.
 | POST | `/api/v1/lists/{id}/copy` | `{ name }`: copies cards (text and checklists only) | managers |
 | POST | `/api/v1/lists/{id}/move` | `{ board_id, index }`: within the board or to another board you manage | managers |
 
-Audio uploads are not here yet: they arrive with file storage (Phase 5). Webhooks (Phase 7): `card.completed`, `card.link_added`, `card.script_changed`, `checklist.item_changed`.
+File uploads (Phase 5, done) go through the app, not this API yet. Webhooks (Phase 7): `card.completed`, `card.link_added`, `card.script_changed`, `checklist.item_changed`.
 
 ## Deleting a card (2026-12-01)
 
