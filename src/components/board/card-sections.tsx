@@ -28,7 +28,7 @@ import { DateCalendar } from "@/components/ui/date-calendar";
 import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { useDragSort } from "@/lib/use-drag-sort";
-import { checkUpload, isVideoFile, type StoredFile } from "@/lib/file-rules";
+import { checkUpload, isVideoFile, videoRefusal, type StoredFile } from "@/lib/file-rules";
 import { UploadedFileRow, uploadToCard } from "./card-files";
 
 export type CardLink = { id: string; kind: "video" | "short" | "link"; title: string; url: string; createdAt: string };
@@ -117,7 +117,7 @@ type Run = (fn: () => Promise<{ ok: boolean; error?: string }>, okText?: string,
 async function attachFiles(cardId: string, list: FileList | null, notify: Notify, run: Run) {
   for (const f of Array.from(list ?? [])) {
     if (isVideoFile(f.name, f.type)) {
-      notify("bad", `${f.name} is a video. Videos are not uploaded to Rohtrello: they stay on Frame.io. Paste the Frame.io link in Attachments or Final render instead.`);
+      notify("bad", videoRefusal(f.name));
       continue;
     }
     if (/\.txt$/i.test(f.name)) {

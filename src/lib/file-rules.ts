@@ -31,6 +31,10 @@ export const THUMB_MIN_WIDTH = 640; // YouTube's minimum thumbnail width
 /** Slots that hold one current file (a new upload replaces the old one). The rest hold many. */
 export const SINGLE_SLOTS: UploadSlot[] = ["thumb_a", "thumb_b", "thumb_c"];
 
+/** Shown when someone tries to upload a video file. */
+export const videoRefusal = (name: string) =>
+  `"${name}" was not uploaded. Video files cannot be stored in Rohtrello; all videos are kept on Frame.io. Upload the video to Frame.io, then paste its share link under Attachments or Final render.`;
+
 /** True for video files, which stay on Frame.io. */
 export const isVideoFile = (name: string, type: string) => /^video\//i.test(type) || VIDEO_EXT.test(extOf(name));
 
@@ -52,11 +56,11 @@ export function checkUpload(slot: UploadSlot, name: string, type: string, bytes:
   if (!Number.isFinite(bytes) || bytes <= 0) return { ok: false, error: `${name || "That file"} is empty.` };
   if (bytes > rule.maxBytes) return { ok: false, error: `${name} is too large: ${rule.label.toLowerCase()} files can be up to ${Math.round(rule.maxBytes / MB)} MB.` };
   if (slot === "file") {
-    if (isVideoFile(name, type)) return { ok: false, error: `${name} is a video. Videos stay on Frame.io: paste the Frame.io link in Attachments or Final render instead.` };
+    if (isVideoFile(name, type)) return { ok: false, error: videoRefusal(name) };
     const mime = /^[\w.+-]+\/[\w.+-]+$/.test(type) ? type.toLowerCase() : "application/octet-stream";
     return { ok: true, mime, ext };
   }
-  if (isVideoFile(name, type)) return { ok: false, error: `${name} is a video. Videos stay on Frame.io: paste the Frame.io link instead.` };
+  if (isVideoFile(name, type)) return { ok: false, error: videoRefusal(name) };
   const table = slot === "audio" ? AUDIO : slot === "copyright" ? ANY_IMAGE : IMAGE;
   const mime = table[ext];
   if (!mime) return { ok: false, error: `${name}: ${rule.label.toLowerCase()} must be ${rule.types}.` };
