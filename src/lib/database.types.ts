@@ -1281,6 +1281,8 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          digest_email: boolean
+          digest_sent_on: string | null
           email: string
           id: string
           is_owner: boolean
@@ -1292,6 +1294,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          digest_email?: boolean
+          digest_sent_on?: string | null
           email?: string
           id: string
           is_owner?: boolean
@@ -1302,6 +1306,8 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          digest_email?: boolean
+          digest_sent_on?: string | null
           email?: string
           id?: string
           is_owner?: boolean

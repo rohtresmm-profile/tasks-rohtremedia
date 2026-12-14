@@ -16,8 +16,9 @@ import {
 import { Avatar } from "@/components/brand";
 import {
   IconArchive, IconCheck, IconCheckBox, IconClock, IconClose, IconCopy, IconDownload, IconLink,
-  IconExternal, IconTrash, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate,
+  IconExternal, IconTrash, IconMore, IconMove, IconPaperclip, IconPeople, IconShare, IconSlate, IconZip,
 } from "@/components/icons";
+import { zipCheck } from "@/app/(app)/b/export-actions";
 import { relTime } from "@/lib/activity";
 import { readRecentCards, type RecentCard } from "@/lib/recent-cards";
 import { DeleteCardConfirm } from "./delete-card";
@@ -37,6 +38,24 @@ export type ChecklistItem = { id: string; text: string; done: boolean; position:
 export type Checklist = { id: string; title: string; hideChecked: boolean; items: ChecklistItem[] };
 type Person = { id: string; name: string };
 export type Notify = (kind: "ok" | "bad", text: string, undo?: () => void) => void;
+
+const sizeText = (n: number) => (n >= 1024 ** 3 ? `${(n / 1024 ** 3).toFixed(2)} GB` : n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+
+/** "Download card (ZIP)": checks first (clear message on problems), then lets the browser download it. */
+export async function downloadCardZip(cardId: string, notify: Notify) {
+  const r = await zipCheck(cardId);
+  if (!r.ok) { notify("bad", r.error); return; }
+  notify("ok", r.files
+    ? `Downloading the card as a ZIP: ${r.files} file${r.files === 1 ? "" : "s"} (${sizeText(r.bytes)}) plus card.txt and the script. Your browser shows the progress.`
+    : "Downloading the card as a ZIP: card.txt and the script (the card has no stored files).");
+  const a = document.createElement("a");
+  a.href = r.url;
+  a.download = "";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
 
 function useRun(notify: Notify) {
   const router = useRouter();
@@ -694,7 +713,8 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, canM
           {canEdit && item(<IconCopy size={16} />, "Copy", () => onOpenCopy(btn.current))}
           {canEdit && item(<IconCheckBox size={16} />, template ? "Stop using as template" : "Make template", () => run(() => setCardTemplate(cardId, !template), template ? "No longer a template." : "This card is now a template: copy it to start new cards."))}
           <span className="cm-sep" />
-          <p className="cm-label">Share and remove</p>
+          <p className="cm-label">Download, share and remove</p>
+          {item(<IconZip size={16} />, "Download card (ZIP)", () => start(() => downloadCardZip(cardId, notify)))}
           {item(<IconShare size={16} />, "Share (copy link)", async () => { try { await navigator.clipboard.writeText(link); notify("ok", "Card link copied. Only people on this board can open it."); } catch { notify("bad", "Could not copy the link."); } })}
           {canEdit && item(<IconArchive size={16} />, "Archive", () => start(async () => {
             const r = await setCardArchived(cardId, true);

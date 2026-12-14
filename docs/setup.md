@@ -174,3 +174,44 @@ How it works: the server reads the thumbnails from R2 and the card's current
 script, sends them to OpenAI (images at low detail to keep the cost small),
 and saves the answer on the card. Nothing on the card changes until someone
 presses Use. Limits: one run per card every 15 seconds, 60 runs per person a day.
+
+# Phase 6 (rest): ZIP download and daily digest (built 2026-12-14)
+
+## Download card (ZIP)
+Card menu (the three dots) -> **Download card (ZIP)**, or **Download ZIP** on the
+"Deleted in N days" banner. Anyone who can open the card can download it. The ZIP
+holds `card.txt` (every field, checklist and comment), `script.txt` (current
+script), every script version, and the stored files in folders: `thumbnails`,
+`voice-over`, `copyright`, `files`. Files stream from R2 straight into the
+download (`/api/cards/<id>/zip`), so big cards work too (limit 3.5 GB per ZIP).
+Videos are not in it: they live on Frame.io (their links are in card.txt).
+
+## Daily email digest
+Migration `20261214100000_daily_digest.sql` (applied): `profiles.digest_email`
+(each person's switch in Settings > Notifications, on by default) and
+`profiles.digest_sent_on` (at most one digest per India-time day).
+
+Every morning at 08:00 India time (`30 2 * * *` UTC in `vercel.json`)
+`/api/cron/digest` emails each person, only when something needs them:
+overdue cards, cards and checklist items due within 24 hours, unread
+notifications from the last 24 hours; managers and admins also get cards the
+15-day rule deletes within 3 days and cards finished in the last 24 hours.
+
+## 8. Connect email (you do this; Claude never creates accounts or keys)
+The digest is sent with Resend (resend.com). Check its current free plan
+limits on resend.com/pricing (not verified here).
+1. Sign up at resend.com.
+2. Domains -> Add domain: `rohtremedia.com` or a subdomain such as
+   `mail.rohtremedia.com`. Resend shows DNS records; add them where the
+   domain's DNS is managed (Cloudflare: DNS -> Records, "DNS only"), then
+   press Verify in Resend.
+3. API Keys -> Create API key, name `rohtrello-digest`, permission
+   "Sending access".
+4. In `.env.local` (section 5) fill in:
+   - `RESEND_API_KEY=` the key
+   - `DIGEST_FROM=Rohtrello <digest@mail.rohtremedia.com>` (any address on the verified domain)
+   - `APP_URL=http://localhost:3000` (later `https://rohtrello.rohtremedia.com`)
+5. Restart `npm run dev`. Settings -> Notifications -> **Send me a test digest now**.
+6. The real run by hand (sends to everyone with something to report, once a day;
+   add `?force=1` to send again today):
+   `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/digest`

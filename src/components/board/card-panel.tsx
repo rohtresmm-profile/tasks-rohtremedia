@@ -7,7 +7,7 @@
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
-import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
+import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, downloadCardZip, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
 import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
 import { CompleteTick } from "./board";
 import { CardButtons, type AutoButton } from "./automation-buttons";
@@ -371,7 +371,8 @@ export function CardPanel({
 
         {card.expiry && (
           <ExpiryCountdown at={card.expiry.at} reason={card.expiry.reason} keeps={card.expiry.keeps} canKeep={canManage} busy={pending}
-            onKeep={() => act(async () => { const r = await keepCard(card.id); return r.ok ? { ok: true } : r; }, "Kept for 15 more days.")} />
+            onKeep={() => act(async () => { const r = await keepCard(card.id); return r.ok ? { ok: true } : r; }, "Kept for 15 more days.")}
+            onDownload={() => void downloadCardZip(card.id, notify)} />
         )}
 
         {msg && (

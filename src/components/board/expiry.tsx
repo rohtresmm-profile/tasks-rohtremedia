@@ -24,8 +24,8 @@ export function TrashLid({ size = 14 }: { size?: number }) {
 
 const two = (n: number) => String(n).padStart(2, "0");
 
-export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep }: {
-  at: string; reason: string; keeps: number; canKeep: boolean; busy: boolean; onKeep: () => void;
+export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep, onDownload }: {
+  at: string; reason: string; keeps: number; canKeep: boolean; busy: boolean; onKeep: () => void; onDownload?: () => void;
 }) {
   const end = new Date(at).getTime();
   const [now, setNow] = useState<number | null>(null); // set after mount, so server and browser render the same first frame
@@ -64,6 +64,11 @@ export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep }: {
           On {fmtDateTime(at)}, because {EXPIRY_REASON[reason] ?? "of the 15-day rule"}: the card, its files, comments and activity. {stop}
         </p>
       </div>
+      {onDownload && (
+        <button type="button" className="btn btn-light btn-sm xp-keep" disabled={busy} onClick={onDownload} title="Every file of the card plus a text file of its fields">
+          Download ZIP
+        </button>
+      )}
       {canKeep && keeps < KEEP_MAX && (
         <button type="button" className="btn btn-light btn-sm xp-keep" disabled={busy} onClick={onKeep}>
           Keep 15 more days{keeps ? ` (${KEEP_MAX - keeps} left)` : ""}

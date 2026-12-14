@@ -4289,3 +4289,6 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .bay-tools .btn-ai + .btn { margin-left: 8px; }
 .ab-gen-icon { background: linear-gradient(135deg, #7b5cff, #3b82f6); }
 @media (prefers-reduced-motion: reduce) { .btn-ai:active { transform: none; } }
+
+/* Phase 6: digest switch messages (Settings > Notifications) */
+.st-ok { color: var(--ok) !important; }

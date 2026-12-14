@@ -18,6 +18,8 @@ import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import { changePassword, clearReadNotices, readAllNotices, updateName } from "./actions";
 import { PatternsToggle } from "./display-toggle";
+import { DigestToggle } from "./digest-toggle";
+import { emailReady } from "@/lib/digest";
 
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -155,9 +157,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   }
 
   if (tab === "notifications") {
-    const [{ count: unread }, { count: total }] = await Promise.all([
+    const [{ count: unread }, { count: total }, { data: prefs }] = await Promise.all([
       supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id).is("read_at", null),
       supabase.from("notifications").select("id", { count: "exact", head: true }).eq("user_id", me.id),
+      supabase.from("profiles").select("digest_email").eq("id", me.id).maybeSingle(),
     ]);
     body = (
       <>
@@ -171,6 +174,10 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
             <form action={readAllNotices}><button type="submit" className="btn btn-light btn-sm" disabled={!unread}>Mark all as read</button></form>
             <form action={clearReadNotices}><button type="submit" className="btn btn-light btn-sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</button></form>
           </div>
+        </section>
+        <section className="st-card">
+          <h3>Email</h3>
+          <DigestToggle on={prefs?.digest_email ?? true} connected={emailReady()} />
         </section>
         <section className="st-card">
           <h3>You are notified when</h3>
