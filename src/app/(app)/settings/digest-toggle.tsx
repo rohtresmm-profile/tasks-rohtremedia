@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { sendTestDigest, setDigestEmail } from "./actions";
 
-export function DigestToggle({ on, connected }: { on: boolean; connected: boolean }) {
+export function DigestToggle({ on, connected, canTest }: { on: boolean; connected: boolean; canTest: boolean }) {
   const router = useRouter();
   const [value, setValue] = useState(on);
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string } | null>(null);
@@ -35,7 +35,7 @@ export function DigestToggle({ on, connected }: { on: boolean; connected: boolea
           <span>{value ? "On" : "Off"}</span>
         </label>
       </div>
-      <div className="st-actions">
+      {canTest && <div className="st-actions">
         <button type="button" className="btn btn-light btn-sm" disabled={sending || !connected} onClick={() => {
           setMsg(null);
           startSend(async () => {
@@ -43,7 +43,7 @@ export function DigestToggle({ on, connected }: { on: boolean; connected: boolea
             setMsg(r.ok ? { kind: "ok", text: r.text } : { kind: "bad", text: r.error });
           });
         }}>{sending ? "Sending..." : "Send me a test digest now"}</button>
-      </div>
+      </div>}
     </>
   );
 }

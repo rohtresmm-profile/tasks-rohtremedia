@@ -177,7 +177,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         </section>
         <section className="st-card">
           <h3>Email</h3>
-          <DigestToggle on={prefs?.digest_email ?? true} connected={emailReady()} />
+          <DigestToggle on={prefs?.digest_email ?? true} connected={emailReady()} canTest={me.isOwner} />
         </section>
         <section className="st-card">
           <h3>You are notified when</h3>

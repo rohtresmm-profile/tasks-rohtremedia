@@ -58,6 +58,7 @@ export async function setDigestEmail(on: boolean): Promise<{ ok: true } | { ok: 
 
 export async function sendTestDigest(): Promise<{ ok: true; text: string } | { ok: false; error: string }> {
   const me = await requireMe();
+  if (!me.isOwner) return { ok: false, error: "Only an admin can send a test digest." };
   const { emailReady, runDigest } = await import("@/lib/digest");
   if (!emailReady()) return { ok: false, error: "Email is not connected yet. Add RESEND_API_KEY and DIGEST_FROM to the server settings (see docs/setup.md, Phase 6)." };
   if (!process.env.SUPABASE_SECRET_KEY) return { ok: false, error: "SUPABASE_SECRET_KEY is not set on the server." };
