@@ -18,6 +18,7 @@ import "server-only";
 //   APP_URL         the address people open Rohtrello at (links in the email);
 //                   without it the job uses the address it was called on
 import { cardCode } from "./card-code";
+import { EMAIL_LOGO_CID, EMAIL_LOGO_PNG_BASE64 } from "./email-logo";
 import { istParts } from "./due";
 import { APP_TIME_ZONE, fmtDateTime } from "./format";
 import { supabaseAdmin } from "./supabase/admin";
@@ -189,7 +190,15 @@ function render(who: Person, sections: Section[], appUrl: string, now: Date): { 
   const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Rohtrello</title></head>
 <body style="margin:0;padding:24px 12px;background:#f4f1ea">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px;border:1px solid #e7e1d6">
-  <tr><td style="padding:22px 28px;background:#1b1722;border-radius:16px 16px 0 0;${font};font-size:18px;font-weight:700;color:#ffffff">Rohtrello <span style="font-weight:400;color:#c9c1b4">daily digest</span></td></tr>
+  <tr><td style="padding:20px 28px;background:#1b1722;border-radius:16px 16px 0 0">
+    <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td style="padding-right:14px;vertical-align:middle"><img src="cid:${EMAIL_LOGO_CID}" width="40" height="40" alt="RohTre Media" style="display:block;width:40px;height:40px;border:0"></td>
+      <td style="vertical-align:middle;${font};color:#ffffff">
+        <div style="font-size:18px;font-weight:700;line-height:1.2">Rohtrello <span style="font-weight:400;color:#c9c1b4">daily digest</span></div>
+        <div style="margin-top:2px;font-size:12px;color:#c9c1b4">RohTre Media</div>
+      </td>
+    </tr></table>
+  </td></tr>
   <tr><td style="padding:24px 28px 0;${font};font-size:15px;line-height:1.5;color:#1b1722">${esc(hello)}<br>${esc(intro)}</td></tr>
   ${rows}
   <tr><td style="padding:24px 28px 8px"><a href="${esc(appUrl)}/boards" style="display:inline-block;padding:11px 18px;border-radius:10px;background:#e11d2a;color:#ffffff;text-decoration:none;${font};font-size:14px;font-weight:700">Open Rohtrello</a></td></tr>
@@ -206,7 +215,11 @@ export async function sendEmail(to: string, subject: string, html: string, text:
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.DIGEST_FROM!.trim(), to: [to], subject, html, text }),
+      body: JSON.stringify({
+        from: process.env.DIGEST_FROM!.trim(), to: [to], subject, html, text,
+        // The header logo travels inside the email (inline, cid:), so it shows without a public image URL.
+        attachments: [{ filename: "rohtremedia.png", content: EMAIL_LOGO_PNG_BASE64, content_id: EMAIL_LOGO_CID }],
+      }),
       cache: "no-store",
       signal: AbortSignal.timeout(20_000),
     });
