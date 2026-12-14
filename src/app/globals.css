@@ -3783,7 +3783,7 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 
 /* ================================================================ SETTINGS (like Trello's: menu on the left, the section on the right) */
 .st { display: grid; grid-template-columns: 260px minmax(0, 1fr); min-height: 100%; }
-.st-nav { position: sticky; top: 0; align-self: start; display: grid; gap: 2px; padding: 28px 16px 40px; max-height: 100vh; overflow-y: auto;
+.st-nav { position: sticky; top: 0; align-self: start; display: grid; align-content: start; gap: 2px; padding: 28px 16px 40px; max-height: 100vh; overflow-y: auto;
   border-right: 1px solid var(--line); background: var(--surface-2); min-height: 100%; }
 .st-nav-label { margin: 16px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
 .st-nav-label:first-child { margin-top: 0; }
