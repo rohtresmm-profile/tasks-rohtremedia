@@ -60,25 +60,41 @@ export default async function Developers({ searchParams }: { searchParams: Searc
       <SecretBox />
 
       <section className="panel dev-intro">
-        <header className="panel-head">
-          <h2>Connect n8n and bots</h2>
+        <div className="dev-intro-text">
+          <h2>Connect n8n, upload-post and AI agents</h2>
           <p>
             Bots use an <b>API key</b> to read and change cards, and a <b>webhook</b> to hear about changes the moment they happen.
-            The API lives at <code>/api/v1</code>; its full description for n8n is <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer">/api/v1/openapi.json</a>.
             A key acts as the admin who made it, so its changes show in Activity under that name and the Ready to publish check still applies.
             Up to {API_RATE_PER_MINUTE} requests a minute per key.
           </p>
-          <p><a href="/developers" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Open the API documentation ↗</a></p>
-        </header>
+        </div>
+        <div className="dev-intro-links">
+          <a href="/developers" target="_blank" rel="noreferrer" className="btn btn-dark btn-sm">API documentation ↗</a>
+          <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">openapi.json</a>
+        </div>
       </section>
 
       {/* ------------------------------------------------ API keys */}
-      <div className="two-col two-col-wide" id="keys">
-        <section className="panel table-wrap">
-          <header className="panel-head dev-pad">
+      <section className="panel table-wrap" id="keys">
+        <header className="panel-head dev-pad dev-head">
+          <div>
             <h2>API keys <span className="count">{liveKeys.length}</span></h2>
-            <p>Revoke a key the moment it is not needed or might have leaked.</p>
-          </header>
+            <p>Revoke a key the moment it is not needed or might have leaked. A new key is shown once.</p>
+          </div>
+        </header>
+        <details className="dev-new" open={!liveKeys.length}>
+          <summary className="btn btn-primary btn-sm"><IconPlus size={15} /> Make an API key</summary>
+          <form action={createApiKey} className="form dev-form">
+            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload bot" /></label>
+            <fieldset className="field dev-checks">
+              <legend>Access</legend>
+              <label className="dev-check"><input type="radio" name="scope" value="read" defaultChecked /> Read only</label>
+              <label className="dev-check"><input type="radio" name="scope" value="write" /> Read and write (create, change, move cards, upload files)</label>
+            </fieldset>
+            {boardChecks}
+            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Make key</button></div>
+          </form>
+        </details>
           <table className="table">
             <thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Boards</th><th>Last used</th><th aria-label="Revoke" /></tr></thead>
             <tbody>
@@ -98,33 +114,31 @@ export default async function Developers({ searchParams }: { searchParams: Searc
             </tbody>
           </table>
           {oldKeys.length > 0 && <p className="muted-sm dev-pad">Revoked: {oldKeys.map((k) => k.name).join(", ")}.</p>}
-        </section>
-
-        <section className="panel">
-          <header className="panel-head">
-            <h2>Make an API key</h2>
-            <p>The key is shown once. Read only is enough for n8n flows that only look at cards.</p>
-          </header>
-          <form action={createApiKey} className="form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload bot" /></label>
-            <fieldset className="field dev-checks">
-              <legend>Access</legend>
-              <label className="dev-check"><input type="radio" name="scope" value="read" defaultChecked /> Read only</label>
-              <label className="dev-check"><input type="radio" name="scope" value="write" /> Read and write (create, change, move cards, upload files)</label>
-            </fieldset>
-            {boardChecks}
-            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Make key</button></div>
-          </form>
-        </section>
-      </div>
+      </section>
 
       {/* ------------------------------------------------ webhooks */}
-      <div className="two-col two-col-wide" id="webhooks">
-        <section className="panel table-wrap">
-          <header className="panel-head dev-pad">
+      <section className="panel table-wrap" id="webhooks">
+        <header className="panel-head dev-pad dev-head">
+          <div>
             <h2>Webhooks <span className="count">{(hooks ?? []).length}</span></h2>
-            <p>Rohtrello calls these addresses when the ticked events happen. Failed calls are retried after 1, 5 and 30 minutes.</p>
-          </header>
+            <p>Rohtrello calls these https addresses when the ticked events happen. Failed calls are retried after 1, 5 and 30 minutes. The signing secret is shown once.</p>
+          </div>
+        </header>
+        <details className="dev-new" open={!(hooks ?? []).length}>
+          <summary className="btn btn-primary btn-sm"><IconPlus size={15} /> Add a webhook</summary>
+          <form action={createWebhook} className="form dev-form">
+            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload-post" /></label>
+            <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required placeholder="https://n8n.example.com/webhook/..." /></label>
+            <fieldset className="field dev-checks dev-events">
+              <legend>Events</legend>
+              {WEBHOOK_EVENTS.map(([v, label]) => (
+                <label key={v} className="dev-check"><input type="checkbox" name="events" value={v} defaultChecked={v === "card.ready_to_publish"} /> {label} <span className="mono-sm">{v}</span></label>
+              ))}
+            </fieldset>
+            {boardChecks}
+            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Add webhook</button></div>
+          </form>
+        </details>
           <table className="table">
             <thead><tr><th>Name</th><th>Events</th><th>Last result</th><th aria-label="Actions" /></tr></thead>
             <tbody>
@@ -152,27 +166,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
               ))}
             </tbody>
           </table>
-        </section>
-
-        <section className="panel">
-          <header className="panel-head">
-            <h2>Add a webhook</h2>
-            <p>Paste the https address from n8n (Webhook node, POST). You get a signing secret once, to check that calls really come from Rohtrello.</p>
-          </header>
-          <form action={createWebhook} className="form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload-post" /></label>
-            <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required placeholder="https://n8n.example.com/webhook/..." /></label>
-            <fieldset className="field dev-checks">
-              <legend>Events</legend>
-              {WEBHOOK_EVENTS.map(([v, label]) => (
-                <label key={v} className="dev-check"><input type="checkbox" name="events" value={v} defaultChecked={v === "card.ready_to_publish"} /> {label} <span className="mono-sm">{v}</span></label>
-              ))}
-            </fieldset>
-            {boardChecks}
-            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Add webhook</button></div>
-          </form>
-        </section>
-      </div>
+      </section>
 
       {/* ------------------------------------------------ delivery log */}
       <section className="panel table-wrap" id="deliveries">
