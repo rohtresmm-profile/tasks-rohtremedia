@@ -83,7 +83,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
           </div>
         </header>
         <details className="dev-new" open={!liveKeys.length}>
-          <summary className="btn btn-primary btn-sm"><IconPlus size={15} /> Make an API key</summary>
+          <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Make an API key</summary>
           <form action={createApiKey} className="form dev-form">
             <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload bot" /></label>
             <fieldset className="field dev-checks">
@@ -125,7 +125,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
           </div>
         </header>
         <details className="dev-new" open={!(hooks ?? []).length}>
-          <summary className="btn btn-primary btn-sm"><IconPlus size={15} /> Add a webhook</summary>
+          <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Add a webhook</summary>
           <form action={createWebhook} className="form dev-form">
             <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload-post" /></label>
             <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required placeholder="https://n8n.example.com/webhook/..." /></label>

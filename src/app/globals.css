@@ -4305,7 +4305,7 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .panel.table-wrap > .table { margin-top: 4px; }
 .panel.table-wrap > p.dev-pad { padding-bottom: 18px; }
 .dev-intro code { font-family: var(--font-mono), monospace; font-size: 12.5px; padding: 1px 5px; border-radius: 6px; background: var(--surface-2); }
-.dev-intro a { color: var(--fg); font-weight: 600; }
+.dev-intro a:not(.btn) { color: var(--fg); font-weight: 600; }
 .dev-wrap { white-space: normal; max-width: 340px; }
 .dev-url { word-break: break-all; margin-top: 2px; }
 .dev-event { display: inline-block; margin: 0 4px 4px 0; padding: 2px 7px; border-radius: 6px; background: var(--surface-2);
@@ -4398,7 +4398,6 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
 .dev-new { margin: 0 22px 16px; }
 .dev-new > summary { list-style: none; display: inline-flex; width: max-content; cursor: pointer; gap: 6px; }
 .dev-new > summary::-webkit-details-marker { display: none; }
-.dev-new[open] > summary { background: var(--surface-2); color: var(--fg); }
 .dev-new[open] > summary svg { transform: rotate(45deg); }
 .dev-new > summary svg { transition: transform var(--dur) var(--ease); }
 .dev-form { margin-top: 12px; padding: 18px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--paper);
