@@ -21,7 +21,7 @@ const CARD_SELECT = `id, number, board_id, list_id, position, title_a, title_b, 
   attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, duration_s, uploaded_at),
   card_labels(board_labels(id, name, color)),
   card_members(user:profiles!card_members_user_id_fkey(id, name, email)),
-  card_links(kind, title, url, position),
+  card_links(id, kind, title, url, position),
   checklists(id, title, position, checklist_items(id, text, done, position, due_at)),
   card_field_values(value_text, value_number, value_date, value_bool, custom_fields(id, name, type), custom_field_options(name), member:profiles!card_field_values_member_id_fkey(id, name, email))`;
 
@@ -72,7 +72,7 @@ export async function cardJson(cardId: string) {
     url_expires_at: linkExpiry(),
     final_render_url: c.final_render_url,
     published_url: c.published_url,
-    links: (c.card_links ?? []).sort((a, b) => a.position - b.position).map((l) => ({ kind: l.kind, title: l.title, url: l.url })),
+    links: (c.card_links ?? []).sort((a, b) => a.position - b.position).map((l) => ({ id: l.id, kind: l.kind, title: l.title, url: l.url })),
     labels: (c.card_labels ?? []).map((l) => (l.board_labels as unknown as { id: string; name: string; color: string } | null)).filter(Boolean),
     members: (c.card_members ?? []).map((m) => m.user as unknown as Person).filter(Boolean),
     checklists: (c.checklists ?? []).sort((a, b) => a.position - b.position).map((cl) => ({
@@ -110,4 +110,20 @@ export function cardBrief(code: string, c: { id: string; number: number; list_id
     title: (c.title_chosen ? t[c.title_chosen] : null) ?? c.title_a,
     due_at: c.due_at, completed_at: c.completed_at, published_url: c.published_url, updated_at: c.updated_at,
   };
+}
+
+/** Phase 7B: the activity log of a card or a board, newest first. ?since=ISO&limit=1..200 (default 100). */
+export async function activityList(request: Request, where: { card?: string; board?: string }) {
+  const sp = new URL(request.url).searchParams;
+  const limit = Math.min(200, Math.max(1, Number(sp.get("limit")) || 100));
+  const since = sp.get("since");
+  if (since && Number.isNaN(Date.parse(since))) throw new ApiError(400, "invalid", "since must be an ISO date and time.");
+  let q = supabaseAdmin().from("activity")
+    .select("id, action, data, at, card_id, actor:profiles!activity_actor_id_fkey(id, name)")
+    .order("at", { ascending: false }).limit(limit);
+  if (where.card) q = q.eq("card_id", where.card);
+  if (where.board) q = q.eq("board_id", where.board);
+  if (since) q = q.gt("at", new Date(since).toISOString());
+  const { data } = await q;
+  return data ?? [];
 }

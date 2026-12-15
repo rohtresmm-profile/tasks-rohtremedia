@@ -1637,7 +1637,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      api_board: {
+        Args: { p_actor: string; p_args?: Json; p_board: string; p_op: string }
+        Returns: Json
+      }
       api_card: {
+        Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
+        Returns: Json
+      }
+      api_do: {
         Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
         Returns: Json
       }

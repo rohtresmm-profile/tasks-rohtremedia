@@ -134,3 +134,39 @@ export async function cardWrite(key: ApiKey, op: "create" | "patch" | "move" | "
   if (error) throw dbError(error);
   return data as { id: string; file_id?: string; replaced_keys?: string[] };
 }
+
+export type CardOp =
+  | "comment" | "comment_delete" | "checklist" | "checklist_delete" | "item" | "item_set" | "item_delete"
+  | "label_add" | "label_remove" | "member_add" | "member_remove" | "field" | "link" | "link_delete" | "script"
+  | "archive" | "restore";
+
+/** Phase 7B: calls public.api_do as the key's admin (comments, checklists, labels, ...). */
+export async function cardDo(key: ApiKey, cardId: string, op: CardOp, args: Record<string, unknown> = {}) {
+  const { data, error } = await supabaseAdmin().rpc("api_do", { p_actor: key.ownerId, p_card: cardId, p_op: op, p_args: args as Json });
+  if (error) throw dbError(error);
+  return data as { id: string };
+}
+
+/** Phase 7B: board-level writes (create a label). */
+export async function boardDo(key: ApiKey, boardId: string, op: "label", args: Record<string, unknown>) {
+  const { data, error } = await supabaseAdmin().rpc("api_board", { p_actor: key.ownerId, p_board: boardId, p_op: op, p_args: args as Json });
+  if (error) throw dbError(error);
+  return data as { id: string };
+}
+
+/** A path id that must be a UUID. */
+export function pathId(v: string, what: string): string {
+  if (!UUID_RE.test(v)) throw new ApiError(404, "not_found", `${what} not found.`);
+  return v.toLowerCase();
+}
+
+/** Text from the body, trimmed, with a length limit. */
+export function text(body: Record<string, unknown>, name: string, max: number, required = true): string | undefined {
+  const v = body[name];
+  if (v === undefined || v === null) { if (required) throw new ApiError(400, "invalid", `${name} is required.`); return undefined; }
+  if (typeof v !== "string") throw new ApiError(400, "invalid", `${name} must be text.`);
+  const t = v.trim();
+  if (required && !t) throw new ApiError(400, "invalid", `${name} cannot be empty.`);
+  if (t.length > max) throw new ApiError(400, "invalid", `${name} can have up to ${max} characters.`);
+  return t;
+}

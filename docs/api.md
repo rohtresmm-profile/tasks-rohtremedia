@@ -34,6 +34,27 @@ Limit: 120 requests a minute per key (answer 429 above that).
 | *(PUT the file bytes to `upload_url` with the given Content-Type)* | Step 2 |
 | `POST /cards/{id or code}/files/confirm` | Step 3: `{ "slot", "key", "name", "duration" }` adds it to the card |
 
+Phase 7B (2026-12-15) added:
+
+| Method and path | What it does |
+|---|---|
+| `GET /cards?board=&list=&q=&label=&member=&due_before=&archived=&limit=` | Find cards (short form) |
+| `POST /cards/{card}/archive`, `/restore` | Archive or restore a card |
+| `GET, POST /cards/{card}/comments`, `DELETE /cards/{card}/comments/{id}` | Comments (posted as the key's admin) |
+| `POST /cards/{card}/checklists` `{ title, items: [] }`, `DELETE /cards/{card}/checklists/{id}` | Checklists |
+| `POST /cards/{card}/checklists/{id}/items`, `PATCH, DELETE /cards/{card}/items/{id}` | Checklist items: `text`, `done`, `due_at`, `assignee_id` |
+| `PUT, DELETE /cards/{card}/labels/{label}` | Put a board label on a card or take it off |
+| `PUT, DELETE /cards/{card}/members/{user}` | Card members (must be on the board) |
+| `PUT /cards/{card}/fields/{field}` `{ value }` | Custom field value; `null` clears it |
+| `POST /cards/{card}/links` `{ url, title?, reference? }`, `DELETE /cards/{card}/links/{id}` | Attachment links and reference videos |
+| `PUT /cards/{card}/script` `{ body, file_name? }` | New script version, becomes the current script |
+| `GET /cards/{card}/activity`, `GET /boards/{board}/activity` | Activity log, `?since=&limit=` |
+| `GET, POST /boards/{board}/labels` | Board labels / create one |
+| `GET /boards/{board}/members` | People who can be put on cards (ids) |
+| `GET /boards/{board}/fields` | Custom fields with dropdown options |
+
+These go through `public.api_do` / `public.api_board` (migration `20261215140000_api_more.sql`), acting as the key's admin like `api_card`.
+
 Slots: `thumb_a`, `thumb_b`, `thumb_c` (one each, 640 px wide minimum), `audio`, `copyright`, `file`.
 Errors are JSON: `{ "error": { "code": "...", "message": "..." } }`.
 POSTs accept an `Idempotency-Key` header: repeating it within 24 hours returns the first answer and does nothing twice.
@@ -98,8 +119,11 @@ n8n on your own computer cannot be reached (use n8n cloud or a tunnel).
 ## 5. Planned, not built yet
 
 The list below was written phase by phase before Phase 7, as the endpoints each
-feature should get. Phase 7 built the core above (sections 1 to 4). Everything
-below that is not in section 2 is still to do, as are these webhook events:
+feature should get. Phase 7 and 7B built what is in section 2 (often under
+card-scoped paths, e.g. `/cards/{card}/items/{id}` instead of `/checklist-items/{id}`).
+Still to do: board creation and settings, stars, inbox and planner, list
+management, field and option management, comment editing, copying cards and lists,
+deleting cards for good, as are these webhook events:
 `board.created`, `card.labels_changed`, `card.members_changed`, `card.due_changed`,
 `card.link_added`, `card.script_changed`, `checklist.item_changed`, `label.*`,
 `field.*`, `card.field_changed`, `comment.*`. (`/api/v1/me/boards` is `/api/v1/boards`;

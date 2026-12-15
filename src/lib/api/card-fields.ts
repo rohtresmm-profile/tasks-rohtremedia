@@ -44,3 +44,30 @@ export function patchArgs(body: Record<string, unknown>, ignore: string[] = []):
   }
   return out;
 }
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Phase 7B: a checklist item body { text, done, due_at, assignee_id }. */
+export function itemArgs(body: Record<string, unknown>, create: boolean): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(body)) {
+    if (k === "text") {
+      if (typeof v !== "string" || !v.trim() || v.trim().length > 500) throw new ApiError(400, "invalid", "text must be 1 to 500 characters.");
+      out.text = v.trim();
+    } else if (k === "done") {
+      if (typeof v !== "boolean") throw new ApiError(400, "invalid", "done must be true or false.");
+      out.done = v;
+    } else if (k === "due_at") {
+      if (v !== null && (typeof v !== "string" || Number.isNaN(Date.parse(v)))) throw new ApiError(400, "invalid", "due_at must be an ISO date and time or null.");
+      out.due_at = v;
+    } else if (k === "assignee_id") {
+      if (v !== null && (typeof v !== "string" || !UUID.test(v))) throw new ApiError(400, "invalid", "assignee_id must be a user id (GET /boards/{board}/members) or null.");
+      out.assignee_id = typeof v === "string" ? v.toLowerCase() : null;
+    } else {
+      throw new ApiError(400, "invalid", `Unknown field "${k}". Fields: text, done, due_at, assignee_id.`);
+    }
+  }
+  if (create && !out.text) throw new ApiError(400, "invalid", "text is required.");
+  if (create && "done" in out) delete out.done;
+  return out;
+}

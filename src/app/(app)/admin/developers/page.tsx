@@ -68,6 +68,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
             A key acts as the admin who made it, so its changes show in Activity under that name and the Ready to publish check still applies.
             Up to {API_RATE_PER_MINUTE} requests a minute per key.
           </p>
+          <p><a href="/developers" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Open the API documentation ↗</a></p>
         </header>
       </section>
 

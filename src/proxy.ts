@@ -12,7 +12,7 @@ import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/l
 // Pages anyone may open. "/" is the landing page (exact match only).
 // /api/cron checks its own secret (CRON_SECRET) and /api/v1 its API keys,
 // so neither is sent to /login.
-const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/api/cron", "/api/v1"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/api/cron", "/api/v1", "/developers"];
 // /b/TFV.json: the whole board as JSON (admins), served by /api/boards/TFV/export.
 const BOARD_JSON = /^\/b\/([A-Za-z0-9]{1,6})\.json$/;
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
