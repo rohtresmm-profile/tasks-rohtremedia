@@ -45,7 +45,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
   const liveBoards = (boards ?? []).filter((b) => !b.archived_at);
 
   const boardChecks = (
-    <fieldset className="field dev-checks">
+    <fieldset className="field dev-checks dev-boards">
       <legend>Boards</legend>
       <p className="field-hint">Tick none for every board, now and later.</p>
       {liveBoards.map((b) => (
@@ -207,23 +207,32 @@ export default async function Developers({ searchParams }: { searchParams: Searc
       <section className="panel" id="ids">
         <header className="panel-head">
           <h2>IDs for n8n</h2>
-          <p>Every board, list and card has a permanent ID that never changes when things are renamed or moved. Cards also accept their code, like TFV-042. <b>Board JSON</b> opens the whole board as data.</p>
+          <p>Click a board to see its lists. Every board, list and card has a permanent ID that never changes when things are renamed or moved. Cards also accept their code, like TFV-042. <b>Board JSON</b> opens the whole board as data.</p>
         </header>
         <div className="dev-ids">
-          {liveBoards.map((b) => (
-            <div key={b.id} className="dev-board">
-              <div className="dev-id-row dev-id-board">
-                <strong>{b.name}</strong> <span className="mono-sm">{b.code}</span>
-                <span className="dev-id-tools"><a href={`/b/${b.code}.json`} target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Board JSON</a><CopyId value={b.id} /></span>
-              </div>
-              {(lists ?? []).filter((l) => l.board_id === b.id).map((l) => (
-                <div key={l.id} className="dev-id-row">
-                  <span>{l.name}{l.kind !== "normal" && <span className="muted-sm"> · {l.kind === "ready" ? "Ready to publish" : "Done"}</span>}</span>
-                  <span className="dev-id-tools"><span className="mono-sm dev-id">{l.id}</span><CopyId value={l.id} /></span>
-                </div>
-              ))}
-            </div>
-          ))}
+          {liveBoards.map((b, i) => {
+            const boardLists = (lists ?? []).filter((l) => l.board_id === b.id);
+            return (
+              <details key={b.id} className="dev-board" open={liveBoards.length === 1 && i === 0}>
+                <summary className="dev-id-row dev-id-board">
+                  <span className="dev-chev" aria-hidden="true">›</span>
+                  <strong>{b.name}</strong> <span className="mono-sm">{b.code}</span>
+                  <span className="muted-sm">{boardLists.length} lists</span>
+                  <span className="dev-id-tools">
+                    <span className="mono-sm dev-id dev-id-wide">{b.id}</span>
+                    <a href={`/b/${b.code}.json`} target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Board JSON</a>
+                    <CopyId value={b.id} />
+                  </span>
+                </summary>
+                {boardLists.map((l) => (
+                  <div key={l.id} className="dev-id-row">
+                    <span>{l.name}{l.kind !== "normal" && <span className="muted-sm"> · {l.kind === "ready" ? "Ready to publish" : "Done"}</span>}</span>
+                    <span className="dev-id-tools"><span className="mono-sm dev-id">{l.id}</span><CopyId value={l.id} /></span>
+                  </div>
+                ))}
+              </details>
+            );
+          })}
         </div>
       </section>
     </>

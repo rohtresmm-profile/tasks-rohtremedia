@@ -63,6 +63,7 @@ export async function createWebhook(formData: FormData) {
   let ok = false;
   try { const u = new URL(url); ok = u.protocol === "https:" && u.hostname.includes(".") && url.length <= 500; } catch {}
   if (!ok) go("error", "The address must be a full https:// link (your n8n webhook URL, for example).", "webhooks");
+  if (url.includes("#")) go("error", "That address has a # part, which is never sent, so the calls would go to the wrong place. On webhook.site, copy \"Your unique URL\" (https://webhook.site/<id>), not the page address.", "webhooks");
   if (!events.length) go("error", "Tick at least one event.", "webhooks");
   const secret = newWebhookSecret();
   const boards = boardsFrom(formData);

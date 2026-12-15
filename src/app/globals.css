@@ -4410,3 +4410,16 @@ details[open] > :not(summary) { animation: vt-in 200ms var(--ease-out) both; }
   .dev-intro { flex-direction: column; align-items: flex-start; }
   .dev-events { grid-column: auto; grid-template-columns: 1fr; }
 }
+/* many boards: folding board rows in "IDs for n8n", scrolling board ticks, one-line row actions */
+details.dev-board > summary { list-style: none; cursor: pointer; }
+details.dev-board > summary::-webkit-details-marker { display: none; }
+details.dev-board > summary:hover { background: var(--surface-3); }
+details.dev-board:not([open]) > summary { border-bottom: 0; }
+.dev-chev { display: inline-block; width: 14px; font-size: 18px; line-height: 1; color: var(--fg-3); transition: transform var(--dur) var(--ease); }
+details.dev-board[open] .dev-chev { transform: rotate(90deg); }
+.dev-id-board { justify-content: flex-start; gap: 10px; }
+.dev-ids { gap: 8px; }
+.dev-boards { max-height: 220px; overflow-y: auto; padding-right: 6px; }
+.dev-actions { flex-wrap: nowrap; }
+.dev-actions form { flex: none; }
+@media (max-width: 900px) { .dev-id-wide { display: none; } .dev-actions { flex-wrap: wrap; } }
