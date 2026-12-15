@@ -85,7 +85,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
         <details className="dev-new" open={!liveKeys.length}>
           <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Make an API key</summary>
           <form action={createApiKey} className="form dev-form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload bot" /></label>
+            <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload bot" /></label>
             <fieldset className="field dev-checks">
               <legend>Access</legend>
               <label className="dev-check"><input type="radio" name="scope" value="read" defaultChecked /> Read only</label>
@@ -127,8 +127,8 @@ export default async function Developers({ searchParams }: { searchParams: Searc
         <details className="dev-new" open={!(hooks ?? []).length}>
           <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Add a webhook</summary>
           <form action={createWebhook} className="form dev-form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required placeholder="n8n upload-post" /></label>
-            <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required placeholder="https://n8n.example.com/webhook/..." /></label>
+            <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload-post" /></label>
+            <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required autoComplete="off" placeholder="https://n8n.example.com/webhook/..." /></label>
             <fieldset className="field dev-checks dev-events">
               <legend>Events</legend>
               {WEBHOOK_EVENTS.map(([v, label]) => (
