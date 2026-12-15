@@ -161,6 +161,114 @@ export type Database = {
           },
         ]
       }
+      api_idempotency: {
+        Row: {
+          body: NonNullable<Json>
+          created_at: string
+          idem_key: string
+          key_id: string
+          status: number
+        }
+        ComputedFields: never
+        Insert: {
+          body: NonNullable<Json>
+          created_at?: string
+          idem_key: string
+          key_id: string
+          status: number
+        }
+        Update: {
+          body?: NonNullable<Json>
+          created_at?: string
+          idem_key?: string
+          key_id?: string
+          status?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_idempotency_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_keys: {
+        Row: {
+          board_ids: string[] | null
+          created_at: string
+          id: string
+          key_hash: string
+          last_used_at: string | null
+          name: string
+          owner_id: string
+          prefix: string
+          revoked_at: string | null
+          scope: string
+        }
+        ComputedFields: never
+        Insert: {
+          board_ids?: string[] | null
+          created_at?: string
+          id?: string
+          key_hash: string
+          last_used_at?: string | null
+          name: string
+          owner_id: string
+          prefix: string
+          revoked_at?: string | null
+          scope?: string
+        }
+        Update: {
+          board_ids?: string[] | null
+          created_at?: string
+          id?: string
+          key_hash?: string
+          last_used_at?: string | null
+          name?: string
+          owner_id?: string
+          prefix?: string
+          revoked_at?: string | null
+          scope?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_keys_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      api_rate: {
+        Row: {
+          hits: number
+          key_id: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          hits?: number
+          key_id: string
+          window_start: string
+        }
+        Update: {
+          hits?: number
+          key_id?: string
+          window_start?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "api_rate_key_id_fkey"
+            columns: ["key_id"]
+            isOneToOne: false
+            referencedRelation: "api_keys"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       attachments: {
         Row: {
           bytes: number
@@ -1383,11 +1491,157 @@ export type Database = {
         }
         Relationships: []
       }
+      webhook_deliveries: {
+        Row: {
+          attempts: number
+          board_id: string | null
+          card_id: string | null
+          created_at: string
+          event: string
+          finished_at: string | null
+          id: string
+          last_error: string | null
+          next_try_at: string
+          payload: NonNullable<Json>
+          request_id: number | null
+          response_code: number | null
+          sent_at: string | null
+          status: string
+          webhook_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          board_id?: string | null
+          card_id?: string | null
+          created_at?: string
+          event: string
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          next_try_at?: string
+          payload: NonNullable<Json>
+          request_id?: number | null
+          response_code?: number | null
+          sent_at?: string | null
+          status?: string
+          webhook_id: string
+        }
+        Update: {
+          attempts?: number
+          board_id?: string | null
+          card_id?: string | null
+          created_at?: string
+          event?: string
+          finished_at?: string | null
+          id?: string
+          last_error?: string | null
+          next_try_at?: string
+          payload?: NonNullable<Json>
+          request_id?: number | null
+          response_code?: number | null
+          sent_at?: string | null
+          status?: string
+          webhook_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_deliveries_webhook_id_fkey"
+            columns: ["webhook_id"]
+            isOneToOne: false
+            referencedRelation: "webhooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhook_marks: {
+        Row: {
+          card_id: string
+          event: string
+          mark: string
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          event: string
+          mark: string
+        }
+        Update: {
+          card_id?: string
+          event?: string
+          mark?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhook_marks_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      webhooks: {
+        Row: {
+          active: boolean
+          board_ids: string[] | null
+          created_at: string
+          created_by: string | null
+          events: string[]
+          id: string
+          last_at: string | null
+          last_status: string | null
+          name: string
+          secret: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          board_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          events: string[]
+          id?: string
+          last_at?: string | null
+          last_status?: string | null
+          name: string
+          secret: string
+          url: string
+        }
+        Update: {
+          active?: boolean
+          board_ids?: string[] | null
+          created_at?: string
+          created_by?: string | null
+          events?: string[]
+          id?: string
+          last_at?: string | null
+          last_status?: string | null
+          name?: string
+          secret?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "webhooks_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      api_card: {
+        Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
+        Returns: Json
+      }
+      api_hit: { Args: { p_key: string; p_limit?: number }; Returns: boolean }
       board_link_info: {
         Args: { p_token: string }
         Returns: {
@@ -1494,6 +1748,8 @@ export type Database = {
       rebalance_list: { Args: { p_list: string }; Returns: undefined }
       rebalance_lists: { Args: { p_board: string }; Returns: undefined }
       run_rule_now: { Args: { p_rule: string }; Returns: number }
+      webhook_retry: { Args: { p_delivery: string }; Returns: undefined }
+      webhook_test: { Args: { p_hook: string }; Returns: number }
     }
     Enums: {
       attach_slot:

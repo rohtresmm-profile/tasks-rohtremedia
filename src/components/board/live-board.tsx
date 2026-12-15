@@ -337,7 +337,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       <DragDropContext onDragEnd={onDragEnd}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
-            <div className="board-canvas" ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
+            <div className="board-canvas" data-board-id={boardId} ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
               {sortedLists.map((list, li) => (
                 <Draggable key={list.id} draggableId={list.id} index={li} isDragDisabled={!canManage}>
                   {(listDrag, listSnap) => (
@@ -363,6 +363,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       style={dropStyle(listDrag.draggableProps.style, listSnap)}
                       className={`list list-${list.kind}${list.color ? ` list-c-${list.color}` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
                       aria-label={list.name}
+                      data-list-id={list.id}
                     >
                       <ListHead
                         boardId={boardId}
@@ -403,6 +404,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     {...cardDrag.dragHandleProps}
                                     style={dropStyle(cardDrag.draggableProps.style, snap)}
                                     className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}`}
+                                    data-card-id={card.id}
                                     onMouseEnter={(e) => { hovered.current = { card, el: e.currentTarget }; }}
                                     onMouseLeave={() => { if (hovered.current?.card.id === card.id) hovered.current = null; }}
                                   >

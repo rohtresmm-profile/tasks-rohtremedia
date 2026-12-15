@@ -716,6 +716,7 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, canM
           <p className="cm-label">Download, share and remove</p>
           {item(<IconZip size={16} />, "Download card (ZIP)", () => start(() => downloadCardZip(cardId, notify)))}
           {item(<IconShare size={16} />, "Share (copy link)", async () => { try { await navigator.clipboard.writeText(link); notify("ok", "Card link copied. Only people on this board can open it."); } catch { notify("bad", "Could not copy the link."); } })}
+          {canManage && item(<IconCopy size={16} />, "Copy card ID (for n8n)", async () => { try { await navigator.clipboard.writeText(cardId); notify("ok", `Card ID copied: ${cardId}`); } catch { notify("bad", "Could not copy."); } })}
           {canEdit && item(<IconArchive size={16} />, "Archive", () => start(async () => {
             const r = await setCardArchived(cardId, true);
             if (!r.ok) return notify("bad", r.error);

@@ -10,8 +10,11 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 // Pages anyone may open. "/" is the landing page (exact match only).
-// /api/cron checks its own secret (CRON_SECRET), so it is not sent to /login.
-const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/api/cron"];
+// /api/cron checks its own secret (CRON_SECRET) and /api/v1 its API keys,
+// so neither is sent to /login.
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/api/cron", "/api/v1"];
+// /b/TFV.json: the whole board as JSON (admins), served by /api/boards/TFV/export.
+const BOARD_JSON = /^\/b\/([A-Za-z0-9]{1,6})\.json$/;
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
 
 export async function proxy(request: NextRequest) {
@@ -51,6 +54,16 @@ export async function proxy(request: NextRequest) {
     const redirect = NextResponse.redirect(url);
     for (const c of response.cookies.getAll()) redirect.cookies.set(c);
     return redirect;
+  }
+
+  const asJson = BOARD_JSON.exec(path);
+  if (asJson && signedIn) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/api/boards/${asJson[1].toUpperCase()}/export`;
+    const rewrite = NextResponse.rewrite(url, { request });
+    for (const c of response.cookies.getAll()) rewrite.cookies.set(c);
+    rewrite.headers.set("Cache-Control", "private, no-store");
+    return rewrite;
   }
 
   // Signed-in pages carry session cookies: never cache them in a shared cache.

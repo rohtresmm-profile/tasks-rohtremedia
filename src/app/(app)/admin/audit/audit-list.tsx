@@ -20,6 +20,14 @@ const WORDS: Record<string, string> = {
   "board.delete": "deleted board",
   "board.member_set": "gave board access to",
   "board.member_remove": "removed board access for",
+  "api_key.create": "made the API key",
+  "api_key.revoke": "revoked the API key",
+  "webhook.create": "added the webhook",
+  "webhook.on": "switched on the webhook",
+  "webhook.off": "switched off the webhook",
+  "webhook.delete": "deleted the webhook",
+  "webhook.test": "sent a test event to",
+  "webhook.retry": "re-sent a webhook delivery",
 };
 
 export type AuditRow = { id: number; at: string; actor_id?: string | null; actor_label: string; action: string; target_label: string; details: Json };

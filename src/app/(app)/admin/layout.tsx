@@ -19,6 +19,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <TabLink href="/admin/invites">Invites</TabLink>
         <TabLink href="/admin/boards">Boards</TabLink>
         <TabLink href="/admin/audit">Audit log</TabLink>
+        <TabLink href="/admin/developers">Developers</TabLink>
       </nav>
       {children}
     </div>

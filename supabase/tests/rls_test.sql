@@ -1,4 +1,4 @@
--- Rohtrello · access-rule tests (phase 2, admin panel, phases 3 and 4, sharing)
+-- Rohtrello · access-rule tests (phase 2, admin panel, phases 3 and 4, sharing, phase 7 API)
 --
 -- Run it in the Supabase SQL editor AFTER both migrations are applied.
 -- It creates throwaway users and boards, checks what each role can do, and
@@ -237,8 +237,8 @@ begin
 
   update public.cards set description = 'Zz description', thumbnail_chosen = 'a', title_chosen = 'a' where id = c_a;
   insert into public.attachments (card_id, slot, storage_key, mime, bytes) values
-    (c_a, 'thumb_a', 'zz/test/thumb-a.png', 'image/png', 100),
-    (c_a, 'copyright', 'zz/test/copyright.png', 'image/png', 100);
+    (c_a, 'thumb_a', format('boards/%s/cards/%s/thumb_a/zztest.png', b_a, c_a), 'image/png', 100),
+    (c_a, 'copyright', format('boards/%s/cards/%s/copyright/zztest.png', b_a, c_a), 'image/png', 100);
   perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   perform public.move_card(c_a, l_ready, 1);
@@ -479,6 +479,26 @@ begin
   execute 'set local role authenticated';
   select count(*) into n from public.admin_audit where target_label = 'zz';
   names := array_append(names, 'an admin can read the audit log'); oks := array_append(oks, n = 1);
+  execute 'reset role';
+  -- Phase 7: API keys, webhooks and their functions are server-only (secret key)
+  insert into public.api_keys (name, prefix, key_hash, owner_id) values ('zz', 'rtk_zz', 'zz-hash', u_owner);
+  insert into public.webhooks (name, url, secret, events, active) values ('zz', 'https://example.com/hook', 'whsec_zz', array['card.created'], false);
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin select count(*) into n from public.api_keys; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'even an admin cannot read API keys through the API'); oks := array_append(oks, ok);
+  begin select count(*) into n from public.webhooks; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can read webhook secrets through the API'); oks := array_append(oks, ok);
+  begin select count(*) into n from public.webhook_deliveries; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can read the webhook delivery log through the API'); oks := array_append(oks, ok);
+  begin perform public.api_card(u_owner, 'patch', c_a, '{}'::jsonb); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'signed-in people cannot call the API write function'); oks := array_append(oks, ok);
+  begin perform public.webhook_test(gen_random_uuid()); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'signed-in people cannot send webhook tests'); oks := array_append(oks, ok);
+  execute 'reset role';
+  execute 'set local role anon';
+  begin perform public.api_hit(gen_random_uuid(), 1); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'visitors cannot touch API rate counters'); oks := array_append(oks, ok);
   execute 'reset role';
   -- a suspended editor loses access at once
   update public.profiles set suspended_at = now() where id = u_editor;

@@ -163,7 +163,7 @@ export function BoardMenu(p: Props) {
               {view === "labels" && <div className="dm-panel dm-lp"><LabelsPanel boardId={p.boardId} labels={p.labels} canEdit={p.canEdit} onDone={ok} onFail={bad} /></div>}
               {view === "activity" && <Activity boardId={p.boardId} code={p.code} />}
               {view === "archived" && <Archived boardId={p.boardId} code={p.code} canManage={p.canManage} canEdit={p.canEdit} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
-              {view === "export" && <Export code={p.code} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
+              {view === "export" && <Export code={p.code} boardId={p.canManage || p.isAdmin ? p.boardId : null} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "copy" && <CopyBoard {...p} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "delete" && <DeleteBoard boardId={p.boardId} code={p.code} name={p.name} />}
               {view === "close" && (
@@ -364,7 +364,7 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
   );
 }
 
-function Export({ code, onMsg }: { code: string; onMsg: (ok: boolean, t: string) => void }) {
+function Export({ code, boardId, onMsg }: { code: string; boardId: string | null; onMsg: (ok: boolean, t: string) => void }) {
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${code}` : "";
   return (
     <div className="dm-panel">
@@ -379,6 +379,17 @@ function Export({ code, onMsg }: { code: string; onMsg: (ok: boolean, t: string)
           onClick={async () => { try { await navigator.clipboard.writeText(link); onMsg(true, "Board link copied."); } catch { onMsg(false, "Could not copy the link."); } }}>Copy</button>
       </div>
       <p className="dm-note">Only people on this board (and admins) can open it.</p>
+      {boardId && (
+        <>
+          <p className="dm-label">Board ID (for n8n and the API)</p>
+          <div className="dm-link">
+            <code>{boardId}</code>
+            <button type="button" className="btn btn-light btn-sm"
+              onClick={async () => { try { await navigator.clipboard.writeText(boardId); onMsg(true, "Board ID copied."); } catch { onMsg(false, "Could not copy."); } }}>Copy</button>
+          </div>
+          <p className="dm-note">List IDs and API keys are in Admin &gt; Developers.</p>
+        </>
+      )}
     </div>
   );
 }

@@ -49,9 +49,9 @@ export function newTempPassword(): string {
 }
 
 // ---------------------------------------------------------------- show-once secrets
-// Invite codes and temporary passwords are shown to the admin once, through a
+// Invite codes, temporary passwords, API keys and webhook secrets are shown to the admin once, through a
 // short-lived, http-only cookie scoped to /admin. They never go in a URL.
-export type Secret = { kind: "invite" | "password"; who: string; email: string; value: string };
+export type Secret = { kind: "invite" | "password" | "apikey" | "webhook"; who: string; email: string; value: string };
 const SECRET_COOKIE = "admin_secret";
 
 export async function showOnce(secret: Secret) {
@@ -69,7 +69,7 @@ export async function readSecret(): Promise<Secret | null> {
   if (!raw) return null;
   try {
     const v = JSON.parse(raw) as Partial<Secret>;
-    if ((v.kind === "invite" || v.kind === "password") && typeof v.value === "string" && typeof v.who === "string" && typeof v.email === "string") {
+    if ((v.kind === "invite" || v.kind === "password" || v.kind === "apikey" || v.kind === "webhook") && typeof v.value === "string" && typeof v.who === "string" && typeof v.email === "string") {
       return v as Secret;
     }
   } catch {}
