@@ -4,7 +4,9 @@
 // sidebar and remembers the choice (cookie "rt-sidebar"; the root layout
 // reads it on the server, so there is no flicker). On
 // phones it slides the sidebar in over the page and closes it after you
-// pick a page.
+// pick a page. On a board (/b/...) the sidebar is hidden so the board gets
+// the full width (owner's request 2026-12-16); there the button slides it in
+// over the board, like on phones.
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { IconMenu } from "@/components/icons";
@@ -21,7 +23,7 @@ export function SidebarToggle() {
 
   function toggle() {
     const d = document.documentElement;
-    if (window.innerWidth <= MOBILE) {
+    if (window.innerWidth <= MOBILE || path.startsWith("/b/")) {
       if (d.dataset.mnav === "open") delete d.dataset.mnav;
       else d.dataset.mnav = "open";
       return;

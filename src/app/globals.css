@@ -4557,3 +4557,21 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 }
 .docs-body { max-width: 1440px; grid-template-columns: 260px minmax(0, 1fr); }
 @media (max-width: 860px) { .docs-body { grid-template-columns: 1fr; } }
+
+/* ================================================================ Boards: no sidebar (2026-12-16)
+   On a board the left sidebar is hidden and the board uses the full width.
+   The ☰ button slides it in over the board (same as on phones); picking a
+   page or clicking outside closes it. :has() means the first paint is right. */
+@media (min-width: 761px) {
+  .app:has(.board-page) { grid-template-columns: 0 1fr; }
+  .app:has(.board-page) .sidebar { visibility: hidden; padding: 0; border: 0; }
+  html[data-mnav="open"] .app:has(.board-page) .sidebar {
+    visibility: visible; position: fixed; z-index: 91; top: var(--topbar-h); left: 0; bottom: 0;
+    width: var(--sidebar-w); padding: 14px 12px 20px; border-right: 1px solid var(--line);
+    box-shadow: var(--shadow-pop); animation: drawer-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  html[data-mnav="open"] .app:has(.board-page) .mnav-scrim {
+    display: block; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 90; border: 0; background: rgba(14, 13, 18, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) { html[data-mnav="open"] .app:has(.board-page) .sidebar { animation: none; } }
