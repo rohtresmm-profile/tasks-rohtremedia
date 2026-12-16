@@ -4575,29 +4575,39 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 }
 @media (prefers-reduced-motion: reduce) { html[data-mnav="open"] .app:has(.board-page) .sidebar { animation: none; } }
 
-/* ================================================================ Inbox open: Trello-style split (2026-12-16)
-   The inbox becomes a full-height panel on the left; the board header and
-   its lists become one rounded card on the right, and the dock sits centred
-   on that card. Grid on .board-page; .board-main steps aside (display:
-   contents) so the inbox, header and canvas share one grid. */
+/* ================================================================ Inbox: Trello-style split that glides (2026-12-16)
+   The board page is always one grid: [inbox column][board]. Closed, the inbox
+   column is 0 wide and the board fills the page; open, the column grows to
+   316 px and the board header + lists become one rounded card with the dock
+   centred on it. Because only sizes, margins, corners and colours change,
+   opening and closing both glide instead of snapping. .board-main steps
+   aside (display: contents) so the inbox, header and canvas share the grid. */
 @media (min-width: 761px) {
-  .board-page:has(.inbox) {
-    display: grid; grid-template-columns: 316px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
-    --split-bg: rgba(0, 0, 0, 0.3);
+  .board-page {
+    display: grid; grid-template-columns: 0px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr);
+    --split-m: 0px; --split-r: 0px; --split-bg: rgba(0, 0, 0, 0); --dock-shift: 0px;
+    transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .board-page:has(.inbox) > .board-main { display: contents; }
-  .board-page:has(.inbox) .inbox { grid-column: 1; grid-row: 1 / -1; margin: 12px 0 12px 12px; height: auto; }
-  .board-page:has(.inbox) > .preview-note { grid-column: 2; grid-row: 1; margin: 12px 12px 0; border-radius: 12px 12px 0 0; }
-  .board-page:has(.inbox) > .board-bar {
-    grid-column: 2; grid-row: 2; margin: 12px 12px 0; padding: 10px 16px;
-    border-radius: 18px 18px 0 0; background: var(--split-bg);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), inset 1px 0 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 rgba(255, 255, 255, 0.06);
+  .board-page:has(.inbox:not(.is-closing)) {
+    grid-template-columns: 316px minmax(0, 1fr);
+    --split-m: 12px; --split-r: 18px; --split-bg: rgba(0, 0, 0, 0.3); --dock-shift: 158px;
   }
-  .board-page:has(.inbox > *) > .preview-note + .board-bar { margin-top: 0; border-radius: 0; }
-  .board-page:has(.inbox) .board-canvas {
-    grid-column: 2; grid-row: 3; min-height: 0; margin: 0 12px 12px; padding-bottom: 84px;
-    border-radius: 0 0 18px 18px; background: var(--split-bg);
-    box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.06), inset -1px 0 0 rgba(255, 255, 255, 0.06), inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  .board-page > .board-main { display: contents; }
+  .board-page .inbox { grid-column: 1; grid-row: 1 / -1; width: 304px; margin: 12px 0 12px 12px; height: auto; z-index: 2; }
+  .board-page > .preview-note { grid-column: 1 / -1; grid-row: 1; }
+  .board-page > .board-bar {
+    grid-column: 2; grid-row: 2;
+    margin: var(--split-m) var(--split-m) 0; border-radius: var(--split-r) var(--split-r) 0 0;
+    transition: margin 280ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
   }
-  .board-page:has(.inbox) > .dock { left: calc(50% + 158px); bottom: 26px; }
+  .board-page:has(.inbox:not(.is-closing)) > .board-bar { background-color: var(--split-bg); }
+  .board-page .board-canvas {
+    grid-column: 2; grid-row: 3; min-height: 0;
+    margin: 0 var(--split-m) var(--split-m); border-radius: 0 0 var(--split-r) var(--split-r); background-color: var(--split-bg);
+    transition: margin 280ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease;
+  }
+  .board-page > .dock { left: calc(50% + var(--dock-shift)); transition: left 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .board-page, .board-page > .board-bar, .board-page .board-canvas, .board-page > .dock { transition: none; }
 }
