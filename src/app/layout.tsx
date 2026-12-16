@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
 // Theme "RohTre Bold" (new-ui-rohtrello branch, 2026-12-16). Loaded after
@@ -12,10 +12,10 @@ import "./theme-rohtre-bold.css";
 import "./theme-sage.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
-// - Hanken Grotesk: all text, buttons, numbers (--font-sans)
+// - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
 // - Bricolage Grotesque: headings, titles, landing page (--font-display)
 // next/font downloads them at build time and serves them from this app.
-const hanken = Hanken_Grotesk({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+const dmSans = DM_Sans({ variable: "--font-sans", subsets: ["latin"], display: "swap", axes: ["opsz"] });
 const bricolage = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], display: "swap", axes: ["opsz", "wdth"] });
 
 // No inline scripts here (React 19 warns about <script> in components):
@@ -37,7 +37,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const sidebarClosed = (await cookies()).get("rt-sidebar")?.value === "closed";
   return (
-    <html lang="en" className={`${hanken.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
+    <html lang="en" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

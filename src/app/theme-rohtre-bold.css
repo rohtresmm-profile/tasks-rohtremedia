@@ -3,7 +3,7 @@
    Same layout as the classic Rohtrello; only colour, type and motion change.
    - colours: charcoal ink, crisp white cards on a cool-warm grey,
      RohTre red for actions, warm amber as the one accent
-   - fonts: Bricolage Grotesque (headings) + Hanken Grotesk (everything else)
+   - fonts: Bricolage Grotesque (headings) + DM Sans (everything else; was Hanken Grotesk)
    - motion: one easing family; things enter softly and leave faster;
      everything stops for people who ask their device for less motion
    Rules checked with the UI UX Pro Max skill: text contrast 4.5:1 or more,
@@ -78,7 +78,7 @@
 }
 
 /* ------------------------------------------------------------ type */
-body { letter-spacing: 0; font-feature-settings: "ss01" on; }
+body { letter-spacing: 0; }
 h1, h2,
 .hero-title, .intro-word b, .wordmark-text b, .thumb-text, .modal-cover span,
 .abd-head h3, .list-head h3, .board-tile h2, .cta-band h2 {
