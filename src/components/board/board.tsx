@@ -31,15 +31,25 @@ export type CardFaceData = {
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
-/** Seven small dots, one per card section, filled when that section is valid. */
+/** Progress ring (Studio Night, 2026-12-16): one arc per card section,
+ *  filled when that section is valid, with the count ("3/7") in the middle.
+ *  Turns fully green when every section is ready. */
 export function SlotPips({ slots }: { slots: boolean[] }) {
   const done = slots.filter(Boolean).length;
+  const n = slots.length || 1;
+  const r = 11;
+  const c = 2 * Math.PI * r;
+  const gap = n > 1 ? 2.2 : 0;
+  const seg = c / n - gap;
   return (
-    <span className="pips" title={`${done} of ${slots.length} sections ready`}>
-      {slots.map((ok, i) => (
-        <i key={SLOT_NAMES[i] ?? i} className={ok ? "on" : ""} />
-      ))}
-      <b>{done}/{slots.length}</b>
+    <span className={`pring${done === n ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
+      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+        {slots.map((ok, i) => (
+          <circle key={SLOT_NAMES[i] ?? i} className={ok ? "on" : ""} cx="14" cy="14" r={r} fill="none" strokeWidth="2.6"
+            strokeLinecap="round" strokeDasharray={`${seg} ${c - seg}`} strokeDashoffset={-(i * c) / n - gap / 2} />
+        ))}
+      </svg>
+      <b>{done}<small>/{n}</small></b>
     </span>
   );
 }
