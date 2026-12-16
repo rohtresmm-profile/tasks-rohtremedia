@@ -363,3 +363,26 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 @keyframes lv-toast { 0%, 56% { opacity: 0; transform: translateY(6px); } 60%, 82% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(-4px); } }
 @media (max-width: 960px) { .lv-demo { display: none; } .lv-drag-src { animation: none; } }
 @media (prefers-reduced-motion: reduce) { .lv-demo { display: none; } .lv-drag-src { animation: none !important; } }
+
+/* ---------------- card front: readable and uncluttered (2026-12-16)
+   - hover buttons (archive, edit): a small, calm pair in the top-right corner
+   - the card's first row keeps room for them, so they never cover the title
+   - a little more air between rows, clearer title, quieter meta */
+.board-page .card-quick { top: 8px; right: 8px; width: 26px; height: 26px; border-radius: 8px;
+  background: var(--surface); color: var(--fg-2); border: 1px solid var(--line-strong); backdrop-filter: none;
+  box-shadow: 0 2px 6px -2px rgba(30, 38, 34, 0.25); }
+.board-page .card-quick.card-archive { right: 38px; }
+.board-page .card-quick:hover { background: var(--ink); color: #fff; border-color: transparent; transform: none; }
+.board-page .card-quick.card-archive:hover { background: var(--bad); }
+/* no cover: reserve the corner on the first row (labels, or the title) */
+.board-page .card:not(:has(.card-cover, .thumb)) .card-body > :first-child { padding-right: 62px; }
+/* with a cover the buttons sit on the picture, which has room */
+.board-page .card:has(.card-cover, .thumb) ~ .card-quick { top: 10px; }
+
+.board-page .card-body { padding: 12px 14px 12px; gap: 9px; }
+.board-page .card-title { font-size: 14.5px; font-weight: 600; line-height: 1.4; color: var(--fg); }
+.board-page .card-meta { gap: 6px; padding-top: 9px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.board-page .card-meta .badge { height: 24px; padding: 0 7px; border-radius: 7px; font-size: 12px; }
+.board-page .card-track { margin-top: -2px; }
+.board-page .card-code { font-size: 11.5px; color: var(--fg-3); letter-spacing: 0.02em; }
+.board-page .cf-badges { gap: 5px; }
