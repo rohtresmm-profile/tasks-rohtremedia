@@ -4559,21 +4559,23 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 
 /* ================================================================ Boards: no sidebar (2026-12-16)
    On a board the left sidebar is hidden and the board uses the full width.
-   The ☰ button slides it in over the board (same as on phones); picking a
-   page or clicking outside closes it. :has() means the first paint is right. */
+   The ☰ button glides it in as a column that pushes the board aside
+   (html[data-bside="open"]) and glides it out again, like the inbox. The
+   sidebar's content keeps its width and is clipped while the column grows or
+   shrinks, so nothing squashes. :has() means the first paint is right. */
 @media (min-width: 761px) {
-  .app:has(.board-page) { grid-template-columns: 0 1fr; }
-  .app:has(.board-page) .sidebar { visibility: hidden; padding: 0; border: 0; }
-  html[data-mnav="open"] .app:has(.board-page) .sidebar {
-    visibility: visible; position: fixed; z-index: 91; top: var(--topbar-h); left: 0; bottom: 0;
-    width: var(--sidebar-w); padding: 14px 12px 20px; border-right: 1px solid var(--line);
-    box-shadow: var(--shadow-pop); animation: drawer-in 180ms cubic-bezier(0.2, 0, 0, 1);
+  .app:has(.board-page) { grid-template-columns: 0px minmax(0, 1fr); transition: grid-template-columns 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+  html[data-bside="open"] .app:has(.board-page) { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+  .app:has(.board-page) .sidebar {
+    overflow: hidden; visibility: hidden; padding: 14px 12px 20px; border-right-color: transparent;
+    transition: visibility 0s linear 280ms, border-color 280ms ease;
   }
-  html[data-mnav="open"] .app:has(.board-page) .mnav-scrim {
-    display: block; position: fixed; inset: var(--topbar-h) 0 0 0; z-index: 90; border: 0; background: rgba(14, 13, 18, 0.35);
-  }
+  .app:has(.board-page) .sidebar > * { width: calc(var(--sidebar-w) - 24px); box-sizing: border-box; }
+  html[data-bside="open"] .app:has(.board-page) .sidebar { visibility: visible; border-right-color: var(--line); transition: visibility 0s, border-color 280ms ease; }
 }
-@media (prefers-reduced-motion: reduce) { html[data-mnav="open"] .app:has(.board-page) .sidebar { animation: none; } }
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .app:has(.board-page), .app:has(.board-page) .sidebar { transition: none; }
+}
 
 /* ================================================================ Inbox: Trello-style split that glides (2026-12-16)
    The board page is always one grid: [inbox column][board]. Closed, the inbox
