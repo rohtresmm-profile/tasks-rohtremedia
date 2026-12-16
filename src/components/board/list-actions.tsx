@@ -9,7 +9,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { copyList, moveListTo, setListColor, setListPinned, sortList } from "@/app/(app)/b/phase46-actions";
-import { IconBack, IconCheck, IconClose, IconMore } from "@/components/icons";
+import { IconBack, IconCheck, IconClose, IconMore, IconPlus, IconCopy, IconMove, IconKeep, IconPencil } from "@/components/icons";
 import { Select } from "@/components/ui/select";
 import { LABEL_COLORS } from "@/lib/labels";
 
@@ -107,15 +107,15 @@ export function ListActions({
 
           {view === "menu" && (
             <div className="la-body">
-              {canEdit && list.kind === "normal" && <button type="button" className="la-item" onClick={() => done(onAddCard)}>Add card</button>}
-              {canManage && <button type="button" className="la-item" onClick={() => setView("copy")}>Copy list</button>}
-              {canManage && <button type="button" className="la-item" onClick={() => setView("move")}>Move list</button>}
+              {canEdit && list.kind === "normal" && <button type="button" className="la-item" onClick={() => done(onAddCard)}><IconPlus size={16} /> Add card</button>}
+              {canManage && <button type="button" className="la-item" onClick={() => setView("copy")}><IconCopy size={16} /> Copy list</button>}
+              {canManage && <button type="button" className="la-item" onClick={() => setView("move")}><IconMove size={16} /> Move list</button>}
               {canManage && (
                 <button type="button" className="la-item" onClick={() => done(() => run(() => setListPinned(list.id, !list.pinned), list.pinned ? "List unpinned." : "List pinned to the left."))}>
-                  {list.pinned ? "Unpin list" : "Pin list"} <small>{list.pinned ? "" : "stays at the left while you scroll"}</small>
+                  <IconKeep size={16} /> {list.pinned ? "Unpin list" : "Pin list"} <small>{list.pinned ? "" : "stays at the left while you scroll"}</small>
                 </button>
               )}
-              {canManage && <button type="button" className="la-item" onClick={() => done(onRename)}>Rename list</button>}
+              {canManage && <button type="button" className="la-item" onClick={() => done(onRename)}><IconPencil size={16} /> Rename list</button>}
 
               {canManage && (
                 <>

@@ -448,3 +448,117 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 /* progress ring: a little more room so the count does not touch the segments */
 .board-page .pring, .board-page .pring svg { width: 34px; height: 34px; }
 .board-page .pring b, .board-page .pring b small { font-size: 9.5px; }
+
+/* ================================================================ DROPDOWNS AND POPUPS (2026-12-16)
+   OpenRouter-style: compact and structured. A thin-bordered panel with a
+   12 px corner and 6 px inner padding; rows 36 px high with a slim inline
+   icon and one line of text; hover/keyboard focus tints the row and turns
+   the icon and label red; the selected option is red on a soft tint; a
+   quiet left-aligned title. Opens with a quick fade-and-drop. Works in
+   light and dark (all colours are theme tokens). */
+:root { --dd-hover: color-mix(in srgb, var(--brand) 8%, var(--surface)); --dd-line: var(--line); }
+
+.pop, .menu-pop, .list-menu-pop, .rt-options, .apps-pop {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--line-strong); border-radius: 12px;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+.menu-pop, .list-menu-pop, .rt-options, .apps-pop { padding: 6px; }
+.pop { animation: dd-in 150ms cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+.pop.is-up { animation-name: dd-in-up; }
+.pop:not(.is-placed) { animation: none; }
+.menu[open] .menu-pop, .list-menu[open] .list-menu-pop, .rt-options { animation: dd-in 150ms cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes dd-in-up { from { opacity: 0; transform: translateY(4px) scale(0.985); } to { opacity: 1; transform: none; } }
+
+/* popup title: quiet, left-aligned, with a divider */
+.pop-head { grid-template-columns: 1fr 28px; padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--dd-line); }
+.pop-head > :first-child:empty { display: none; }
+.pop-head h4 { grid-column: 1; text-align: left; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+.pop-head .icon-btn { grid-column: 2; width: 28px; height: 28px; border-radius: 8px; }
+.pop-body { padding: 6px; }
+.pop:not(:has(.pop-head)) .pop-body { padding-top: 6px; }
+
+/* rows: one shape everywhere */
+.add-menu, .mm-list, .cm-list { gap: 2px; margin: 0; }
+.add-menu button, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--fg); background: none; transition: background-color 120ms ease, color 120ms ease;
+}
+.add-menu button svg, .mm-list button svg, .cm-list button svg, .menu-item svg, .list-menu-pop button svg { flex: none; width: 16px; height: 16px; color: var(--fg-3); transition: color 120ms ease; }
+.add-menu button:hover, .add-menu button:focus-visible, .mm-list button:hover, .mm-list button:focus-visible,
+.cm-list button:hover, .cm-list button:focus-visible, .menu-item:hover, .menu-item:focus-visible,
+.list-menu-pop button:hover, .list-menu-pop button:focus-visible, .apps-item:hover, .apps-item:focus-visible {
+  background: var(--dd-hover); color: var(--brand); outline: none; box-shadow: none;
+}
+.add-menu button:hover svg, .mm-list button:hover svg, .cm-list button:hover svg, .menu-item:hover svg, .list-menu-pop button:hover svg,
+.add-menu button:focus-visible svg, .cm-list button:focus-visible svg, .mm-list button:focus-visible svg { color: var(--brand); }
+.mm-list .is-danger, .cm-list .is-danger, .list-menu-pop .is-danger { color: var(--bad); }
+.mm-list .is-danger svg, .cm-list .is-danger svg { color: var(--bad); }
+.cm-list .cm-sep { margin: 4px 4px; background: var(--dd-line); }
+
+/* "Add to card": slim icon + label, the hint as quiet text on the same line */
+.add-menu-icon { width: auto; height: auto; background: none !important; border-radius: 0; color: var(--fg-3); }
+.add-menu button:hover .add-menu-icon, .add-menu button:focus-visible .add-menu-icon { color: var(--brand); }
+.add-menu-text { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex: 1; min-width: 0; }
+.add-menu-text b { font-size: 14px; font-weight: 500; white-space: nowrap; }
+.add-menu-text small { font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* account menu head */
+.menu-head { padding: 8px 10px 10px; margin-bottom: 4px; border-bottom: 1px solid var(--dd-line); }
+
+/* select dropdowns */
+.rt-options li { min-height: 36px; padding: 6px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--fg); }
+.rt-options li + li { margin-top: 2px; }
+.rt-options li.is-active { background: var(--dd-hover); color: var(--brand); }
+.rt-options li.is-selected { background: var(--brand-soft); color: var(--brand); font-weight: 600; box-shadow: none; }
+.rt-options li.is-selected svg { color: var(--brand); }
+.rt-option-text small { color: var(--fg-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pop, .menu[open] .menu-pop, .list-menu[open] .list-menu-pop, .rt-options { animation: none !important; }
+}
+.add-menu button { width: 100%; min-width: 0; overflow: hidden; }
+.add-menu-text small { min-width: 0; flex: 0 1 auto; }
+.add-menu-text b { flex: none; }
+.pop-head { padding: 6px 6px 6px 14px; }
+
+/* card ⋯ menu (and the same pattern elsewhere): slim inline icons, same row shape */
+.cm-themed { gap: 2px; padding: 0; }
+.cm-themed .cm-label { margin: 8px 10px 4px; font-size: 11px; letter-spacing: 0.08em; color: var(--fg-3); }
+.cm-themed .cm-sep { margin: 4px 4px; background: var(--dd-line); }
+.cm-themed .cm-item { gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; font-weight: 500; transition: background-color 120ms ease, color 120ms ease; }
+.cm-themed .cm-ico { width: 16px; height: 16px; border-radius: 0; background: none !important; color: var(--fg-3); }
+.cm-themed .cm-ico svg { width: 16px; height: 16px; }
+.cm-themed .cm-item:hover, .cm-themed .cm-item:focus-visible { background: var(--dd-hover); color: var(--brand); box-shadow: none; }
+.cm-themed .cm-item:hover .cm-ico, .cm-themed .cm-item:focus-visible .cm-ico { color: var(--brand); }
+.cm-themed .cm-item.is-danger, .cm-themed .cm-item.is-danger .cm-ico { color: var(--bad); }
+.cm-themed .cm-item.is-danger:hover { background: var(--bad-soft); color: var(--bad); }
+
+/* profile popup actions: same slim rows */
+.pp-actions { gap: 2px; padding: 6px; }
+.pp-row { gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; font-weight: 500; transition: background-color 120ms ease, color 120ms ease; }
+.pp-row:hover:not(:disabled), .pp-row:focus-visible { background: var(--dd-hover); color: var(--brand); box-shadow: none; }
+.pp-ico { width: 16px; height: 16px; border-radius: 0; background: none !important; color: var(--fg-3) !important; }
+.pp-ico svg { width: 16px; height: 16px; }
+.pp-row:hover .pp-ico { color: var(--brand) !important; }
+.pp-ico.is-done { color: var(--ok) !important; }
+.pp-row.is-danger, .pp-row.is-danger .pp-ico { color: var(--bad) !important; }
+.pp-row.is-danger:hover:not(:disabled) { background: var(--bad-soft); }
+
+/* list ⋯ menu ("List actions"): same panel, title and rows as every dropdown */
+.la { background: var(--surface); border: 1px solid var(--line-strong); border-radius: 12px;
+  box-shadow: 0 18px 40px -14px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.06); animation: dd-in 150ms cubic-bezier(0.25, 0.8, 0.25, 1) both; }
+.la-head { padding: 6px 6px 6px 8px; border-bottom: 1px solid var(--dd-line); }
+.la-head h3 { text-align: left; font-size: 11.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+.la-head .la-space { display: none; }
+.la-head .icon-btn { width: 28px; height: 28px; border-radius: 8px; }
+.la-body { padding: 6px; }
+.la-item { display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--fg);
+  transition: background-color 120ms ease, color 120ms ease; }
+.la-item svg { flex: none; color: var(--fg-3); transition: color 120ms ease; }
+.la-item small { margin-left: auto; padding-left: 10px; font-size: 12px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.la-item:hover, .la-item:focus-visible { background: var(--dd-hover); color: var(--brand); outline: none; }
+.la-item:hover svg, .la-item:focus-visible svg { color: var(--brand); }
+.la-label { margin: 10px 10px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--fg-3); }
+@media (prefers-reduced-motion: reduce) { .la { animation: none; } }
+.la-item { white-space: nowrap; overflow: hidden; } .la-item small { min-width: 0; flex: 0 1 auto; }
