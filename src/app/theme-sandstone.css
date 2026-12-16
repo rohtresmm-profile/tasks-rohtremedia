@@ -406,3 +406,33 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 
 /* labels: same colours, warm and soft */
 .label { filter: saturate(0.85) brightness(0.98); }
+
+/* ---------------- card front, de-cluttered (2026-12-16, owner: cards felt crowded)
+   Fewer boxes, softer chips, one clear title, more space. */
+.board-page .card-body { padding: 13px 14px 12px; gap: 8px; }
+/* labels: slim pills */
+.board-page .card-label-hit .lbl { height: 19px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+/* title: the clear focus */
+.board-page .card-title { font-size: 14.5px; font-weight: 600; line-height: 1.42; margin: 1px 0; }
+/* custom field chips (Priority ...): soft tint, not a solid block */
+.board-page .cf-badge { height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px;
+  background-color: color-mix(in srgb, var(--lb-bg) 16%, #fffdf9) !important; color: color-mix(in srgb, var(--lb-bg) 78%, #2a211c) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lb-bg) 30%, transparent); }
+.board-page .cf-badge .cf-k { opacity: 0.75; font-weight: 500; }
+.board-page .cf-badge .cf-v { font-weight: 700; }
+/* meta row: no divider line, plain icons; only the due date stays a chip */
+.board-page .card-meta { border-top: 0; padding-top: 2px; gap: 4px 10px; min-height: 26px; }
+.board-page .card-meta .badge { height: 22px; padding: 0; background: none; color: var(--fg-3); font-size: 12px; }
+.board-page .card-meta .badge-due { padding: 0 8px; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); }
+.board-page .card-meta .badge-due.is-overdue { background: var(--bad-soft); color: var(--bad); }
+.board-page .card-meta .badge-due.is-soon { background: var(--warn-soft); color: var(--warn); }
+.board-page .card-meta .badge-due.is-done { background: var(--ok-soft); color: var(--ok); }
+.board-page .card-meta .badge-check.is-full { background: none; color: var(--ok); padding: 0; }
+.board-page .card-meta .badge-time { padding: 0 8px; border-radius: 999px; }
+.board-page .card-meta-end .avatar { width: 24px !important; height: 24px !important; font-size: 9.5px !important; }
+/* footer: code and a smaller ring */
+.board-page .card-track { padding-top: 6px; border-top: 1px solid rgba(43, 33, 27, 0.06); }
+.board-page .card-code { font-size: 11px; }
+.board-page .pring { width: 30px; height: 30px; }
+.board-page .pring svg { width: 30px; height: 30px; }
+.board-page .pring b, .board-page .pring b small { font-size: 9.5px; }
