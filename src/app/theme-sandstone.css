@@ -113,7 +113,6 @@ body { background: var(--bg); color: var(--fg); }
 
 /* ------------------------------------------------------------ board */
 /* the board keeps its own colour, softened under a sage veil */
-.board-page { background: linear-gradient(rgba(43, 33, 27, 0.55), rgba(43, 33, 27, 0.55)), var(--board, #b83a2e); }
 .board-bar { background: rgba(43, 33, 27, 0.22); }
 .board-page .board-canvas { gap: 14px; }
 .list, .board-page .list { background: var(--list); border-radius: 16px; box-shadow: 0 1px 0 rgba(43, 33, 27, 0.12); }
@@ -179,11 +178,8 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
   transition: transform 300ms var(--ease), width 300ms var(--ease); }
 .dk-inbox.is-on { background: rgba(122, 139, 79, 0.14); }
 
-/* boards: one calm sage backdrop for every board (owner: mild, relaxing);
-   board colours stay only as a soft tint on the board tiles */
-.board-page { background: linear-gradient(160deg, #8b5e4a 0%, #6b4636 100%); }
-.bh-cover { position: relative; }
-.bh-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(139, 94, 74, 0.9), rgba(107, 70, 54, 0.9)); border-radius: inherit; }
+/* boards show their own background (photo, colour or gradient) as chosen in
+   Change background; nothing paints over it (fixed 2026-12-16) */
 
 /* progress ring: the count is one even size ("3/7", not a big 3 and a small /7) */
 .pring b, .pring b small { font-size: 11px; font-weight: 700; color: var(--fg-2); letter-spacing: -0.03em; }
