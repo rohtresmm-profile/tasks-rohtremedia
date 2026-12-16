@@ -323,3 +323,7 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
   .lv *, .lv *::before, .lv *::after { animation: none !important; transition: none !important; }
   .lv .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* segmented progress ring (2026-12-16): empty segments dim, filled ones set inline */
+.pring circle { stroke: #e1e6de; }
+.pring circle.on { stroke: var(--brand); }

@@ -31,22 +31,34 @@ export type CardFaceData = {
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
-/** Progress ring (Studio Night, 2026-12-16): one arc per card section,
- *  filled when that section is valid, with the count ("3/7") in the middle.
- *  Turns fully green when every section is ready. */
+/** Progress ring (2026-12-16): one separate, square-ended segment per card
+ *  section with a clear gap between them (like a segmented loader). Filled
+ *  segments fill in order from the top (3/7 = the first three), running
+ *  from light to deep sage; empty ones stay dim. The count
+ *  ("3/7") sits in the middle. All green when every section is ready. */
+const RING_FROM = [143, 191, 159]; // #8fbf9f
+const RING_TO = [59, 111, 87];     // #3b6f57
+function ringColor(i: number, n: number): string {
+  const t = n > 1 ? i / (n - 1) : 1;
+  const c = RING_FROM.map((a, k) => Math.round(a + (RING_TO[k] - a) * t));
+  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+}
+
 export function SlotPips({ slots }: { slots: boolean[] }) {
   const done = slots.filter(Boolean).length;
   const n = slots.length || 1;
-  const r = 11;
+  const full = done === n;
+  const r = 11.5;
   const c = 2 * Math.PI * r;
-  const gap = n > 1 ? 2.2 : 0;
+  const gap = n > 1 ? 3.4 : 0;           // clear gap between segments
   const seg = c / n - gap;
   return (
-    <span className={`pring${done === n ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
-      <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
-        {slots.map((ok, i) => (
-          <circle key={SLOT_NAMES[i] ?? i} className={ok ? "on" : ""} cx="14" cy="14" r={r} fill="none" strokeWidth="2.6"
-            strokeLinecap="round" strokeDasharray={`${seg} ${c - seg}`} strokeDashoffset={-(i * c) / n - gap / 2} />
+    <span className={`pring${full ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
+      <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">
+        {slots.map((_, i) => i < done).map((ok, i) => (
+          <circle key={SLOT_NAMES[i] ?? i} className={ok ? "on" : ""} cx="15" cy="15" r={r} fill="none" strokeWidth="3.4"
+            strokeLinecap="butt" strokeDasharray={`${seg} ${c - seg}`} strokeDashoffset={-((i * c) / n) - gap / 2}
+            style={ok ? { stroke: full ? "var(--ok)" : ringColor(i, n) } : undefined} />
         ))}
       </svg>
       <b>{done}<small>/{n}</small></b>
