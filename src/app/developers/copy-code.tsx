@@ -22,3 +22,14 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
     </div>
   );
 }
+
+/** A small Copy button for one value (the base URL in the header). */
+export function CopyText({ value }: { value: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <button type="button" className={`docs-copy${copied ? " is-done" : ""}`}
+      onClick={async () => { try { await navigator.clipboard.writeText(value); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ } }}>
+      {copied ? "Copied" : "Copy"}
+    </button>
+  );
+}
