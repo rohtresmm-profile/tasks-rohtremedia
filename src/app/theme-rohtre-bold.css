@@ -165,13 +165,9 @@ h1 { font-weight: 700; }
 .add-card:hover { background: var(--surface-3); }
 .add-list { transition: background-color var(--dur) var(--ease); }
 
-/* cards lift a little on hover; `translate` composes with drag transforms */
-.card {
-  transition: box-shadow var(--dur) var(--ease), translate var(--dur) var(--ease), transform var(--dur) var(--ease);
-}
-a.card:hover { box-shadow: var(--shadow-lift), 0 0 0 1.5px var(--ink); translate: 0 -2px; }
-a.card:active { translate: 0 0; transition-duration: 80ms; }
-.card-wrap.is-dragging a.card, .is-dragging a.card:hover { translate: none; }
+/* cards: no lift on hover. The list scrolls, so a lifted card had its yellow
+   hover outline cut off at the top; the outline alone shows the hover. */
+.card { transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
 
 /* labels: same family, a touch more saturated */
 .label { border-radius: 6px; font-weight: 650; }
@@ -311,7 +307,7 @@ a:hover > .logo .logo-play, a:hover .wordmark .logo .logo-play, .tb-logo:hover .
 
 /* ------------------------------------------------------------ less motion */
 @media (prefers-reduced-motion: reduce) {
-  .btn, .btn:hover, .btn:active, .icon-btn:active, a.card:hover, a.card:active { transform: none !important; translate: none !important; }
+  .btn, .btn:hover, .btn:active, .icon-btn:active { transform: none !important; }
   .modal, .abd-wrap .abd, .pop, .menu[open] .menu-pop, .flash, .secret, .field-error { animation: none !important; }
   .logo-anim *, .logo * { animation: none !important; transition: none !important; }
 }
