@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Rohtrello mark (2026-12-16): three rounded cards stacked into a play shape on the RohTre red tile; the long middle card is a card moving on. Our own drawing. -->
-  <rect width="32" height="32" rx="9" fill="#d4000f"/>
+  <!-- Rohtrello mark (2026-12-16): three rounded cards stacked into a play shape on a sage tile; the long middle card is a card moving on. Our own drawing. -->
+  <rect width="32" height="32" rx="9" fill="#4f7f68"/>
   <rect x="8" y="8.4" width="9.5" height="4.4" rx="2.2" fill="#fff"/>
   <rect x="8" y="13.8" width="16" height="4.4" rx="2.2" fill="#fff"/>
-  <rect x="8" y="19.2" width="9.5" height="4.4" rx="2.2" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="8" y="19.2" width="9.5" height="4.4" rx="2.2" fill="#d9a441"/>
 </svg>
