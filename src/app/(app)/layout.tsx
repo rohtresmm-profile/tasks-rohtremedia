@@ -9,6 +9,7 @@ import { BoardSwitcher } from "@/components/shell/board-switcher";
 import { CreateBoard } from "@/components/shell/create-board";
 import { SideLink } from "@/components/side-link";
 import { SidebarToggle } from "@/components/sidebar-toggle";
+import { ModeToggle } from "@/components/mode-toggle";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signOut } from "../actions";
@@ -38,6 +39,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </form>
         {me.isOwner && <CreateBoard templates={(boards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />}
         <div className="topbar-right">
+          <ModeToggle />
           <details className="menu">
             <summary aria-label="Account menu">
               <Avatar name={display} size={30} />

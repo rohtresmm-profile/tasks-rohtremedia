@@ -435,3 +435,16 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 .board-page .pring { width: 30px; height: 30px; }
 .board-page .pring svg { width: 30px; height: 30px; }
 .board-page .pring b, .board-page .pring b small { font-size: 9.5px; }
+
+/* ---------------- fixes (2026-12-16): things that used the accent on dark chrome */
+/* dock: the active Inbox button is red, not charcoal-on-charcoal */
+.dk-inbox.is-on { background: rgba(214, 32, 42, 0.18); color: #fff; }
+.dk-inbox.is-on .dk-ico { background: var(--brand); color: #fff; }
+.dk-inbox.is-on .dk-dot { background: var(--brand); box-shadow: 0 0 0 3px rgba(214, 32, 42, 0.3); }
+/* inbox picture: the lightbulb glows amber again */
+.ia-2 { box-shadow: 0 0 0 2px #f2b54c, 0 10px 24px -8px rgba(242, 181, 76, 0.6); color: #f2b54c; }
+/* account avatar hover ring in red */
+.menu summary:hover .avatar { box-shadow: 0 0 0 2px var(--brand); }
+/* progress ring: a little more room so the count does not touch the segments */
+.board-page .pring, .board-page .pring svg { width: 34px; height: 34px; }
+.board-page .pring b, .board-page .pring b small { font-size: 9.5px; }

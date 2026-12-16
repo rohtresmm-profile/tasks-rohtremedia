@@ -11,6 +11,9 @@ import "./theme-rohtre-bold.css";
 // top of RohTre Bold. Remove this import to get RohTre Bold back.
 // Sandstone is kept as tag theme-sandstone-2026-12-16.
 import "./theme-creator-red.css";
+// Dark mode (2026-12-16): html[data-mode="dark"], set from the "rt-mode" cookie.
+import "./theme-dark-fixes.css";
+import "./theme-dark.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
@@ -36,9 +39,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const sidebarClosed = (await cookies()).get("rt-sidebar")?.value === "closed";
+  const jar = await cookies();
+  const sidebarClosed = jar.get("rt-sidebar")?.value === "closed";
+  const darkMode = jar.get("rt-mode")?.value === "dark";
   return (
-    <html lang="en" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
+    <html lang="en" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} data-mode={darkMode ? "dark" : undefined} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

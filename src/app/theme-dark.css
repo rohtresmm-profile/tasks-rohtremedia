@@ -1,0 +1,112 @@
+/* =====================================================================
+   Dark mode for Creator Red (2026-12-16). Turned on by the sun/moon button
+   in the top bar (html[data-mode="dark"], remembered in the "rt-mode"
+   cookie, so the page renders dark from the first paint).
+   Same red, charcoal surfaces, readable text (4.5:1 or more). Rules that
+   drew dark text on surfaces that are now dark live in the generated file
+   theme-dark-fixes.css (scripts/gen-dark-fixes.mjs).
+   ===================================================================== */
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --paper: #161618;
+  --bg: #111113;
+  --surface: #1c1c1f;
+  --surface-2: #26262a;
+  --surface-3: #303035;
+  --list: #18181b;
+  --ink: #2e2e33;
+  --ink-soft: #1a1a1d;
+  --ink-3: #3a3a40;
+  --fg: #ececef;
+  --fg-2: #b4b4bc;
+  --fg-3: #8d8d97;
+  --on-dark: #ececef;
+  --on-dark-2: #a1a1aa;
+  --line: #2a2a2f;
+  --line-strong: #3a3a41;
+  --brand: #e5323b;
+  --brand-hover: #f04b53;
+  --brand-press: #c41f28;
+  --brand-soft: #3a1a1d;
+  --tape: #3a3a40;
+  --tape-hover: #46464d;
+  --tape-soft: #26262a;
+  --focus: #f04b53;
+  --ok: #3fbf72;
+  --ok-soft: #14301f;
+  --warn: #f0a742;
+  --warn-soft: #3a2a12;
+  --bad: #f26d6d;
+  --bad-soft: #3a1b1d;
+  --ring-from: #7a2a2e;
+  --ring-to: #f04b53;
+  --shadow-card: 0 0 0 1px var(--line);
+  --shadow-1: 0 0 0 1px var(--line);
+  --shadow-2: 0 12px 30px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line);
+  --shadow-lift: 0 12px 30px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--line-strong);
+  --shadow-pop: 0 24px 60px -18px rgba(0, 0, 0, 0.8), 0 0 0 1px var(--line-strong);
+}
+html[data-mode="dark"] body { background: var(--bg); color: var(--fg); }
+html[data-mode="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16) padding-box; }
+
+/* chrome */
+html[data-mode="dark"] .topbar, html[data-mode="dark"] .docs-top { background: #0d0d0f; box-shadow: inset 0 -1px 0 var(--line); }
+html[data-mode="dark"] .topbar-search { background: #19191c; border-color: var(--line); }
+html[data-mode="dark"] .sidebar { background: var(--paper); border-right-color: var(--line); }
+html[data-mode="dark"] .page { background: var(--bg); }
+html[data-mode="dark"] .menu-pop, html[data-mode="dark"] .pop, html[data-mode="dark"] .apps-pop, html[data-mode="dark"] .cb-pop { background: var(--surface); color: var(--fg); }
+
+/* buttons */
+html[data-mode="dark"] .btn-light { background: transparent; color: var(--fg); border-color: var(--line-strong); }
+html[data-mode="dark"] .btn-light:hover:not(:disabled) { background: var(--surface-2); border-color: #4a4a52; }
+html[data-mode="dark"] .btn-dark { background: var(--surface-2); color: var(--fg); border-color: var(--line-strong); }
+html[data-mode="dark"] .btn-dark:hover:not(:disabled) { background: var(--surface-3); }
+html[data-mode="dark"] .icon-btn:hover { background: var(--surface-2); color: var(--fg); }
+html[data-mode="dark"] .bar-btn { color: var(--fg); }
+html[data-mode="dark"] .board-bar .bar-btn-solid { background: var(--fg); color: #111113; }
+
+/* inputs */
+html[data-mode="dark"] input, html[data-mode="dark"] textarea, html[data-mode="dark"] select,
+html[data-mode="dark"] .field input, html[data-mode="dark"] .field textarea, html[data-mode="dark"] .rt-select {
+  background-color: #141416; color: var(--fg); border-color: var(--line-strong);
+}
+html[data-mode="dark"] input::placeholder, html[data-mode="dark"] textarea::placeholder { color: #6f6f79; }
+
+/* board: lists and cards */
+html[data-mode="dark"] .list, html[data-mode="dark"] .board-page .list { background: var(--list); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.05); }
+html[data-mode="dark"] .list-done, html[data-mode="dark"] .board-page .list-done { background: #151a17; }
+html[data-mode="dark"] .card { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+html[data-mode="dark"] .card-wrap:hover .card, html[data-mode="dark"] .card-wrap:focus-within .card { box-shadow: 0 0 0 1.5px var(--brand), 0 10px 24px -14px rgba(0, 0, 0, 0.8); }
+html[data-mode="dark"] .board-page .card-quick { background: var(--surface-2); color: var(--fg); border-color: var(--line-strong); }
+html[data-mode="dark"] .board-page .cf-badge { background-color: color-mix(in srgb, var(--lb-bg) 22%, #1c1c1f) !important; color: color-mix(in srgb, var(--lb-bg) 45%, #ececef) !important; }
+html[data-mode="dark"] .board-page .card-track { border-top-color: rgba(255, 255, 255, 0.06); }
+html[data-mode="dark"] .pring circle { stroke: #2f2f35; }
+html[data-mode="dark"] .add-card:hover { background: var(--surface-2); }
+html[data-mode="dark"] .list-count { background: rgba(255, 255, 255, 0.08); }
+
+/* popups and the open card */
+html[data-mode="dark"] .modal-scrim, html[data-mode="dark"] .au-scrim, html[data-mode="dark"] .abd-scrim, html[data-mode="dark"] .tg-scrim { background: rgba(0, 0, 0, 0.6); }
+html[data-mode="dark"] .modal { background: var(--paper); color: var(--fg); }
+html[data-mode="dark"] .tg-modal, html[data-mode="dark"] .abd { background: var(--surface); color: var(--fg); }
+
+/* panels on pages */
+html[data-mode="dark"] .panel, html[data-mode="dark"] .bh-card, html[data-mode="dark"] .st-card, html[data-mode="dark"] .admin-card,
+html[data-mode="dark"] .board-tile, html[data-mode="dark"] .tg-card { background: var(--surface); color: var(--fg); }
+
+/* planner */
+html[data-mode="dark"] .planner-day.is-weekend { background: #151517; }
+html[data-mode="dark"] .planner-day.is-outside { background: repeating-linear-gradient(135deg, #141416 0 6px, #18181b 6px 12px); }
+
+/* the mode button itself */
+.mode-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 10px; background: transparent; color: var(--on-dark); cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease; }
+.mode-btn:hover { background: rgba(255, 255, 255, 0.1); }
+.mode-btn:active { transform: scale(0.94); }
+.mode-btn svg { transition: transform 320ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+.mode-btn:hover svg { transform: rotate(-18deg); }
+@media (prefers-reduced-motion: reduce) { .mode-btn svg { transition: none; } }
+
+/* small spots with light colours written directly in the base styles */
+html[data-mode="dark"] .gate-open { background: var(--warn-soft); color: #f4c27a; }
+html[data-mode="dark"] .gate-ok { background: var(--ok-soft); color: #7fd9a2; }
+html[data-mode="dark"] .planner-day.is-today { background: var(--brand-soft); }
