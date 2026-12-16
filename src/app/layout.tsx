@@ -6,11 +6,10 @@ import "./globals.css";
 // globals.css so its colours, fonts and motion win. Remove this import to get
 // the classic look back (also kept on branch default-theme-rohtrello).
 import "./theme-rohtre-bold.css";
-// Theme "Studio Night" (attempt 2, 2026-12-16): calm dark look on top of
-// RohTre Bold. The fixes file is generated (scripts/gen-night-fixes.mjs).
-// Remove these two imports to get RohTre Bold back.
-import "./theme-studio-night-fixes.css";
-import "./theme-studio-night.css";
+// Theme "Sage" (attempt 3, 2026-12-16, owner's pick): mild and calm, on top
+// of RohTre Bold. Remove this import to get RohTre Bold back. Studio Night
+// (attempt 2) is kept as tag theme-studio-night-2026-12-16.
+import "./theme-sage.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - Hanken Grotesk: all text, buttons, numbers (--font-sans)
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0e",
+  themeColor: "#23302a",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
