@@ -6,10 +6,10 @@ import "./globals.css";
 // globals.css so its colours, fonts and motion win. Remove this import to get
 // the classic look back (also kept on branch default-theme-rohtrello).
 import "./theme-rohtre-bold.css";
-// Theme "Sage" (attempt 3, 2026-12-16, owner's pick): mild and calm, on top
-// of RohTre Bold. Remove this import to get RohTre Bold back. Studio Night
-// (attempt 2) is kept as tag theme-studio-night-2026-12-16.
-import "./theme-sage.css";
+// Theme "Sandstone" (attempt 5, 2026-12-16, owner's pick): warm sand with
+// brick red and olive, on top of RohTre Bold. Remove this import to get
+// RohTre Bold back. Sage is kept as tag theme-sage-2026-12-16.
+import "./theme-sandstone.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#23302a",
+  themeColor: "#2b211b",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
