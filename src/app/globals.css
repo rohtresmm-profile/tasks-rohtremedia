@@ -4613,3 +4613,14 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) {
   .board-page, .board-page > .board-bar, .board-page .board-canvas, .board-page > .dock { transition: none; }
 }
+
+/* Board scrollbar (2026-12-16): a slim light pill that stays clear of the
+   board card's rounded corners (inbox open) instead of running edge to edge. */
+.board-page .board-canvas::-webkit-scrollbar { height: 14px; }
+.board-page .board-canvas::-webkit-scrollbar-track { margin: 0 22px; background: transparent; }
+.board-page .board-canvas::-webkit-scrollbar-thumb {
+  border: 4px solid transparent; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.32) padding-box;
+}
+.board-page .board-canvas::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5) padding-box; }
+.board-page .board-canvas::-webkit-scrollbar-corner { background: transparent; }
