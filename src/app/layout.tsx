@@ -11,6 +11,9 @@ import "./theme-rohtre-bold.css";
 // top of RohTre Bold. Remove this import to get RohTre Bold back.
 // Sandstone is kept as tag theme-sandstone-2026-12-16.
 import "./theme-creator-red.css";
+// OpenRouter-style interface layer (2026-12-16): shapes, borders, spacing and
+// motion like openrouter.ai, keeping our colours and fonts.
+import "./theme-or.css";
 // Dark mode (2026-12-16): html[data-mode="dark"], set from the "rt-mode" cookie.
 import "./theme-dark-fixes.css";
 import "./theme-dark.css";

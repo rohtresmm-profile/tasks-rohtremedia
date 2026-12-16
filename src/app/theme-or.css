@@ -1,0 +1,167 @@
+/* =====================================================================
+   "OR" design system layer (2026-12-16), owner's request: the interface
+   style of openrouter.ai (from the owner's DESIGN.md) applied to Rohtrello,
+   keeping OUR colours (Creator Red) and OUR fonts (Bricolage Grotesque +
+   DM Sans). Only structure, shape, borders, spacing and motion change:
+   - bright, airy canvas; flat surfaces separated by 1px borders, not shadows
+   - corners: 6px controls, 8px cards, 12px panels and popups, pills for chips
+   - 40px buttons and inputs (32px small); primary = our red, secondary =
+     white with a border, tertiary = text only
+   - quiet navigation: low contrast until hovered or active
+   - fast, subtle motion (120-180 ms ease-out), nothing bounces
+   Everything uses theme tokens, so dark mode keeps working (theme-dark.css
+   loads after this file). Loaded after theme-creator-red.css.
+   ===================================================================== */
+:root {
+  --or-border: rgba(3, 8, 10, 0.09);
+  --or-border-strong: rgba(3, 8, 10, 0.16);
+  --or-hover: rgba(3, 8, 10, 0.04);
+  --or-ease: cubic-bezier(0.2, 0, 0, 1);
+  --paper: #fcfcfe;
+  --bg: #f7f7f9;
+  --list: #f1f1f4;
+  --line: var(--or-border);
+  --line-strong: var(--or-border-strong);
+  --shadow-card: 0 0 0 1px var(--or-border);
+  --shadow-1: 0 0 0 1px var(--or-border);
+  --shadow-2: 0 8px 24px -12px rgba(3, 8, 10, 0.16), 0 0 0 1px var(--or-border);
+  --shadow-pop: 0 12px 32px -12px rgba(3, 8, 10, 0.2), 0 0 0 1px var(--or-border);
+}
+html[data-mode="dark"] {
+  --or-border: rgba(255, 255, 255, 0.08);
+  --or-border-strong: rgba(255, 255, 255, 0.14);
+  --or-hover: rgba(255, 255, 255, 0.05);
+}
+
+/* ------------------------------------------------------------ top bar: white with a hairline, quiet controls */
+.topbar, .docs-top { background: var(--surface); color: var(--fg); box-shadow: inset 0 -1px 0 var(--or-border); }
+.tb-brand { color: var(--fg); }
+.tb-word span { color: var(--brand); }
+.topbar-menu, .mode-btn { color: var(--fg-2); border-radius: 6px; }
+.topbar-menu:hover, .topbar-menu.is-on, .mode-btn:hover { background: var(--or-hover); color: var(--fg); }
+.topbar .topbar-search, .topbar-search { height: 36px; background: var(--bg); border: 1px solid var(--or-border); border-radius: 6px; color: var(--fg-3); }
+.topbar .topbar-search:focus-within { background: var(--surface); border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
+.topbar .topbar-search input { color: var(--fg); caret-color: var(--brand); }
+.topbar-search input::placeholder { color: var(--fg-3); }
+.topbar-search kbd { background: var(--surface); border-color: var(--or-border); color: var(--fg-3); border-radius: 4px; }
+.topbar .topbar-create { height: 36px; border-radius: 6px; }
+.topbar .menu summary .avatar, .menu summary .avatar { box-shadow: 0 0 0 1px var(--or-border); }
+.menu summary:hover .avatar { box-shadow: 0 0 0 2px var(--brand); }
+.docs-top .btn-dark, .docs-top a { color: inherit; }
+
+/* ------------------------------------------------------------ sidebar: quiet until hovered or active */
+.sidebar { background: var(--paper); border-right: 1px solid var(--or-border); }
+.side-link { border-radius: 6px; color: var(--fg-2); font-weight: 500; transition: background-color 120ms var(--or-ease), color 120ms var(--or-ease); }
+.side-link:hover { background: var(--or-hover); color: var(--fg); }
+.side-link.is-active { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); color: var(--brand); font-weight: 600; }
+.side-link.is-active svg { color: var(--brand); }
+.side-link:hover svg { transform: none; }
+.side-link[href="/boards"]:hover svg, .side-link[href="/planner"]:hover svg { animation: none; transform: none; }
+.workspace { border-bottom-color: var(--or-border); }
+.side-board { border-radius: 6px; }
+.side-board:hover { background: var(--or-hover); }
+
+/* ------------------------------------------------------------ buttons: 40 px, 6 px corners, flat */
+.btn { height: 40px; padding: 0 16px; border-radius: 6px; font-weight: 500; box-shadow: none;
+  transition: background-color 150ms var(--or-ease), border-color 150ms var(--or-ease), color 150ms var(--or-ease), opacity 150ms var(--or-ease); }
+.btn-sm { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; }
+.btn-lg { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 15px; }
+.btn:active:not(:disabled) { transform: none; opacity: 0.88; }
+.btn-primary { background: var(--brand); color: #fff; border: 1px solid transparent; box-shadow: none; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-hover); box-shadow: none; }
+.btn-primary:active:not(:disabled) { background: var(--brand-press); box-shadow: none; }
+.btn-light, .btn-outline { background: var(--surface); color: var(--fg); border: 1px solid var(--or-border-strong); box-shadow: none; }
+.btn-light:hover:not(:disabled), .btn-outline:hover:not(:disabled) { background: var(--bg); color: var(--fg); border-color: var(--or-border-strong); }
+.btn-dark { background: var(--fg); color: var(--surface); border: 1px solid transparent; box-shadow: none; }
+.btn-dark:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 85%, var(--surface)); box-shadow: none; }
+.btn-ghost { background: transparent; color: var(--fg-2); }
+.btn-ghost:hover:not(:disabled) { background: var(--or-hover); color: var(--fg); }
+.btn-link { color: var(--fg); font-weight: 500; text-decoration: underline; text-decoration-color: var(--or-border-strong); text-underline-offset: 3px; }
+.btn-link:hover { color: var(--brand); text-decoration-color: currentColor; }
+.btn:focus-visible, .icon-btn:focus-visible, .bar-btn:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); outline: 1px solid var(--brand); outline-offset: 0; }
+.icon-btn { border-radius: 6px; transition: background-color 120ms var(--or-ease), color 120ms var(--or-ease); }
+.icon-btn:hover { background: var(--or-hover); color: var(--fg); }
+
+/* ------------------------------------------------------------ inputs: 40 px, 6 px corners, red focus */
+.field input, .field select, .inline-form select, .rt-select, .pk-search, .pk-new input, .pk-dates input, .share-input input, .title-input {
+  min-height: 40px; border-radius: 6px; border: 1px solid var(--or-border-strong); background: var(--surface); box-shadow: none; font-size: 14px;
+}
+.field textarea, .composer textarea { border-radius: 8px; border: 1px solid var(--or-border-strong); }
+.field input:focus, .field textarea:focus, .field select:focus, .inline-form select:focus, .rt-select:focus, .title-input:focus, .title-field:focus,
+.pk-search:focus, .pk-new input:focus, .pk-area:focus, .pk-dates input:focus, .share-input input:focus, .composer textarea:focus, .list-composer input:focus {
+  border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); outline: none;
+}
+.field > span { font-weight: 500; color: var(--fg); font-size: 13px; }
+
+/* ------------------------------------------------------------ chips, labels, small tags: quiet pills */
+.chip, .role-pill, .board-code, .list-count { border-radius: 999px; }
+.kicker, .lv-kicker, .bh-eyebrow { letter-spacing: 0.06em; }
+
+/* ------------------------------------------------------------ panels and cards on pages: white, 1px border, 8-12 px, flat */
+.panel, .st-card, .admin-card, .bh-card, .tg-card, .board-tile, .dev-intro, .docs-panel, .au, .lv-role, .lv-open {
+  border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); background: var(--surface);
+}
+.panel:hover, .tg-card:hover { box-shadow: 0 0 0 1px var(--or-border-strong); }
+.board-tile { transition: box-shadow 150ms var(--or-ease), transform 150ms var(--or-ease); }
+.board-tile:hover { transform: none; box-shadow: 0 0 0 1px var(--or-border-strong), 0 8px 20px -14px rgba(3, 8, 10, 0.3); }
+.page-head h1, .admin-head h1, .st-head h1, .bs-page-head h1 { font-weight: 700; letter-spacing: -0.03em; }
+.panel-head p, .page-head p { color: var(--fg-3); }
+
+/* tabs (admin, settings, docs): underline style, quiet until active */
+.admin-tabs, .seg { background: none; border-radius: 0; padding: 0; gap: 4px; box-shadow: inset 0 -1px 0 var(--or-border); }
+.admin-tab, .seg a, .seg button { border-radius: 6px 6px 0 0; background: none; color: var(--fg-3); font-weight: 500; padding: 8px 12px; box-shadow: none;
+  transition: color 120ms var(--or-ease), box-shadow 120ms var(--or-ease); }
+.admin-tab:hover, .seg a:hover, .seg button:hover { color: var(--fg); background: none; }
+.admin-tab.is-active, .admin-tab[aria-current="page"], .seg .is-on, .seg [aria-current="page"] { color: var(--fg); background: none; box-shadow: inset 0 -2px 0 var(--brand); }
+
+/* tables (admin people, audit log, developers) */
+table { border-collapse: collapse; }
+.table th, .admin-table th, .dev-table th { font-size: 12px; font-weight: 500; color: var(--fg-3); text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--or-border); }
+.table td, .admin-table td, .dev-table td { border-bottom: 1px solid var(--or-border); }
+.table tr:hover td, .admin-table tr:hover td, .dev-table tr:hover td { background: var(--or-hover); }
+
+/* ------------------------------------------------------------ board: flat columns and cards */
+.list, .board-page .list { background: var(--list); border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); }
+.card { border-radius: 8px; box-shadow: 0 0 0 1px var(--or-border); background: var(--surface); }
+.card-wrap:hover .card, .card-wrap:focus-within .card { box-shadow: 0 0 0 1px var(--brand), 0 6px 16px -10px rgba(3, 8, 10, 0.25); }
+.card-cover { border-radius: 8px 8px 0 0; }
+.add-card { border-radius: 6px; }
+.add-card:hover { background: var(--or-hover); color: var(--fg); }
+.board-page .card-quick { border-radius: 6px; }
+.board-bar .bar-btn, .board-page .bar-btn { border-radius: 6px; }
+.board-bar .bar-btn-solid { border-radius: 6px; }
+
+/* open card (popup): white panel, flat sections */
+.modal { border-radius: 12px; box-shadow: 0 24px 60px -20px rgba(3, 8, 10, 0.35), 0 0 0 1px var(--or-border); }
+.modal-card .modal-left .section, .modal .sec, .modal .panel { border-radius: 8px; }
+.modal-scrim, .au-scrim, .abd-scrim, .tg-scrim { background: rgba(3, 8, 10, 0.42); backdrop-filter: blur(2px); }
+
+/* inbox and dock: same flat language */
+.inbox { border-radius: 12px; }
+.dock, .dock.dk { border-radius: 12px; }
+
+/* ------------------------------------------------------------ developers docs page */
+.docs { background: var(--paper); }
+.docs-side { border-right: 1px solid var(--or-border); }
+.docs-nav a { border-radius: 6px; color: var(--fg-2); }
+.docs-nav a:hover { background: var(--or-hover); color: var(--fg); }
+.docs-nav a.is-active, .docs-nav a[aria-current="true"] { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); color: var(--brand); }
+.docs-hero { border-radius: 12px; }
+.docs-code, .docs-sample { border-radius: 8px; }
+.docs-opr { border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); }
+
+/* ------------------------------------------------------------ landing: flatter cards, crisper edges */
+.lv-app { border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border), 0 40px 80px -50px rgba(3, 8, 10, 0.45); }
+.lv-list { border-radius: 10px; }
+.lv-card { border-radius: 8px; box-shadow: 0 0 0 1px var(--or-border); }
+.lv-card .lv-thumb { border-radius: 8px 8px 0 0; }
+.lv-step-ico { border-radius: 12px; }
+.lv-end { border-radius: 16px; }
+.lv-nav { border-bottom-color: var(--or-border); }
+.lv-links a { font-weight: 500; }
+
+/* ------------------------------------------------------------ motion: fast and subtle */
+.reveal { transition-duration: 450ms; }
+@media (prefers-reduced-motion: reduce) {
+  .btn, .side-link, .icon-btn, .board-tile { transition: none; }
+}
