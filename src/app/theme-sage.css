@@ -292,3 +292,7 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 .board-page { background: linear-gradient(160deg, #4b6f60 0%, #3b5a4c 100%); }
 .bh-cover { position: relative; }
 .bh-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(75, 111, 96, 0.9), rgba(59, 90, 76, 0.9)); border-radius: inherit; }
+
+/* progress ring: the count is one even size ("3/7", not a big 3 and a small /7) */
+.pring b, .pring b small { font-size: 11px; font-weight: 700; color: var(--fg-2); letter-spacing: -0.03em; }
+.pring.is-full b, .pring.is-full b small { color: var(--ok); }

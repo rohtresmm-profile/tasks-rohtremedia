@@ -3,7 +3,8 @@ import { OpenCreateBoard } from "@/components/shell/open-create-board";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { BoardStar } from "@/components/board/board-star";
 import { boardBgThumb } from "@/lib/board-bg";
-import { IconBoards, IconClock, IconPeople, IconPlus, IconShield, IconStar } from "@/components/icons";
+import { IconArrowRight, IconBoards, IconClock, IconGridView, IconPeople, IconPlus, IconShield, IconStar } from "@/components/icons";
+import { TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/templates";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -121,6 +122,27 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
           </section>
         </>
       )}
+
+      {/* Templates (2026-12-16): a few featured ones, the full gallery is at /templates */}
+      <section className="bh-section">
+        <div className="tg-sec-row">
+          <h2 className="bh-head"><IconGridView size={20} /> Templates</h2>
+          <Link href="/templates" className="btn btn-light btn-sm">Browse all {TEMPLATES.length} templates <IconArrowRight size={14} /></Link>
+        </div>
+        <div className="bh-tpl-grid">
+          {TEMPLATES.filter((t) => t.featured).slice(0, 4).map((t) => (
+            <Link key={t.id} href={`/templates?c=${t.category}`} className="tg-card">
+              <span className="tg-card-img" style={{ background: boardBgThumb(t.cover, t.id) }}>
+                <span className="tg-card-mark"><LogoMark size={26} /></span>
+              </span>
+              <span className="tg-card-body">
+                <b>{t.name}</b>
+                <small>{TEMPLATE_CATEGORIES.find((c) => c.id === t.category)?.name}</small>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }

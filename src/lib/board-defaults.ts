@@ -2,7 +2,7 @@
 // carry the Ready gate (phase 4) and the Done flag (15-day clean-up, phase 6).
 import type { Database } from "./database.types";
 
-type ListKind = Database["public"]["Enums"]["list_kind"];
+export type ListKind = Database["public"]["Enums"]["list_kind"];
 
 export const DEFAULT_LISTS: [string, ListKind][] = [
   ["Ideas", "normal"],

@@ -12,6 +12,7 @@ import { DEFAULT_FIELDS, type FieldType } from "@/lib/custom-fields";
 import { seedFields } from "@/lib/custom-fields-seed";
 import { DEFAULT_LABELS, type LabelColor } from "@/lib/labels";
 import { supabaseServer } from "@/lib/supabase/server";
+import { findTemplate } from "@/lib/templates";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -70,7 +71,8 @@ export async function recordVisit(boardId: string): Promise<void> {
     .upsert({ user_id: me.id, board_id: boardId, visited_at: new Date().toISOString() }, { onConflict: "user_id,board_id" });
 }
 
-/** template: "pipeline" (the usual 7 lists), "empty", or the id of a board marked as a template (phase 4.5B). */
+/** template: "pipeline" (the usual 7 lists), "empty", the id of a board marked as a template (phase 4.5B),
+ *  or "tpl:<id>" for a gallery template (src/lib/templates.ts, 2026-12-16). */
 export type NewBoard = { name: string; code: string; client: string; background: string | null; template: string };
 
 /** "Create board" panel. Admins only (as in the admin panel). */
@@ -83,11 +85,14 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) return { ok: false, error: "Code: 2 to 6 letters or digits, starting with a letter (it starts every card number, like TFV-042).", field: "code" };
   if (client.length > 120) return { ok: false, error: "Client name is too long." };
   if (input.background !== null && !isBgToken(input.background)) return { ok: false, error: "That background is not available." };
+  const gallery = input.template.startsWith("tpl:") ? findTemplate(input.template.slice(4)) : undefined;
+  if (input.template.startsWith("tpl:") && !gallery) return { ok: false, error: "That template is not available." };
+  const background = input.background ?? gallery?.cover ?? null;
 
   const supabase = await supabaseServer();
   const { data, error } = await supabase
     .from("boards")
-    .insert({ name, code, client_name: client, background: input.background, created_by: me.id })
+    .insert({ name, code, client_name: client, background, created_by: me.id })
     .select("id")
     .single();
   if (error || !data) {
@@ -97,6 +102,8 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   }
   if (input.template === "pipeline") {
     await supabase.from("lists").insert(defaultListRows(data.id));
+  } else if (gallery) {
+    await supabase.from("lists").insert(gallery.lists.map(([n, kind], i) => ({ board_id: data.id, name: n, kind: kind ?? "normal", position: (i + 1) * 1024 })));
   } else if (UUID.test(input.template)) {
     // Start from a template board: copy its lists (with Ready/Done flags) and labels; never cards or files.
     const [{ data: tl }, { data: tlab }] = await Promise.all([
