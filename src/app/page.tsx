@@ -1,35 +1,40 @@
 import Link from "next/link";
 import { APP_NAME, COMPANY, LogoMark, Wordmark } from "@/components/brand";
 import {
-  IconArrowRight, IconAudio, IconCheck, IconClock, IconFilm, IconImage, IconLock, IconPeople, IconScript,
-  IconShield, IconText, IconTitle, IconBolt, IconInbox,
+  IconArrowRight, IconAudio, IconCalendar, IconCheck, IconFilm, IconImage, IconInbox, IconLock, IconScript,
+  IconShield, IconText, IconTitle,
 } from "@/components/icons";
-import { HeroBoard } from "@/components/landing/hero-board";
 import { Reveal } from "@/components/reveal";
 import { getMe } from "@/lib/auth";
 
-// Landing page, Studio Night (2026-12-16): calm and centred, no intro screen.
-// Hero with the live demo board in a window, the seven stages as one quiet
-// path, three steps, a bento of what the app does, the card's seven checks,
-// then a short call to action.
+// Landing page v3 (Sage, 2026-12-16). Pattern from the UI UX Pro Max skill:
+// "Product demo + features": a framed sage hero with the copy on the left and
+// a calm product mock (one card, drawn in HTML) on the right, a row of plain
+// facts, then one feature per row with its own small mock, and a closing panel.
+// No intro screen, no busy animated board.
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · video production boards` } };
 
-const STAGES = ["Ideas", "Scripting", "Voice-over", "Editing", "Review", "Ready to publish", "Published"];
-
-const STEPS = [
-  { n: "01", title: "Drop the idea", text: "Anyone adds a video idea as a card, or sends it to their private Inbox first." },
-  { n: "02", title: "Make it, piece by piece", text: "Titles, thumbnails, script, voice-over and the render each go into their own slot." },
-  { n: "03", title: "Ship when it is green", text: "Only a card with every section complete can reach Ready to publish." },
+const SECTIONS = [
+  { icon: <IconTitle size={14} />, name: "Titles", note: "A · B · C", on: true },
+  { icon: <IconImage size={14} />, name: "Thumbnails", note: "3 options", on: true },
+  { icon: <IconText size={14} />, name: "Description", note: "Ready", on: true },
+  { icon: <IconScript size={14} />, name: "Script", note: "1,240 words", on: false },
+  { icon: <IconAudio size={14} />, name: "Voice-over", note: "07:52", on: false },
+  { icon: <IconFilm size={14} />, name: "Render", note: "Frame.io", on: false },
+  { icon: <IconShield size={14} />, name: "Copyright", note: "Screenshot", on: false },
 ];
 
-const SECTIONS = [
-  { icon: <IconTitle size={15} />, name: "Titles", note: "A · B · C", on: true },
-  { icon: <IconImage size={15} />, name: "Thumbnails", note: "3 options", on: true },
-  { icon: <IconText size={15} />, name: "Description", note: "5,000 bytes", on: true },
-  { icon: <IconScript size={15} />, name: "Script", note: "1,240 words", on: false },
-  { icon: <IconAudio size={15} />, name: "Voice-over", note: "07:52", on: false },
-  { icon: <IconFilm size={15} />, name: "Render", note: "Frame.io", on: false },
-  { icon: <IconShield size={15} />, name: "Copyright", note: "Screenshot", on: false },
+const FACTS = [
+  { big: "1", small: "card for every video" },
+  { big: "7", small: "sections that check themselves" },
+  { big: "0", small: "refreshes: the board is live" },
+  { big: "15", small: "days, then it cleans itself up" },
+];
+
+const LISTS = [
+  { name: "Scripting", cards: ["Best 5 comps after the patch"] },
+  { name: "Review", cards: ["Why everyone is losing", "Shorts: funniest fail"] },
+  { name: "Ready to publish", cards: ["Season finale highlights"] },
 ];
 
 export default async function Landing() {
@@ -37,15 +42,15 @@ export default async function Landing() {
   const done = SECTIONS.filter((s) => s.on).length;
 
   return (
-    <div className="ln">
-      <header className="ln-nav">
-        <Link href="/" className="ln-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={30} animated /></Link>
-        <nav className="ln-links" aria-label="Page">
-          <a href="#how">How it works</a>
-          <a href="#features">Features</a>
+    <div className="lx">
+      <header className="lx-nav">
+        <Link href="/" className="lx-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={30} animated /></Link>
+        <nav className="lx-links" aria-label="Page">
+          <a href="#board">The board</a>
           <a href="#card">The card</a>
+          <a href="#inbox">Inbox and planner</a>
         </nav>
-        <div className="ln-nav-end">
+        <div className="lx-nav-end">
           {me ? (
             <Link href="/boards" className="btn btn-primary btn-sm">Open boards <IconArrowRight size={15} /></Link>
           ) : (
@@ -57,127 +62,121 @@ export default async function Landing() {
         </div>
       </header>
 
-      <section className="ln-hero">
-        <div className="ln-glow" aria-hidden="true" />
-        <p className="ln-pill"><span className="ln-dot" /> Internal tool · {COMPANY}</p>
-        <h1 className="ln-title">Every video, from idea<br />to upload. <em>Calmly.</em></h1>
-        <p className="ln-sub">
-          {APP_NAME} is where the RohTre team plans, makes and ships YouTube videos. One card per video,
-          one place for every title, thumbnail and file.
-        </p>
-        <div className="ln-cta">
-          {me ? (
-            <Link href="/boards" className="btn btn-primary btn-lg">Open your boards <IconArrowRight size={18} /></Link>
-          ) : (
-            <>
-              <Link href="/login" className="btn btn-primary btn-lg">Sign in <IconArrowRight size={18} /></Link>
-              <Link href="/signup" className="btn btn-light btn-lg">I have an invite code</Link>
-            </>
-          )}
-        </div>
-        <p className="ln-note"><IconLock size={13} /> Invite only. Logins are created by the owner.</p>
-
-        <div className="ln-window">
-          <div className="ln-window-bar" aria-hidden="true"><i /><i /><i /><span>rohtrello.rohtremedia.com/b/TFV</span></div>
-          <HeroBoard />
-        </div>
-      </section>
-
-      <section className="ln-path" aria-label="The seven stages">
-        <ol>
-          {STAGES.map((s, i) => (
-            <li key={s}><b>{String(i + 1).padStart(2, "0")}</b>{s}</li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="ln-section" id="how">
-        <Reveal className="ln-head">
-          <p className="ln-kicker">How it works</p>
-          <h2>A card moves left to right. That is the whole system.</h2>
-        </Reveal>
-        <div className="ln-steps">
-          {STEPS.map((s, i) => (
-            <Reveal as="article" key={s.n} className="ln-step" delay={i * 90}>
-              <span className="ln-step-n">{s.n}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </section>
-
-      <section className="ln-section" id="features">
-        <Reveal className="ln-head">
-          <p className="ln-kicker">Built for our work</p>
-          <h2>Only the parts of a task board we use. Done properly.</h2>
-        </Reveal>
-        <div className="ln-bento">
-          <Reveal as="article" className="ln-tile ln-tile-wide">
-            <span className="ln-ico"><IconShield size={18} /></span>
-            <h3>A gate before publishing</h3>
-            <p>Nothing reaches Ready to publish until every required section is there and valid. Links are checked the moment they are pasted.</p>
-          </Reveal>
-          <Reveal as="article" className="ln-tile" delay={90}>
-            <span className="ln-ico"><IconBolt size={18} /></span>
-            <h3>Live for the whole team</h3>
-            <p>Move a card and everyone sees it move. No refresh.</p>
-          </Reveal>
-          <Reveal as="article" className="ln-tile" delay={0}>
-            <span className="ln-ico"><IconInbox size={18} /></span>
-            <h3>A private inbox</h3>
-            <p>Catch ideas fast, move them to a board when they are ready.</p>
-          </Reveal>
-          <Reveal as="article" className="ln-tile" delay={90}>
-            <span className="ln-ico"><IconPeople size={18} /></span>
-            <h3>Everyone on their boards</h3>
-            <p>One board per client or channel. People see only theirs.</p>
-          </Reveal>
-          <Reveal as="article" className="ln-tile" delay={180}>
-            <span className="ln-ico"><IconClock size={18} /></span>
-            <h3>Cleans up after itself</h3>
-            <p>Fifteen days after publishing, the card and its files go, after a warning.</p>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className="ln-section ln-card-sec" id="card">
-        <Reveal className="ln-card-copy">
-          <p className="ln-kicker">The card</p>
-          <h2>Seven sections. Each one checks itself.</h2>
-          <p>Every video card has the same seven sections in the same order. Each turns green when it is complete and valid; the ring on the card shows how far it is.</p>
-          <Link href={me ? "/boards" : "/login"} className="btn btn-light">Open a board <IconArrowRight size={16} /></Link>
-        </Reveal>
-        <Reveal className="ln-card" delay={120}>
-          <div className="ln-card-head">
-            <span>TFV-042</span>
-            <span className="ln-ring" style={{ "--p": done / SECTIONS.length } as React.CSSProperties}><b>{done}/{SECTIONS.length}</b></span>
+      {/* hero: one framed sage panel */}
+      <section className="lx-hero">
+        <div className="lx-hero-copy">
+          <p className="lx-eyebrow"><span /> {APP_NAME} · {COMPANY}</p>
+          <h1>The calm way to make <em>every video.</em></h1>
+          <p className="lx-lead">
+            Plan, make and ship YouTube videos as a team. One card per video holds every title, thumbnail,
+            script and file, and it tells you when it is ready.
+          </p>
+          <div className="lx-cta">
+            {me ? (
+              <Link href="/boards" className="btn btn-primary btn-lg">Open your boards <IconArrowRight size={18} /></Link>
+            ) : (
+              <>
+                <Link href="/login" className="btn btn-primary btn-lg">Sign in <IconArrowRight size={18} /></Link>
+                <Link href="/signup" className="btn btn-light btn-lg">I have an invite</Link>
+              </>
+            )}
           </div>
-          <p className="ln-card-title">Why everyone is losing with this item</p>
-          <ul>
+          <p className="lx-note"><IconLock size={13} /> Invite only. Logins are created by the owner.</p>
+        </div>
+
+        <div className="lx-hero-art" aria-hidden="true">
+          <div className="lx-mock-card">
+            <div className="lx-mock-thumb"><span>SEASON FINALE</span></div>
+            <div className="lx-mock-body">
+              <div className="lx-mock-tags"><i className="t1">Tier A</i><i className="t2">Priority High</i></div>
+              <b>Season finale highlights</b>
+              <div className="lx-mock-foot">
+                <span className="lx-chip"><IconCalendar size={12} /> 28 Nov</span>
+                <span className="lx-ring" style={{ "--p": done / SECTIONS.length } as React.CSSProperties}><b>{done}/7</b></span>
+              </div>
+            </div>
+          </div>
+          <div className="lx-float lx-float-1"><IconCheck size={13} /> Frame.io link checked</div>
+          <div className="lx-float lx-float-2"><span className="lx-dot" /> Moved to Review by Harshil</div>
+        </div>
+      </section>
+
+      {/* plain facts */}
+      <section className="lx-facts" aria-label="Rohtrello in numbers">
+        {FACTS.map((f) => (
+          <div key={f.small} className="lx-fact"><b>{f.big}</b><span>{f.small}</span></div>
+        ))}
+      </section>
+
+      {/* feature rows */}
+      <section className="lx-row" id="board">
+        <Reveal className="lx-row-copy">
+          <p className="lx-kicker">The board</p>
+          <h2>A card moves left to right. That is the whole system.</h2>
+          <p>Ideas, scripting, voice-over, editing, review, ready, published. Everyone sees the same board, live, and only the people added to a board can open it.</p>
+        </Reveal>
+        <Reveal className="lx-row-art" delay={100}>
+          <div className="lx-mini-board" aria-hidden="true">
+            {LISTS.map((l) => (
+              <div key={l.name} className="lx-mini-list">
+                <p>{l.name}</p>
+                {l.cards.map((c) => <span key={c}>{c}</span>)}
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="lx-row lx-row-flip" id="card">
+        <Reveal className="lx-row-copy">
+          <p className="lx-kicker">The card</p>
+          <h2>Seven sections. Each one checks itself.</h2>
+          <p>Every card has the same seven sections in the same order. Each turns green when it is complete and valid, and nothing reaches Ready to publish until all seven are.</p>
+        </Reveal>
+        <Reveal className="lx-row-art" delay={100}>
+          <ul className="lx-checks" aria-hidden="true">
             {SECTIONS.map((s) => (
               <li key={s.name} className={s.on ? "is-on" : ""}>
-                <span className="ln-card-ico">{s.icon}</span>
-                <span className="ln-card-name">{s.name}</span>
-                <span className="ln-card-note">{s.note}</span>
-                <span className="ln-card-tick">{s.on && <IconCheck size={12} />}</span>
+                <span className="lx-checks-ico">{s.icon}</span>
+                <span className="lx-checks-name">{s.name}</span>
+                <span className="lx-checks-note">{s.note}</span>
+                <span className="lx-checks-tick">{s.on && <IconCheck size={11} />}</span>
               </li>
             ))}
           </ul>
         </Reveal>
       </section>
 
-      <Reveal as="section" className="ln-end">
-        <LogoMark size={44} />
+      <section className="lx-row" id="inbox">
+        <Reveal className="lx-row-copy">
+          <p className="lx-kicker">Inbox and planner</p>
+          <h2>Catch ideas fast. See every due date at once.</h2>
+          <p>Your private inbox holds ideas until they are ready for a board. The planner shows due dates from every board on one calendar; drag a card to move its date.</p>
+        </Reveal>
+        <Reveal className="lx-row-art" delay={100}>
+          <div className="lx-mini-cal" aria-hidden="true">
+            <div className="lx-mini-inbox"><IconInbox size={14} /> Idea: patch notes in 60 seconds</div>
+            <div className="lx-cal-grid">
+              {Array.from({ length: 14 }, (_, i) => (
+                <span key={i} className={i === 3 ? "has has-1" : i === 8 ? "has has-2" : i === 11 ? "has has-3" : ""}>{i + 1}</span>
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </section>
+
+      {/* closing panel */}
+      <Reveal as="section" className="lx-end">
+        <LogoMark size={40} />
         <h2>Got an invite code?</h2>
         <p>Create your login in under a minute and land straight on your boards.</p>
-        <div className="ln-cta">
+        <div className="lx-cta lx-cta-center">
           <Link href="/signup" className="btn btn-primary btn-lg">Create my login</Link>
           <Link href="/login" className="btn btn-light btn-lg">Sign in</Link>
         </div>
       </Reveal>
 
-      <footer className="ln-foot">
+      <footer className="lx-foot">
         <Wordmark by size={24} />
         <span>© {new Date().getFullYear()} {COMPANY} · internal tool · rohtrello.rohtremedia.com</span>
       </footer>
