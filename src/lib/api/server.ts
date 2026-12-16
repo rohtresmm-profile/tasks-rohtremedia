@@ -148,7 +148,8 @@ export async function cardDo(key: ApiKey, cardId: string, op: CardOp, args: Reco
 }
 
 /** Phase 7B: board-level writes (create a label). */
-export async function boardDo(key: ApiKey, boardId: string, op: "label", args: Record<string, unknown>) {
+export type BoardOp = "label" | "label_update" | "label_delete" | "list_create" | "list_update" | "list_archive" | "list_restore";
+export async function boardDo(key: ApiKey, boardId: string, op: BoardOp, args: Record<string, unknown>) {
   const { data, error } = await supabaseAdmin().rpc("api_board", { p_actor: key.ownerId, p_board: boardId, p_op: op, p_args: args as Json });
   if (error) throw dbError(error);
   return data as { id: string };
@@ -170,3 +171,20 @@ export function text(body: Record<string, unknown>, name: string, max: number, r
   if (t.length > max) throw new ApiError(400, "invalid", `${name} can have up to ${max} characters.`);
   return t;
 }
+
+/** Phase 7C: edit a comment the key's admin wrote, or copy a card. */
+export async function cardExtra(key: ApiKey, cardId: string, op: "comment_edit" | "copy", args: Record<string, unknown>) {
+  const { data, error } = await supabaseAdmin().rpc("api_card_extra", { p_actor: key.ownerId, p_card: cardId, p_op: op, p_args: args as Json });
+  if (error) throw dbError(error);
+  return data as { id: string };
+}
+
+/** A list by id, inside the key's boards. */
+export async function findList(ref: string, key: ApiKey) {
+  const { data } = await supabaseAdmin().from("lists").select("id, name, kind, color, position, board_id, archived_at")
+    .eq("id", pathId(ref, "List")).maybeSingle();
+  if (!data) throw new ApiError(404, "not_found", "List not found.");
+  assertBoard(key, data.board_id);
+  return data;
+}
+export const HOOK_FIELDS = "id, name, url, events, board_ids, active, last_status, last_at, created_at";

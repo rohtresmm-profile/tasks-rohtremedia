@@ -33,3 +33,28 @@ export function CopyText({ value }: { value: string }) {
     </button>
   );
 }
+
+/** Code sample with language tabs (curl, Node.js, Python), like Trello's reference. */
+export function CodeTabs({ title, method, samples }: { title: string; method: string; samples: { lang: string; code: string }[] }) {
+  const [tab, setTab] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const cur = samples[tab] ?? samples[0];
+  async function copy() {
+    try { await navigator.clipboard.writeText(cur.code); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* blocked */ }
+  }
+  return (
+    <div className="docs-sample">
+      <div className="docs-sample-head">
+        <span className={`docs-m docs-m-${method}`}>{method === "delete" ? "DEL" : method.toUpperCase()}</span>
+        <code>{title}</code>
+        <button type="button" onClick={copy} className={`docs-sample-copy${copied ? " is-done" : ""}`} aria-label="Copy code">{copied ? "Copied" : "Copy"}</button>
+      </div>
+      <div className="docs-sample-tabs" role="tablist">
+        {samples.map((s, i) => (
+          <button key={s.lang} type="button" role="tab" aria-selected={i === tab} className={i === tab ? "is-on" : undefined} onClick={() => setTab(i)}>{s.lang}</button>
+        ))}
+      </div>
+      <pre><code>{cur.code.split("\n").map((line, i) => <span key={i} className="docs-line"><span className="docs-ln">{i + 1}</span>{line}{"\n"}</span>)}</code></pre>
+    </div>
+  );
+}

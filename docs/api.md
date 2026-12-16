@@ -53,6 +53,20 @@ Phase 7B (2026-12-15) added:
 | `GET /boards/{board}/members` | People who can be put on cards (ids) |
 | `GET /boards/{board}/fields` | Custom fields with dropdown options |
 
+Phase 7C (2026-12-16) added, Trello-style:
+
+| Method and path | What it does |
+|---|---|
+| `GET /me` | The key and the admin it acts as |
+| `GET /search?q=` | Boards and cards by text |
+| `POST /boards/{board}/lists`, `GET, PATCH /lists/{list}`, `POST /lists/{list}/archive`, `/restore` | Lists: create, read, rename/recolour, archive (empty only), restore |
+| `PATCH, DELETE /boards/{board}/labels/{label}` | Change or delete a board label |
+| `PATCH /cards/{card}/comments/{id}` | Edit a comment written with the key's admin |
+| `POST /cards/{card}/copy` | Copy a card (text, checklists, labels) into a normal list |
+| `GET, POST /webhooks`, `GET, PATCH, DELETE /webhooks/{id}` | Webhooks from code; the secret is answered once |
+
+Lists, labels and copies use `public.api_board` / `public.api_card_extra` (migration `20261216100000_api_trello_parity.sql`).
+
 These go through `public.api_do` / `public.api_board` (migration `20261215140000_api_more.sql`), acting as the key's admin like `api_card`.
 
 Slots: `thumb_a`, `thumb_b`, `thumb_c` (one each, 640 px wide minimum), `audio`, `copyright`, `file`.

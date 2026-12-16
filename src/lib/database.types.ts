@@ -1645,6 +1645,10 @@ export type Database = {
         Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
         Returns: Json
       }
+      api_card_extra: {
+        Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
+        Returns: Json
+      }
       api_do: {
         Args: { p_actor: string; p_args?: Json; p_card: string; p_op: string }
         Returns: Json

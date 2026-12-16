@@ -7,9 +7,9 @@ import { headers } from "next/headers";
 import { WEBHOOK_EVENTS } from "@/lib/api/events";
 import { openApi } from "@/lib/api/openapi";
 import { LogoMark } from "@/components/brand";
-import { IconAlert, IconArrowRight, IconBell, IconBolt, IconChevron, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
-import { CodeBlock, CopyText } from "./copy-code";
-import { DocsNav, type NavGroup } from "./docs-nav";
+import { IconAlert, IconArrowRight, IconBell, IconBolt, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
+import { CodeBlock, CodeTabs, CopyText } from "./copy-code";
+import { DocsNav, type NavResource } from "./docs-nav";
 
 export const metadata = { title: "API documentation" };
 
@@ -17,7 +17,21 @@ type Schema = { type?: string | string[]; properties?: Record<string, Schema>; r
 type Param = { name: string; in: string; required?: boolean; description?: string; schema?: Schema };
 type Op = { tags?: string[]; summary: string; description?: string; parameters?: Param[]; requestBody?: { content: { "application/json": { schema: Schema } } } };
 
-const TAG_ORDER = ["Basics", "Boards", "Cards", "Comments", "Checklists", "Labels and members", "Files"];
+const TAG_ORDER = ["Basics", "Search", "Boards", "Lists", "Cards", "Comments", "Checklists", "Labels and members", "Files", "Webhooks"];
+const TAG_TEXT: Record<string, string> = {
+  Basics: "Check a key and see which admin it acts as.",
+  Search: "Find boards and cards by text.",
+  Boards: "Boards the key can open, with their labels, people, custom fields and activity.",
+  Lists: "The columns of a board: read, create, rename, recolour, archive and restore.",
+  Cards: "Everything on a card: fields, moves, copies, publishing, links, script, custom fields and activity.",
+  Comments: "Read, post, edit and delete comments.",
+  Checklists: "Checklists and their items: add, tick, assign, set due dates.",
+  "Labels and members": "Board labels, and who and what is on a card.",
+  Files: "Upload thumbnails, voice-overs and other files in two steps.",
+  Webhooks: "Register, switch and remove webhooks from code (also possible in Admin → Developers).",
+};
+/** "Create a list (write key)" → title "Create a list", write true */
+const opTitle = (summary: string) => ({ title: summary.replace(/\s*\(write key\)\s*$/, ""), write: /\(write key\)/.test(summary) });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 async function origin() {
@@ -45,6 +59,35 @@ function fields(schema: Schema, all: Record<string, Schema>): { name: string; ty
   }));
 }
 
+function samples(base: string, method: string, path: string, op: Op) {
+  const url = base + path.replace("{card}", "TEST-013").replace("{board}", "TEST").replace("{list}", "LIST_ID")
+    .replace("{label}", "LABEL_ID").replace("{user}", "USER_ID").replace("{field}", "FIELD_ID").replace("{id}", "ID");
+  const body = op.requestBody ? EXAMPLES[`${method} ${path}`] ?? {} : null;
+  const M = method.toUpperCase();
+  const node = [
+    `const res = await fetch("${url}", {`,
+    `  method: "${M}",`,
+    `  headers: {`,
+    `    Authorization: \`Bearer \${process.env.ROHTRELLO_KEY}\`,`,
+    ...(body ? [`    "Content-Type": "application/json",`] : []),
+    `  },`,
+    ...(body ? [`  body: JSON.stringify(${JSON.stringify(body, null, 2).replace(/\n/g, "\n  ")}),`] : []),
+    `});`,
+    `const data = await res.json();`,
+  ].join("\n");
+  const py = [
+    `import os, requests`,
+    ``,
+    `r = requests.${method}(`,
+    `    "${url}",`,
+    `    headers={"Authorization": f"Bearer {os.environ['ROHTRELLO_KEY']}"},`,
+    ...(body ? [`    json=${JSON.stringify(body).replace(/true/g, "True").replace(/false/g, "False").replace(/null/g, "None")},`] : []),
+    `)`,
+    `print(r.json())`,
+  ].join("\n");
+  return [{ lang: "curl", code: curlFor(base, method, path, op) }, { lang: "Node.js", code: node }, { lang: "Python", code: py }];
+}
+
 function curlFor(base: string, method: string, path: string, op: Op) {
   const url = base + path.replace("{card}", "TEST-013").replace("{board}", "TEST").replace("{list}", "LIST_ID")
     .replace("{label}", "LABEL_ID").replace("{user}", "USER_ID").replace("{field}", "FIELD_ID").replace("{id}", "ID");
@@ -69,6 +112,13 @@ const EXAMPLES: Record<string, unknown> = {
   "put /cards/{card}/fields/{field}": { value: "OPTION_ID" },
   "post /cards/{card}/links": { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", reference: true },
   "put /cards/{card}/script": { body: "Full script text...", file_name: "script-v3.txt" },
+  "post /boards/{board}/lists": { name: "Thumbnails", position: "bottom" },
+  "patch /lists/{list}": { name: "Final review", color: "violet" },
+  "patch /boards/{board}/labels/{label}": { name: "Urgent", color: "red_dark" },
+  "patch /cards/{card}/comments/{id}": { body: "Updated note from the bot." },
+  "post /cards/{card}/copy": { list_id: "LIST_ID", title: "Part 2: highlights" },
+  "post /webhooks": { name: "n8n upload-post", url: "https://n8n.example.com/webhook/rohtrello", events: ["card.ready_to_publish"] },
+  "patch /webhooks/{id}": { active: false },
 };
 
 export default async function DevelopersPage() {
@@ -79,11 +129,16 @@ export default async function DevelopersPage() {
     Object.entries(methods).map(([method, op]) => ({ path, method, op, tag: op.tags?.[0] ?? "Basics" })));
   const byTag = TAG_ORDER.map((tag) => ({ tag, ops: ops.filter((o) => o.tag === tag) })).filter((g) => g.ops.length);
 
-  const navGroups: NavGroup[] = [
-    { title: "Get started", items: [{ id: "start", label: "Overview" }, { id: "auth", label: "Keys and access" }, { id: "errors", label: "Errors and limits" }, { id: "webhooks", label: "Webhooks" }] },
-    { title: "Guides", items: [{ id: "n8n", label: "n8n" }, { id: "python", label: "Python" }, { id: "agents", label: "AI agents" }, { id: "upload-post", label: "upload-post flow" }] },
-    { title: "API reference", items: byTag.map((g) => ({ id: `ref-${slug(g.tag)}`, label: g.tag, count: g.ops.length })) },
+  const guides = [
+    { id: "start", label: "Overview" }, { id: "quick", label: "Quick start" }, { id: "auth", label: "Keys and access" },
+    { id: "errors", label: "Errors and limits" }, { id: "webhooks", label: "Webhooks" }, { id: "n8n", label: "n8n" },
+    { id: "python", label: "Python" }, { id: "agents", label: "AI agents" }, { id: "upload-post", label: "upload-post flow" },
   ];
+  const opId = (method: string, path: string) => slug(`${method} ${path}`);
+  const resources: NavResource[] = byTag.map((g) => ({
+    id: `ref-${slug(g.tag)}`, label: g.tag,
+    ops: g.ops.map((o) => ({ id: opId(o.method, o.path), method: o.method, label: opTitle(o.op.summary).title })),
+  }));
   const tiles = [
     { id: "n8n", icon: <IconBolt size={18} />, title: "n8n automations", text: "HTTP Request node with a Header Auth key; Webhook node for events." },
     { id: "python", icon: <IconScript size={18} />, title: "Python and scripts", text: "A short client, file uploads and a signed webhook receiver." },
@@ -115,7 +170,7 @@ export default async function DevelopersPage() {
       </header>
 
       <div className="docs-body">
-        <aside className="docs-side"><DocsNav groups={navGroups} /></aside>
+        <aside className="docs-side"><DocsNav guides={guides} resources={resources} /></aside>
 
         <main className="docs-main">
           <section id="start" className="docs-hero">
@@ -322,41 +377,73 @@ def comment(card: str, text: str) -> dict:
           </Panel>
 
           <div className="docs-ref-head">
-            <p className="docs-eyebrow">API reference</p>
+            <p className="docs-eyebrow">REST API reference</p>
             <h2>Endpoints</h2>
-            <p>Click an endpoint to see its fields and a curl example. <span className="docs-req">*</span> required. Writes need a write key.</p>
+            <p>Every resource lists its operations; each one has its fields on the left and ready code on the right. <span className="docs-req">*</span> required.</p>
           </div>
           {byTag.map((g) => (
-            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="docs-panel docs-ref">
-              <header className="docs-panel-head"><h2>{g.tag}</h2><span className="docs-nav-count">{g.ops.length}</span></header>
+            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="docs-res">
+              <div className="docs-res-head">
+                <div>
+                  <h2>{g.tag}</h2>
+                  <p>{TAG_TEXT[g.tag] ?? ""}</p>
+                </div>
+                <div className="docs-opbox">
+                  <p>Operations</p>
+                  <div className="docs-opbox-list">
+                    {g.ops.map((o) => (
+                      <a key={o.method + o.path} href={`#${opId(o.method, o.path)}`}>
+                        <span className={`docs-opbox-m docs-opbox-${o.method}`}>{o.method === "delete" ? "DEL" : o.method.toUpperCase()}</span>
+                        <code>{o.path}</code>
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              </div>
               {g.ops.map(({ path, method, op }) => {
                 const params = (op.parameters ?? []).filter((p) => p.in !== "header");
+                const idem = (op.parameters ?? []).some((p) => p.in === "header");
                 const body = op.requestBody ? fields(op.requestBody.content["application/json"].schema, spec.components.schemas) : [];
+                const t = opTitle(op.summary);
                 return (
-                  <details key={method + path} id={slug(`${method} ${path}`)} className="docs-op">
-                    <summary>
-                      <span className={`docs-m docs-m-${method}`}>{method.toUpperCase()}</span>
-                      <code className="docs-path">{path}</code>
-                      <span className="docs-sum">{op.summary}</span>
-                      <span className="docs-op-chev"><IconChevron size={16} /></span>
-                    </summary>
-                    <div className="docs-op-body">
+                  <article key={method + path} id={opId(method, path)} className="docs-opr">
+                    <div className="docs-opr-text">
+                      <h3>
+                        <span className={`docs-m docs-m-${method}`}>{method === "delete" ? "DEL" : method.toUpperCase()}</span>
+                        {t.title}
+                      </h3>
+                      <div className="docs-opr-tags">
+                        <span className={t.write ? "docs-tag docs-tag-write" : "docs-tag"}>{t.write ? "Write key" : "Read key"}</span>
+                        {idem && <span className="docs-tag">Idempotency-Key</span>}
+                      </div>
                       {op.description && <p>{op.description}</p>}
-                      {params.length > 0 && (
-                        <table className="docs-table">
-                          <thead><tr><th>Parameter</th><th>In</th><th>Notes</th></tr></thead>
-                          <tbody>{params.map((p) => <tr key={p.name}><td><code>{p.name}</code>{p.required && <span className="docs-req"> *</span>}</td><td>{p.in}</td><td>{p.description ?? ""}</td></tr>)}</tbody>
-                        </table>
-                      )}
-                      {body.length > 0 && (
-                        <table className="docs-table">
-                          <thead><tr><th>Body field</th><th>Type</th><th>Notes</th></tr></thead>
-                          <tbody>{body.map((f) => <tr key={f.name}><td><code>{f.name}</code>{f.required && <span className="docs-req"> *</span>}</td><td><span className="docs-type">{f.type}</span></td><td>{f.note}</td></tr>)}</tbody>
-                        </table>
-                      )}
-                      <CodeBlock lang="curl" code={curlFor(base, method, path, op)} />
+                      {params.length > 0 && (<>
+                        <h4>{params.some((p) => p.in === "path") ? "Path and query parameters" : "Query parameters"}</h4>
+                        <dl className="docs-fields">
+                          {params.map((p) => (
+                            <div key={p.name}>
+                              <dt><code>{p.name}</code>{p.required && <span className="docs-req">*</span>}<span className="docs-type">{p.in}</span></dt>
+                              <dd>{p.description ?? ""}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </>)}
+                      {body.length > 0 && (<>
+                        <h4>Body (JSON)</h4>
+                        <dl className="docs-fields">
+                          {body.map((f) => (
+                            <div key={f.name}>
+                              <dt><code>{f.name}</code>{f.required && <span className="docs-req">*</span>}<span className="docs-type">{f.type}</span></dt>
+                              <dd>{f.note}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </>)}
                     </div>
-                  </details>
+                    <div className="docs-opr-code">
+                      <CodeTabs title={path} method={method} samples={samples(base, method, path, op)} />
+                    </div>
+                  </article>
                 );
               })}
             </section>

@@ -18,6 +18,7 @@ const idParam = (what: string, name = "id") => ({ name, in: "path", required: tr
 const since = { name: "since", in: "query", required: false, description: "Only rows after this ISO time", schema: { type: "string", format: "date-time" } };
 const limit = { name: "limit", in: "query", required: false, description: "1 to 200 (default 100)", schema: { type: "integer" } };
 const done = { "200": { description: "{ deleted: true }" }, ...errors };
+const listParam = { name: "list", in: "path", required: true, description: "List id", schema: { type: "string", format: "uuid" } };
 const nullable = (type: string, extra: Record<string, unknown> = {}) => ({ type: [type, "null"], ...extra });
 
 export function openApi(origin: string) {
@@ -41,9 +42,22 @@ export function openApi(origin: string) {
       "/": { get: { tags: ["Basics"], summary: "Check a key", responses: { "200": { description: "Key name, scope and boards" }, ...errors } } },
       "/boards": { get: { tags: ["Boards"], summary: "Boards the key can open", responses: { "200": { description: "Boards" }, ...errors } } },
       "/boards/{board}": { get: { tags: ["Boards"], summary: "A board with its lists", parameters: [boardParam], responses: { "200": { description: "Board" }, ...errors } } },
-      "/boards/{board}/lists": { get: { tags: ["Boards"], summary: "A board's open lists", parameters: [boardParam], responses: { "200": { description: "Lists" }, ...errors } } },
+      "/boards/{board}/lists": {
+        get: { tags: ["Lists"], summary: "A board's lists", parameters: [boardParam, { name: "archived", in: "query", description: "true: archived lists", schema: { type: "boolean" } }], responses: { "200": { description: "{ board_id, lists: [{ id, name, kind, position, color }] }" }, ...errors } },
+        post: { tags: ["Lists"], summary: "Create a list (write key)", parameters: [boardParam, idem],
+          requestBody: { required: true, ...json({ type: "object", required: ["name"], properties: { name: { type: "string", maxLength: 60 }, position: { enum: ["top", "bottom"], default: "bottom" } } }) },
+          responses: { "201": { description: "{ list }" }, ...errors } },
+      },
+      "/lists/{list}": {
+        get: { tags: ["Lists"], summary: "One list", parameters: [listParam], responses: { "200": { description: "{ list }" }, ...errors } },
+        patch: { tags: ["Lists"], summary: "Rename or recolour a list (write key)", parameters: [listParam],
+          requestBody: { required: true, ...json({ type: "object", properties: { name: { type: "string", maxLength: 60 }, color: { type: ["string", "null"], description: "green, amber, orange, red, violet, blue, teal, lime, pink, slate or null" } } }) },
+          responses: { "200": { description: "{ list }" }, ...errors } },
+      },
+      "/lists/{list}/archive": { post: { tags: ["Lists"], summary: "Archive an empty list (write key)", parameters: [listParam], responses: { "200": { description: "{ list }" }, ...errors } } },
+      "/lists/{list}/restore": { post: { tags: ["Lists"], summary: "Restore an archived list (write key)", parameters: [listParam], responses: { "200": { description: "{ list }" }, ...errors } } },
       "/lists/{list}/cards": {
-        get: { tags: ["Boards"], summary: "Open cards in a list (short form)", parameters: [{ name: "list", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Cards" }, ...errors } },
+        get: { tags: ["Lists"], summary: "Open cards in a list (short form)", parameters: [{ name: "list", in: "path", required: true, schema: { type: "string", format: "uuid" } }], responses: { "200": { description: "Cards" }, ...errors } },
       },
       "/cards": {
         get: {
@@ -106,6 +120,11 @@ export function openApi(origin: string) {
           requestBody: { required: true, ...json({ type: "object", properties: { name: { type: "string", maxLength: 40 }, color: { type: "string", example: "blue", description: "none, or green/amber/orange/red/violet/blue/teal/lime/pink/slate, also with _dark or _light" } } }) },
           responses: { "201": { description: "{ label }" }, ...errors } },
       },
+      "/boards/{board}/labels/{label}": {
+        patch: { tags: ["Labels and members"], summary: "Rename or recolour a board label (write key)", parameters: [boardParam, idParam("Label", "label")],
+          requestBody: { required: true, ...json({ type: "object", properties: { name: { type: "string", maxLength: 40 }, color: { type: "string" } } }) }, responses: { "200": { description: "{ label }" }, ...errors } },
+        delete: { tags: ["Labels and members"], summary: "Delete a board label; it leaves every card (write key)", parameters: [boardParam, idParam("Label", "label")], responses: done },
+      },
       "/boards/{board}/members": { get: { tags: ["Boards"], summary: "People who can be put on the board's cards (ids for members, assignees, member fields)", parameters: [boardParam], responses: { "200": { description: "{ members: [{ id, name, email, role }] }" }, ...errors } } },
       "/boards/{board}/fields": { get: { tags: ["Boards"], summary: "The board's custom fields, with dropdown options", parameters: [boardParam], responses: { "200": { description: "{ fields: [{ id, name, type, required, show_on_front, options? }] }" }, ...errors } } },
       "/boards/{board}/activity": { get: { tags: ["Boards"], summary: "The board's activity log, newest first", parameters: [boardParam, since, limit], responses: { "200": { description: "{ activity: [{ id, action, data, at, card_id, actor }] }" }, ...errors } } },
@@ -116,7 +135,11 @@ export function openApi(origin: string) {
         post: { tags: ["Comments"], summary: "Post a comment (write key)", description: "Posted under the name of the admin who made the key. @mentions notify people as in the app.", parameters: [cardParam, idem],
           requestBody: { required: true, ...json({ type: "object", required: ["body"], properties: { body: { type: "string", maxLength: 5000 } } }) }, responses: { "201": { description: "{ comment }" }, ...errors } },
       },
-      "/cards/{card}/comments/{id}": { delete: { tags: ["Comments"], summary: "Delete a comment (write key)", parameters: [cardParam, idParam("Comment")], responses: done } },
+      "/cards/{card}/comments/{id}": {
+        patch: { tags: ["Comments"], summary: "Edit a comment written with this key's admin (write key)", parameters: [cardParam, idParam("Comment")],
+          requestBody: { required: true, ...json({ type: "object", required: ["body"], properties: { body: { type: "string", maxLength: 5000 } } }) }, responses: { "200": { description: "{ updated: true }" }, ...errors } },
+        delete: { tags: ["Comments"], summary: "Delete a comment (write key)", parameters: [cardParam, idParam("Comment")], responses: done },
+      },
       "/cards/{card}/checklists": {
         post: { tags: ["Checklists"], summary: "Add a checklist, optionally with items (write key)", parameters: [cardParam, idem],
           requestBody: { required: true, ...json({ type: "object", properties: { title: { type: "string", maxLength: 120, default: "Checklist" }, items: { type: "array", maxItems: 50, items: { type: "string", maxLength: 500 } } } }) },
@@ -151,6 +174,24 @@ export function openApi(origin: string) {
       "/cards/{card}/script": {
         put: { tags: ["Cards"], summary: "Save a new script version; it becomes the current script (write key)", parameters: [cardParam],
           requestBody: { required: true, ...json({ type: "object", required: ["body"], properties: { body: { type: "string", maxLength: 200000 }, file_name: { type: "string" } } }) }, responses: cardAnswer },
+      },
+      "/cards/{card}/copy": {
+        post: { tags: ["Cards"], summary: "Copy a card: text, checklists and labels (write key)", parameters: [cardParam, idem],
+          requestBody: { required: false, ...json({ type: "object", properties: { list_id: { type: "string", format: "uuid", description: "a normal list on the same board (default: the card's list)" }, title: { type: "string", maxLength: 200 } } }) },
+          responses: { "201": { description: "{ card }" }, ...errors } },
+      },
+      "/search": { get: { tags: ["Search"], summary: "Find boards and cards by text", parameters: [{ name: "q", in: "query", required: true, schema: { type: "string" }, description: "At least 2 characters" }, { name: "limit", in: "query", schema: { type: "integer" }, description: "1 to 100 (default 20)" }], responses: { "200": { description: "{ boards: [...], cards: [...] }" }, ...errors } } },
+      "/me": { get: { tags: ["Basics"], summary: "The key and the admin it acts as", responses: { "200": { description: "{ key, acts_as }" }, ...errors } } },
+      "/webhooks": {
+        get: { tags: ["Webhooks"], summary: "List webhooks (secrets are never shown)", responses: { "200": { description: "{ webhooks: [...] }" }, ...errors } },
+        post: { tags: ["Webhooks"], summary: "Register a webhook; answers with its signing secret once (write key)", parameters: [idem],
+          requestBody: { required: true, ...json({ type: "object", required: ["name", "url", "events"], properties: { name: { type: "string", maxLength: 60 }, url: { type: "string", format: "uri", description: "https, no # part" }, events: { type: "array", items: { type: "string" }, description: "card.created, card.moved, card.ready_to_publish, card.completed, card.published, card.expiring, card.expired, card.deleted" }, board_ids: { type: ["array", "null"], items: { type: "string" }, description: "null or missing: every board" } } }) },
+          responses: { "201": { description: "{ webhook, secret }" }, ...errors } },
+      },
+      "/webhooks/{id}": {
+        get: { tags: ["Webhooks"], summary: "One webhook", parameters: [idParam("Webhook")], responses: { "200": { description: "{ webhook }" }, ...errors } },
+        patch: { tags: ["Webhooks"], summary: "Switch a webhook on or off (write key)", parameters: [idParam("Webhook")], requestBody: { required: true, ...json({ type: "object", required: ["active"], properties: { active: { type: "boolean" } } }) }, responses: { "200": { description: "{ webhook }" }, ...errors } },
+        delete: { tags: ["Webhooks"], summary: "Delete a webhook (write key)", parameters: [idParam("Webhook")], responses: done },
       },
       "/cards/{card}/activity": { get: { tags: ["Cards"], summary: "The card's activity log, newest first", parameters: [cardParam, since, limit], responses: { "200": { description: "{ activity: [...] }" }, ...errors } } },
     },
