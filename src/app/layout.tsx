@@ -10,6 +10,10 @@ import "./theme-rohtre-bold.css";
 // of RohTre Bold. Remove this import to get RohTre Bold back. Studio Night
 // (attempt 2) is kept as tag theme-studio-night-2026-12-16.
 import "./theme-sage.css";
+// Theme "RohTre Web" (attempt 4, 2026-12-16): matches rohtremedia.com
+// (owner's DESIGN.md). Loaded after Sage and re-colours it. Remove this
+// import to get Sage back (also tag theme-sage-2026-12-16).
+import "./theme-rohtre-web.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
@@ -31,7 +35,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#23302a",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -34,14 +34,12 @@ export type ListData = { id: string; name: string; kind: "normal" | "ready" | "d
 /** Progress ring (2026-12-16): one separate, square-ended segment per card
  *  section with a clear gap between them (like a segmented loader). Filled
  *  segments fill in order from the top (3/7 = the first three), running
- *  from light to deep sage; empty ones stay dim. The count
+ *  from the theme's light to deep ring colour; empty ones stay dim. The count
  *  ("3/7") sits in the middle. All green when every section is ready. */
-const RING_FROM = [143, 191, 159]; // #8fbf9f
-const RING_TO = [59, 111, 87];     // #3b6f57
+// Colours come from the theme (--ring-from, --ring-to), so each theme tints the ring.
 function ringColor(i: number, n: number): string {
-  const t = n > 1 ? i / (n - 1) : 1;
-  const c = RING_FROM.map((a, k) => Math.round(a + (RING_TO[k] - a) * t));
-  return `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
+  const t = n > 1 ? Math.round((i / (n - 1)) * 100) : 100;
+  return `color-mix(in srgb, var(--ring-to, #3b6f57) ${t}%, var(--ring-from, #8fbf9f))`;
 }
 
 export function SlotPips({ slots }: { slots: boolean[] }) {
