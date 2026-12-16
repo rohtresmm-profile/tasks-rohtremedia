@@ -9,16 +9,14 @@ export const APP_NAME = "Rohtrello";
 export const COMPANY = "RohTre Media";
 
 export function LogoMark({ size = 28, animated = false }: { size?: number; animated?: boolean }) {
-  // Parts carry class names so the theme can animate them: the tile pops in,
-  // the column grows, the play button pops, the yellow card slides; a light
-  // sweep (logo-shine, invisible unless animated) crosses the tile.
+  // Animated (top bar, landing): the cards slide in one by one, then every few
+  // seconds the middle card glides forward and back. Static marks nudge on hover.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={animated ? "logo logo-anim" : "logo"}>
-      <rect className="logo-tile" width="32" height="32" rx="9" fill="#e11d2a" />
-      <rect className="logo-stem" x="7.5" y="7" width="5.5" height="18" rx="2" fill="#fff" />
-      <path className="logo-play" d="M16 8.2c0-.9 1-1.5 1.8-1l6.3 3.9c.7.5.7 1.5 0 2l-6.3 3.9c-.8.5-1.8-.1-1.8-1Z" fill="#fff" />
-      <path className="logo-leg" d="M16.4 19.2h3.4c.4 0 .8.2 1 .5l3.6 4.6c.3.4 0 .9-.5.9h-3.4c-.4 0-.8-.2-1-.5l-3.6-4.6c-.3-.4 0-.9.5-.9Z" fill="#ffc23d" />
-      {animated && <rect className="logo-shine" x="0" y="-4" width="7" height="40" fill="#fff" opacity="0.28" />}
+      <rect className="logo-tile" width="32" height="32" rx="9" fill="#e5484d" />
+      <rect className="logo-bar logo-b1" x="8" y="8.4" width="9.5" height="4.4" rx="2.2" fill="#fff" />
+      <rect className="logo-bar logo-b2" x="8" y="13.8" width="16" height="4.4" rx="2.2" fill="#fff" />
+      <rect className="logo-bar logo-b3" x="8" y="19.2" width="9.5" height="4.4" rx="2.2" fill="#f2b54c" />
     </svg>
   );
 }
