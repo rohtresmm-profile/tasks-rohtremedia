@@ -4624,3 +4624,11 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 }
 .board-page .board-canvas::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5) padding-box; }
 .board-page .board-canvas::-webkit-scrollbar-corner { background: transparent; }
+
+/* Dock sits higher (2026-12-16) so the board's bottom scrollbar stays visible
+   and easy to grab under it; the board leaves room for it. */
+@media (min-width: 761px) {
+  .dock, .dock.dk { bottom: 34px; }
+  .board-page:has(.inbox:not(.is-closing)) > .dock { bottom: 42px; }
+  .board-page .board-canvas { padding-bottom: 112px; }
+}

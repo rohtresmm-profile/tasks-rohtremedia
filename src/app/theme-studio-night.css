@@ -358,3 +358,9 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
   .ln *, .ln *::before, .ln *::after { animation: none !important; transition: none !important; }
   .ln .reveal { opacity: 1 !important; transform: none !important; }
 }
+
+/* progress ring: bigger so the count is easy to read (owner, 2026-12-16) */
+.pring { width: 36px; height: 36px; }
+.pring svg { width: 36px; height: 36px; }
+.pring b { font-size: 12px; }
+.pring b small { font-size: 9.5px; }
