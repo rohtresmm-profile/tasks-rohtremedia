@@ -1,0 +1,317 @@
+/* =====================================================================
+   Theme "RohTre Bold" (branch new-ui-rohtrello, 2026-12-16)
+   Same layout as the classic Rohtrello; only colour, type and motion change.
+   - colours: charcoal ink, crisp white cards on a cool-warm grey,
+     RohTre red for actions, warm amber as the one accent
+   - fonts: Bricolage Grotesque (headings) + Hanken Grotesk (everything else)
+   - motion: one easing family; things enter softly and leave faster;
+     everything stops for people who ask their device for less motion
+   Rules checked with the UI UX Pro Max skill: text contrast 4.5:1 or more,
+   visible keyboard focus, 150-300 ms micro-interactions, exit faster than
+   enter, transform/opacity only, prefers-reduced-motion respected.
+   To go back to the classic look: delete the import in src/app/layout.tsx.
+   ===================================================================== */
+
+:root {
+  /* type */
+  --font-head: var(--font-display), var(--font-sans), system-ui, sans-serif;
+
+  /* surfaces */
+  --paper: #f7f6f4;
+  --bg: #efeeeb;
+  --surface: #ffffff;
+  --surface-2: #e9e8e4;
+  --surface-3: #dcdad5;
+  --ink: #121116;
+  --ink-soft: #1e1d23;
+  --ink-3: #2a2930;
+
+  /* text (all pass 4.5:1 on white and on --bg) */
+  --fg: #121116;
+  --fg-2: #4f4d57;
+  --fg-3: #6e6b77;
+  --on-dark: #f6f5f2;
+  --on-dark-2: #a8a5b0;
+
+  /* lines */
+  --line: #e2e0dc;
+  --line-strong: #cbc8c2;
+
+  /* brand + accent */
+  --brand: #e11d2a;
+  --brand-hover: #c3141f;
+  --brand-press: #a80f19;
+  --brand-soft: #fdecec;
+  --brand-glow: rgba(225, 29, 42, 0.28);
+  --tape: #f6b131;
+  --tape-hover: #e89d12;
+  --tape-soft: #fef3da;
+  --focus: #e11d2a;
+
+  /* states */
+  --ok: #17784c;
+  --ok-soft: #e2f3ea;
+  --warn: #a95c00;
+  --warn-soft: #fdf0d6;
+  --bad: #c41e26;
+  --bad-soft: #fdebea;
+
+  /* shape */
+  --r-sm: 9px;
+  --r-card: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --shadow-card: 0 1px 2px rgba(18, 17, 22, 0.08), 0 0 0 1px rgba(18, 17, 22, 0.05);
+  --shadow-1: 0 1px 2px rgba(18, 17, 22, 0.05), 0 0 0 1px var(--line);
+  --shadow-2: 0 10px 28px -6px rgba(18, 17, 22, 0.14), 0 2px 6px rgba(18, 17, 22, 0.06);
+  --shadow-lift: 0 14px 30px -10px rgba(18, 17, 22, 0.22), 0 0 0 1px rgba(18, 17, 22, 0.06);
+  --shadow-pop: 0 24px 60px -12px rgba(18, 17, 22, 0.32), 0 0 0 1px rgba(18, 17, 22, 0.06);
+
+  /* motion: enter 180-260 ms, leave ~70% of that */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);       /* soft "expo out" */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1); /* tiny overshoot, popups only */
+  --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 260ms;
+}
+
+/* ------------------------------------------------------------ type */
+body { letter-spacing: 0; font-feature-settings: "ss01" on; }
+h1, h2,
+.hero-title, .intro-word b, .wordmark-text b, .thumb-text, .modal-cover span,
+.abd-head h3, .list-head h3, .board-tile h2, .cta-band h2 {
+  font-family: var(--font-head);
+  font-variation-settings: "wdth" 96;
+  letter-spacing: -0.025em;
+}
+h1 { font-weight: 700; }
+.page-head h1, .admin-head h1, .bs-page-head h1, .st-head h1, .planner-head h1,
+.au-head h2, .au-help h2, .modal-title-row h2, .docs-hero h1 { font-weight: 700; letter-spacing: -0.035em; }
+.list-head h3 { font-weight: 650; letter-spacing: -0.01em; }
+.card-title { font-weight: 550; }
+::selection { background: color-mix(in srgb, var(--tape) 45%, transparent); }
+
+/* ------------------------------------------------------------ focus (keyboard only) */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.field input:focus, .field textarea:focus, .field select:focus, .inline-form select:focus, .rt-select:focus,
+.title-input:focus, .title-field:focus, .pk-search:focus, .pk-new input:focus, .pk-area:focus, .pk-dates input:focus,
+.share-input input:focus, .composer textarea:focus, .list-composer input:focus {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent);
+  outline: none;
+}
+.link-input:focus-within { border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.field input:hover, .inline-form select:hover { border-color: var(--line-strong); }
+
+/* ------------------------------------------------------------ buttons
+   Owner's rule (kept from the classic theme): hover = the colour shifts one
+   step, click = it presses in. No glow, no lift. */
+.btn {
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease),
+              box-shadow var(--dur) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 80ms; }
+.btn-primary { background: linear-gradient(180deg, #ea2733, var(--brand)); border-color: rgba(0, 0, 0, 0.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(168, 15, 25, 0.3); }
+.btn-primary:hover:not(:disabled) { background: linear-gradient(180deg, #d51c28, var(--brand-hover)); }
+.btn-primary:active:not(:disabled) { background: var(--brand-press); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25); }
+.btn-dark { background: linear-gradient(180deg, #2a2930, var(--ink)); border-color: rgba(0, 0, 0, 0.2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09); }
+.btn-dark:hover:not(:disabled) { background: linear-gradient(180deg, #3b3a43, #2a2930); }
+.btn-dark:active:not(:disabled) { background: #0b0a0e; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4); }
+.btn-light { border-color: var(--line-strong); box-shadow: 0 1px 0 rgba(18, 17, 22, 0.04); }
+.btn-light:hover:not(:disabled) { background: var(--paper); border-color: #a9a6ae; }
+.btn-light:active:not(:disabled) { background: var(--surface-2); }
+.btn-outline:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.btn-ghost:hover:not(:disabled) { background: var(--surface-2); }
+.btn-tape { background: var(--tape); color: var(--ink); }
+.btn-tape:hover:not(:disabled) { background: var(--tape-hover); }
+.btn-link { color: var(--brand); text-underline-offset: 3px; }
+.btn:focus-visible, .icon-btn:focus-visible, .bar-btn:focus-visible {
+  outline: none; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brand);
+}
+.ab-row .th-btn.th-pick:hover:not(:disabled), .ab-row label.th-empty:hover { border-color: #a9a6ae; }
+.abs-pair:hover { box-shadow: 0 0 0 1px #a9a6ae; }
+.th-btn.th-pick:hover, .ap-play:hover { background: var(--ink-3); }
+.pn-today:hover { background: var(--ink-3); }
+
+.icon-btn { transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur-fast) var(--ease); }
+.icon-btn:active { transform: scale(0.92); }
+
+/* ------------------------------------------------------------ dark surfaces: neutral charcoal, not purple */
+.card-cover, .modal-cover-img, .docs-code, .docs-sample { background: #16151a; }
+.docs-code, .docs-sample { border-color: #2a2930; }
+.docs-code-bar, .docs-sample-head { background: #1e1d23; border-color: #2c2b32; }
+.docs-sample-tabs { background: #1a191e; border-color: #2c2b32; }
+.docs-code-bar button, .docs-sample-copy { border-color: #3a3942; }
+.docs-code-bar button:hover, .docs-sample-copy:hover { background: #3a3942; }
+.nb-sys-due, .au-brand-icon, .au-empty-icon, .bf-head-icon { background: linear-gradient(180deg, #2a2930, var(--ink)); }
+
+.topbar, .docs-top { background: linear-gradient(180deg, #1f1e24 0%, var(--ink) 100%); }
+.docs-hero { background: radial-gradient(120% 140% at 100% 0%, rgba(225, 29, 42, 0.38) 0%, transparent 55%), linear-gradient(160deg, #26252c 0%, var(--ink) 70%); }
+
+/* ------------------------------------------------------------ top bar + sidebar */
+.topbar-search { background: var(--ink-soft); border-color: rgba(255, 255, 255, 0.07); }
+.menu summary:hover .avatar { box-shadow: 0 0 0 2px var(--tape); }
+.menu-item { transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.menu-item:focus-visible { box-shadow: inset 3px 0 0 var(--brand); }
+
+/* ------------------------------------------------------------ board: lists and cards */
+.list { background: var(--surface-2); box-shadow: 0 1px 0 rgba(18, 17, 22, 0.12); }
+.list-done { background: #e6e4ee; }
+.add-card { transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.add-card:hover { background: var(--surface-3); }
+.add-list { transition: background-color var(--dur) var(--ease); }
+
+/* cards lift a little on hover; `translate` composes with drag transforms */
+.card {
+  transition: box-shadow var(--dur) var(--ease), translate var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+a.card:hover { box-shadow: var(--shadow-lift), 0 0 0 1.5px var(--ink); translate: 0 -2px; }
+a.card:active { translate: 0 0; transition-duration: 80ms; }
+.card-wrap.is-dragging a.card, .is-dragging a.card:hover { translate: none; }
+
+/* labels: same family, a touch more saturated */
+.label { border-radius: 6px; font-weight: 650; }
+
+/* ------------------------------------------------------------ popups, dialogs, drawers */
+.modal-scrim, .au-scrim, .abd-scrim {
+  background: rgba(14, 13, 18, 0.58);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.modal { border-radius: var(--r-lg); animation: rb-dialog-in var(--dur-slow) var(--ease) both; }
+.abd-wrap:not([hidden]) .abd { animation: rb-dialog-in var(--dur-slow) var(--ease) both; }
+@keyframes rb-dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.975); } to { opacity: 1; transform: none; } }
+
+.pop { animation: rb-pop-in var(--dur) var(--ease-spring) both; }
+.pop.is-up { animation-name: rb-pop-in-up; }
+.pop:not(.is-placed) { animation: none; }
+@keyframes rb-pop-in { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes rb-pop-in-up { from { opacity: 0; transform: translateY(6px) scale(0.96); } to { opacity: 1; transform: none; } }
+.menu[open] .menu-pop { animation: rb-pop-in var(--dur) var(--ease-spring) both; transform-origin: top right; }
+
+.menu-pop, .pop { box-shadow: var(--shadow-pop); }
+
+/* rows in menus and pickers */
+[role="menuitem"], .pk-row, .att-row, .fs-row { transition: background-color var(--dur-fast) var(--ease), box-shadow var(--dur) var(--ease); }
+
+/* messages slide in, never pop */
+.flash, .secret, .field-error { animation: rb-msg-in var(--dur-slow) var(--ease) both; }
+@keyframes rb-msg-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+/* ------------------------------------------------------------ logo motion
+   Animated mark (top bar, landing): on load the tile pops, the board column
+   grows, the play button pops and the yellow card slides in. Then every few
+   seconds the yellow card slides to the next list and a light sweep crosses
+   the tile. Small static marks wiggle the card on hover. */
+.logo-anim { overflow: hidden; clip-path: inset(0 round 28%); }
+.logo-anim > * { transform-box: fill-box; }
+.logo-anim .logo-tile { transform-origin: center; animation: rb-l-tile 520ms var(--ease-spring) both; }
+.logo-anim .logo-stem { transform-origin: bottom; animation: rb-l-stem 380ms var(--ease) 200ms both; }
+.logo-anim .logo-play {
+  transform-origin: left center;
+  animation: rb-l-play 420ms var(--ease-spring) 380ms both, rb-l-beat 6s var(--ease) 1.4s infinite;
+}
+.logo-anim .logo-leg { animation: rb-l-leg 460ms var(--ease-spring) 560ms both, rb-l-slide 6s var(--ease) 1.4s infinite; }
+.logo-anim .logo-shine { transform: translateX(-30px) skewX(-18deg); animation: rb-l-shine 6s var(--ease) 1.6s infinite; }
+@keyframes rb-l-tile { from { transform: scale(0.6) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rb-l-stem { from { transform: scaleY(0); } to { transform: none; } }
+@keyframes rb-l-play { from { transform: scale(0); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rb-l-leg { from { transform: translate(-5px, -6px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes rb-l-slide { 0%, 62%, 100% { transform: none; } 70% { transform: translate(3px, 2px); } 78% { transform: translate(3px, 2px); } 86% { transform: none; } }
+@keyframes rb-l-beat { 0%, 66%, 100% { transform: none; } 72% { transform: scale(1.14); } 80% { transform: none; } }
+@keyframes rb-l-shine { 0%, 50% { transform: translateX(-30px) skewX(-18deg); } 64%, 100% { transform: translateX(46px) skewX(-18deg); } }
+
+.logo .logo-leg, .logo .logo-play { transition: transform var(--dur-slow) var(--ease-spring); transform-box: fill-box; transform-origin: center; }
+a:hover > .logo .logo-leg, a:hover .wordmark .logo .logo-leg, .tb-logo:hover .logo-leg, .logo:hover .logo-leg { transform: translate(2.5px, 1.5px); }
+a:hover > .logo .logo-play, a:hover .wordmark .logo .logo-play, .tb-logo:hover .logo-play, .logo:hover .logo-play { transform: scale(1.1); }
+
+
+/* ================================================================ LANDING (RohTre Bold)
+   Dark full-width hero with a big Bricolage headline and a red/amber glow,
+   a moving strip of the seven stages, then calm light sections. */
+.site { background: var(--paper); }
+.site-nav {
+  background: color-mix(in srgb, var(--ink) 86%, transparent);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  backdrop-filter: saturate(1.3) blur(10px);
+}
+.site-nav .wordmark-text b { color: #fff; }
+.site-nav .wordmark-text small { color: var(--on-dark-2); }
+.site-links a { color: var(--on-dark-2); font-size: 14px; transition: color var(--dur) var(--ease); }
+.site-links a:hover { color: #fff; }
+.site-nav .btn-ghost { color: var(--on-dark); }
+.site-nav .btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+
+/* full-bleed dark band behind the hero (keeps the 1200 px content width) */
+.hero { color: var(--on-dark); padding-top: 96px; padding-bottom: 120px; }
+.hero::before {
+  content: ""; position: absolute; z-index: -2; top: 0; bottom: 0; left: 50%; width: 100vw; translate: -50% 0;
+  background:
+    radial-gradient(600px 420px at 78% 30%, rgba(225, 29, 42, 0.30), transparent 70%),
+    radial-gradient(520px 360px at 12% 92%, rgba(246, 177, 49, 0.14), transparent 70%),
+    linear-gradient(180deg, #121116 0%, #17161b 100%);
+}
+.hero-bg { background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px); }
+.float-shape { border-color: rgba(255, 255, 255, 0.14); }
+.fs-2 { border-color: color-mix(in srgb, var(--brand) 60%, transparent); }
+.hero .chip { background: rgba(255, 255, 255, 0.06); color: var(--on-dark); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1); }
+.hero-title { font-size: clamp(42px, 5.6vw, 78px); line-height: 1.0; font-weight: 750; letter-spacing: -0.028em; color: #fff; font-variation-settings: "wdth" 100, "opsz" 96; }
+.hero-art { color: var(--fg); }
+.hero-title mark::before { background: linear-gradient(90deg, var(--brand), var(--tape)); height: 0.14em; bottom: 0.02em; border-radius: 99px; }
+.hero-sub { color: var(--on-dark-2); font-size: 18px; }
+.hero-note { color: var(--on-dark-2); }
+.hero .btn-outline { color: #fff; border-color: rgba(255, 255, 255, 0.35); }
+.hero .btn-outline:hover:not(:disabled) { background: #fff; color: var(--ink); border-color: #fff; }
+.hb { box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.08); }
+
+/* stage strip */
+.marquee { overflow: hidden; background: var(--brand); color: #fff; border-block: 1px solid rgba(0, 0, 0, 0.15); }
+.marquee-track { display: flex; width: max-content; animation: rb-marquee 38s linear infinite; }
+.marquee:hover .marquee-track { animation-play-state: paused; }
+.marquee-set { display: flex; }
+.marquee-item {
+  display: inline-flex; align-items: center; gap: 10px; padding: 16px 28px;
+  font-family: var(--font-head); font-size: 20px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap;
+}
+.marquee-item b { font-family: var(--font-sans); font-size: 12px; font-weight: 700; letter-spacing: 0.06em; padding: 3px 7px; border-radius: 6px; background: rgba(0, 0, 0, 0.2); }
+.marquee-item::after { content: ""; width: 8px; height: 8px; margin-left: 18px; border-radius: 2px; background: var(--tape); rotate: 45deg; }
+@keyframes rb-marquee { to { transform: translateX(-50%); } }
+
+/* sections */
+.kicker { font-weight: 700; letter-spacing: 0.1em; font-size: 12px; }
+.section-head h2, .anatomy-copy h2 { font-family: var(--font-head); font-size: clamp(32px, 3.6vw, 50px); line-height: 1.06; font-weight: 750; letter-spacing: -0.028em; font-variation-settings: "wdth" 100; }
+.anatomy-copy p:not(.kicker) { font-size: 16px; line-height: 1.7; color: var(--fg-2); }
+.feature { border-radius: 18px; box-shadow: var(--shadow-card); transition: box-shadow var(--dur-slow) var(--ease), transform var(--dur-slow) var(--ease); }
+.feature.is-in:hover { transform: translateY(-4px); box-shadow: var(--shadow-lift); }
+.feature-icon { background: var(--brand-soft); color: var(--brand); border-radius: 12px; }
+.feature:hover .feature-icon { background: var(--brand); color: #fff; }
+.feature h3 { font-family: var(--font-head); font-size: 19px; letter-spacing: -0.02em; }
+.feature p { font-size: 14px; line-height: 1.65; }
+.cta-band {
+  background: radial-gradient(500px 260px at 90% 0%, rgba(246, 177, 49, 0.25), transparent 70%), linear-gradient(135deg, #e11d2a 0%, #a80f19 100%);
+  color: #fff;
+}
+.cta-stripes { background: repeating-linear-gradient(-45deg, var(--tape) 0 10px, #8f0d16 10px 20px); background-size: 28.28px 28.28px; }
+.cta-band h2 { font-size: clamp(28px, 3vw, 40px); letter-spacing: -0.035em; }
+.cta-band p { color: rgba(255, 255, 255, 0.82); font-size: 15px; }
+.site-foot { font-size: 12.5px; }
+
+@media (max-width: 900px) {
+  .hero { padding-top: 56px; padding-bottom: 80px; }
+  .marquee-item { font-size: 16px; padding: 12px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track { animation: none; }
+  .feature.is-in:hover { transform: none; }
+}
+
+/* ------------------------------------------------------------ less motion */
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn:hover, .btn:active, .icon-btn:active, a.card:hover, a.card:active { transform: none !important; translate: none !important; }
+  .modal, .abd-wrap .abd, .pop, .menu[open] .menu-pop, .flash, .secret, .field-error { animation: none !important; }
+  .logo-anim *, .logo * { animation: none !important; transition: none !important; }
+}

@@ -110,6 +110,19 @@ export default async function Landing() {
         </div>
       </section>
 
+      {/* RohTre Bold: a slow strip of the seven stages under the hero (decorative, pauses on hover) */}
+      <div className="marquee" aria-hidden="true">
+        <div className="marquee-track">
+          {[0, 1].map((k) => (
+            <span key={k} className="marquee-set">
+              {STAGES.map((s, i) => (
+                <span key={s.name} className="marquee-item"><b>{String(i + 1).padStart(2, "0")}</b>{s.name}</span>
+              ))}
+            </span>
+          ))}
+        </div>
+      </div>
+
       <section className="how" id="how">
         <Reveal className="section-head">
           <p className="kicker">How it works</p>

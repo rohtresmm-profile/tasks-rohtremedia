@@ -1,14 +1,18 @@
 import type { Metadata, Viewport } from "next";
-import { Onest } from "next/font/google";
+import { Bricolage_Grotesque, Hanken_Grotesk } from "next/font/google";
 import { cookies } from "next/headers";
 import "./globals.css";
+// Theme "RohTre Bold" (new-ui-rohtrello branch, 2026-12-16). Loaded after
+// globals.css so its colours, fonts and motion win. Remove this import to get
+// the classic look back (also kept on branch default-theme-rohtrello).
+import "./theme-rohtre-bold.css";
 
-// Font (decided 2026-11-30 by the owner): Onest for the whole app,
-// variable weight 100 to 900. SIL Open Font License 1.1, verified 2026-11-30:
-// https://github.com/google/fonts/blob/main/ofl/onest/OFL.txt
-// next/font downloads it at build time and serves it from this app.
-// Codes and counters use the same font with tabular numbers (globals.css).
-const onest = Onest({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+// Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
+// - Hanken Grotesk: all text, buttons, numbers (--font-sans)
+// - Bricolage Grotesque: headings, titles, landing page (--font-display)
+// next/font downloads them at build time and serves them from this app.
+const hanken = Hanken_Grotesk({ variable: "--font-sans", subsets: ["latin"], display: "swap" });
+const bricolage = Bricolage_Grotesque({ variable: "--font-display", subsets: ["latin"], display: "swap", axes: ["opsz", "wdth"] });
 
 // No inline scripts here (React 19 warns about <script> in components):
 // the sidebar's hidden/shown state is a cookie ("rt-sidebar", set by the ☰
@@ -23,13 +27,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1b1722",
+  themeColor: "#121116",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const sidebarClosed = (await cookies()).get("rt-sidebar")?.value === "closed";
   return (
-    <html lang="en" className={onest.variable} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
+    <html lang="en" className={`${hanken.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
