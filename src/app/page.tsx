@@ -128,7 +128,7 @@ export default async function Landing() {
                 {li === 3 && <span className="lv-pin lv-pin-tr">4</span>}
                 <p className="lv-list-head">{l.name} <small>{l.cards.length}</small>{l.flag && <i>{l.flag}</i>}</p>
                 {l.cards.map((c, ci) => (
-                  <div key={c.code} className="lv-card">
+                  <div key={c.code} className={`lv-card${li === 1 && ci === 0 ? " lv-drag-src" : ""}`}>
                     {li === 1 && ci === 0 && <span className="lv-pin lv-pin-tr">2</span>}
                     {li === 2 && ci === 0 && <span className="lv-pin lv-pin-br">3</span>}
                     {c.thumb && <div className="lv-thumb" style={{ background: `linear-gradient(135deg, ${c.thumb[1]}, ${c.thumb[2]})` }}>{c.thumb[0]}</div>}
@@ -148,6 +148,18 @@ export default async function Landing() {
                 <p className="lv-add">+ Add a card</p>
               </div>
             ))}
+          </div>
+          {/* Demo (2026-12-16): a pointer clicks the Scripting card, drags it to
+              Editing and drops it; a note confirms the move. Loops; hidden for
+              reduced motion and on small screens. */}
+          <div className="lv-demo">
+            <div className="lv-ghost">
+              <div className="lv-tags"><i className="k-n">Tier A</i><i className="k-o">High</i></div>
+              <b>How speedrunners break the game</b>
+            </div>
+            <span className="lv-ripple" />
+            <svg className="lv-cursor" width="26" height="26" viewBox="0 0 24 24"><path d="M4 2.5 19.5 12l-6.6 1.6 3.9 7.1-2.6 1.4-3.9-7.1L5.6 19.9Z" fill="#111" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" /></svg>
+            <span className="lv-toast"><IconCheck size={13} /> Moved to Editing</span>
           </div>
         </div>
         <ol className="lv-legend">

@@ -327,3 +327,39 @@ a:hover .logo .logo-b2, .logo:hover .logo-b2 { transform: translateX(2px); }
 /* segmented progress ring (2026-12-16): empty segments dim, filled ones set inline */
 .pring circle { stroke: #e1e6de; }
 .pring circle.on { stroke: var(--brand); }
+
+/* ---------------- landing demo: pointer drags a card from Scripting to Editing (9 s loop) */
+.lv-demo { position: absolute; inset: 0; pointer-events: none; z-index: 3; --cx: 37.7%; --cy: 205px; --tx: 62.3%; --ty: 372px; }
+.lv-cursor { position: absolute; left: 86%; top: 430px; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35)); animation: lv-cur 9s cubic-bezier(0.45, 0, 0.25, 1) infinite; }
+@keyframes lv-cur {
+  0% { left: 86%; top: 430px; transform: scale(1); }
+  16% { left: var(--cx); top: var(--cy); transform: scale(1); }
+  20% { left: var(--cx); top: var(--cy); transform: scale(0.82); }
+  52% { left: var(--tx); top: var(--ty); transform: scale(0.82); }
+  56% { left: var(--tx); top: var(--ty); transform: scale(1); }
+  72%, 100% { left: 88%; top: 430px; transform: scale(1); }
+}
+.lv-ghost {
+  position: absolute; width: calc(25% - 44px); padding: 10px; border-radius: 10px; display: grid; gap: 7px;
+  background: var(--surface); box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45), 0 0 0 1.5px var(--brand);
+  translate: -40% -30%; rotate: 3deg; opacity: 0; animation: lv-ghost 9s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+.lv-ghost b { font-size: 13px; font-weight: 500; line-height: 1.35; }
+@keyframes lv-ghost {
+  0%, 19% { left: var(--cx); top: var(--cy); opacity: 0; scale: 0.96; }
+  21% { left: var(--cx); top: var(--cy); opacity: 1; scale: 1.03; }
+  52% { left: var(--tx); top: var(--ty); opacity: 1; scale: 1.03; }
+  57% { left: var(--tx); top: var(--ty); opacity: 0; scale: 0.9; }
+  100% { left: var(--tx); top: var(--ty); opacity: 0; }
+}
+.lv-ripple { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid var(--brand); opacity: 0;
+  left: var(--cx); top: var(--cy); animation: lv-rip 9s ease-out infinite; }
+@keyframes lv-rip { 0%, 18% { opacity: 0; transform: scale(0.4); } 20% { opacity: 0.9; transform: scale(0.6); } 27%, 100% { opacity: 0; transform: scale(1.6); } }
+.lv-drag-src { animation: lv-src 9s ease infinite; }
+@keyframes lv-src { 0%, 19% { opacity: 1; } 22%, 92% { opacity: 0.3; } 98%, 100% { opacity: 1; } }
+.lv-toast { position: absolute; left: var(--tx); top: calc(var(--ty) - 58px); translate: -50% 0; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+  background: var(--ink); color: #eef2ee; font-size: 12.5px; font-weight: 600; white-space: nowrap; opacity: 0; animation: lv-toast 9s ease infinite; }
+.lv-toast svg { color: #9fcfb6; }
+@keyframes lv-toast { 0%, 56% { opacity: 0; transform: translateY(6px); } 60%, 82% { opacity: 1; transform: none; } 88%, 100% { opacity: 0; transform: translateY(-4px); } }
+@media (max-width: 960px) { .lv-demo { display: none; } .lv-drag-src { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .lv-demo { display: none; } .lv-drag-src { animation: none !important; } }
