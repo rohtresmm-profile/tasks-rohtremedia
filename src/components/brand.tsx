@@ -13,10 +13,10 @@ export function LogoMark({ size = 28, animated = false }: { size?: number; anima
   // seconds the middle card glides forward and back. Static marks nudge on hover.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className={animated ? "logo logo-anim" : "logo"}>
-      <rect className="logo-tile" width="32" height="32" rx="9" fill="#b83a2e" />
+      <rect className="logo-tile" width="32" height="32" rx="9" fill="#d6202a" />
       <rect className="logo-bar logo-b1" x="8" y="8.4" width="9.5" height="4.4" rx="2.2" fill="#fff" />
       <rect className="logo-bar logo-b2" x="8" y="13.8" width="16" height="4.4" rx="2.2" fill="#fff" />
-      <rect className="logo-bar logo-b3" x="8" y="19.2" width="9.5" height="4.4" rx="2.2" fill="#c9d39a" />
+      <rect className="logo-bar logo-b3" x="8" y="19.2" width="9.5" height="4.4" rx="2.2" fill="#ffc9cc" />
     </svg>
   );
 }

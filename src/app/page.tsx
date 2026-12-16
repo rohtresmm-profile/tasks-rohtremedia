@@ -28,7 +28,7 @@ const BOARD: { name: string; flag?: string; cards: MockCard[] }[] = [
     { title: "Best 5 comps after the patch", code: "TFV-044", thumb: ["TOP 5 COMPS", "#1f4685", "#3f73d6"], due: "6 Dec", done: 5, who: "RT" },
   ] },
   { name: "Ready to publish", flag: "Gate", cards: [
-    { title: "Season finale highlights", code: "TFV-042", thumb: ["SEASON FINALE", "#6b4636", "#b83a2e"], tags: [["Tier A", "n"]], done: 7, who: "AV" },
+    { title: "Season finale highlights", code: "TFV-042", thumb: ["SEASON FINALE", "#2a2a2e", "#d6202a"], tags: [["Tier A", "n"]], done: 7, who: "AV" },
   ] },
 ];
 
