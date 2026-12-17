@@ -686,7 +686,7 @@ export function CardMenu({ cardId, code, number, joined, template, canEdit, canM
   onOpenMove: (el: HTMLElement | null) => void; onOpenCopy: (el: HTMLElement | null) => void; notify: Notify; onArchived: () => void; onDeleted?: () => void;
 }) {
   const [asking, setAsking] = useState(false);
-  const { run, start, router } = useRun(notify);
+  const { run, start } = useRun(notify);
   const btn = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${code}?card=${number}` : "";

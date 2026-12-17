@@ -191,7 +191,7 @@ export function CopyPicker({ cardId, boardId: here, title, onDone, onFail }: {
   cardId: string; boardId: string; title: string; onDone: Done; onFail: Fail;
 }) {
   const targets = useTargets();
-  const { pending, router, start } = useAct(onDone, onFail);
+  const { pending, start } = useAct(onDone, onFail);
   const [boardId, setBoardId] = useState(here);
   const [listId, setListId] = useState("");
   const [name, setName] = useState(title);

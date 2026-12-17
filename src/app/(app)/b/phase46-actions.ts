@@ -47,11 +47,6 @@ async function checklistCard(checklistId: string) {
   const { data } = await supabase.from("checklists").select("card_id").eq("id", checklistId).maybeSingle();
   return data?.card_id ?? null;
 }
-async function itemCard(itemId: string) {
-  const supabase = await supabaseServer();
-  const { data } = await supabase.from("checklist_items").select("checklist_id").eq("id", itemId).maybeSingle();
-  return data ? checklistCard(data.checklist_id) : null;
-}
 
 // ================================================================ Attachments: links
 // Any web link. YouTube and Frame.io links get their real title looked up
