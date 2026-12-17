@@ -681,3 +681,29 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .sw-empty { color: var(--fg-3); }
 .sw-hint { border-top: 1px solid var(--line); color: var(--fg-3); background: var(--surface); border-radius: 0 0 16px 16px; }
 .sw-hint kbd { border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg-2); box-shadow: inset 0 -1px 0 var(--line); }
+
+/* ------------------------------------------------------------ Inbox panel (opened from the dock) in the light look (owner, 2026-12-17) */
+.inbox {
+  color: var(--fg); border: 0; border-radius: 14px;
+  background: radial-gradient(260px 180px at 0% 0%, color-mix(in srgb, var(--brand) 7%, transparent), transparent 70%), var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(17, 17, 20, 0.35);
+}
+.inbox-head h2 { color: var(--fg); font-weight: 600; }
+.inbox-head .rt-select { background: var(--surface); border-color: var(--line-strong); color: var(--fg); }
+.inbox-x { color: var(--fg-3); }
+.inbox-x:hover { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.inbox-add input { color: var(--fg); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 10px; }
+.inbox-add input:hover { background: var(--surface); border-color: var(--fg-3); }
+.inbox-add input:focus { border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.inbox-add input::placeholder { color: var(--fg-3); }
+.inbox-msg.is-ok { background: var(--ok-soft, #e3f3ea); color: #1f6b43; }
+.inbox-msg.is-bad { background: var(--bad-soft); color: var(--brand); }
+.inbox-empty, .inbox-intro p { color: var(--fg-3); }
+.inbox-intro h3 { color: var(--fg); font-weight: 700; }
+.ia { background: var(--surface); }
+.inbox-item { background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.inbox-item:hover { transform: none; box-shadow: 0 0 0 1px var(--line-strong), 0 8px 18px -12px rgba(17, 17, 20, 0.3); }
+.inbox-foot { border-top: 1px solid var(--line); background: var(--surface-2); }
+.inbox-foot .btn-text { color: var(--fg-2); }
+.inbox-foot .btn-text:hover { color: var(--fg); }
+.inbox-foot p { color: var(--fg-3); }
