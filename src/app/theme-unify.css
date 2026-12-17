@@ -514,3 +514,43 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .lp-pop .lp-wide[aria-pressed="true"] { background: var(--sel-bg); color: var(--brand); }
 .lp-pop .lp-rule { margin: 4px 0; border-top-color: var(--line); }
 .lp-pop .pk-search:focus { border-color: var(--brand); }
+/* the Delete button on "Delete label?" stays red (the grey full-width style above was catching it) */
+.lp-pop .lp-wide.btn-danger, .pop .lp-confirm .btn-danger { background: var(--brand); color: #fff; border: 0; }
+.lp-pop .lp-wide.btn-danger:hover:not(:disabled), .pop .lp-confirm .btn-danger:hover:not(:disabled) { background: var(--brand-hover); color: #fff; }
+
+/* ------------------------------------------------------------ card window dock (owner, 2026-12-17)
+   Like Trello's bar at the bottom of an open card: Comments, Automations,
+   Details. Each opens its panel on the right; clicking the open one again
+   hides the panel so the card uses the full width. */
+.modal-card { position: relative; }
+.card-dock {
+  position: absolute; left: 50%; bottom: 16px; z-index: 6; translate: -50% 0;
+  display: flex; align-items: center; gap: 2px; padding: 4px;
+  border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 12px 28px -10px rgba(17, 17, 20, 0.28);
+  animation: dock-in 260ms cubic-bezier(0.22, 0.9, 0.3, 1) both;
+}
+@keyframes dock-in { from { opacity: 0; translate: -50% 10px; } to { opacity: 1; translate: -50% 0; } }
+.card-dock button {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px;
+  border: 0; border-radius: 8px; background: none; color: var(--fg-2); font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.card-dock button:hover { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.card-dock button.is-on { background: var(--sel-bg); color: var(--brand); }
+.card-dock button.is-on::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px; background: var(--brand); }
+.card-dock button + button { margin-left: 0; }
+.card-dock button:not(:first-child)::before { content: ""; position: absolute; left: -2px; top: 10px; bottom: 10px; width: 1px; background: var(--line); }
+.card-dock button.is-on::before, .card-dock button.is-on + button::before { display: none; }
+/* room under the content so the dock never covers the last lines */
+.modal-card .modal-left, .modal-card .modal-right { padding-bottom: 84px; }
+.modal-body.is-solo { grid-template-columns: minmax(0, 1fr); }
+/* the Automations and Details panels */
+.modal-right.pane-alt { display: grid; align-content: start; gap: 18px; padding-top: 18px; animation: docs-in 200ms ease-out both; }
+.pane-title { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 16px; font-weight: 600; color: var(--fg); }
+.pane-title svg { color: var(--fg-2); }
+.pane-empty { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--fg-3); }
+.modal-right.pane-alt .side-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; }
+.modal-right.pane-alt .ab-card-list { display: grid; gap: 6px; }
+.modal-right.pane-alt .ab-card-btn { width: 100%; justify-content: flex-start; }
+@media (max-width: 900px) { .card-dock { position: sticky; bottom: 12px; left: auto; translate: none; margin: 0 auto; width: fit-content; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .card-dock, .modal-right.pane-alt { animation: none; } }

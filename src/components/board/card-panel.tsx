@@ -24,7 +24,16 @@ import { ExpiryCountdown } from "./expiry";
 import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
-import { IconCalendar, IconPeople, IconSpark, IconTag } from "@/components/icons";
+import { IconBolt, IconCalendar, IconComment, IconPeople, IconSpark, IconTag } from "@/components/icons";
+
+/** A small "i" in a circle for the Details tab. */
+function IconInfoDot({ size = 16 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7.25" /><path d="M10 9v4.5M10 6.5v.01" />
+    </svg>
+  );
+}
 import { runAiRewrite } from "@/app/(app)/b/ai-actions";
 import { dueState } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
@@ -109,6 +118,9 @@ export function CardPanel({
   const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
   const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
   const [abOpen, setAbOpen] = useState(false);
+  // Right-hand pane, picked in the dock at the bottom of the card (Trello-style).
+  // Clicking the open tab again hides the pane so the card gets the full width.
+  const [pane, setPane] = useState<"comments" | "automations" | "details" | null>("comments");
   // Trello-style: once the title scrolls out of view, a slim bar with the tick,
   // the title and "+ Add" slides down at the top of the card column.
   // Remember this card in this browser for "Recently viewed" in the Attach popup.
@@ -259,7 +271,7 @@ export function CardPanel({
         )}
 
         {/* Trello-style: the card on the left and Comments and activity on the right, each scrolling on its own. */}
-        <div className="modal-body">
+        <div className={`modal-body${pane ? "" : " is-solo"}`}>
         <div className="modal-left">
         <div className="card-sticky-wrap">
           <div className={`card-sticky${stuck ? " is-on" : ""}`} aria-hidden={!stuck}>
@@ -429,13 +441,34 @@ export function CardPanel({
 
           </div>
 
-          <div className="modal-facts">
-            <CardButtons buttons={buttons} cardId={card.id} canEdit={editable} />
-            {canEdit && card.archived && (
-              <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
-                <IconMove size={16} /> Restore to the board
-              </button>
-            )}
+          {canEdit && card.archived && (
+            <div className="modal-facts">
+            <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
+              <IconMove size={16} /> Restore to the board
+            </button>
+            </div>
+          )}
+        </div>
+
+        {pane === "comments" && (
+          <aside className="modal-right" aria-label="Comments and activity">
+            <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
+              canComment={canEdit} canModerate={canManage} />
+          </aside>
+        )}
+        {pane === "automations" && (
+          <aside className="modal-right pane-alt" aria-label="Automations">
+            <h3 className="pane-title"><IconBolt size={18} /> Automations</h3>
+            {buttons.length > 0 && canEdit
+              ? <CardButtons buttons={buttons} cardId={card.id} canEdit={editable} />
+              : <p className="pane-empty">{canEdit
+                  ? "No card buttons on this board yet. A manager adds them in the board's Automations menu; each one runs its steps on this card in one click."
+                  : "Card buttons are for people who can edit this board."}</p>}
+          </aside>
+        )}
+        {pane === "details" && (
+          <aside className="modal-right pane-alt" aria-label="Details">
+            <h3 className="pane-title"><IconInfoDot size={18} /> Details</h3>
             <div>
               <p className="side-label">Sections</p>
               <ul className="side-checks">
@@ -452,14 +485,23 @@ export function CardPanel({
               <p className="side-label">Created</p>
               <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
             </div>
-          </div>
-        </div>
 
-        <aside className="modal-right" aria-label="Comments and activity">
-          <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
-            canComment={canEdit} canModerate={canManage} />
-        </aside>
+          </aside>
+        )}
         </div>
+        <nav className="card-dock" aria-label="Card panels">
+          {([
+            ["comments", "Comments", <IconComment key="c" size={16} />],
+            ["automations", "Automations", <IconBolt key="a" size={16} />],
+            ["details", "Details", <IconInfoDot key="d" size={16} />],
+          ] as const).map(([k, label, icon]) => (
+            <button key={k} type="button" className={pane === k ? "is-on" : ""} aria-pressed={pane === k}
+              title={pane === k ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+              onClick={() => setPane(pane === k ? null : k)}>
+              {icon}<span>{label}</span>
+            </button>
+          ))}
+        </nav>
         <AbTestDialog open={abOpen} onClose={() => setAbOpen(false)}
           cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
           titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
