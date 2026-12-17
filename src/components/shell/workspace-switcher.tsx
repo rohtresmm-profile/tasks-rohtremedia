@@ -1,0 +1,122 @@
+"use client";
+
+// Workspace switcher at the top of the sidebar (2026-12-17): shows the
+// workspace you are in; click to switch, create a new one, or rename /
+// delete one you own. Personal is everyone's own; RohTre Media is the company.
+import { useEffect, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { LogoMark } from "@/components/brand";
+import { IconCheck, IconPlus } from "@/components/icons";
+import { createWorkspace, deleteWorkspace, renameWorkspace, switchWorkspace } from "@/app/(app)/workspace-actions";
+
+export type WsItem = { id: string; name: string; kind: "company" | "team" | "personal"; role: "owner" | "member" | null };
+
+const KIND_LABEL = { company: "Company", personal: "Only you", team: "Workspace" } as const;
+
+function WsMark({ ws, size = 34 }: { ws: WsItem; size?: number }) {
+  if (ws.kind === "company") return <LogoMark size={size} />;
+  return (
+    <span className={`ws-mark ws-mark-${ws.kind}`} style={{ width: size, height: size }} aria-hidden="true">
+      {ws.kind === "personal" ? (
+        <svg width={size * 0.5} height={size * 0.5} viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+          <circle cx="10" cy="7" r="3.2" /><path d="M3.8 17c.8-3.2 3.2-5 6.2-5s5.4 1.8 6.2 5" />
+        </svg>
+      ) : ws.name.trim().slice(0, 1).toUpperCase()}
+    </span>
+  );
+}
+
+export function WorkspaceSwitcher({ current, all, isAdmin }: { current: WsItem | null; all: WsItem[]; isAdmin: boolean }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"list" | "new" | "edit">("list");
+  const [name, setName] = useState("");
+  const [err, setErr] = useState("");
+  const [pending, start] = useTransition();
+  const box = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const down = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) close(); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
+
+  function close() { setOpen(false); setMode("list"); setErr(""); }
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) => start(async () => {
+    setErr("");
+    const r = await fn();
+    if (!r.ok) { setErr(r.error ?? "Something went wrong."); return; }
+    after?.();
+    close();
+    router.push("/boards");
+    router.refresh();
+  });
+
+  if (!current) return null;
+  const canEdit = current.kind === "team" && (current.role === "owner" || isAdmin);
+
+  return (
+    <div className="ws-switch" ref={box}>
+      <button type="button" className={`workspace ws-btn${open ? " is-open" : ""}`} aria-haspopup="menu" aria-expanded={open} onClick={() => (open ? close() : setOpen(true))}>
+        <WsMark ws={current} />
+        <span className="ws-btn-text">
+          <strong>{current.name}</strong>
+          <span>{current.kind === "company" ? (isAdmin ? "Admin" : "Workspace") : KIND_LABEL[current.kind]}</span>
+        </span>
+        <svg className="ws-caret" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4-4 4 4M6 12l4 4 4-4" /></svg>
+      </button>
+
+      {open && (
+        <div className="ws-pop" role="menu">
+          {mode === "list" && (
+            <>
+              <p className="ws-pop-label">Workspaces</p>
+              <ul className="ws-list">
+                {all.map((w) => (
+                  <li key={w.id}>
+                    <button type="button" role="menuitemradio" aria-checked={w.id === current.id} className={`ws-item${w.id === current.id ? " is-on" : ""}`}
+                      disabled={pending} onClick={() => (w.id === current.id ? close() : run(() => switchWorkspace(w.id)))}>
+                      <WsMark ws={w} size={28} />
+                      <span className="ws-item-text"><b>{w.name}</b><small>{KIND_LABEL[w.kind]}{w.kind === "team" && w.role === "owner" ? " · owner" : ""}</small></span>
+                      {w.id === current.id && <IconCheck size={15} />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <div className="ws-pop-foot">
+                <button type="button" className="ws-action" onClick={() => { setName(""); setMode("new"); }}><IconPlus size={15} /> Create workspace</button>
+                {canEdit && <button type="button" className="ws-action" onClick={() => { setName(current.name); setMode("edit"); }}>Rename or delete “{current.name}”</button>}
+              </div>
+            </>
+          )}
+
+          {mode !== "list" && (
+            <form className="ws-form" onSubmit={(e) => {
+              e.preventDefault();
+              if (mode === "new") run(() => createWorkspace(name));
+              else run(() => renameWorkspace(current.id, name));
+            }}>
+              <p className="ws-pop-label">{mode === "new" ? "Create a workspace" : "Rename workspace"}</p>
+              <input className="pk-search" value={name} maxLength={60} autoFocus placeholder="Workspace name, like “Side projects”"
+                aria-label="Workspace name" onChange={(e) => setName(e.target.value)} />
+              {mode === "new" && <p className="ws-note">Only you are in it at first. Share its boards with people like any other board.</p>}
+              {err && <p className="field-msg">{err}</p>}
+              <div className="ws-form-actions">
+                <button type="button" className="btn btn-light btn-sm" onClick={() => { setMode("list"); setErr(""); }}>Back</button>
+                <button type="submit" className="btn btn-primary btn-sm" disabled={pending || !name.trim()}>{mode === "new" ? "Create" : "Save"}</button>
+              </div>
+              {mode === "edit" && (
+                <button type="button" className="ws-delete" disabled={pending} onClick={() => run(() => deleteWorkspace(current.id))}>
+                  Delete this workspace (only when it has no boards)
+                </button>
+              )}
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

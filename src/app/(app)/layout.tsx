@@ -16,13 +16,20 @@ import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signOut } from "../actions";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { WorkspaceSwitcher } from "@/components/shell/workspace-switcher";
+import { currentWorkspace } from "@/lib/workspace";
 
 // App frame for every signed-in page: ink top bar, left sidebar with the
 // boards you can open, and the page on the right (Trello-style layout, our look).
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const me = await requireMe();
   const supabase = await supabaseServer();
-  const { data: boards } = await supabase.from("boards").select("id, name, code, background, is_template").is("archived_at", null).order("name");
+  const [{ data: allBoards }, ws] = await Promise.all([
+    supabase.from("boards").select("id, name, code, background, is_template, workspace_id").is("archived_at", null).order("name"),
+    currentWorkspace(me.id),
+  ]);
+  // the sidebar lists the boards of the workspace you are in (2026-12-17)
+  const boards = (allBoards ?? []).filter((b) => !ws.current || b.workspace_id === ws.current.id);
   const display = me.name || me.email;
 
   return (
@@ -40,7 +47,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
           <kbd>/</kbd>
         </form>
-        <CreateBoard templates={(boards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />
+        <CreateBoard templates={(allBoards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />
         <div className="topbar-right">
           <details className="menu">
             <summary aria-label="Account menu">
@@ -65,13 +72,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </header>
 
       <aside className="sidebar">
-        <div className="workspace">
-          <LogoMark size={34} />
-          <div>
-            <strong>RohTre Media</strong>
-            <span>{me.isOwner ? "Admin" : "Workspace"}</span>
-          </div>
-        </div>
+        <WorkspaceSwitcher current={ws.current} all={ws.all} isAdmin={me.isOwner} />
         <nav className="side-nav" aria-label="Main">
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
           <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>

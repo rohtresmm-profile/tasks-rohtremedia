@@ -7,6 +7,7 @@ import { IconArrowRight, IconBoards, IconClock, IconGridView, IconPeople, IconPl
 import { TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/templates";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { currentWorkspace } from "@/lib/workspace";
 
 export const metadata = { title: "Boards" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -23,21 +24,28 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   const error = typeof sp.error === "string" ? sp.error : "";
   const supabase = await supabaseServer();
 
-  const [{ data: boards }, { data: members }, { data: people }, { data: stars }, { data: visits }] = await Promise.all([
-    supabase.from("boards").select("id, name, code, client_name, background").is("archived_at", null).order("name"),
+  const [{ data: boards }, { data: members }, { data: people }, { data: stars }, { data: visits }, ws] = await Promise.all([
+    supabase.from("boards").select("id, name, code, client_name, background, workspace_id").is("archived_at", null).order("name"),
     supabase.from("board_members").select("board_id, user_id, role"),
     supabase.from("profiles").select("id, name, email"),
     supabase.from("board_stars").select("board_id, created_at").eq("user_id", me.id).order("created_at"),
     supabase.from("board_visits").select("board_id, visited_at").eq("user_id", me.id).order("visited_at", { ascending: false }).limit(20),
+    currentWorkspace(me.id),
   ]);
   const nameOf = new Map((people ?? []).map((p) => [p.id, p.name || p.email]));
-  const all = boards ?? [];
-  const byId = new Map(all.map((b) => [b.id, b]));
+  const every = boards ?? [];
+  const byId = new Map(every.map((b) => [b.id, b]));
+  // Workspaces (2026-12-17): the main grid shows the workspace you are in;
+  // boards from workspaces you are not part of (shared with you) get their own row.
+  const mine = new Set(ws.all.map((w) => w.id));
+  const all = every.filter((b) => b.workspace_id === ws.current?.id);
+  const shared = every.filter((b) => !mine.has(b.workspace_id));
+  const wsName = ws.current?.name ?? "RohTre Media";
   const starredIds = new Set((stars ?? []).map((s) => s.board_id));
-  const starred = (stars ?? []).map((s) => byId.get(s.board_id)).filter((b): b is (typeof all)[number] => Boolean(b));
-  const recent = (visits ?? []).map((v) => byId.get(v.board_id)).filter((b): b is (typeof all)[number] => Boolean(b)).slice(0, RECENT);
+  const starred = (stars ?? []).map((s) => byId.get(s.board_id)).filter((b): b is (typeof every)[number] => Boolean(b));
+  const recent = (visits ?? []).map((v) => byId.get(v.board_id)).filter((b): b is (typeof every)[number] => Boolean(b)).slice(0, RECENT);
 
-  const tile = (b: (typeof all)[number], where: string) => {
+  const tile = (b: (typeof every)[number], where: string) => {
     const team = (members ?? []).filter((m) => m.board_id === b.id);
     const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
     const on = starredIds.has(b.id);
@@ -78,7 +86,7 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
   return (
     <div className="page-inner bh-page">
       <Flash error={error} />
-      {all.length === 0 ? (
+      {every.length === 0 ? (
         <div className="empty">
           <h2>No boards yet</h2>
           <p>{me.isOwner ? "Create the first board for a client or channel." : "Create a board for your own work, or ask an admin to add you to a team board."}</p>
@@ -104,9 +112,9 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
             <p className="bh-eyebrow">Your workspace</p>
             <div className="bh-ws">
               <span className="bh-ws-name"><LogoMark size={34} />
-                <span><b>RohTre Media</b><small>{all.length} {all.length === 1 ? "board" : "boards"}</small></span>
+                <span><b>{wsName}</b><small>{all.length} {all.length === 1 ? "board" : "boards"}</small></span>
               </span>
-              {me.isOwner && (
+              {me.isOwner && ws.current?.kind === "company" && (
                 <span className="bh-ws-links">
                   <Link href="/admin/boards" className="btn btn-light btn-sm"><IconBoards size={15} /> Manage boards</Link>
                   <Link href="/admin/users" className="btn btn-light btn-sm"><IconPeople size={15} /> Members</Link>
@@ -119,6 +127,13 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
               {newTile}
             </div>
           </section>
+
+          {shared.length > 0 && (
+            <section className="bh-section">
+              <p className="bh-eyebrow">{me.isOwner ? "Other workspaces" : "Shared with you"}</p>
+              <div className="bh-grid">{shared.map((b) => tile(b, "shared"))}</div>
+            </section>
+          )}
         </>
       )}
 

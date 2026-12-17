@@ -660,6 +660,7 @@ export type Database = {
           name: string
           next_card_number: number
           updated_at: string
+          workspace_id: string
         }
         ComputedFields: never
         Insert: {
@@ -676,6 +677,7 @@ export type Database = {
           name: string
           next_card_number?: number
           updated_at?: string
+          workspace_id: string
         }
         Update: {
           archived_at?: string | null
@@ -691,6 +693,7 @@ export type Database = {
           name?: string
           next_card_number?: number
           updated_at?: string
+          workspace_id?: string
         }
         Relationships: [
           {
@@ -698,6 +701,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "boards_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
             referencedColumns: ["id"]
           },
         ]
@@ -1647,6 +1657,76 @@ export type Database = {
           },
         ]
       }
+      workspace_members: {
+        Row: {
+          added_at: string
+          role: string
+          user_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          added_at?: string
+          role?: string
+          user_id: string
+          workspace_id: string
+        }
+        Update: {
+          added_at?: string
+          role?: string
+          user_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      workspaces: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          kind: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          kind?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workspaces_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1765,13 +1845,16 @@ export type Database = {
           p_client: string
           p_code: string
           p_name: string
+          p_workspace: string
         }
         Returns: string
       }
+      create_workspace: { Args: { p_name: string }; Returns: string }
       delete_board: {
         Args: { p_board: string; p_code: string }
         Returns: undefined
       }
+      delete_workspace: { Args: { p_ws: string }; Returns: undefined }
       join_board_by_link: { Args: { p_token: string }; Returns: string }
       keep_card: { Args: { p_card: string }; Returns: string }
       move_card: {
@@ -1789,6 +1872,10 @@ export type Database = {
       }
       rebalance_list: { Args: { p_list: string }; Returns: undefined }
       rebalance_lists: { Args: { p_board: string }; Returns: undefined }
+      rename_workspace: {
+        Args: { p_name: string; p_ws: string }
+        Returns: undefined
+      }
       run_rule_now: { Args: { p_rule: string }; Returns: number }
       webhook_retry: { Args: { p_delivery: string }; Returns: undefined }
       webhook_test: { Args: { p_hook: string }; Returns: number }

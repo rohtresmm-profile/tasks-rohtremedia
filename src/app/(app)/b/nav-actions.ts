@@ -6,6 +6,7 @@
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/admin-tools";
 import { requireMe } from "@/lib/auth";
+import { currentWorkspace } from "@/lib/workspace";
 import { isBgToken } from "@/lib/board-bg";
 import { defaultListRows } from "@/lib/board-defaults";
 import { DEFAULT_FIELDS, type FieldType } from "@/lib/custom-fields";
@@ -93,9 +94,12 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   const background = input.background ?? gallery?.cover ?? null;
 
   const supabase = await supabaseServer();
+  // the board goes into the workspace you are in (2026-12-17)
+  const { current: ws } = await currentWorkspace(me.id);
+  if (!ws) return { ok: false, error: "Pick a workspace first." };
   const { data, error } = me.isOwner
-    ? await supabase.from("boards").insert({ name, code, client_name: client, background, created_by: me.id }).select("id").single()
-    : await supabase.rpc("create_own_board", { p_name: name, p_code: code, p_client: client, p_background: background as string })
+    ? await supabase.from("boards").insert({ name, code, client_name: client, background, created_by: me.id, workspace_id: ws.id }).select("id").single()
+    : await supabase.rpc("create_own_board", { p_name: name, p_code: code, p_client: client, p_background: background as string, p_workspace: ws.id })
         .then(({ data: id, error: e }) => ({ data: id ? { id: id as string } : null, error: e }));
   if (error || !data) {
     return error?.code === "23505"

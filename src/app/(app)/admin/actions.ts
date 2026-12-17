@@ -283,7 +283,10 @@ export async function createBoard(formData: FormData) {
   if (name.length < 1 || name.length > 80) go(back, "error", "Board name must be 1 to 80 characters.");
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(code)) go(back, "error", "Code: 2 to 6 letters or digits, starting with a letter (for example TFV).");
   const supabase = await supabaseServer();
-  const { data, error } = await supabase.from("boards").insert({ name, code, client_name, created_by: me.id }).select("id").single();
+  // Admin > Boards creates in the company workspace (RohTre Media)
+  const { data: company } = await supabase.from("workspaces").select("id").eq("kind", "company").maybeSingle();
+  if (!company) go(back, "error", "The company workspace is missing.");
+  const { data, error } = await supabase.from("boards").insert({ name, code, client_name, created_by: me.id, workspace_id: company!.id }).select("id").single();
   if (error) go(back, "error", error.code === "23505" ? `The code ${code} is already used.` : `Could not create the board: ${error.message}`);
   // Every new board starts with the usual video pipeline (Ideas ... Published).
   await supabase.from("lists").insert(defaultListRows(data!.id));

@@ -315,12 +315,12 @@ export async function copyBoard(boardId: string, name: string, code: string, wit
   if (n.length < 1 || n.length > 80) return { ok: false, error: "The new board needs a name." };
   if (!/^[A-Z][A-Z0-9]{1,5}$/.test(c)) return { ok: false, error: "Code: 2 to 6 letters or digits, starting with a letter." };
   const supabase = await supabaseServer();
-  const { data: src } = await supabase.from("boards").select("name, code, client_name, background, description").eq("id", boardId).maybeSingle();
+  const { data: src } = await supabase.from("boards").select("name, code, client_name, background, description, workspace_id").eq("id", boardId).maybeSingle();
   if (!src) return { ok: false, error: "That board no longer exists." };
 
   const { data: nb, error } = await supabase
     .from("boards")
-    .insert({ name: n, code: c, client_name: src.client_name, background: src.background, description: src.description, created_by: me.id })
+    .insert({ name: n, code: c, client_name: src.client_name, background: src.background, description: src.description, created_by: me.id, workspace_id: src.workspace_id }) // the copy stays in the same workspace
     .select("id").single();
   if (error || !nb) return { ok: false, error: error?.code === "23505" ? `The code ${c} is already used.` : "Could not copy the board." };
 
