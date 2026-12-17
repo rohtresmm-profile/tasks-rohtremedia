@@ -489,19 +489,6 @@ export function CardPanel({
           </aside>
         )}
         </div>
-        <nav className="card-dock" aria-label="Card panels">
-          {([
-            ["comments", "Comments", <IconComment key="c" size={16} />],
-            ["automations", "Automations", <IconBolt key="a" size={16} />],
-            ["details", "Details", <IconInfoDot key="d" size={16} />],
-          ] as const).map(([k, label, icon]) => (
-            <button key={k} type="button" className={pane === k ? "is-on" : ""} aria-pressed={pane === k}
-              title={pane === k ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-              onClick={() => setPane(pane === k ? null : k)}>
-              {icon}<span>{label}</span>
-            </button>
-          ))}
-        </nav>
         <AbTestDialog open={abOpen} onClose={() => setAbOpen(false)}
           cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
           titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
@@ -509,6 +496,19 @@ export function CardPanel({
           scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
           scriptName={card.scripts[0]?.fileName ?? ""} />
       </article>
+      <nav className="card-dock" aria-label="Card panels">
+        {([
+          ["comments", "Comments", <IconComment key="c" size={16} />],
+          ["automations", "Automations", <IconBolt key="a" size={16} />],
+          ["details", "Details", <IconInfoDot key="d" size={16} />],
+        ] as const).map(([k, label, icon]) => (
+          <button key={k} type="button" className={pane === k ? "is-on" : ""} aria-pressed={pane === k}
+            title={pane === k ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
+            onClick={() => setPane(pane === k ? null : k)}>
+            {icon}<span>{label}</span>
+          </button>
+        ))}
+      </nav>
 
     </div>
   );

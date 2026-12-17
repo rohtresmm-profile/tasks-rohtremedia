@@ -590,3 +590,32 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .pp-role { padding: 12px 18px 6px; color: var(--fg-3); }
 .pp-row:hover:not(:disabled), .pp-row:focus-visible { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
 .pp-row:hover .pp-ico { background: none !important; color: var(--brand) !important; }
+
+/* ------------------------------------------------------------ card dock below the card (owner, 2026-12-17)
+   The dock now sits under the card window, not on top of its content; the
+   window is lifted and shortened to make room. */
+.modal-wrap:has(> .modal-card) { flex-direction: column; align-items: center; justify-content: flex-start; padding: 20px 16px 14px; }
+.modal.modal-card { height: calc(100vh - 20px - 14px - 64px); height: calc(100dvh - 20px - 14px - 64px); flex: none; }
+.modal-card .modal-left, .modal-card .modal-right { padding-bottom: 24px; }
+.modal-wrap > .card-dock {
+  position: relative; left: auto; bottom: auto; translate: none; flex: none; margin-top: 12px; z-index: 2;
+  box-shadow: 0 0 0 1px var(--line), 0 16px 32px -14px rgba(0, 0, 0, 0.45);
+  animation: dock-up 280ms cubic-bezier(0.22, 0.9, 0.3, 1) 60ms both;
+}
+@keyframes dock-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@media (max-width: 900px) {
+  .modal.modal-card { height: auto; }
+  .modal-wrap > .card-dock { position: sticky; bottom: 10px; margin-top: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .modal-wrap > .card-dock { animation: none; } }
+
+/* ------------------------------------------------------------ Share board popup (owner, 2026-12-17)
+   "Board members" is a plain heading with a grey count (it was a pink pill
+   with an invisible white count). A red button that cannot be pressed yet is
+   grey everywhere, not faded pink. */
+.share-tabs { display: flex; gap: 18px; padding: 0; margin: 20px 0 10px; border-radius: 0; background: none; box-shadow: inset 0 -1px 0 var(--line); }
+.share-tab, .share-tab.is-on { position: relative; padding: 8px 0 10px; border-radius: 0; background: none; box-shadow: none; color: var(--fg); font-size: 14px; font-weight: 600; }
+.share-tab.is-on::after { display: block; content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--brand); }
+.share-tab em, .share-tab.is-on em { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 12px; font-weight: 600; }
+.btn-primary:disabled, .btn-primary[aria-disabled="true"] { background: var(--surface-2); color: var(--fg-3); border-color: var(--line); opacity: 1; }
+.btn-primary:disabled svg { color: var(--fg-3); }
