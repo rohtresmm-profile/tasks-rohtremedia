@@ -85,7 +85,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
               <label className="field"><span>New password</span><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></label>
               <label className="field"><span>Repeat it</span><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></label>
             </div>
-            <div className="form-actions"><SubmitButton className="btn btn-dark">Change password</SubmitButton></div>
+            <div className="form-actions"><SubmitButton className="btn btn-primary">Change password</SubmitButton></div>
           </form>
         </section>
       </>

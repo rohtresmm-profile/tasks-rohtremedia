@@ -37,7 +37,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Sear
             <input type="hidden" name="back" value="/admin/invites" />
             <label className="field"><span>Name</span><input name="name" maxLength={80} required /></label>
             <label className="field"><span>Email</span><input name="email" type="email" required /></label>
-            <div className="form-actions"><SubmitButton className="btn btn-dark">Create invite code</SubmitButton></div>
+            <div className="form-actions"><SubmitButton className="btn btn-primary">Create invite code</SubmitButton></div>
           </form>
           <p className="hint">After they sign up, add them to boards from People.</p>
         </section>

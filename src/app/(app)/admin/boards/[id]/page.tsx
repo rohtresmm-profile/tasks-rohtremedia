@@ -110,7 +110,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
               <input type="hidden" name="board_id" value={board.id} />
               <label className="field"><span>Board name</span><input name="name" defaultValue={board.name} maxLength={80} required /></label>
               <label className="field"><span>Client</span><input name="client_name" defaultValue={board.client_name} maxLength={120} /></label>
-              <div className="form-actions"><SubmitButton className="btn btn-dark">Save board</SubmitButton></div>
+              <div className="form-actions"><SubmitButton className="btn btn-primary">Save board</SubmitButton></div>
             </form>
           </section>
 

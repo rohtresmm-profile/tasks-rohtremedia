@@ -1121,3 +1121,22 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .mm-list button:hover, .mm-list button:focus-visible { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
 .mm-list .is-danger, .mm-list button.is-danger { color: var(--brand); }
 .mm-list button.is-danger:hover { background: var(--bad-soft); color: var(--brand); }
+
+/* ------------------------------------------------------------ one-time code / key box (invite codes, API keys, temporary passwords) (owner, 2026-12-17)
+   Was a grey box with a dashed amber edge and brown text. Now a clean white
+   card with a thin green edge (it worked), the code in a grey well in large
+   mono letters with the Copy button beside it, and the note in grey. */
+.secret, .invite-code {
+  gap: 12px; padding: 18px 20px; border-radius: 12px; background: var(--surface);
+  border: 1px solid color-mix(in srgb, #1f9d5c 40%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, #1f9d5c 8%, transparent);
+}
+.secret-title { margin: 0; font-size: 14px; color: var(--fg-2); }
+.secret-title::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 999px;
+  background: #1f9d5c; color: #fff; font-size: 12px; font-weight: 700; vertical-align: -3px; }
+.secret-title b { color: var(--fg); }
+.secret-value { gap: 10px; }
+.secret code { padding: 10px 16px; border-radius: 10px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--fg); font-size: 26px; font-weight: 700; letter-spacing: 0.14em; }
+.secret code.secret-long { font-size: 14px; letter-spacing: 0.02em; padding: 10px 14px; }
+.secret-copy { height: 40px; padding: 0 16px; border-radius: 8px; }
+.secret-note { margin: 0; color: var(--fg-3); font-size: 13px; line-height: 1.55; }

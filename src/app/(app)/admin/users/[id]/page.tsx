@@ -71,7 +71,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               <input type="hidden" name="user_id" value={person.id} />
               <label className="field"><span>Name</span><input name="name" defaultValue={person.name} maxLength={80} required /></label>
               <label className="field"><span>Email (sign-in)</span><input name="email" type="email" defaultValue={person.email} required /></label>
-              <div className="form-actions"><SubmitButton className="btn btn-dark">Save details</SubmitButton></div>
+              <div className="form-actions"><SubmitButton className="btn btn-primary">Save details</SubmitButton></div>
             </form>
           </section>
 
