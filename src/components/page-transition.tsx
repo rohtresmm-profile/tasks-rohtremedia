@@ -17,9 +17,11 @@ import { ViewTransition } from "react";
 // Here: when the tab is hidden, skip the animation (React then applies the
 // change instantly), and if the tab is hidden mid-animation, pass the
 // error on in the exact wording React already ignores.
-type VTDoc = Document & { startViewTransition?: (arg: unknown) => { ready: Promise<void> }; __rtVtGuard?: boolean };
+// Our own narrow view of document (not the DOM type), so the wrapper below can
+// return the patched transition object without fighting the built-in typing.
+type VTDoc = { visibilityState: DocumentVisibilityState; startViewTransition?: (arg: unknown) => { ready: Promise<void> }; __rtVtGuard?: boolean };
 if (typeof document !== "undefined") {
-  const doc = document as VTDoc;
+  const doc = document as unknown as VTDoc;
   const original = doc.startViewTransition;
   if (original && !doc.__rtVtGuard) {
     doc.__rtVtGuard = true;

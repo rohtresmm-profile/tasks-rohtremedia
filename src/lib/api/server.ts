@@ -122,7 +122,7 @@ export async function idempotent(request: Request, key: ApiKey, run: () => Promi
   const { data: seen } = await db.from("api_idempotency").select("status, body").eq("key_id", key.id).eq("idem_key", idem).maybeSingle();
   if (seen) return Response.json(seen.body, { status: seen.status, headers: { ...HEADERS, "Idempotent-Replay": "true" } });
   const r = await run();
-  if (r.status < 500) await db.from("api_idempotency").upsert({ key_id: key.id, idem_key: idem, status: r.status, body: r.body as Json }, { onConflict: "key_id,idem_key", ignoreDuplicates: true });
+  if (r.status < 500) await db.from("api_idempotency").upsert({ key_id: key.id, idem_key: idem, status: r.status, body: (r.body ?? {}) as NonNullable<Json> }, { onConflict: "key_id,idem_key", ignoreDuplicates: true });
   return ok(r.body, r.status);
 }
 
