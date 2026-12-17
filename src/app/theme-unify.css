@@ -862,7 +862,7 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
    back to full strength on hover so it stays easy to read and open. */
 .card { transition: opacity 220ms ease, box-shadow 160ms ease, filter 220ms ease; }
 .card:has(.card-title.is-complete) { opacity: 0.58; }
-.card:has(.card-title.is-complete) .card-cover img, .card:has(.card-title.is-complete) .thumb-art { filter: grayscale(0.6); }
+.card:has(.card-title.is-complete) .card-cover img, .card:has(.card-title.is-complete) .thumb { filter: grayscale(0.6); }
 .board-page .card-title.is-complete, .card-title.is-complete { color: var(--fg-3); }
 .card-wrap:hover .card:has(.card-title.is-complete), .card:has(.card-title.is-complete):focus-visible { opacity: 0.92; }
 .card-wrap.is-dragging .card:has(.card-title.is-complete) { opacity: 1; }
