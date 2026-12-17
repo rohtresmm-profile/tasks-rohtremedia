@@ -1002,3 +1002,14 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
   background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
 }
 .modal-card .modal-main button.icon-btn:disabled { opacity: 0.45; }
+
+/* ------------------------------------------------------------ Undo in the card's message bubble (owner, 2026-12-17)
+   On the green "…removed." message the Undo button is white with green text
+   and a green edge (it was a grey box); on a red error message it is red. */
+.panel-undo, .panel-msg .panel-undo.btn-light {
+  height: 32px; padding: 0 14px; border-radius: 8px; font-weight: 600; font-size: 13.5px;
+  background: #fff; color: #1a7a45; border: 1px solid color-mix(in srgb, #1f9d5c 45%, transparent); box-shadow: 0 1px 2px rgba(17, 17, 20, 0.06);
+}
+.panel-undo:hover:not(:disabled), .panel-msg .panel-undo.btn-light:hover:not(:disabled) { background: color-mix(in srgb, #1f9d5c 10%, #fff); color: #14653a; border-color: color-mix(in srgb, #1f9d5c 65%, transparent); }
+.field-error .panel-undo, .panel-msg.field-error .panel-undo.btn-light { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 40%, transparent); }
+.field-error .panel-undo:hover:not(:disabled) { background: var(--bad-soft); }
