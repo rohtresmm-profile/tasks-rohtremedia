@@ -410,16 +410,18 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       <header className="board-bar">
         <h1>{board.name}</h1>
         <span className="board-code">{board.code}</span>
-        <BoardStar boardId={board.id} starred={Boolean(myStar)} />
         {board.client_name && <span className="board-client">{board.client_name}</span>}
+        {/* Trello order (2026-12-17): people, board buttons, notifications, automation, filter, star, visibility, Share, menu */}
         <div className="board-bar-end">
+          <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
+          <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
+          <span className="board-bar-gap" aria-hidden="true" />
           <BoardButtons buttons={boardButtons} canEdit={canEdit && !board.archived_at} />
-          <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
-          <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
-          <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
+          <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
+          <span className="bt-star"><BoardStar boardId={board.id} starred={Boolean(myStar)} /></span>
           <BoardVisibility boardId={board.id} value={board.visibility as Visibility} workspace={board.workspaces?.name ?? "RohTre Media"}
             canManage={canManage && !board.archived_at} />
           <BoardShare

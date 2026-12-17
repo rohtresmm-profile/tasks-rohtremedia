@@ -1779,3 +1779,22 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .pring.is-full b, .pring.is-full b small { color: #1f9d5c; }
 .pring.is-empty b { color: var(--fg-3); }
 @media (prefers-reduced-motion: reduce) { .pring .pring-arc { transition: none; } }
+
+/* ------------------------------------------------------------ board bar like Trello (owner, 2026-12-17)
+   Right side in Trello's order: people, board buttons, bell, automation,
+   filter, star, visibility, Share, menu. The icon buttons are plain white
+   icons without boxes (a soft light wash on hover), Share stays the white
+   button, a little space separates the people from the tools. */
+.board-bar-end { gap: 4px; }
+.board-bar-gap { width: 10px; }
+.board-page .board-bar .bar-btn-icon, .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.ab-board-btn) {
+  width: 34px; height: 34px; padding: 0; justify-content: center; border: 0; border-radius: 8px;
+  background: transparent; color: #fff; box-shadow: none; backdrop-filter: none;
+}
+.board-page .board-bar .bar-btn-icon:hover, .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.ab-board-btn):hover:not(:disabled),
+.board-page .board-bar .bar-btn[aria-expanded="true"]:not(.bar-btn-solid) { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.board-page .board-bar .bt-star .bar-btn { width: 34px; height: 34px; background: transparent; border: 0; }
+.board-page .board-bar .bt-star .bar-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.board-page .board-bar .board-role { margin: 0 2px 0 4px; }
+.board-page.is-light-bg .board-bar .bar-btn-icon, .board-page.is-light-bg .board-bar .bar-btn:not(.bar-btn-solid) { color: #fff; }
+.board-page .board-bar .star-btn.is-on, .board-page .board-bar .star-btn.is-on:hover { color: var(--star, #f5b301); }
