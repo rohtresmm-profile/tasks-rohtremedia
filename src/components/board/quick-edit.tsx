@@ -147,7 +147,8 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
           </Popover>
         )}
         {sub && subAnchor && (
-          <Popover anchor={subAnchor} width={sub === "labels" ? 320 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}>
+          <Popover anchor={subAnchor} width={sub === "labels" ? 330 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}
+            tall={sub === "labels"} className={sub === "labels" ? "lp-pop" : ""}>
             {sub === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}
             {sub === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />}
             {sub === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={ok} onFail={bad} />}

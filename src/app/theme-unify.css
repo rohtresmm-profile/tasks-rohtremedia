@@ -490,3 +490,27 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .pop .pm-row.is-on .pm-name { font-weight: 600; }
 .pop .pm-row svg { color: var(--brand); }
 .pop .pm .pk-empty { margin: 10px 4px 2px; }
+
+/* ------------------------------------------------------------ Labels popup, Trello-style (owner, 2026-12-17)
+   Centred title, plain "Labels" heading, tick box + full-width colour bar +
+   pencil on every row (always visible), then grey full-width buttons:
+   Create a new label, Show more labels, a line, colourblind friendly mode.
+   Opens tall so the whole list shows without a small scroll box. */
+.lp-pop .lp-head { grid-template-columns: 28px 1fr 28px; padding: 6px 8px; }
+.lp-pop .lp-head > span:empty { display: block; }
+.lp-pop .lp-head h4 { grid-column: 2; text-align: center; }
+.lp-pop .lp-head > .icon-btn:first-child:not(:last-child) { grid-column: 1; margin-left: 0; }
+.lp-pop .lp-head > :last-child { grid-column: 3; }
+.lp-pop .pop-body { padding: 12px 12px 14px; }
+.lp-pop .lp-list { gap: 8px; }
+.lp-pop .lp-sub { margin: 6px 2px 0; font-size: 12.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
+.lp-pop .lp-rows { gap: 6px; }
+.lp-pop .lp-row { gap: 8px; padding: 0; }
+.lp-pop .lp-bar { flex: 1; height: 32px; border-radius: 4px; font-size: 13.5px; }
+.lp-pop .lp-pencil { opacity: 1 !important; width: 32px; height: 32px; border-radius: 6px; color: var(--fg-2); }
+.lp-pop .lp-pencil:hover { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.lp-pop .lp-wide { height: 36px; border: 0; border-radius: 6px; background: var(--surface-2); color: var(--fg); font-size: 13.5px; font-weight: 500; box-shadow: none; }
+.lp-pop .lp-wide:hover:not(:disabled) { background: var(--surface-3, #e1e1e6); border: 0; }
+.lp-pop .lp-wide[aria-pressed="true"] { background: var(--sel-bg); color: var(--brand); }
+.lp-pop .lp-rule { margin: 4px 0; border-top-color: var(--line); }
+.lp-pop .pk-search:focus { border-color: var(--brand); }
