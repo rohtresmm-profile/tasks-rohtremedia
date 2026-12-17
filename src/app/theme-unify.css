@@ -171,3 +171,80 @@ html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
 .star-btn.is-on, .bh-star.is-on .bar-btn { color: var(--star); }
 .star-btn.is-on svg, .bh-star.is-on .bar-btn svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
 .star-btn:not(.is-on):hover, .bh-star:not(.is-on) .bar-btn:hover { color: #ffd45c; }
+
+/* ------------------------------------------------------------ card popups (Labels, Members, Attach, Dates…): one clean look (owner, 2026-12-17)
+   Same header everywhere: title on the left in normal case, close on the right, a 1px line under it.
+   Small grey section names, one 36px search box, quiet rows that wash red on hover. */
+.pop { border-radius: 12px; }
+.pop-head, .pop .lp-head {
+  display: grid; grid-template-columns: auto 1fr 28px; align-items: center; gap: 4px;
+  padding: 8px 8px 8px 14px; border-bottom: 1px solid var(--line);
+}
+.pop-head > span:empty, .pop .lp-head > span:empty { display: none; }
+.pop-head h4, .pop .lp-head h4 {
+  grid-column: 2; text-align: left; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg);
+}
+.pop-head .icon-btn, .pop .lp-head .icon-btn { width: 28px; height: 28px; border-radius: 8px; }
+.pop-head .icon-btn:last-child, .pop .lp-head > :last-child { grid-column: 3; }
+.pop .lp-head > .icon-btn:first-child:not(:last-child) { grid-column: 1; margin-left: -8px; }
+.pop .lp-head { margin: -6px -6px 8px; }            /* the labels header sits inside the body: stretch it edge to edge */
+.pop-body { padding: 10px 10px 12px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.pop:not(:has(.pop-head)) .pop-body { padding-top: 6px; }
+
+/* search and text boxes */
+.pop .pk-search { height: 36px; padding: 0 12px; border-radius: 8px; font-size: 13.5px; }
+.pop .pk-search:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+
+/* section names: small and grey */
+.pop .pm-head, .pop .lp-sub, .pop .ap-recent-head {
+  margin: 12px 2px 4px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3);
+}
+
+/* members */
+.pop .pm-list { display: grid; gap: 2px; }
+.pop .pm-row { min-height: 40px; padding: 4px 8px; border-radius: 8px; font-size: 13.5px; font-weight: 500; transition: background-color 120ms ease; }
+.pop .pm-row:hover, .pop .pm-row:focus-visible { background: var(--dd-hover, var(--sel-bg)); }
+.pop .pm-row.is-on { background: var(--sel-bg); }
+.pop .pm-row.is-on svg { color: var(--brand); }
+
+/* labels: a red tick box, slimmer colour bars, the pencil only shows on hover */
+.pop .lp-rows { gap: 4px; }
+.pop .lp-row { gap: 8px; padding: 0 2px; }
+.pop .lp-check { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+.pop .lp-bar { height: 30px; border-radius: 6px; font-size: 13px; font-weight: 600; }
+.pop .lp-pencil { width: 28px; height: 28px; border-radius: 8px; color: var(--fg-3); }
+@media (hover: hover) { .pop .lp-pencil { opacity: 0; transition: opacity 120ms ease; } .pop .lp-row:hover .lp-pencil, .pop .lp-pencil:focus-visible { opacity: 1; } }
+
+/* attach */
+.pop .ap { display: grid; gap: 6px; }
+.pop .ap-label { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--fg); }
+.pop .ap-help { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg-3); }
+.pop .ap-file { justify-self: start; margin: 2px 0; }
+.pop .ap-sep { border: 0; border-top: 1px solid var(--line); margin: 8px -10px; }
+.pop .ap-input { min-height: 36px; border-radius: 8px; }
+.pop .ap-input:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.pop .ap-recent button { border-radius: 8px; }
+.pop .ap-recent button:hover { background: var(--dd-hover, var(--sel-bg)); }
+.pop .ap-foot { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ the 15-day card: calm white card, one red bar (owner, 2026-12-17) */
+.xp {
+  align-items: center; gap: 14px; padding: 14px 16px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: none; color: var(--fg-2);
+}
+.xp-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--sel-bg); color: var(--brand); box-shadow: none; }
+.xp-main { gap: 8px; }
+.xp-title b { font-size: 15px; font-weight: 700; }
+.xp-timer { height: 24px; background: var(--surface-2); box-shadow: none; color: var(--fg-2); }
+.xp-track { display: block; position: relative; width: 100%; max-width: 320px; height: 6px; border-radius: 999px; overflow: hidden;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface-2)); }
+.xp-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--brand); transition: width 600ms ease; }
+.xp-note { color: var(--fg-3); }
+.xp-actions { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* last 3 days: the card turns red and the icon pulses */
+.xp.is-warn { background: var(--bad-soft); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+.xp.is-warn .xp-icon { background: var(--brand); color: #fff; }
+.xp.is-warn .xp-timer { background: var(--surface); }
+@media (max-width: 720px) { .xp-actions { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .xp-track i { transition: none; } }
+.pop .ap-recent button.is-on { background: var(--sel-bg); box-shadow: inset 0 0 0 1px var(--sel-border); }
