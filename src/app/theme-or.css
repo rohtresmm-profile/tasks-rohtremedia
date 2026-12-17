@@ -98,27 +98,37 @@ html[data-mode="dark"] {
 .kicker, .lv-kicker, .bh-eyebrow { letter-spacing: 0.06em; }
 
 /* ------------------------------------------------------------ panels and cards on pages: white, 1px border, 8-12 px, flat */
-.panel, .st-card, .admin-card, .bh-card, .tg-card, .board-tile, .dev-intro, .docs-panel, .au, .lv-role, .lv-open {
+.panel, .st-card, .tg-card, .dev-intro, .docs-panel, .au, .lv-role, .lv-open {
   border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); background: var(--surface);
 }
 .panel:hover, .tg-card:hover { box-shadow: 0 0 0 1px var(--or-border-strong); }
-.board-tile { transition: box-shadow 150ms var(--or-ease), transform 150ms var(--or-ease); }
-.board-tile:hover { transform: none; box-shadow: 0 0 0 1px var(--or-border-strong), 0 8px 20px -14px rgba(3, 8, 10, 0.3); }
-.page-head h1, .admin-head h1, .st-head h1, .bs-page-head h1 { font-weight: 700; letter-spacing: -0.03em; }
+.page-head h1, .admin-head h1, .st-head h1 { font-weight: 700; letter-spacing: -0.03em; }
 .panel-head p, .page-head p { color: var(--fg-3); }
 
-/* tabs (admin, settings, docs): underline style, quiet until active */
-.admin-tabs, .seg { background: none; border-radius: 0; padding: 0; gap: 4px; box-shadow: inset 0 -1px 0 var(--or-border); }
-.admin-tab, .seg a, .seg button { border-radius: 6px 6px 0 0; background: none; color: var(--fg-3); font-weight: 500; padding: 8px 12px; box-shadow: none;
+/* page tabs (admin): underline style, quiet until active */
+.admin-tabs { display: flex; background: none; border-radius: 0; padding: 0; gap: 4px; box-shadow: inset 0 -1px 0 var(--or-border); }
+.admin-tab { border-radius: 0; background: none; color: var(--fg-3); font-weight: 500; padding: 10px 12px; box-shadow: none;
   transition: color 120ms var(--or-ease), box-shadow 120ms var(--or-ease); }
-.admin-tab:hover, .seg a:hover, .seg button:hover { color: var(--fg); background: none; }
-.admin-tab.is-active, .admin-tab[aria-current="page"], .seg .is-on, .seg [aria-current="page"] { color: var(--fg); background: none; box-shadow: inset 0 -2px 0 var(--brand); }
+.admin-tab:hover { color: var(--fg); background: none; }
+.admin-tab.is-active { color: var(--fg); background: none; box-shadow: inset 0 -2px 0 var(--brand); }
 
-/* tables (admin people, audit log, developers) */
-table { border-collapse: collapse; }
-.table th, .admin-table th, .dev-table th { font-size: 12px; font-weight: 500; color: var(--fg-3); text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--or-border); }
-.table td, .admin-table td, .dev-table td { border-bottom: 1px solid var(--or-border); }
-.table tr:hover td, .admin-table tr:hover td, .dev-table tr:hover td { background: var(--or-hover); }
+/* small filters (users, archived, popups): quiet segmented control, white active pill */
+.seg { padding: 3px; gap: 2px; border-radius: 8px; background: var(--bg); box-shadow: inset 0 0 0 1px var(--or-border); }
+.seg a, .seg button { border-radius: 6px; padding: 6px 12px; font-weight: 500; color: var(--fg-3); transition: background-color 120ms var(--or-ease), color 120ms var(--or-ease); }
+.seg a:hover, .seg button:hover { color: var(--fg); }
+.seg a.is-on, .seg button.is-on { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--or-border-strong), 0 1px 2px rgba(3, 8, 10, 0.06); }
+
+/* tables (admin people, audit log, developers, settings, docs) */
+.table th, .docs-table th { font-size: 12px; font-weight: 500; color: var(--fg-3); text-transform: none; letter-spacing: 0; background: var(--paper); border-bottom: 1px solid var(--or-border); }
+.table td, .docs-table td { border-bottom: 1px solid var(--or-border); }
+.table tbody tr { transition: background-color 120ms var(--or-ease); }
+.table tbody tr:hover td { background: var(--or-hover); }
+.docs-table { border: 1px solid var(--or-border); border-radius: 8px; }
+
+/* boards home tiles: flat, border brightens on hover, no lift */
+.bh-tile { border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); border-color: transparent; transition: box-shadow 150ms var(--or-ease); }
+.bh-tile:hover { transform: none; box-shadow: 0 0 0 1px var(--or-border-strong), 0 8px 20px -14px rgba(3, 8, 10, 0.3); }
+.bh-tile:focus-visible { box-shadow: 0 0 0 2px var(--brand); }
 
 /* ------------------------------------------------------------ board: flat columns and cards */
 .list, .board-page .list { background: var(--list); border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border); }
@@ -163,5 +173,5 @@ table { border-collapse: collapse; }
 /* ------------------------------------------------------------ motion: fast and subtle */
 .reveal { transition-duration: 450ms; }
 @media (prefers-reduced-motion: reduce) {
-  .btn, .side-link, .icon-btn, .board-tile { transition: none; }
+  .btn, .side-link, .icon-btn, .bh-tile, .seg a, .seg button, .admin-tab { transition: none; }
 }
