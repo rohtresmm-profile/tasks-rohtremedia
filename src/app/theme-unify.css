@@ -1628,3 +1628,12 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-side .au-nav:hover .au-ico, .au-side .au-nav:hover .au-ico svg { color: var(--fg); }
 .au-side .au-nav.is-on .au-ico, .au-side .au-nav.is-on .au-ico svg, .au-side .au-nav.is-on svg { color: var(--brand); background: none !important; }
 .au-side .au-nav .au-nav-n { margin-left: auto; }
+
+/* ------------------------------------------------------------ automation forms (button name, schedule, due date) (owner, 2026-12-17)
+   The form box is a white bay with a thin border (was grey); labels in calm
+   grey; the current step's number is red (finished steps stay green); "Next"
+   is the red main button (grey until the form is filled in). */
+.au-form { background: var(--surface); border: 0; box-shadow: 0 0 0 1px var(--line); border-radius: 12px; }
+.au-form-label { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; color: var(--fg-3); }
+.au-stepper-item.is-on .au-stepper-n, .au-stepper-item.is-on.is-done .au-stepper-n { background: var(--brand); color: #fff; }
+.au-actions .btn-primary { gap: 6px; }

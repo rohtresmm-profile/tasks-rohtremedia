@@ -647,7 +647,7 @@ function ScheduleForm({ t, lists, onChange, onNext }: { t: Trigger; lists: ListO
           <span className="au-form-note">The actions change every open card in this list.</span>
         </div>
       </div>
-      <div className="au-actions"><button type="button" className="btn btn-dark" disabled={!ok} onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
+      <div className="au-actions"><button type="button" className="btn btn-primary" disabled={!ok} onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
     </div>
   );
 }
@@ -679,7 +679,7 @@ function DueForm({ t, lists, onChange, onNext }: { t: Trigger; lists: ListOpt[];
         </label>
         <p className="au-form-note">Checked every 15 minutes. Runs once per card for each due date; moving the due date lets it run again.</p>
       </div>
-      <div className="au-actions"><button type="button" className="btn btn-dark" onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
+      <div className="au-actions"><button type="button" className="btn btn-primary" onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
     </div>
   );
 }
@@ -711,7 +711,7 @@ function ButtonForm({ t, board, lists, onChange, onNext }: { t: Trigger; board: 
           </div>
         )}
       </div>
-      <div className="au-actions"><button type="button" className="btn btn-dark" disabled={!ok} onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
+      <div className="au-actions"><button type="button" className="btn btn-primary" disabled={!ok} onClick={onNext}>Next: actions <IconArrowRight size={14} /></button></div>
     </div>
   );
 }
