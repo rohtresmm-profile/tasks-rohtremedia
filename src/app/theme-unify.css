@@ -1764,21 +1764,6 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .vis-note { margin: 6px 10px 2px; font-size: 12px; color: var(--fg-3); }
 .vis-pop .pop-body { padding: 6px; }
 
-/* ------------------------------------------------------------ card progress ring, smooth (owner, 2026-12-17)
-   Light grey track, a red arc with round ends that grows with the sections
-   that are ready (it glides when one is added), the percentage in the middle.
-   Green when all sections are ready. */
-.pring, .board-page .pring { width: 36px; height: 36px; }
-.pring svg, .board-page .pring svg { width: 36px; height: 36px; transform: rotate(-90deg); }
-.pring .pring-track { stroke: #ececef; }
-.pring .pring-arc { stroke: var(--brand); transition: stroke-dasharray 600ms cubic-bezier(0.22, 0.9, 0.3, 1), stroke 300ms ease; }
-.pring.is-full .pring-arc { stroke: #1f9d5c; }
-.pring b, .board-page .pring b { display: inline-flex; align-items: baseline; font-size: 9.5px; font-weight: 700; letter-spacing: -0.02em; color: var(--fg); }
-.pring b small, .board-page .pring b small { font-size: 7px; font-weight: 700; color: var(--fg-3); margin-left: 0.5px; }
-.pring.is-full b, .pring.is-full b small { color: #1f9d5c; }
-.pring.is-empty b { color: var(--fg-3); }
-@media (prefers-reduced-motion: reduce) { .pring .pring-arc { transition: none; } }
-
 /* ------------------------------------------------------------ board bar like Trello (owner, 2026-12-17)
    Right side in Trello's order: people, board buttons, bell, automation,
    filter, star, visibility, Share, menu. The icon buttons are plain white
@@ -1799,19 +1784,3 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .board-page .board-bar .star-btn.is-on, .board-page .board-bar .star-btn.is-on:hover { color: var(--star, #f5b301); }
 
 
-/* ------------------------------------------------------------ card progress bar (owner, 2026-12-17)
-   Replaces the ring: a slim rounded bar (64px) with a soft gloss, red while
-   in progress, green when all 7 sections are ready, and "4/7" beside it.
-   The fill glides when a section is added. */
-.pbar { display: inline-flex; align-items: center; gap: 8px; flex: none; }
-.pbar-track { position: relative; width: 64px; height: 6px; border-radius: 999px; overflow: hidden; background: #e7e7ea; box-shadow: inset 0 1px 1px rgba(17, 17, 20, 0.08); }
-.pbar-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit;
-  background: linear-gradient(90deg, #ff5a61, var(--brand)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
-  transition: width 600ms cubic-bezier(0.22, 0.9, 0.3, 1); }
-.pbar.is-full .pbar-track i { background: linear-gradient(90deg, #34c27a, #1f9d5c); }
-.pbar b { display: inline-flex; align-items: baseline; font-size: 12px; font-weight: 700; color: var(--fg); font-variant-numeric: tabular-nums; }
-.pbar b small { font-size: 11px; font-weight: 600; color: var(--fg-3); }
-.pbar.is-full b, .pbar.is-full b small { color: #1f9d5c; }
-.pbar.is-empty b { color: var(--fg-3); }
-.card:has(.card-title.is-complete) .pbar-track { background: color-mix(in srgb, #1f9d5c 18%, #fff); }
-@media (prefers-reduced-motion: reduce) { .pbar-track i { transition: none; } }
