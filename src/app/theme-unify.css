@@ -818,3 +818,24 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .inbox-foot .btn-text { color: var(--gr-fg-2); }
 .inbox-foot .btn-text:hover { color: var(--gr-fg); }
 .inbox-foot p { color: var(--gr-fg-3); }
+
+/* ------------------------------------------------------------ graphite top bar (owner, 2026-12-17)
+   The app's top bar joins the dock and Inbox in graphite black: white
+   "Roh", red "trello", dark search box with a red focus ring, light icons,
+   red Create. The logo link no longer keeps a red box after a click. */
+.topbar { background: linear-gradient(180deg, #26262b 0%, #1d1d21 100%); color: var(--gr-fg); box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.45); }
+.topbar .tb-word { color: #fff; }
+.topbar .tb-word span { color: #ff4d55; }
+.topbar .topbar-menu { color: var(--gr-fg-2); }
+.topbar .topbar-menu:hover, .topbar .topbar-menu.is-on { background: var(--gr-hover); color: #fff; }
+.topbar .topbar-search { background: rgba(255, 255, 255, 0.07); border-color: var(--gr-line-2); color: var(--gr-fg-3); }
+.topbar .topbar-search:hover { background: rgba(255, 255, 255, 0.1); }
+.topbar .topbar-search:focus-within { background: rgba(255, 255, 255, 0.1); border-color: var(--brand); box-shadow: 0 0 0 3px rgba(214, 32, 42, 0.28); }
+.topbar .topbar-search input { color: #fff; }
+.topbar .topbar-search input::placeholder { color: var(--gr-fg-3); }
+.topbar .topbar-search kbd { background: rgba(255, 255, 255, 0.08); border-color: var(--gr-line-2); color: var(--gr-fg-2); }
+.topbar .menu summary .avatar { box-shadow: 0 0 0 2px #1d1d21, 0 0 0 3.5px rgba(255, 255, 255, 0.22); }
+.topbar .menu summary:hover .avatar { box-shadow: 0 0 0 2px #1d1d21, 0 0 0 3.5px rgba(255, 255, 255, 0.45); }
+.topbar .nav-progress i { background: #ff4d55; }
+.topbar a:focus:not(:focus-visible), .topbar button:focus:not(:focus-visible), .topbar summary:focus:not(:focus-visible) { outline: none; }
+.topbar :focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
