@@ -9,7 +9,7 @@
    - small picked controls (a day, a switch, a box): solid red
    - hovers: a faint grey wash, never black
    - corners 6 px (controls), 8 px (cards), 12 px (panels)
-   Uses theme tokens only, so dark mode follows. Loaded after theme-or.css.
+   Uses theme tokens only. Loaded after theme-or.css.
    ===================================================================== */
 :root { --sel-bg: color-mix(in srgb, var(--brand) 9%, var(--surface)); --sel-border: color-mix(in srgb, var(--brand) 45%, transparent); }
 
@@ -25,7 +25,7 @@
 .btn:active, .bar-btn:active, .icon-btn:active, .side-link:active, .side-action:active, .menu-item:active, .dm-item:active,
 .add-card:active, .add-list:active, .topbar-menu:active, .admin-tab:active, .seg a:active, .seg button:active, .board-tile:active,
 .dk-btn:active, .ap-play:active, .abs-pair:active, .modal-label-btn:active, .modal-tool:active, .ap-speed:active, .ap-mute:active,
-.ab-row .th-btn:active, .ab-row .th-confirm .btn:active, .ab-row label.th-empty:active, .btn-ai:active, .mode-btn:active,
+.ab-row .th-btn:active, .ab-row .th-confirm .btn:active, .ab-row label.th-empty:active, .btn-ai:active,
 .card-toolbar button:active, .qe-btn:active, .sw-open:active, .lz-play:active {
   transform: none !important; filter: none !important;
 }
@@ -117,11 +117,6 @@
   .card-toolbar button { transition: none; }
 }
 
-/* dark mode: the generated dark fixes give "on" states a grey border; keep them red */
-html[data-mode="dark"] .card-toolbar button.is-on, html[data-mode="dark"] .card-toolbar button[aria-expanded="true"],
-html[data-mode="dark"] .modal-tool[aria-expanded="true"] { border-color: var(--sel-border); }
-html[data-mode="dark"] .card-toolbar button:hover { border-color: var(--or-border-strong); }
-html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
 
 /* ------------------------------------------------------------ Admin > Developers, OpenRouter keys-page layout (2026-12-17) */
 .dv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
@@ -267,19 +262,14 @@ html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
   .card, .board-tile, .side-link, .side-board, .pm-row, .lp-bar, .tr, tr, td) {
   transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, opacity 160ms ease, filter 160ms ease;
 }
-/* switching light/dark: every colour cross-fades for 0.35s */
-html.mode-switching, html.mode-switching *, html.mode-switching *::before, html.mode-switching *::after {
-  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease, fill 350ms ease, stroke 350ms ease, box-shadow 350ms ease !important;
-}
 /* page changes: a slightly longer, softer fade */
 ::view-transition-old(page-swap) { animation-duration: 200ms; animation-timing-function: ease; }
 ::view-transition-new(page-swap) { animation-duration: 240ms; animation-timing-function: ease; }
 @media (prefers-reduced-motion: reduce) {
   :where(a, button, .btn, input, textarea, select, summary, label, [role="menuitem"], [role="option"], [role="tab"], .card, .board-tile, .side-link, .side-board, .pm-row, .lp-bar, .tr, tr, td) { transition: none; }
-  html.mode-switching, html.mode-switching *, html.mode-switching *::before, html.mode-switching *::after { transition: none !important; }
 }
 
-/* ------------------------------------------------------------ one button set, light and dark (owner, 2026-12-17)
+/* ------------------------------------------------------------ one button set (owner, 2026-12-17)
    Main action: solid red, white text.  Danger: the same red (never pink).
    Secondary: white with a grey border.  Quiet: no fill until hover.
    Undo (tape): charcoal with white text.  Warning: amber outline. */
@@ -318,8 +308,5 @@ a.btn-primary, a.btn-primary:visited, .docs-top a.btn-primary, .docs-top a.btn-p
 /* the profile picture in Settings kept the grey of the line under the name */
 .st-profile .avatar { color: #fff; }
 
-/* the light/dark button: the same soft ring as the other top-bar buttons, never a hard box */
-.mode-btn:focus { outline: none; }
-.mode-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
 /* profile pictures always carry white initials, whatever text colour the row around them uses */
 :root .avatar.avatar { color: #fff; }

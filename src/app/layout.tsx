@@ -15,9 +15,6 @@ import "./theme-creator-red.css";
 // motion like openrouter.ai, keeping our colours and fonts.
 import "./theme-or.css";
 import "./theme-unify.css";
-// Dark mode (2026-12-16): html[data-mode="dark"], set from the "rt-mode" cookie.
-import "./theme-dark-fixes.css";
-import "./theme-dark.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
@@ -45,9 +42,8 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const jar = await cookies();
   const sidebarClosed = jar.get("rt-sidebar")?.value === "closed";
-  const darkMode = jar.get("rt-mode")?.value === "dark";
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} data-mode={darkMode ? "dark" : undefined} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
