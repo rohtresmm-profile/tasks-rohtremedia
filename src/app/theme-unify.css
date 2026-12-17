@@ -1404,3 +1404,27 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .docs-main a.docs-pager-link.is-next small { color: rgba(255, 255, 255, 0.8); }
 .docs-main a.docs-pager-link.is-next:hover { filter: brightness(1.06); }
 @media (prefers-reduced-motion: reduce) { .docs-main a.docs-pager-link.is-next::before { animation: none; } }
+
+/* ------------------------------------------------------------ API docs left menu like the home sidebar (owner, 2026-12-17)
+   Grey hover on the whole row; the open section is a solid red button with
+   white text (no thin red bar on the left). An open REST group's endpoints
+   stay listed under it; the picked endpoint is bold red. */
+.docs-nav-link, .docs-nav-res-row a { height: 38px; min-height: 38px; border-radius: 10px; color: var(--fg-2); font-weight: 500; transition: background-color 150ms ease, color 150ms ease; }
+.docs-nav-link:hover, .docs-nav-res-row a:hover { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
+.docs-nav .docs-nav-link.is-active::before, .docs-nav-res-row.is-inside a[aria-current="page"]::before { content: none; display: none; }
+.docs-nav .docs-nav-link.is-active, .docs-nav .docs-nav-link.is-active:hover {
+  background: var(--brand); color: #fff; font-weight: 600;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.docs-nav-res-row { border-radius: 10px; transition: background-color 150ms ease; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) { background: var(--brand); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent); }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) a, .docs-nav-res-row.is-inside a[aria-current="page"], .docs-nav-res-row.is-inside a[aria-current="page"]:hover { background: transparent; color: #fff; font-weight: 600; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) button { color: #fff; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) button:hover { background: rgba(255, 255, 255, 0.18); }
+.docs-nav-res-row.is-inside:not(:has(a[aria-current="page"])) a { color: var(--fg); font-weight: 600; }
+.docs-nav-ops a.is-active, .docs-nav-ops a.is-active:hover { background: var(--bad-soft); color: var(--brand); font-weight: 600; }
+.docs-nav a:focus:not(:focus-visible), .docs-nav button:focus:not(:focus-visible) { outline: none; }
+
+/* no underlines on the Next / Previous buttons (the page's link hover rule was adding them) */
+.docs-main .docs-pager a.docs-pager-link, .docs-main .docs-pager a.docs-pager-link:hover,
+.docs-main .docs-pager a.docs-pager-link *, .docs-main .docs-pager a.docs-pager-link:hover * { text-decoration: none !important; }

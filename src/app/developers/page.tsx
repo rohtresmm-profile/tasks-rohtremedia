@@ -3,13 +3,13 @@
 // it holds no secrets. The reference part is built from the same OpenAPI
 // description as /api/v1/openapi.json, so the two never disagree.
 import Link from "next/link";
-import { headers } from "next/headers";
 import { WEBHOOK_EVENTS } from "@/lib/api/events";
 import { openApi } from "@/lib/api/openapi";
 import { LogoMark } from "@/components/brand";
 import { IconAlert, IconArrowRight, IconBell, IconBolt, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
 import { CodeBlock, CodeTabs, CopyText } from "./copy-code";
 import { DocsNav, DocsPager, type NavResource } from "./docs-nav";
+import { appUrl } from "@/lib/app-url";
 
 export const metadata = { title: "API documentation" };
 
@@ -34,14 +34,7 @@ const TAG_TEXT: Record<string, string> = {
 const opTitle = (summary: string) => ({ title: summary.replace(/\s*\(write key\)\s*$/, ""), write: /\(write key\)/.test(summary) });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-async function origin() {
-  const env = (process.env.APP_URL ?? "").trim().replace(/\/+$/, "");
-  if (env) return env;
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
-}
+const origin = appUrl; // APP_URL, the live address on Vercel production, or this request's address
 
 /** Flattens a request body schema into rows: name, type, required, note. */
 function fields(schema: Schema, all: Record<string, Schema>): { name: string; type: string; required: boolean; note: string }[] {

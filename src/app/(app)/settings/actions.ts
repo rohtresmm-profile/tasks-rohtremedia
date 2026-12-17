@@ -4,9 +4,9 @@
 // /account), and "mark all notifications read".
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { headers } from "next/headers";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { appUrl } from "@/lib/app-url";
 
 const back = (key: "error" | "ok", msg: string) => redirect(`/settings?tab=profile&${key}=${encodeURIComponent(msg)}`);
 
@@ -62,11 +62,7 @@ export async function sendTestDigest(): Promise<{ ok: true; text: string } | { o
   const { emailReady, runDigest } = await import("@/lib/digest");
   if (!emailReady()) return { ok: false, error: "Email is not connected yet. Add RESEND_API_KEY and DIGEST_FROM to the server settings (see docs/setup.md, Phase 6)." };
   if (!process.env.SUPABASE_SECRET_KEY) return { ok: false, error: "SUPABASE_SECRET_KEY is not set on the server." };
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto = h.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
-  const appUrl = (process.env.APP_URL ?? "").trim().replace(/\/+$/, "") || `${proto}://${host}`;
-  const r = await runDigest({ appUrl, onlyUser: me.id, sendEmpty: true });
+  const r = await runDigest({ appUrl: await appUrl(), onlyUser: me.id, sendEmpty: true });
   if (r.sent) return { ok: true, text: `Test digest sent to ${me.email}. It can take a minute to arrive; check spam the first time.` };
   return { ok: false, error: r.errors[0] ?? "Could not send the test digest." };
 }
