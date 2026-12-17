@@ -1803,3 +1803,20 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 /* starred board: the star in the board bar is gold (a broader white-icon rule was winning) */
 .board-page .board-bar .bar-star .bar-btn.star-btn.is-on, .board-page .board-bar .bar-star .bar-btn.star-btn.is-on:hover { color: var(--star, #f5b301); }
 .board-page .board-bar .bar-star .bar-btn.star-btn.is-on svg { color: var(--star, #f5b301); fill: var(--star, #f5b301); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+
+/* ------------------------------------------------------------ apps menu (the grid button in the top bar) (owner, 2026-12-17)
+   Light like the other popups: app names in dark bold (they were white and
+   invisible), descriptions and web addresses in grey, section titles small
+   grey, a light grey hover, the current app (Rohtrello) on a light red tint. */
+.apps-pop { padding: 8px; border-radius: 12px; background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 18px 40px -16px rgba(17, 17, 20, 0.35); }
+.apps-label { margin: 8px 10px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--fg-3); }
+.apps-item { padding: 8px 10px; border-radius: 10px; color: var(--fg); }
+a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(--surface-2); color: var(--fg); }
+.apps-text b { color: var(--fg); font-weight: 600; }
+.apps-text small { color: var(--fg-2); }
+.apps-host { color: var(--fg-3); }
+.apps-current { background: var(--sel-bg); }
+.apps-current .apps-text b { color: var(--brand); }
+.apps-ext { color: var(--fg-3); }
+.apps-item:hover .apps-ext { color: var(--fg); }
+.apps-logo-light { box-shadow: inset 0 0 0 1px var(--line); }
