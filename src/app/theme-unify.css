@@ -1554,3 +1554,29 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-nav, .au-nav:hover, .au-nav.is-on, .au-nav.is-on:hover, .au-nav:focus, .au-nav:focus-visible, .au-nav.is-on:focus, .au-nav.is-on:focus-visible {
   box-shadow: none !important; outline: none !important;
 }
+
+/* ------------------------------------------------------------ ONE secondary button everywhere (owner, 2026-12-17)
+   Copied from the card toolbar (A/B test, Labels, Checklist...): white, thin
+   light-grey border, dark text; on hover only the fill turns light grey, the
+   border stays light (never a dark/black outline), no shadow, no press.
+   Applies to every white/secondary button inside and outside the panels,
+   not to the sidebars (they keep their own style). */
+.btn-light, .btn-dark, .btn-outline, .card-toolbar button, .modal-tool, .au-nav, .au-tab, .xp .btn-light,
+.reader-bar .btn, .bay-actions .btn-text-plain, .lp-pop .lp-wide:not(.btn-danger), .dc-pop .dc-save.btn-light,
+.ap-foot .btn-light, .abd .ab-foot .btn-light, .docs-main a.docs-pager-link:not(.is-next), .sw-tool, .sw-chips button, .ws-form .btn-light {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--or-border-strong); box-shadow: none;
+}
+.btn-light:hover:not(:disabled), .btn-dark:hover:not(:disabled), .btn-outline:hover:not(:disabled), .card-toolbar button:hover,
+.modal-tool:hover, .au-nav:hover, .au-tab:hover, .xp .btn-light:hover:not(:disabled), .reader-bar .btn:hover:not(:disabled),
+.bay-actions .btn-text-plain:hover:not(:disabled), .lp-pop .lp-wide:not(.btn-danger):hover:not(:disabled), .dc-pop .dc-save.btn-light:hover:not(:disabled),
+.ap-foot .btn-light:hover:not(:disabled), .abd .ab-foot .btn-light:hover:not(:disabled), .docs-main a.docs-pager-link:not(.is-next):hover,
+.sw-tool:hover, .sw-chips button:hover, .ws-form .btn-light:hover:not(:disabled) {
+  background: var(--surface-2); color: var(--fg); border-color: var(--or-border-strong); box-shadow: none;
+}
+/* the picked state stays light red */
+.au-nav.is-on, .au-nav.is-on:hover, .au-tab.is-on, .au-tab.is-on:hover, .sw-chips button.is-on, .sw-chips button.is-on:hover,
+.card-toolbar button.is-on, .card-toolbar button[aria-expanded="true"], .modal-tool[aria-expanded="true"] {
+  background: var(--sel-bg); color: var(--brand); border-color: var(--sel-border);
+}
+.btn-light:focus:not(:focus-visible), .btn-dark:focus:not(:focus-visible), .card-toolbar button:focus:not(:focus-visible),
+.modal-tool:focus:not(:focus-visible), .au-nav:focus:not(:focus-visible), .au-tab:focus:not(:focus-visible) { outline: none; box-shadow: none; }
