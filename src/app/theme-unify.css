@@ -856,18 +856,17 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .card-dock button:focus:not(:focus-visible) { outline: none; }
 .card-dock button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
 
-/* ------------------------------------------------------------ completed cards (owner, 2026-12-17)
-   No fading (that looked washed out). A completed card stays fully readable
-   and is marked as done instead: a soft green tint, a thin green edge, the
-   green tick, and the title in a calmer dark grey. */
+/* ------------------------------------------------------------ completed cards (owner, 2026-12-17, third pass)
+   Stays a white card like every other card (the full green fill did not fit
+   the theme). Done is shown by a clear green edge, a very light green glow
+   at the top of the card, the green tick and a calmer title colour. */
 .card { transition: box-shadow 160ms ease, background-color 200ms ease; }
 .board-page .card:has(.card-title.is-complete), .card:has(.card-title.is-complete) {
-  background: color-mix(in srgb, #1f9d5c 13%, var(--surface));
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, #1f9d5c 65%, transparent), 0 1px 2px rgba(17, 17, 20, 0.06);
+  background: linear-gradient(180deg, color-mix(in srgb, #1f9d5c 7%, #fff) 0%, #fff 55%);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, #1f9d5c 60%, transparent), 0 1px 3px rgba(17, 17, 20, 0.06);
 }
 .board-page .card-title.is-complete, .card-title.is-complete { color: #3f3f46; }
-.card:has(.card-title.is-complete) .card-track { border-top-color: color-mix(in srgb, #1f9d5c 35%, transparent); }
-
+.card:has(.card-title.is-complete) .card-track { border-top-color: var(--line); }
 /* ------------------------------------------------------------ the 15-day delete clock stands out (owner, 2026-12-17)
    On the card: the trash + days badge is a small red pill (solid red and
    pulsing in the last 3 days). In the open card: the "Deleted in …" box is a
