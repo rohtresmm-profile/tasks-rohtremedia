@@ -1621,3 +1621,10 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-tab:hover, .au-tab.is-on, .au-tab.is-on:hover { background: var(--sel-bg); border-color: var(--sel-border); color: var(--brand); }
 .au-tab:hover .au-tab-icon, .au-tab.is-on .au-tab-icon { color: var(--brand); }
 .au-tab:focus, .au-tab:focus-visible { box-shadow: none !important; outline: none !important; }
+/* Automation menu: label next to its icon on the left (an old rule spread
+   them apart), icons grey, the open item's icon red (it was white, invisible). */
+.au-side .au-nav { justify-content: flex-start; text-align: left; }
+.au-side .au-nav .au-ico, .au-side .au-nav .au-ico svg { color: var(--fg-2); }
+.au-side .au-nav:hover .au-ico, .au-side .au-nav:hover .au-ico svg { color: var(--fg); }
+.au-side .au-nav.is-on .au-ico, .au-side .au-nav.is-on .au-ico svg, .au-side .au-nav.is-on svg { color: var(--brand); background: none !important; }
+.au-side .au-nav .au-nav-n { margin-left: auto; }
