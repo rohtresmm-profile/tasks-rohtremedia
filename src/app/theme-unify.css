@@ -386,3 +386,11 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 @media (max-width: 600px) { .docs-pager { grid-template-columns: 1fr; } .docs-pager-link.is-next { text-align: left; } }
 @media (prefers-reduced-motion: reduce) { .docs-page.is-shown { animation: none; } }
 .docs-opr { scroll-margin-top: 76px; }
+/* docs: a section never starts under the sticky header; pager text colours */
+.docs-page { scroll-margin-top: 84px; }
+.docs-main a.docs-pager-link { color: var(--fg); font-weight: 400; }
+.docs-main a.docs-pager-link b { color: var(--brand); }
+.docs-main a.docs-pager-link:hover { text-decoration: none; }
+.docs-pager:has(> span:first-child) { grid-template-columns: 1fr 1fr; }
+.docs-main { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }
+.docs-main > .docs-foot { margin-top: auto; padding-top: 24px; }

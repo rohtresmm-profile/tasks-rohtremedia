@@ -30,7 +30,8 @@ function useDocsHash() {
     const sync = () => setState(resolve(window.location.hash));
     sync();
     window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
+    window.addEventListener("docs:go", sync);
+    return () => { window.removeEventListener("hashchange", sync); window.removeEventListener("docs:go", sync); };
   }, []);
   return state;
 }
@@ -41,11 +42,31 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const navRef = useRef<HTMLElement>(null);
 
-  // show only the chosen section; scroll to the top, or to the chosen operation
+  // Every "#…" link on the page: switch sections ourselves instead of letting
+  // the browser jump (its jump left the top of the section under the header).
+  useEffect(() => {
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
+      if (!a || !a.closest(".docs")) return;
+      e.preventDefault();
+      const hash = a.getAttribute("href") ?? "#";
+      if (hash !== window.location.hash) history.pushState(null, "", hash);
+      window.dispatchEvent(new Event("docs:go"));
+    };
+    document.addEventListener("click", onClick);
+    return () => document.removeEventListener("click", onClick);
+  }, []);
+
+  // show only the chosen section; scroll to the very top, or to the chosen operation
   useEffect(() => {
     document.querySelectorAll<HTMLElement>(".docs-page").forEach((el) => el.classList.toggle("is-shown", el.id === page));
-    if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
-    else window.scrollTo({ top: 0 });
+    const id = requestAnimationFrame(() => {
+      if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
+      else window.scrollTo({ top: 0 });
+    });
+    return () => cancelAnimationFrame(id);
   }, [page, target]);
 
   // the resource that holds the current page opens by itself; keep its link in view
