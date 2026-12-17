@@ -31,30 +31,19 @@ export type CardFaceData = {
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
-/** Progress ring on each card: how many of the 7 sections are ready, as a
- *  smooth ring with the percentage in the middle (see SlotPips). */
+/** Progress on each card (2026-12-17): a slim bar that fills as the card's
+ *  7 sections get ready, with "4/7" beside it. Red while in progress, green
+ *  when every section is ready. */
 export function SlotPips({ slots }: { slots: boolean[] }) {
-  // 2026-12-17: one smooth ring (like a progress chart) instead of seven
-  // dashes: a light grey track, a red arc with round ends that grows with
-  // the sections that are ready, and the percentage in the middle. All
-  // green with a tick-like full circle when every section is ready.
   const done = slots.filter(Boolean).length;
   const n = slots.length || 1;
   const full = done === n;
   const pct = Math.round((done / n) * 100);
-  const r = 12;
-  const c = 2 * Math.PI * r;
-  const len = (done / n) * c;
   return (
-    <span className={`pring${full ? " is-full" : ""}${done === 0 ? " is-empty" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready (${pct}%)`}>
-      <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true">
-        <circle className="pring-track" cx="16" cy="16" r={r} fill="none" strokeWidth="3.6" />
-        {done > 0 && (
-          <circle className="pring-arc" cx="16" cy="16" r={r} fill="none" strokeWidth="3.6" strokeLinecap="round"
-            strokeDasharray={`${full ? c : Math.max(len - 0.01, 0.01)} ${c}`} />
-        )}
-      </svg>
-      <b>{pct}<small>%</small></b>
+    <span className={`pbar${full ? " is-full" : ""}${done === 0 ? " is-empty" : ""}`} title={`${done} of ${n} sections ready (${pct}%)`}
+      role="progressbar" aria-valuemin={0} aria-valuemax={n} aria-valuenow={done} aria-label={`${done} of ${n} sections ready`}>
+      <span className="pbar-track"><i style={{ width: `${pct}%` }} /></span>
+      <b>{done}<small>/{n}</small></b>
     </span>
   );
 }
