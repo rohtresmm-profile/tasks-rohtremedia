@@ -554,3 +554,18 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .modal-right.pane-alt .ab-card-btn { width: 100%; justify-content: flex-start; }
 @media (max-width: 900px) { .card-dock { position: sticky; bottom: 12px; left: auto; translate: none; margin: 0 auto; width: fit-content; animation: none; } }
 @media (prefers-reduced-motion: reduce) { .card-dock, .modal-right.pane-alt { animation: none; } }
+
+/* ------------------------------------------------------------ dropdown lists (owner, 2026-12-17)
+   The picked option and the one under the mouse looked the same (both pink).
+   Now: under the mouse / keyboard = light grey wash; picked = bold dark text
+   with a red tick, no fill; picked + under the mouse = grey wash + tick. */
+.rt-options { border-radius: 12px; padding: 6px; }
+.rt-options li { min-height: 38px; padding: 8px 12px; border-radius: 8px; color: var(--fg); font-weight: 500; transition: background-color 120ms ease; }
+.rt-options li.is-active { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.rt-options li.is-selected { background: none; color: var(--fg); font-weight: 600; }
+.rt-options li.is-selected.is-active { background: var(--or-hover, var(--surface-2)); }
+.rt-options li.is-selected svg { color: var(--brand); }
+.rt-options li.is-selected .rt-option-text small { color: var(--fg-3); }
+.rt-options li.is-disabled, .rt-options li.is-disabled.is-active { color: var(--fg-3); background: none; }
+/* the box that opens it: grey border, soft red ring only while open */
+.rt-select.is-open { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
