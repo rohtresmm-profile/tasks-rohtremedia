@@ -1580,3 +1580,7 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 }
 .btn-light:focus:not(:focus-visible), .btn-dark:focus:not(:focus-visible), .card-toolbar button:focus:not(:focus-visible),
 .modal-tool:focus:not(:focus-visible), .au-nav:focus:not(:focus-visible), .au-tab:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+/* "Your boards" in the sidebar: no hover effect (owner, 2026-12-17) */
+.side-board, .side-board:hover, .side-board:focus { background: transparent !important; box-shadow: none !important; outline: none; }
+.side-board .board-chip, .side-board:hover .board-chip { transform: none !important; transition: none !important; }
+.side-board:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 1px; }
