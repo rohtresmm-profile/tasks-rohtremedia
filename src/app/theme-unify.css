@@ -1580,9 +1580,12 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 }
 .btn-light:focus:not(:focus-visible), .btn-dark:focus:not(:focus-visible), .card-toolbar button:focus:not(:focus-visible),
 .modal-tool:focus:not(:focus-visible), .au-nav:focus:not(:focus-visible), .au-tab:focus:not(:focus-visible) { outline: none; box-shadow: none; }
-/* "Your boards" in the sidebar: no hover effect (owner, 2026-12-17) */
-.side-board, .side-board:hover, .side-board:focus { background: transparent !important; box-shadow: none !important; outline: none; }
-.side-board .board-chip, .side-board:hover .board-chip { transform: none !important; transition: none !important; }
+/* "Your boards" in the sidebar: same hover as the sidebar links above them
+   (light grey wash on the whole row, 10px corners); the picture stays still. */
+.side-board { height: 40px; padding: 0 12px 0 6px; border-radius: 10px; background: transparent; box-shadow: none; transition: background-color 160ms ease; }
+.side-board:hover { background: rgba(17, 17, 20, 0.05) !important; }
+.side-board .board-chip, .side-board:hover .board-chip { width: 28px; height: 28px; border-radius: 8px; transform: none !important; transition: none !important; }
+.side-board:focus:not(:focus-visible) { outline: none; }
 .side-board:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 1px; }
 /* workspace menu, firmer fit: exactly the width of the workspace button, every row inside it */
 .ws-switch .ws-pop { left: 0 !important; right: auto !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box; overflow: hidden; }
