@@ -615,7 +615,7 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
     router.refresh();
   });
   const aiButton = editable ? (
-    <button type="button" className="btn-ai btn-ai-sm" disabled={!ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
+    <button type="button" className="btn-ai btn-ai-sm" data-no-loader disabled={!ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
       title={!ai.ready ? "Add OPENAI_API_KEY to the server settings first" : ai.missing ? `Add ${ai.missing} first` : "Write the description with AI from the thumbnails and the script"}>
       <IconSpark size={14} className="btn-ai-spark" /> {generating ? "Generating…" : "Generate"}
     </button>

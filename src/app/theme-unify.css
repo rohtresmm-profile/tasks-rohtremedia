@@ -979,3 +979,9 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 }
 .ab-title-label em:not(.ab-chosen) svg { color: var(--brand); }
 .ab-title-label em.ab-chosen { height: 22px; padding: 0 8px; border-radius: 999px; font-style: normal; font-size: 11.5px; font-weight: 600; }
+/* Generate keeps its own "working" look (red, "Generating…", fast shimmer), not the grey spinner;
+   if a spinner ever shows on it, it is white */
+.btn-ai[data-loading="true"] { --spin-color: #fff; --spin-track: rgba(255, 255, 255, 0.35); }
+.btn-ai:disabled[aria-busy="true"], .ab-gen.is-running .btn-ai:disabled { background: linear-gradient(135deg, #ff5a61 0%, var(--brand) 48%, #a3141c 100%); color: #fff; box-shadow: none; cursor: progress; }
+.ab-gen.is-running .btn-ai:disabled::before { display: block; animation-duration: 1.1s; }
+.ab-gen.is-running .btn-ai:disabled .btn-ai-spark { animation: ai-twinkle 0.9s ease-in-out infinite; }
