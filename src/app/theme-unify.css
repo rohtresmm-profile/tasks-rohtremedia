@@ -1223,32 +1223,22 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .topbar .nav-progress i { background: var(--brand); }
 .topbar :focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); }
 
-/* ------------------------------------------------------------ sidebar hover (owner, 2026-12-17)
-   A soft red-tinted wash sweeps in from the left, a slim red bar grows at the
-   left edge, the label slides 3px right and the icon turns red. The current
-   page keeps the bar and the tint. */
-.side-link { position: relative; overflow: hidden; isolation: isolate; transition: color 180ms ease; }
-.side-link::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 10%, transparent), color-mix(in srgb, var(--brand) 3%, transparent) 70%, transparent);
-  transform: scaleX(0); transform-origin: left; opacity: 0;
-  transition: transform 320ms cubic-bezier(0.22, 0.9, 0.3, 1), opacity 220ms ease;
+/* ------------------------------------------------------------ sidebar links (owner, 2026-12-17, second pass)
+   Calm and professional: no sweeps, edge bars or sliding text, no press
+   effect. Hover = a faint grey wash. Current page = a white chip with a
+   hairline and soft shadow, dark bold label and a red icon. The icons keep
+   their small playful move on hover. */
+.side-link { position: relative; padding-left: 10px; background: transparent; color: var(--fg-2); font-weight: 500;
+  transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease; }
+.side-link::before, .side-link::after { content: none; display: none; }
+.side-link:hover { background: rgba(17, 17, 20, 0.045); color: var(--fg); padding-left: 10px; }
+.side-link:hover > svg { color: var(--fg); }
+.side-link.is-active, .side-link.is-active:hover {
+  background: var(--surface); color: var(--fg); font-weight: 600;
+  box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(17, 17, 20, 0.07);
 }
-.side-link::after {
-  content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--brand);
-  translate: 0 -50%; transition: height 260ms cubic-bezier(0.22, 0.9, 0.3, 1);
-}
-.side-link:hover { background: transparent; color: var(--fg); }
-.side-link:hover::before { transform: scaleX(1); opacity: 1; }
-.side-link:hover::after { height: 18px; }
-.side-link > svg { transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease; }
-.side-link:hover > svg { color: var(--brand); }
-.side-link:hover { padding-left: calc(var(--side-pad, 10px) + 3px); }
-.side-link { padding-left: var(--side-pad, 10px); transition: color 180ms ease, padding-left 240ms cubic-bezier(0.22, 0.9, 0.3, 1); }
-.side-link.is-active { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
-.side-link.is-active::after { height: 22px; }
-.side-link.is-active::before { display: none; }
-@media (prefers-reduced-motion: reduce) { .side-link, .side-link::before, .side-link::after, .side-link > svg { transition: none; } }
+.side-link.is-active > svg { color: var(--brand); }
+.side-link:active { transform: none; }
 
 /* ------------------------------------------------------------ notifications popup (owner, 2026-12-17)
    No grey tool band (Mark all as read / Clear read are quiet text buttons in
@@ -1272,3 +1262,20 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .nb-title { font-size: 12.5px; font-weight: 600; }
 .nb-sys-due { background: var(--brand); }
 .nb-quote-bad { background: var(--bad-soft); color: var(--brand); }
+
+/* ------------------------------------------------------------ feature access switches, second pass (owner, 2026-12-17)
+   A plain switch like system settings: no pill border around it, no press
+   effect. Off = grey track; On = red track, the knob slides right, and a small
+   "On" in red next to it. */
+.fa-switch { gap: 10px; height: auto; padding: 4px 0; border: 0; border-radius: 0; background: none; color: var(--fg-3); font-size: 13px; font-weight: 500; }
+.fa-switch:hover:not(:disabled) { border: 0; background: none; color: var(--fg-2); }
+.fa-switch:hover:not(:disabled) i { background: #c9c9cf; }
+.fa-switch span { order: -1; min-width: 22px; text-align: right; }
+.fa-switch i { width: 40px; height: 24px; background: #dcdce0; box-shadow: inset 0 1px 2px rgba(17, 17, 20, 0.12); }
+.fa-switch i::after { top: 3px; left: 3px; width: 18px; height: 18px; box-shadow: 0 1px 3px rgba(17, 17, 20, 0.3); }
+.fa-switch.is-on, .fa-switch.is-on:hover:not(:disabled) { background: none; color: var(--brand); }
+.fa-switch.is-on i, .fa-switch.is-on:hover:not(:disabled) i { background: var(--brand); }
+.fa-switch.is-on i::after { transform: translateX(16px); }
+.fa-switch:active { transform: none; }
+.fa-switch:focus-visible { outline: none; }
+.fa-switch:focus-visible i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
