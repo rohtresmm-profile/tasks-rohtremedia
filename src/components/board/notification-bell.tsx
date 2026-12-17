@@ -89,6 +89,7 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
         <Popover anchor={anchor} onClose={() => setAnchor(null)} width={400} align="end" className="nb-pop">
           <div className="nb">
             <header className="nb-head">
+              <span className="nb-head-icon" aria-hidden="true"><IconBell size={16} /></span>
               <b>Notifications</b>
               <div className="seg nb-seg" role="tablist">
                 <button type="button" role="tab" aria-selected={tab === "all"} className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>All</button>

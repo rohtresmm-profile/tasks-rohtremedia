@@ -1664,3 +1664,25 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-main::-webkit-scrollbar-thumb, .au-side::-webkit-scrollbar-thumb { background: transparent; border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
 .au-main:hover::-webkit-scrollbar-thumb, .au-side:hover::-webkit-scrollbar-thumb { background-color: var(--line-strong); }
 .au-main::-webkit-scrollbar-button, .au-side::-webkit-scrollbar-button { display: none; height: 0; }
+
+/* ------------------------------------------------------------ notification centre, final (owner, 2026-12-17)
+   Header like the Filter popup: a red bell square, the title, All / Unread,
+   close. Each notification a white card; the icon a soft red square; the
+   card link a light chip; unread = red edge + red dot. */
+.nb-head { gap: 10px; padding: 12px 10px 12px 14px; }
+.nb-head-icon { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, #ff5a61, var(--brand) 55%, #a3141c); color: #fff; box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--brand) 70%, transparent); }
+.nb-head > b { font-size: 16px; font-weight: 700; }
+.nb-tools { padding: 6px 12px; }
+.nb-list { gap: 8px; padding: 10px; }
+.nb-item { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; padding: 12px 12px 12px 12px; }
+.nb-sys, .nb-sys-due, .nb-sys-bad { width: 36px; height: 36px; border-radius: 10px; background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 20%, transparent); }
+.nb-text { font-size: 14px; line-height: 1.45; color: var(--fg); }
+.nb-card { padding: 5px 10px; border-radius: 8px; background: var(--surface-2); box-shadow: none; max-width: 100%; }
+.nb-card:hover { background: var(--sel-bg); box-shadow: inset 0 0 0 1px var(--sel-border); }
+.nb-code { color: var(--fg-3); }
+.nb-title { font-weight: 600; }
+.nb-meta { font-size: 12px; color: var(--fg-3); }
+.nb-dot-btn i { width: 10px; height: 10px; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
+.nb-item.is-unread .nb-dot-btn i { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.nb-empty-icon { background: var(--bad-soft); color: var(--brand); }
