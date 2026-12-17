@@ -125,3 +125,46 @@
   .lz *, .lz *::before, .lz *::after { animation: none !important; transition: none !important; }
   .lz-rot span:not(:first-child) { display: none; }
 }
+
+/* =====================================================================
+   Light mode (owner, 2026-12-17): Rohtrello is light only, so the landing
+   page is too. Hero on warm white with a soft red glow and a faint grid,
+   dark text, white floating cards; the board demo looks like the real app
+   (white top bar, light board).
+   ===================================================================== */
+.lz-nav, .lz-nav:not(.is-solid) .lz-logo * { color: #17171a; }
+.lz-nav.is-solid { background: rgba(255, 255, 255, 0.88); }
+.lz-nav .tb-word span, .lz-nav:not(.is-solid) .lz-logo .tb-word span { color: var(--lz-red); }
+.lz-nav .lz-logo small, .lz-nav:not(.is-solid) .lz-logo small { color: rgba(23, 23, 26, 0.55); }
+
+.lz-hero { background: radial-gradient(900px 520px at 50% 105%, rgba(214, 32, 42, 0.10) 0%, transparent 65%), radial-gradient(700px 400px at 50% -10%, rgba(214, 32, 42, 0.05) 0%, transparent 70%), #ffffff; color: #17171a; }
+.lz-hero::before { opacity: 0.9; background-image: linear-gradient(rgba(17, 17, 20, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(17, 17, 20, 0.05) 1px, transparent 1px); }
+.lz-glow { background: radial-gradient(circle, rgba(214, 32, 42, 0.14), transparent 62%); }
+.lz-badge { color: #3f3f46; background: #fff; box-shadow: inset 0 0 0 1px var(--lz-line), 0 1px 2px rgba(17, 17, 20, 0.05); }
+.lz-hero h1 { color: #17171a; }
+.lz-rot em { color: var(--lz-red); }
+.lz-lead { color: #52525b; }
+.lz-note { color: #71717a; }
+.lz-btn-ghost { color: #17171a; background: #fff; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.16); }
+.lz-btn-ghost:hover { background: #f4f4f5; color: #17171a; }
+.lz-play { color: #17171a; }
+.lz-play span { background: #fff; color: #17171a; box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.16), 0 2px 8px -4px rgba(17, 17, 20, 0.2); }
+.lz-play:hover span { color: #fff; }
+
+.lz-fc { color: #27272a; background: rgba(255, 255, 255, 0.92); box-shadow: inset 0 0 0 1px var(--lz-line), 0 18px 36px -18px rgba(17, 17, 20, 0.28); }
+.lz-fc svg { color: var(--lz-red); }
+.lz-fc-3 svg { color: #1f9d5c; }
+.lz-fc-ring { background: conic-gradient(var(--lz-red) calc(var(--p) * 360deg), rgba(17, 17, 20, 0.1) 0); }
+.lz-fc-2 { color: #fff; box-shadow: 0 20px 40px -18px rgba(214, 32, 42, 0.55); }
+
+/* the board demo: same look as the real app */
+.lz .lv-app { box-shadow: 0 0 0 1px var(--lz-line), 0 40px 80px -40px rgba(17, 17, 20, 0.35); }
+.lz .lv-app-top { background: #fff; color: #17171a; box-shadow: inset 0 -1px 0 var(--lz-line); }
+.lz .lv-app-search { background: #f4f4f5; color: #71717a; box-shadow: inset 0 0 0 1px var(--lz-line); }
+.lz .lv-app-create { color: #fff; }
+.lz .lv-app-bar { background: rgba(255, 255, 255, 0.18); color: #fff; }
+.lz .lv-app-bar i { background: rgba(255, 255, 255, 0.24); }
+.lz .lv-app-people em { box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.7); }
+.lz .lv-app-board { background: transparent; }
+.lz .lv-app { background: linear-gradient(160deg, #1f4685 0%, #3b6fd1 55%, #6aa0f0 100%); }
+.lz .lv-app > .lv-app-top { position: relative; z-index: 1; }

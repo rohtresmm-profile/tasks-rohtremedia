@@ -14,12 +14,15 @@ import { IconClose } from "@/components/icons";
 const GAP = 6;
 const EDGE = 8;
 
-export function Popover({ anchor, onClose, title, width = 304, align = "start", children, className = "" }: {
+export function Popover({ anchor, onClose, title, width = 304, align = "start", tall = false, children, className = "" }: {
   anchor: HTMLElement | null;
   onClose: () => void;
   title?: string;
   width?: number;
   align?: "start" | "end";
+  /** Tall panels (Attach): when they do not fit under the button, slide up over
+   *  it and use the whole window height instead of scrolling in a small box. */
+  tall?: boolean;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -37,6 +40,13 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     const natural = box.current?.scrollHeight ?? 0;
     const below = vh - EDGE - (r.bottom + GAP);   // room under the button
     const above = r.top - GAP - EDGE;             // room over the button
+    if (tall && natural > below) {
+      const full = vh - EDGE * 2;
+      const h = Math.min(natural || full, full);
+      setPos({ left, width: w, top: Math.max(EDGE, vh - EDGE - h), maxHeight: full });
+      setUp(false);
+      return;
+    }
     // Below if it fits, else above if it fits, else the roomier side (and scroll inside).
     const up = natural > below && (natural <= above || above > below);
     const room = Math.max(120, up ? above : below);
@@ -44,7 +54,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     const top = up ? Math.max(EDGE, r.top - GAP - h) : r.bottom + GAP;
     setPos({ left, width: w, top, maxHeight: room });
     setUp(up);
-  }, [anchor, width, align]);
+  }, [anchor, width, align, tall]);
 
   useLayoutEffect(() => { place(); }, [place]);
   // Measure again once the content has rendered (its height decides up or down).

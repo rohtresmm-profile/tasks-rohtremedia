@@ -427,3 +427,30 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 @media (prefers-reduced-motion: reduce) {
   button[data-loading="true"]::after, .rt-spin { animation-duration: 1.6s; }
 }
+
+/* ------------------------------------------------------------ Attach popup, Trello-style (owner, 2026-12-17)
+   Opens tall (slides up over the button when there is no room below), bold
+   field labels, boxed inputs, "Recently viewed" as a list of cards with an
+   icon tile, and Cancel / Insert pinned to the bottom edge. */
+.ap-pop .pop-head h4 { text-align: center; grid-column: 1 / -1; grid-row: 1; }
+.ap-pop .pop-head { grid-template-columns: 28px 1fr 28px; padding: 8px; }
+.ap-pop .pop-head .icon-btn { grid-column: 3; grid-row: 1; }
+.ap-pop .pop-body { padding: 14px 14px 0; }
+.ap-pop .ap { gap: 8px; }
+.ap-pop .ap-label { margin-top: 6px; font-size: 14px; font-weight: 600; }
+.ap-pop .ap-help { font-size: 13px; }
+.ap-pop .ap-file { margin: 4px 0 2px; }
+.ap-pop .ap-sep { margin: 10px -14px 4px; }
+.ap-pop .ap-input, .ap-pop .pk-search { height: 40px; }
+.ap-pop .ap-recent-head { margin: 14px 0 2px; font-size: 14px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.ap-pop .ap-recent { margin: 0 -8px; gap: 2px; }
+.ap-pop .ap-recent button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 8px; border-radius: 8px; text-align: left; }
+.ap-pop .ap-recent button svg { flex: none; width: 32px; height: 32px; padding: 7px; margin: 0; border-radius: 8px; background: var(--surface-2); color: var(--fg-2); box-sizing: border-box; }
+.ap-pop .ap-recent button:hover svg, .ap-pop .ap-recent button.is-on svg { background: #fff; color: var(--brand); }
+.ap-pop .ap-recent-text b { font-size: 14px; font-weight: 500; }
+.ap-pop .ap-recent-text small { font-size: 12.5px; }
+.ap-pop .ap-foot {
+  position: sticky; bottom: 0; z-index: 1; margin: 12px -14px 0; padding: 12px 14px;
+  background: var(--surface); border-top: 1px solid var(--line);
+}
+.ap-pop .ap-foot .btn-primary:disabled { background: var(--surface-2); color: var(--fg-3); border-color: var(--line); opacity: 1; }

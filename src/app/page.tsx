@@ -67,7 +67,7 @@ export default async function Landing() {
         </div>
       </LandingNav>
 
-      {/* 1. dark hero: badge, three-line headline with a rotating last word, floating cards */}
+      {/* 1. hero (light): badge, three-line headline with a rotating last word, floating cards */}
       <section className="lz-hero">
         <div className="lz-glow" aria-hidden="true" />
         <div className="lz-float" aria-hidden="true">
