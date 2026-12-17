@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { Avatar, LogoMark } from "@/components/brand";
 import { boardBgThumb } from "@/lib/board-bg";
-import { IconBoards, IconCalendar, IconGridView, IconLogout, IconPeople, IconSearch, IconUser, IconArchive, IconSettings } from "@/components/icons";
+import { IconBoards, IconCalendar, IconGridView, IconLogout, IconPeople, IconSearch, IconUser, IconArchive } from "@/components/icons";
 import { AppSwitcher } from "@/components/app-switcher";
 import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/components/search-shortcut";
 import { BoardSwitcher } from "@/components/shell/board-switcher";
 import { CreateBoard } from "@/components/shell/create-board";
 import { SideLink } from "@/components/side-link";
+import { MenuCloser } from "@/components/menu-closer";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { ModeToggle } from "@/components/mode-toggle";
 import { requireMe } from "@/lib/auth";
@@ -75,7 +76,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SideLink href="/templates"><IconGridView size={18} /> Templates</SideLink>
           <SideLink href="/archived"><IconArchive size={18} /> Archived</SideLink>
           {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
-          <SideLink href="/settings"><IconSettings size={18} /> Settings</SideLink>
         </nav>
         <div className="side-section">Your boards</div>
         <nav className="side-boards" aria-label="Your boards">
@@ -90,6 +90,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </aside>
 
       <main className="page"><PageTransition>{children}</PageTransition></main>
+      <MenuCloser />
       <SearchShortcut />
       <BoardSwitcher />
     </div>

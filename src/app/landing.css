@@ -14,9 +14,7 @@
   --lz-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   background: var(--lz-paper);
   color: #17171a;
-  scroll-behavior: smooth;
 }
-html:has(.lz) { scroll-behavior: smooth; }
 .lz h1, .lz h2, .lz h3 { font-family: var(--font-display), var(--font-sans), sans-serif; }
 .lz em { font-style: normal; color: var(--lz-red); }
 .lz-kicker { margin: 0 0 14px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--lz-red); }

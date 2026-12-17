@@ -11,7 +11,7 @@ import { fmtDateTime } from "@/lib/format";
 import { EXPIRY_REASON, KEEP_MAX } from "@/lib/expiry";
 
 const DAY = 86_400_000;
-const SPAN = 15 * DAY; // the rule's full clock, for the ring
+const SPAN = 15 * DAY; // the rule's clock; each keep adds another 15 days
 
 export function TrashLid({ size = 14 }: { size?: number }) {
   return (
@@ -42,7 +42,7 @@ export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep, onDo
   const h = Math.floor((ms % DAY) / 3_600_000);
   const m = Math.floor((ms % 3_600_000) / 60_000);
   const s = Math.floor((ms % 60_000) / 1000);
-  const total = SPAN / DAY; // one bar segment per day of the rule (15)
+  const total = (SPAN / DAY) * (1 + keeps); // one bar segment per day: 15, or 30/45 after a keep
   const stop = reason === "complete" ? "Untick complete to stop the clock."
     : reason === "done" ? "Move it out of the Done list to stop the clock."
     : reason === "archived" ? "Restore it to stop the clock." : "";

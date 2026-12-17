@@ -55,8 +55,6 @@ html[data-mode="dark"] {
 .side-link:hover { background: var(--or-hover); color: var(--fg); }
 .side-link.is-active { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); color: var(--brand); font-weight: 600; }
 .side-link.is-active svg { color: var(--brand); }
-.side-link:hover svg { transform: none; }
-.side-link[href="/boards"]:hover svg, .side-link[href="/planner"]:hover svg { animation: none; transform: none; }
 .workspace { border-bottom-color: var(--or-border); }
 .side-board { border-radius: 6px; }
 .side-board:hover { background: var(--or-hover); }

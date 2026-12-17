@@ -14,6 +14,7 @@ import "./theme-creator-red.css";
 // OpenRouter-style interface layer (2026-12-16): shapes, borders, spacing and
 // motion like openrouter.ai, keeping our colours and fonts.
 import "./theme-or.css";
+import "./theme-unify.css";
 // Dark mode (2026-12-16): html[data-mode="dark"], set from the "rt-mode" cookie.
 import "./theme-dark-fixes.css";
 import "./theme-dark.css";
@@ -46,7 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sidebarClosed = jar.get("rt-sidebar")?.value === "closed";
   const darkMode = jar.get("rt-mode")?.value === "dark";
   return (
-    <html lang="en" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} data-mode={darkMode ? "dark" : undefined} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} data-mode={darkMode ? "dark" : undefined} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
