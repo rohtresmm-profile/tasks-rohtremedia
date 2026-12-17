@@ -120,7 +120,7 @@ export function DateCalendar({ value, busy, onSave, onRemove, label = "Due date"
       {typedBad && <p className="field-msg">Type the date as day/month/year, for example 04/12/2026.</p>}
       <p className="dc-note">India time</p>
 
-      <button type="button" className="btn btn-dark dc-save" disabled={busy || !date}
+      <button type="button" className="btn btn-primary dc-save" disabled={busy || !date}
         onClick={() => { const iso = istToIso(date, time); if (iso) onSave(iso); }}>
         Save
       </button>

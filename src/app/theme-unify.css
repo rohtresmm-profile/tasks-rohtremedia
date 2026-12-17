@@ -889,3 +889,34 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .xp-note { color: var(--fg-2); }
 .xp .btn-light { background: #fff; }
 .xp.is-warn { background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 20%, #fff) 0%, color-mix(in srgb, var(--brand) 9%, #fff) 100%); border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
+
+/* ------------------------------------------------------------ Dates popup, Trello-style (owner, 2026-12-17)
+   Opens tall (whole calendar visible, no small scroll box), centred title,
+   month and year arrows around the month name, weekday row, today underlined
+   in red, the picked day solid red, a red tick box, Save as the red main
+   button and Remove as a grey full-width button below it. */
+.dc-pop .pop-head { grid-template-columns: 28px 1fr 28px; padding: 6px 8px; }
+.dc-pop .pop-head h4 { grid-column: 1 / -1; grid-row: 1; text-align: center; }
+.dc-pop .pop-head .icon-btn { grid-column: 3; grid-row: 1; }
+.dc-pop .pop-body { padding: 10px 12px 14px; }
+.dc-pop .dc { gap: 8px; }
+.dc-pop .dc-nav { grid-template-columns: 32px 32px 1fr 32px 32px; margin-bottom: 2px; }
+.dc-pop .dc-nav b { font-size: 15px; font-weight: 700; color: var(--fg); }
+.dc-pop .dc-arrow { height: 32px; border-radius: 8px; color: var(--fg-2); font-size: 18px; }
+.dc-pop .dc-arrow:hover { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.dc-pop .dc-grid { gap: 2px; }
+.dc-pop .dc-wd { padding: 4px 0 6px; font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.dc-pop .dc-day { height: 38px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.dc-pop .dc-day:hover { background: var(--or-hover, var(--surface-2)); }
+.dc-pop .dc-day.is-out { color: var(--fg-3); opacity: 0.55; }
+.dc-pop .dc-day.is-on, .dc-pop .dc-day.is-on:hover { background: var(--brand); color: #fff; font-weight: 700; }
+.dc-pop .dc-day.is-on.is-today::after { background: #fff; }
+.dc-pop .dc-label { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.dc-pop .dc-row { grid-template-columns: 18px minmax(0, 1fr) 128px; gap: 8px; }
+.dc-pop .dc-check { width: 16px; height: 16px; accent-color: var(--brand); }
+.dc-pop .dc-input { height: 38px; border-radius: 8px; }
+.dc-pop .dc-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.dc-pop .dc-note { margin: 0; font-size: 12px; color: var(--fg-3); }
+.dc-pop .dc-save { height: 38px; margin-top: 6px; border-radius: 8px; font-size: 14px; }
+.dc-pop .dc-save.btn-light { margin-top: 0; border: 0; background: var(--surface-2); color: var(--fg); }
+.dc-pop .dc-save.btn-light:hover:not(:disabled) { background: var(--surface-3, #e1e1e6); }
