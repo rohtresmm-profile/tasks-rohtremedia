@@ -13,11 +13,30 @@
    ===================================================================== */
 :root { --sel-bg: color-mix(in srgb, var(--brand) 9%, var(--surface)); --sel-border: color-mix(in srgb, var(--brand) 45%, transparent); }
 
-/* ------------------------------------------------------------ page changes: a calm fade, no stretching */
+/* ------------------------------------------------------------ page changes: the new page fades in over the old one (no blank, no stretching, no movement) */
 ::view-transition-group(.page-swap) { animation: none; }
-::view-transition-old(.page-swap) { display: none; }
-::view-transition-new(.page-swap) { height: auto; object-fit: none; object-position: top; animation: unify-page-in 240ms cubic-bezier(0.2, 0, 0, 1) both; }
-@keyframes unify-page-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+::view-transition-old(.page-swap), ::view-transition-new(.page-swap) { mix-blend-mode: normal; }
+::view-transition-old(.page-swap) { height: auto; object-fit: none; object-position: top; animation: none; }
+::view-transition-new(.page-swap) { height: auto; object-fit: none; object-position: top; animation: unify-page-in 180ms ease-out both; }
+@keyframes unify-page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* ------------------------------------------------------------ no press effect (owner, 2026-12-17)
+   Buttons no longer shrink, sink or darken while pressed anywhere in the app. */
+.btn:active, .bar-btn:active, .icon-btn:active, .side-link:active, .side-action:active, .menu-item:active, .dm-item:active,
+.add-card:active, .add-list:active, .topbar-menu:active, .admin-tab:active, .seg a:active, .seg button:active, .board-tile:active,
+.dk-btn:active, .ap-play:active, .abs-pair:active, .modal-label-btn:active, .modal-tool:active, .ap-speed:active, .ap-mute:active,
+.ab-row .th-btn:active, .ab-row .th-confirm .btn:active, .ab-row label.th-empty:active, .btn-ai:active, .mode-btn:active,
+.card-toolbar button:active, .qe-btn:active, .sw-open:active, .lz-play:active {
+  transform: none !important; filter: none !important;
+}
+.btn-ai:active:not(:disabled) { box-shadow: none; }
+
+/* ------------------------------------------------------------ top bar: a clear dividing line + the page-loading line */
+.topbar { box-shadow: none; border-bottom: 1px solid var(--or-border-strong); }
+.nav-progress { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; overflow: hidden; pointer-events: none; z-index: 2; }
+.nav-progress i { display: block; height: 100%; background: var(--brand); transform: scaleX(0); transform-origin: left; opacity: 0; }
+.nav-progress.is-run i { opacity: 1; transform: scaleX(0.82); transition: transform 6s cubic-bezier(0.08, 0.6, 0.2, 1), opacity 120ms ease; }
+.nav-progress.is-done i { opacity: 0; transform: scaleX(1); transition: transform 180ms ease-out, opacity 220ms ease 120ms; }
 
 /* ------------------------------------------------------------ navigation lists that are "on" */
 .st-link, .au-nav { border-radius: 6px; font-weight: 500; color: var(--fg-2); }
@@ -94,6 +113,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-new(.page-swap) { animation: none; }
+  .nav-progress i { transition: none !important; }
   .card-toolbar button { transition: none; }
 }
 

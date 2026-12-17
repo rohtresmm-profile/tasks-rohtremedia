@@ -1,58 +1,8 @@
-// Speed pass: placeholders shown the moment a page or a card is opened,
-// while its data loads. Plain markup (no state), so they work in loading.tsx
-// files and in client components alike. Shimmer is off with reduced motion.
-
-const LIST_CARDS = [3, 5, 2, 4];
-
-export function BoardSkeleton() {
-  return (
-    <div className="board-page sk-board" aria-busy="true" aria-label="Loading the board">
-      <header className="board-bar">
-        <span className="sk sk-dark" style={{ width: 180, height: 20 }} />
-        <span className="sk sk-dark" style={{ width: 44, height: 18 }} />
-        <span className="board-bar-end"><span className="sk sk-dark" style={{ width: 120, height: 30 }} /></span>
-      </header>
-      <div className="board-canvas">
-        {LIST_CARDS.map((n, i) => (
-          <div key={i} className="list sk-list">
-            <div className="list-head"><span className="sk" style={{ width: 110, height: 14 }} /></div>
-            <div className="list-cards">
-              {Array.from({ length: n }, (_, j) => (
-                <div key={j} className="sk-card">
-                  <span className="sk" style={{ width: j % 2 ? "70%" : "90%", height: 12 }} />
-                  <span className="sk" style={{ width: "45%", height: 10 }} />
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function PageSkeleton({ tiles = 0 }: { tiles?: number }) {
-  return (
-    <div className="page-inner" aria-busy="true" aria-label="Loading">
-      <div className="page-head">
-        <div>
-          <span className="sk" style={{ width: 90, height: 12 }} />
-          <span className="sk" style={{ width: 220, height: 30, marginTop: 10 }} />
-          <span className="sk" style={{ width: 300, height: 14, marginTop: 12 }} />
-        </div>
-      </div>
-      {tiles > 0 ? (
-        <div className="sk-tiles">
-          {Array.from({ length: tiles }, (_, i) => <span key={i} className="sk sk-tile" />)}
-        </div>
-      ) : (
-        <div className="sk-rows">
-          {Array.from({ length: 6 }, (_, i) => <span key={i} className="sk" style={{ width: `${90 - i * 7}%`, height: 16 }} />)}
-        </div>
-      )}
-    </div>
-  );
-}
+// Placeholder for the card window, shown the instant a card is clicked while
+// its data loads. (Page and board skeletons were removed 2026-12-17: page
+// changes now keep the current page on screen until the next one is ready,
+// with a thin progress line under the top bar; see nav-progress.tsx.)
+// Shimmer is off with reduced motion.
 
 /** The card window's shape, shown the instant a card is clicked. */
 export function CardSkeleton({ onClose }: { onClose?: () => void }) {

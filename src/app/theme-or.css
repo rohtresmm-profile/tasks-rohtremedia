@@ -64,7 +64,6 @@ html[data-mode="dark"] {
   transition: background-color 150ms var(--or-ease), border-color 150ms var(--or-ease), color 150ms var(--or-ease), opacity 150ms var(--or-ease); }
 .btn-sm { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 13px; }
 .btn-lg { height: 44px; padding: 0 20px; border-radius: 8px; font-size: 15px; }
-.btn:active:not(:disabled) { transform: none; opacity: 0.88; }
 .btn-primary { background: var(--brand); color: #fff; border: 1px solid transparent; box-shadow: none; }
 .btn-primary:hover:not(:disabled) { background: var(--brand-hover); box-shadow: none; }
 .btn-primary:active:not(:disabled) { background: var(--brand-press); box-shadow: none; }
