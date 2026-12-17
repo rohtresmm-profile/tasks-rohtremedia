@@ -195,3 +195,59 @@
 @media (max-width: 600px) { .lz-nav { top: 10px; left: 10px; right: 10px; height: 60px; padding: 0 12px 0 16px; border-radius: 16px; } }
 @media (prefers-reduced-motion: reduce) { .lz-nav { transition: none; } }
 @media (min-width: 981px) { .lz-nav .lz-links + .lz-nav-end { margin-left: 0; } }
+
+/* =====================================================================
+   Board demo: avatars + a few lively touches (owner, 2026-12-17)
+   - People in the board bar: white initials on their colour, a white ring,
+     they pop in one after another, the first one has a pulsing green
+     "online" dot, and they fan out slightly on hover.
+   - Progress rings fill up from empty when the page opens.
+   - Thumbnails get a light shimmer now and then.
+   - The "Gate" tag on Ready to publish breathes softly.
+   Everything stops for people who ask for reduced motion.
+   ===================================================================== */
+.lz .lv-app-people { position: relative; display: flex; padding-left: 6px; }
+.lz .lv-app-people em {
+  position: relative; width: 28px; height: 28px; margin-left: -7px; color: #fff; font-size: 10.5px; font-weight: 700; letter-spacing: 0.02em;
+  box-shadow: 0 0 0 2px #fff, 0 4px 10px -4px rgba(0, 0, 0, 0.45);
+  animation: lz-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both; transition: transform 260ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.lz .lv-app-people em:nth-child(1) { animation-delay: 600ms; z-index: 3; }
+.lz .lv-app-people em:nth-child(2) { animation-delay: 750ms; z-index: 2; }
+.lz .lv-app-people em:nth-child(3) { animation-delay: 900ms; z-index: 1; }
+.lz .lv-app-people em:first-child::after {
+  content: ""; position: absolute; right: -1px; bottom: -1px; width: 8px; height: 8px; border-radius: 50%;
+  background: #22c55e; box-shadow: 0 0 0 2px #fff; animation: lz-online 2.4s ease-out infinite;
+}
+.lz .lv-app-people:hover em:nth-child(2) { transform: translateX(6px); }
+.lz .lv-app-people:hover em:nth-child(3) { transform: translateX(12px); }
+@keyframes lz-pop { from { opacity: 0; transform: scale(0.4) translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes lz-online { 0% { box-shadow: 0 0 0 2px #fff, 0 0 0 2px rgba(34, 197, 94, 0.55); } 70%, 100% { box-shadow: 0 0 0 2px #fff, 0 0 0 9px rgba(34, 197, 94, 0); } }
+
+/* progress rings fill from empty */
+@property --lzp { syntax: "<number>"; inherits: false; initial-value: 0; }
+.lz .lv-ring:not(.is-full) {
+  background: radial-gradient(closest-side, var(--surface) 74%, transparent 76% 100%), conic-gradient(var(--brand) calc(var(--lzp) * 100%), var(--surface-3) 0);
+  animation: lz-fill 1.4s cubic-bezier(0.22, 0.9, 0.3, 1) 900ms both;
+}
+@keyframes lz-fill { from { --lzp: 0; } to { --lzp: var(--p); } }
+.lz .lv-ring.is-full { animation: lz-pop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) 1.6s both; }
+
+/* thumbnails: a light shimmer passes every few seconds */
+.lz .lv-thumb { position: relative; overflow: hidden; isolation: isolate; }
+.lz .lv-thumb::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.28) 48%, transparent 66%);
+  transform: translateX(-130%); animation: lz-sheen 5.5s ease-in-out infinite;
+}
+.lz .lv-list:nth-child(4) .lv-thumb::after { animation-delay: 2.2s; }
+@keyframes lz-sheen { 0%, 62% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+
+/* the Gate tag breathes */
+.lz .lv-list-head i { animation: lz-breath 2.8s ease-in-out infinite; }
+@keyframes lz-breath { 0%, 100% { box-shadow: 0 0 0 0 rgba(240, 167, 66, 0); } 50% { box-shadow: 0 0 0 5px rgba(240, 167, 66, 0.18); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lz .lv-app-people em, .lz .lv-app-people em:first-child::after, .lz .lv-ring, .lz .lv-thumb::after, .lz .lv-list-head i { animation: none !important; }
+  .lz .lv-ring:not(.is-full) { --lzp: var(--p); }
+}
