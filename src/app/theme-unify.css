@@ -1710,3 +1710,35 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .share-members li:hover, .share-members > div:hover { background: var(--or-hover, var(--surface-2)); }
 /* Filter and Automation headers: name only, no icon (owner, 2026-12-17) */
 .bf-head-icon, .au-brand-icon { display: none !important; }
+
+/* ------------------------------------------------------------ board menu as a floating panel, like Trello (owner, 2026-12-17)
+   Not a full-height drawer any more: a rounded panel that drops in under the
+   board bar on the right, page not darkened, centred "Menu" title, compact
+   one-line rows (icon + name) in groups split by thin lines, a slim scrollbar.
+   Sub-pages (Labels, Activity, Background...) open inside the same panel. */
+.drawer-scrim { background: transparent; }
+.drawer {
+  top: calc(var(--topbar-h, 52px) + 90px); right: 16px; bottom: auto; width: min(340px, calc(100vw - 24px));
+  max-height: calc(100vh - var(--topbar-h, 52px) - 110px); border-radius: 12px;
+  box-shadow: 0 0 0 1px var(--line), 0 20px 48px -18px rgba(17, 17, 20, 0.45);
+  animation: board-menu-in 180ms cubic-bezier(0.22, 0.9, 0.3, 1) both; overflow: hidden;
+}
+@keyframes board-menu-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.drawer-head { height: 48px; padding: 0 8px; gap: 4px; border-bottom: 1px solid var(--line); }
+.drawer-head h2 { margin: 0; text-align: center; font-size: 14.5px; font-weight: 600; color: var(--fg); }
+.drawer-head .icon-btn, .drawer-head-space { width: 32px; height: 32px; flex: none; }
+.drawer-head .icon-btn { border-radius: 8px; color: var(--fg-2); }
+.drawer-head .icon-btn:hover { background: var(--surface-2); color: var(--fg); }
+.drawer-head .icon-btn:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.drawer-body { padding: 6px 8px 10px; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.drawer-body:hover { scrollbar-color: var(--line-strong) transparent; }
+.dm-item { gap: 12px; min-height: 38px; padding: 7px 10px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+.dm-item:hover { background: var(--surface-2); }
+.dm-item:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: -2px; }
+.dm-icon { width: 20px; color: var(--fg-2); }
+.dm-item:hover .dm-icon { color: var(--fg); }
+.dm-text b, .dm-text > :first-child { font-weight: 500; font-size: 14px; }
+.dm-text small, .dm-text > :not(:first-child) { display: none; }
+.dm-sep { margin: 6px 2px; }
+.dm-swatch { width: 20px; height: 20px; border-radius: 5px; }
+@media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
