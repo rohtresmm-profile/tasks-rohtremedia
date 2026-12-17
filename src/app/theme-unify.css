@@ -1708,3 +1708,5 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .share-link-text .btn-link-muted:hover { background: var(--bad-soft); }
 .share-members li, .share-members > div { border-radius: 10px; transition: background-color 150ms ease; }
 .share-members li:hover, .share-members > div:hover { background: var(--or-hover, var(--surface-2)); }
+/* Filter and Automation headers: name only, no icon (owner, 2026-12-17) */
+.bf-head-icon, .au-brand-icon { display: none !important; }
