@@ -1,18 +1,21 @@
 import Link from "next/link";
 import { APP_NAME, COMPANY, LogoMark, Wordmark } from "@/components/brand";
 import {
-  IconArrowRight, IconAudio, IconBulb, IconCheck, IconClock, IconComment, IconFilm, IconImage, IconLock,
-  IconPaperclip, IconPeople, IconPlay, IconScript, IconSearch, IconShield, IconText, IconTitle,
+  IconArrowRight, IconAudio, IconBell, IconBolt, IconCheck, IconClock, IconComment, IconFilm, IconImage, IconLock,
+  IconPaperclip, IconPeople, IconPlay, IconScript, IconSearch, IconShield, IconSpark, IconTitle, IconBoards,
 } from "@/components/icons";
 import { Reveal } from "@/components/reveal";
+import { CountUp, LandingNav, StorySteps, type Step } from "@/components/landing/motion";
 import { getMe } from "@/lib/auth";
+import "./landing.css";
 
-// Landing page v4 (Sage, 2026-12-16). Goal from the owner: a visitor must see
-// straight away WHAT Rohtrello is. So the hero says it in one line and shows
-// a large, realistic picture of the product (a board of video cards) with
-// numbered notes explaining it; then a look inside one card, the path from
-// idea to YouTube, and who does what. All mocks are plain HTML with made-up
-// data, no screenshots of real boards.
+// Landing page v5 (2026-12-17). Owner asked for a motion-rich page in the
+// style of designli.co, in our own colours and fonts: dark hero with a big
+// three-line headline and a rotating last word, floating video cards, a
+// scrolling feature strip, the live board demo, a scroll-driven "01 / 05"
+// story of one video, feature rows that react on hover, a dark band of
+// counting numbers, the team, a closing call to action and a full footer.
+// All mocks are plain HTML with made-up data, no screenshots of real boards.
 export const metadata = { title: { absolute: `${APP_NAME} by ${COMPANY} · the video production board` } };
 
 type MockCard = { title: string; code: string; thumb?: [string, string, string]; tags?: [string, string][]; due?: string; late?: boolean; done: number; who?: string };
@@ -32,33 +35,6 @@ const BOARD: { name: string; flag?: string; cards: MockCard[] }[] = [
   ] },
 ];
 
-const SECTIONS = [
-  { icon: <IconTitle size={15} />, name: "Titles", note: "A · B · C", on: true },
-  { icon: <IconImage size={15} />, name: "Thumbnails", note: "3 options, one chosen", on: true },
-  { icon: <IconText size={15} />, name: "Description", note: "Up to 5,000 bytes", on: true },
-  { icon: <IconScript size={15} />, name: "Script", note: "1,240 words", on: true },
-  { icon: <IconAudio size={15} />, name: "Voice-over", note: "07:52 audio", on: false },
-  { icon: <IconFilm size={15} />, name: "Render", note: "Frame.io link", on: false },
-  { icon: <IconShield size={15} />, name: "Copyright check", note: "Screenshot", on: false },
-];
-
-const FLOW = [
-  { icon: <IconBulb size={18} />, name: "Idea" },
-  { icon: <IconScript size={18} />, name: "Script" },
-  { icon: <IconAudio size={18} />, name: "Voice-over" },
-  { icon: <IconFilm size={18} />, name: "Edit" },
-  { icon: <IconPeople size={18} />, name: "Review" },
-  { icon: <IconShield size={18} />, name: "Ready" },
-  { icon: <IconPlay size={18} />, name: "On YouTube" },
-];
-
-const ROLES = [
-  { who: "Writers", what: "Add the idea, write titles A, B and C and the script." },
-  { who: "Voice artists", what: "Upload the voice-over straight into the card." },
-  { who: "Editors", what: "Add thumbnails and the Frame.io render link." },
-  { who: "Managers and clients", what: "Review, approve and see what ships this week." },
-];
-
 function Ring({ done, size = 30 }: { done: number; size?: number }) {
   return (
     <span className={`lv-ring${done === 7 ? " is-full" : ""}`} style={{ "--p": done / 7, width: size, height: size } as React.CSSProperties}>
@@ -67,6 +43,76 @@ function Ring({ done, size = 30 }: { done: number; size?: number }) {
   );
 }
 
+const STRIP = ["Titles A · B · C", "Thumbnails", "Script", "Voice-over", "Frame.io render", "Copyright check", "AI title ideas", "Daily digest", "Webhooks", "n8n and agents", "62 templates", "Planner"];
+
+const FEATURES = [
+  { icon: <IconBoards size={20} />, name: "Boards that move like your pipeline", text: "One list per stage, one card per video. Drag a card right when the work is done.", href: "#tour" },
+  { icon: <IconSpark size={20} />, name: "AI that writes the boring parts", text: "Title ideas, A/B options and the description, drafted from the script.", href: "#story" },
+  { icon: <IconBell size={20} />, name: "A daily digest in every inbox", text: "Each morning, everyone sees what is due, late or waiting on them.", href: "#numbers" },
+  { icon: <IconBolt size={20} />, name: "An open API for your automations", text: "Keys, webhooks and a Trello-style API for n8n, Python agents and upload bots.", href: "/developers" },
+  { icon: <IconPeople size={20} />, name: "Roles for the whole team", text: "Writers, voice artists, editors and managers each see their own part.", href: "#team" },
+];
+
+const ROLES = [
+  { who: "Writers", what: "Add the idea, write titles A, B and C and the script.", ico: <IconScript size={18} /> },
+  { who: "Voice artists", what: "Upload the voice-over straight into the card.", ico: <IconAudio size={18} /> },
+  { who: "Editors", what: "Add thumbnails and the Frame.io render link.", ico: <IconFilm size={18} /> },
+  { who: "Managers and clients", what: "Review, approve and see what ships this week.", ico: <IconShield size={18} /> },
+];
+
+function StepVisual({ kind }: { kind: number }) {
+  if (kind === 0) return (
+    <div className="lz-vis lz-vis-idea">
+      <p className="lz-vis-head">Ideas <small>3</small></p>
+      {["Top 10 hidden details you missed", "Budget gaming setup under 500", "How speedrunners break the game"].map((t, i) => (
+        <div key={t} className="lz-mini" style={{ "--i": i } as React.CSSProperties}><i className={`k-${["b", "y", "n"][i]}`}>{["Tier B", "Review", "Tier A"][i]}</i><b>{t}</b></div>
+      ))}
+    </div>
+  );
+  if (kind === 1) return (
+    <div className="lz-vis lz-vis-titles">
+      <p className="lz-vis-head"><IconTitle size={14} /> Titles</p>
+      {["How speedrunners break the game", "The glitch that broke a world record", "Speedrunners found a hole in reality"].map((t, i) => (
+        <div key={t} className={`lz-opt${i === 1 ? " is-pick" : ""}`} style={{ "--i": i } as React.CSSProperties}><span>{"ABC"[i]}</span>{t}{i === 1 && <em><IconCheck size={11} /> chosen</em>}</div>
+      ))}
+      <p className="lz-ai"><IconSpark size={13} /> AI drafted 3 more from the script</p>
+    </div>
+  );
+  if (kind === 2) return (
+    <div className="lz-vis lz-vis-audio">
+      <p className="lz-vis-head"><IconAudio size={14} /> voice-over_final.wav <small>07:52</small></p>
+      <div className="lz-wave">{Array.from({ length: 42 }, (_, i) => <i key={i} style={{ "--h": (0.25 + Math.abs(Math.sin(i * 1.7)) * 0.75).toFixed(2), "--i": i } as React.CSSProperties} />)}</div>
+      <p className="lz-vis-foot"><IconPlay size={12} /> Uploaded by the voice artist · checked</p>
+    </div>
+  );
+  if (kind === 3) return (
+    <div className="lz-vis lz-vis-thumbs">
+      <p className="lz-vis-head"><IconImage size={14} /> Thumbnails</p>
+      <div className="lz-thumbs">
+        {[["#1f4685", "#3f73d6", "SPEED"], ["#2a2a2e", "#d6202a", "GLITCH"], ["#3b2a6b", "#8a5cf6", "RECORD"]].map(([a, b, t], i) => (
+          <div key={t} className={`lz-thumb${i === 1 ? " is-pick" : ""}`} style={{ background: `linear-gradient(135deg, ${a}, ${b})`, "--i": i } as React.CSSProperties}>{t}</div>
+        ))}
+      </div>
+      <p className="lz-vis-foot"><IconFilm size={12} /> Render on Frame.io · link checked</p>
+    </div>
+  );
+  return (
+    <div className="lz-vis lz-vis-ship">
+      <span className="lz-ring-box"><span className="lz-big-ring" /><b>7/7</b></span>
+      <p className="lz-ship-title">Season finale highlights</p>
+      <p className="lz-gate"><IconShield size={13} /> Passed the gate · Ready to publish</p>
+    </div>
+  );
+}
+
+const STEPS: Step[] = [
+  { kicker: "Idea", title: "Every video starts as one card.", text: "Drop the idea into the Ideas list, tag its tier and priority, and it has a home from day one.", stat: "1 card", statNote: "per video, start to finish", visual: <StepVisual kind={0} /> },
+  { kicker: "Script", title: "Titles, script and description in their own slots.", text: "Write titles A, B and C, mark the winner, and let AI draft more options and the description from the script.", stat: "A · B · C", statNote: "titles tested, one chosen", visual: <StepVisual kind={1} /> },
+  { kicker: "Voice-over", title: "The voice artist uploads straight into the card.", text: "No more hunting through chats and drives. The audio lives next to the script it belongs to.", stat: "0 lost files", statNote: "everything stays on the card", visual: <StepVisual kind={2} /> },
+  { kicker: "Edit", title: "Thumbnails and the render, side by side.", text: "Editors add thumbnail options and the Frame.io link. A short or broken link is caught straight away.", stat: "3 thumbnails", statNote: "compared, one picked", visual: <StepVisual kind={3} /> },
+  { kicker: "Ship", title: "Only a finished video can reach Ready.", text: "Seven sections, each checked. When the ring is full the card passes the gate and goes out to YouTube.", stat: "7/7", statNote: "sections checked before upload", visual: <StepVisual kind={4} /> },
+];
+
 export default async function Landing() {
   const me = await getMe();
   const cta = me ? (
@@ -74,42 +120,70 @@ export default async function Landing() {
   ) : (
     <>
       <Link href="/login" className="btn btn-primary btn-lg">Sign in <IconArrowRight size={18} /></Link>
-      <Link href="/signup" className="btn btn-light btn-lg">I have an invite</Link>
+      <Link href="/signup" className="btn btn-lg lz-btn-ghost">I have an invite</Link>
     </>
   );
 
   return (
-    <div className="lv">
-      <header className="lv-nav">
-        <Link href="/" className="lv-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={30} animated /></Link>
-        <nav className="lv-links" aria-label="Page">
-          <a href="#product">The product</a>
-          <a href="#card">Inside a card</a>
-          <a href="#flow">How a video ships</a>
+    <div className="lv lz" id="top">
+      <LandingNav>
+        <Link href="/" className="lz-logo" aria-label={`${APP_NAME} home`}><Wordmark by size={30} animated /></Link>
+        <nav className="lz-links" aria-label="Page">
+          <a href="#tour">The product</a>
+          <a href="#story">How a video ships</a>
+          <a href="#features">Features</a>
           <a href="#team">Who uses it</a>
+          <Link href="/developers">Developers</Link>
         </nav>
-        <div className="lv-nav-end">
+        <div className="lz-nav-end">
           {me ? (
             <Link href="/boards" className="btn btn-primary btn-sm">Open boards <IconArrowRight size={15} /></Link>
           ) : (
             <Link href="/login" className="btn btn-primary btn-sm">Sign in</Link>
           )}
         </div>
-      </header>
+      </LandingNav>
 
-      {/* 1. say what it is, then show it */}
-      <section className="lv-hero">
-        <p className="lv-badge"><IconPlay size={13} /> The video production board for YouTube teams</p>
-        <h1>Plan, make and ship YouTube videos <span>on one board.</span></h1>
-        <p className="lv-lead">
-          {APP_NAME} is RohTre Media&apos;s own Trello-style workspace for video. Every video is a card that carries its
-          titles, thumbnails, script, voice-over and render, and moves list by list from idea to upload.
-        </p>
-        <div className="lv-cta">{cta}</div>
-        <p className="lv-note"><IconLock size={13} /> Internal tool. Invite only.</p>
+      {/* 1. dark hero: badge, three-line headline with a rotating last word, floating cards */}
+      <section className="lz-hero">
+        <div className="lz-glow" aria-hidden="true" />
+        <div className="lz-float" aria-hidden="true">
+          <div className="lz-fc lz-fc-1"><i className="k-n">Tier A</i><b>How speedrunners break the game</b><span className="lz-fc-ring" style={{ "--p": 3 / 7 } as React.CSSProperties} /></div>
+          <div className="lz-fc lz-fc-2 lz-fc-thumb" style={{ background: "linear-gradient(135deg,#2a2a2e,#d6202a)" }}>SEASON FINALE</div>
+          <div className="lz-fc lz-fc-3"><IconCheck size={13} /> Moved to Editing</div>
+          <div className="lz-fc lz-fc-4"><IconAudio size={13} /> voice-over.wav · 07:52</div>
+          <div className="lz-fc lz-fc-5"><IconSpark size={13} /> 3 new title ideas</div>
+        </div>
+        <div className="lz-hero-in">
+          <p className="lz-badge"><span className="lz-dot" /> The video production board for YouTube teams</p>
+          <h1>
+            <span className="lz-line">Every video,</span>
+            <span className="lz-line">from first idea</span>
+            <span className="lz-line lz-rot">{["upload.", "YouTube.", "published.", "upload."].map((w, i) => <span key={i}>to <em>{w}</em></span>)}</span>
+          </h1>
+          <p className="lz-lead">{APP_NAME} is {COMPANY}&apos;s own workspace for video. Each video is a card that carries its titles, thumbnails, script, voice-over and render, and moves list by list until it ships.</p>
+          <div className="lz-cta">
+            {cta}
+            <a href="#tour" className="lz-play"><span><IconPlay size={14} /></span> Watch it work</a>
+          </div>
+          <p className="lz-note"><IconLock size={13} /> Internal tool · invite only</p>
+        </div>
+        <a href="#tour" className="lz-scroll" aria-label="Scroll to explore"><span /> Scroll to explore</a>
       </section>
 
-      <section className="lv-shot" id="product" aria-label="What Rohtrello looks like">
+      {/* 2. scrolling strip */}
+      <div className="lz-strip" aria-hidden="true">
+        <div className="lz-strip-track">
+          {[...STRIP, ...STRIP].map((s, i) => <span key={i}>{s}<i>✦</i></span>)}
+        </div>
+      </div>
+
+      {/* 3. the product, live */}
+      <section className="lz-tour lv-shot" id="tour" aria-label="What Rohtrello looks like">
+        <Reveal className="lz-head">
+          <p className="lz-kicker">The product</p>
+          <h2>One board. <em>Every stage of every video.</em></h2>
+        </Reveal>
         <div className="lv-app" aria-hidden="true">
           <div className="lv-app-top">
             <LogoMark size={20} />
@@ -170,62 +244,65 @@ export default async function Landing() {
         </ol>
       </section>
 
-      {/* 2. inside a card */}
-      <section className="lv-split" id="card">
-        <Reveal className="lv-split-copy">
-          <p className="lv-kicker">Inside a card</p>
-          <h2>Everything one video needs, in one place.</h2>
-          <p>Open a card and every piece of the video has its own slot. Each slot checks itself: a short Frame.io link, a missing thumbnail or an empty script is caught straight away.</p>
-          <ul className="lv-ticks">
-            <li><IconCheck size={14} /> A/B titles and thumbnails, with the chosen pair marked</li>
-            <li><IconCheck size={14} /> AI writes title ideas and the description from the script</li>
-            <li><IconCheck size={14} /> Comments, checklists and the full history of changes</li>
-          </ul>
+      {/* 4. scroll story: 01 / 05 */}
+      <section className="lz-story-wrap" id="story">
+        <Reveal className="lz-head">
+          <p className="lz-kicker">How a video ships</p>
+          <h2>Follow one video, <em>idea to upload.</em></h2>
         </Reveal>
-        <Reveal className="lv-open" delay={100}>
-          <div className="lv-open-head" aria-hidden="true">
-            <span>Scripting</span><small>TFV-047</small><Ring done={4} size={34} />
+        <StorySteps steps={STEPS} />
+      </section>
+
+      {/* 5. feature rows */}
+      <section className="lz-features" id="features">
+        <Reveal className="lz-head lz-head-row">
+          <div>
+            <p className="lz-kicker">Features</p>
+            <h2>Built for the way <em>video teams work.</em></h2>
           </div>
-          <p className="lv-open-title">How speedrunners break the game</p>
-          <ul className="lv-sections" aria-hidden="true">
-            {SECTIONS.map((s) => (
-              <li key={s.name} className={s.on ? "is-on" : ""}>
-                <span className="lv-sec-ico">{s.icon}</span>
-                <span className="lv-sec-name">{s.name}</span>
-                <span className="lv-sec-note">{s.note}</span>
-                <span className="lv-sec-tick">{s.on && <IconCheck size={11} />}</span>
-              </li>
-            ))}
-          </ul>
+          <Link href="/developers" className="lz-link">Read the API docs <IconArrowRight size={15} /></Link>
         </Reveal>
-      </section>
-
-      {/* 3. how a video ships */}
-      <section className="lv-flow" id="flow">
-        <Reveal className="lv-center">
-          <p className="lv-kicker">How a video ships</p>
-          <h2>Left to right, from idea to YouTube.</h2>
-        </Reveal>
-        <ol className="lv-steps">
-          {FLOW.map((f, i) => (
-            <li key={f.name} style={{ "--i": i } as React.CSSProperties}>
-              <span className="lv-step-ico">{f.icon}</span>
-              <span>{f.name}</span>
-            </li>
+        <ul className="lz-rows">
+          {FEATURES.map((f, i) => (
+            <Reveal as="li" key={f.name} delay={i * 60}>
+              <a href={f.href} className="lz-row">
+                <span className="lz-row-n">{String(i + 1).padStart(2, "0")}</span>
+                <span className="lz-row-ico">{f.icon}</span>
+                <span className="lz-row-name">{f.name}</span>
+                <span className="lz-row-text">{f.text}</span>
+                <span className="lz-row-go"><IconArrowRight size={18} /></span>
+              </a>
+            </Reveal>
           ))}
-        </ol>
-        <p className="lv-flow-note">Fifteen days after a video is published, the card and its files clean themselves up, after a warning.</p>
+        </ul>
       </section>
 
-      {/* 4. who uses it */}
-      <section className="lv-team" id="team">
-        <Reveal className="lv-center">
-          <p className="lv-kicker">Who uses it</p>
-          <h2>The whole team, each on their own part.</h2>
+      {/* 6. dark numbers band */}
+      <section className="lz-numbers" id="numbers">
+        <Reveal className="lz-num-head">
+          <h2>From idea to YouTube <em>in one place.</em></h2>
+          <p>No scattered chats, drives and spreadsheets. The card is the single source of truth for each video.</p>
         </Reveal>
-        <div className="lv-roles">
+        <div className="lz-num-grid">
+          {[[7, "", "production stages, left to right"], [7, "", "sections checked on every card"], [62, "", "ready-made board templates"], [15, "days", "after publishing, files clean up"]].map(([n, s, t], i) => (
+            <Reveal key={String(t)} className="lz-num" delay={i * 80}>
+              <b><CountUp to={n as number} suffix={s as string} /></b>
+              <span>{t}</span>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* 7. who uses it */}
+      <section className="lz-team" id="team">
+        <Reveal className="lz-head">
+          <p className="lz-kicker">Who uses it</p>
+          <h2>The whole team, <em>each on their own part.</em></h2>
+        </Reveal>
+        <div className="lz-roles">
           {ROLES.map((r, i) => (
-            <Reveal as="article" key={r.who} className="lv-role" delay={i * 80}>
+            <Reveal as="article" key={r.who} className="lz-role" delay={i * 80}>
+              <span className="lz-role-ico">{r.ico}</span>
               <h3>{r.who}</h3>
               <p>{r.what}</p>
             </Reveal>
@@ -233,15 +310,34 @@ export default async function Landing() {
         </div>
       </section>
 
-      <Reveal as="section" className="lv-end">
-        <h2>Ready to open your boards?</h2>
-        <p>Sign in with the login the owner created for you, or use your invite code.</p>
-        <div className="lv-cta lv-cta-c">{cta}</div>
-      </Reveal>
+      {/* 8. closing call to action */}
+      <section className="lz-end-wrap">
+        <Reveal className="lz-end">
+          <div className="lz-end-glow" aria-hidden="true" />
+          <p className="lz-kicker">Ready when you are</p>
+          <h2>Open your boards and <em>ship the next video.</em></h2>
+          <p>Sign in with the login the owner created for you, or use your invite code.</p>
+          <div className="lz-cta">{cta}</div>
+        </Reveal>
+      </section>
 
-      <footer className="lv-foot">
-        <Wordmark by size={24} />
-        <span>© {new Date().getFullYear()} {COMPANY} · internal tool · rohtrello.rohtremedia.com</span>
+      <footer className="lz-foot">
+        <div className="lz-foot-top">
+          <div className="lz-foot-brand">
+            <Wordmark by size={28} />
+            <p>The video production board for {COMPANY}&apos;s YouTube teams.</p>
+          </div>
+          <nav className="lz-foot-cols" aria-label="Footer">
+            <div><p>Product</p><a href="#tour">The board</a><a href="#story">How a video ships</a><a href="#features">Features</a></div>
+            <div><p>Team</p><a href="#team">Who uses it</a><Link href="/login">Sign in</Link><Link href="/signup">Use an invite</Link></div>
+            <div><p>Developers</p><Link href="/developers">API docs</Link><Link href="/developers#webhooks">Webhooks</Link></div>
+            <div><p>Company</p><a href="https://rohtremedia.com" target="_blank" rel="noreferrer">{COMPANY}</a></div>
+          </nav>
+        </div>
+        <div className="lz-foot-bottom">
+          <span>© {new Date().getFullYear()} {COMPANY} · internal tool · rohtrello.rohtremedia.com</span>
+          <a href="#top" className="lz-top">Back to top ↑</a>
+        </div>
       </footer>
     </div>
   );
