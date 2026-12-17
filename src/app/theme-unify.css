@@ -1584,3 +1584,8 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .side-board, .side-board:hover, .side-board:focus { background: transparent !important; box-shadow: none !important; outline: none; }
 .side-board .board-chip, .side-board:hover .board-chip { transform: none !important; transition: none !important; }
 .side-board:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 1px; }
+/* workspace menu, firmer fit: exactly the width of the workspace button, every row inside it */
+.ws-switch .ws-pop { left: 0 !important; right: auto !important; width: 100% !important; min-width: 0 !important; box-sizing: border-box; overflow: hidden; }
+.ws-switch .ws-item, .ws-switch .ws-action { box-sizing: border-box; width: 100%; min-width: 0; }
+.ws-switch .ws-item > svg:last-child { flex: none; margin-left: auto; color: var(--brand); }
+.ws-switch .ws-item.is-on { background: var(--surface-2); }
