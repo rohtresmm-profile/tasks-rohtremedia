@@ -91,7 +91,6 @@ export default async function Landing() {
           </div>
           <p className="lz-note"><IconLock size={13} /> Internal tool · invite only</p>
         </div>
-        <a href="#tour" className="lz-scroll" aria-label="Scroll to explore"><span /> Scroll to explore</a>
       </section>
 
       {/* 2. the product, live */}
