@@ -25,9 +25,10 @@ function resolve(hash: string): { page: string; target: string | null } {
 }
 
 function useDocsHash() {
-  const [state, setState] = useState<{ page: string; target: string | null }>({ page: FIRST, target: null });
+  // n changes on every visit, so clicking the section you are already on still scrolls back to its top
+  const [state, setState] = useState<{ page: string; target: string | null; n: number }>({ page: FIRST, target: null, n: 0 });
   useEffect(() => {
-    const sync = () => setState(resolve(window.location.hash));
+    const sync = () => setState((s) => ({ ...resolve(window.location.hash), n: s.n + 1 }));
     sync();
     window.addEventListener("hashchange", sync);
     window.addEventListener("docs:go", sync);
@@ -37,7 +38,7 @@ function useDocsHash() {
 }
 
 export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavResource[] }) {
-  const { page, target } = useDocsHash();
+  const { page, target, n } = useDocsHash();
   const active = target ?? page;
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const navRef = useRef<HTMLElement>(null);
@@ -51,6 +52,7 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
       const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#"]');
       if (!a || !a.closest(".docs")) return;
       e.preventDefault();
+      a.blur();
       const hash = a.getAttribute("href") ?? "#";
       if (hash !== window.location.hash) history.pushState(null, "", hash);
       window.dispatchEvent(new Event("docs:go"));
@@ -67,7 +69,7 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
       else window.scrollTo({ top: 0 });
     });
     return () => cancelAnimationFrame(id);
-  }, [page, target]);
+  }, [page, target, n]);
 
   // the resource that holds the current page opens by itself; keep its link in view
   useEffect(() => {

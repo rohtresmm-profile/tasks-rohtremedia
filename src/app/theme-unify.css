@@ -707,3 +707,26 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .inbox-foot .btn-text { color: var(--fg-2); }
 .inbox-foot .btn-text:hover { color: var(--fg); }
 .inbox-foot p { color: var(--fg-3); }
+
+/* ------------------------------------------------------------ API docs: endpoint pages and the Next/Previous buttons (owner, 2026-12-17)
+   One clean white panel per resource: the heading part, then each endpoint
+   as a row divided by a thin line (no boxes inside boxes). Text on the left,
+   code on the right, both starting at the top. Pager: two compact buttons,
+   Previous on the left, Next on the right. No focus box on menu links. */
+.docs-res { border: 1px solid var(--line); border-radius: 12px; box-shadow: none; margin-bottom: 0; }
+.docs-res-head { padding: 28px 28px 24px; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; background: var(--surface); }
+.docs-res-head h2 { font-size: 28px; }
+.docs-opbox { border-color: var(--line); border-radius: 10px; }
+.docs-opr { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; padding: 28px; border-radius: 0; box-shadow: none; border-bottom: 1px solid var(--line); align-items: start; }
+.docs-opr:last-child { border-bottom: 0; }
+.docs-opr h3 { font-size: 19px; font-weight: 600; }
+.docs-opr-text > p:empty { display: none; }
+@media (max-width: 1100px) { .docs-opr, .docs-res-head { grid-template-columns: 1fr; } }
+
+.docs-pager { display: flex; justify-content: space-between; gap: 12px; margin: 24px 0 8px; }
+.docs-pager > span:empty { display: none; }
+.docs-pager-link { min-width: 220px; max-width: 48%; padding: 12px 16px; border-radius: 10px; }
+.docs-pager-link.is-next { margin-left: auto; }
+.docs-pager-link b { font-size: 15px; }
+.docs-nav a:focus { outline: none; }
+.docs-nav a:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: -2px; }
