@@ -23,7 +23,7 @@ import { AutomationButton } from "@/components/board/automation-center";
 import { NotificationBell } from "@/components/board/notification-bell";
 import { BoardFilterButton } from "@/components/board/board-filter";
 import { BoardButtons } from "@/components/board/automation-buttons";
-import { boardBg } from "@/lib/board-bg";
+import { boardBg, boardBgIsLight } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -397,7 +397,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   }
 
   return (
-    <div className="board-page" style={{ "--board": boardBg(board.background, board.code) } as React.CSSProperties}>
+    <div className={`board-page${boardBgIsLight(board.background) ? " is-light-bg" : ""}`} style={{ "--board": boardBg(board.background, board.code) } as React.CSSProperties}>
       <LabelPrefs patterns={Boolean(myPrefs?.label_patterns)} />
       {board.archived_at && <div className="preview-note">This board is closed: nobody can change it. A manager can reopen it from the board menu.</div>}
       <header className="board-bar">

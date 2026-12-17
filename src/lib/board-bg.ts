@@ -147,6 +147,24 @@ export function boardBg(token: string | null | undefined, code: string): string 
   return tint(code);
 }
 
+/** True when a board's background is pale (a light custom colour or gradient),
+ *  so white text on it would vanish: the board page and the sidebar chip then
+ *  switch to dark text / a darker bar. Photos and the presets are all dark. */
+export function boardBgIsLight(token: string | null | undefined): boolean {
+  const lum = (hex: string) => {
+    const n = parseInt(hex.slice(1), 16);
+    const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+  };
+  if (!token) return false;
+  if (token.startsWith("c:") && HEX.test(token.slice(2))) return lum(token.slice(2)) > 0.45;
+  if (token.startsWith("g:")) {
+    const [a, b] = token.slice(2).split(",");
+    if (HEX.test(a ?? "") && HEX.test(b ?? "")) return (lum(a) + lum(b)) / 2 > 0.45;
+  }
+  return false;
+}
+
 /** Same rule as the database check: only these token shapes can be saved. */
 export function isBgToken(v: unknown): v is string {
   if (typeof v !== "string") return false;

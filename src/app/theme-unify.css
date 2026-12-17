@@ -302,3 +302,24 @@ a.btn-primary, a.btn-primary:visited, .docs-top a.btn-primary, .docs-top a.btn-p
 .docs-hero .docs-eyebrow { color: rgba(255, 255, 255, 0.62); }
 .docs-hero p { color: rgba(255, 255, 255, 0.78); }
 .docs-hero .docs-base { border-color: rgba(255, 255, 255, 0.14); }
+
+/* ------------------------------------------------------------ pale board backgrounds (owner, 2026-12-17)
+   White or very light custom colours: the board's top bar gets a solid dark
+   band so its white text stays readable, and "Add another list" turns dark. */
+.board-page.is-light-bg .board-bar { background: rgba(24, 24, 27, 0.82); }
+.board-page.is-light-bg .add-list { background: rgba(24, 24, 27, 0.06); color: #27272a; box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.12); }
+.board-page.is-light-bg .add-list:hover { background: rgba(24, 24, 27, 0.11); }
+.board-page.is-light-bg .board-canvas::-webkit-scrollbar-thumb { background: rgba(24, 24, 27, 0.22) padding-box; }
+.board-page.is-light-bg .board-canvas::-webkit-scrollbar-thumb:hover { background: rgba(24, 24, 27, 0.35) padding-box; }
+.board-page.is-light-bg .list { box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08); }
+/* the sidebar chip of a pale board: dark letters and a thin edge */
+.board-chip.is-light { color: #27272a; box-shadow: inset 0 0 0 1px rgba(24, 24, 27, 0.18); }
+
+/* the profile picture in Settings kept the grey of the line under the name */
+.st-profile .avatar { color: #fff; }
+
+/* the light/dark button: the same soft ring as the other top-bar buttons, never a hard box */
+.mode-btn:focus { outline: none; }
+.mode-btn:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent); }
+/* profile pictures always carry white initials, whatever text colour the row around them uses */
+:root .avatar.avatar { color: #fff; }

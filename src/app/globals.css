@@ -3808,7 +3808,7 @@ html.labels-slim .board-page .card-label-hit .lbl { border-radius: 4px; }
 .st-profile { display: flex; align-items: center; gap: 16px; }
 .st-profile > div { display: grid; gap: 3px; justify-items: start; }
 .st-profile b { font-size: 19px; font-weight: 800; }
-.st-profile span:not(.role-pill) { font-size: 13.5px; color: var(--fg-3); }
+.st-profile span:not(.role-pill):not(.avatar) { font-size: 13.5px; color: var(--fg-3); }
 .st-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 10px; }
 .st-row:first-child { padding-top: 0; }
 .st-row-text { display: grid; gap: 3px; min-width: 0; }
