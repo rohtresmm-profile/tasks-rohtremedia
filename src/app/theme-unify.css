@@ -569,3 +569,24 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .rt-options li.is-disabled, .rt-options li.is-disabled.is-active { color: var(--fg-3); background: none; }
 /* the box that opens it: grey border, soft red ring only while open */
 .rt-select.is-open { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+
+/* ------------------------------------------------------------ person card (click an avatar on a board) (owner, 2026-12-17)
+   Light header instead of the charcoal band: white-to-soft-grey with a
+   hairline, dark name, grey email, readable "Admin" / "You" tags, light close
+   button. Rows below: grey hover, icons turn red. */
+.pp-head { padding: 18px 48px 16px 18px; background: linear-gradient(180deg, color-mix(in srgb, var(--brand) 5%, #fff) 0%, var(--surface) 100%);
+  color: var(--fg); border-bottom: 1px solid var(--line); box-shadow: none; }
+.pp-head::after, .pp-head::before { display: none; }
+.pp-avatar { box-shadow: 0 0 0 3px #fff, 0 0 0 4px var(--line), 0 6px 14px -8px rgba(17, 17, 20, 0.35); }
+.pp-names > b { color: var(--fg); font-weight: 700; }
+.pp-names > span:not(.pp-tags) { color: var(--fg-3); }
+.pp-pill { height: 22px; border-radius: 6px; font-weight: 600; color: var(--fg-2); background: var(--surface-2); }
+.pp-pill-admin { background: var(--brand); color: #fff; }
+.pp-pill-manager { background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line); }
+.pp-pill-editor { background: color-mix(in srgb, #2f8f5b 14%, #fff); color: #1f6b43; }
+.pp-you { height: 22px; border-radius: 6px; font-weight: 600; color: var(--fg-2); background: #fff; box-shadow: inset 0 0 0 1px var(--line-strong); }
+.pp-x { color: var(--fg-3); background: transparent; border-radius: 8px; }
+.pp-x:hover { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.pp-role { padding: 12px 18px 6px; color: var(--fg-3); }
+.pp-row:hover:not(:disabled), .pp-row:focus-visible { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.pp-row:hover .pp-ico { background: none !important; color: var(--brand) !important; }
