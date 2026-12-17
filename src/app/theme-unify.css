@@ -1140,3 +1140,23 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .secret code.secret-long { font-size: 14px; letter-spacing: 0.02em; padding: 10px 14px; }
 .secret-copy { height: 40px; padding: 0 16px; border-radius: 8px; }
 .secret-note { margin: 0; color: var(--fg-3); font-size: 13px; line-height: 1.55; }
+
+/* ------------------------------------------------------------ sign-in / sign-up fit on one screen (owner, 2026-12-17)
+   Tighter page and card spacing so the whole sign-up form (email, code, name,
+   two passwords, button, note) fits a normal laptop screen; centred
+   vertically when there is room. */
+.auth-page { justify-content: center; gap: 14px; padding: 20px 20px 24px; }
+.auth-logo { margin-top: 0; }
+.auth-box { max-width: 440px; padding: 26px 30px 22px; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 20px 44px -26px rgba(17, 17, 20, 0.35); }
+.auth-box .step-chip { margin-bottom: 10px; }
+.auth-box h1 { font-size: 22px; }
+.auth-sub { margin: 4px 0 16px; font-size: 14px; line-height: 1.5; }
+.auth-box .form { gap: 12px; }
+.auth-box .field { gap: 5px; }
+.auth-box .field input { height: 40px; }
+.auth-box .form-grid { gap: 10px; }
+.auth-box .field-hint { margin-top: 2px; font-size: 12px; }
+.auth-box .btn-block { height: 42px; margin-top: 2px; }
+.auth-note { margin-top: 12px; }
+.auth-foot { margin: 0; font-size: 13.5px; }
+@media (max-height: 760px) { .auth-deco { display: none; } .auth-page { justify-content: flex-start; } }
