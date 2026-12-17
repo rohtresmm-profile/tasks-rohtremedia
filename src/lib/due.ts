@@ -32,3 +32,29 @@ export function dueState(iso: string, inDone: boolean, now = Date.now()): DueSta
 }
 
 export const dueShort = (iso: string) => SHORT.format(new Date(iso));
+
+// ---------------------------------------------------------------- start, recurring, reminder (2026-12-17)
+/** How a card's due date repeats; the database moves a passed due date on (private.notify_due_soon). */
+export type Repeat = "never" | "daily" | "weekly" | "monthly" | "yearly";
+export const REPEATS: { value: Repeat; label: string }[] = [
+  { value: "never", label: "Never" },
+  { value: "daily", label: "Daily" },
+  { value: "weekly", label: "Weekly" },
+  { value: "monthly", label: "Monthly" },
+  { value: "yearly", label: "Yearly" },
+];
+/** Minutes before the due time that card members are reminded; null = no reminder. */
+export const REMINDERS: { value: string; label: string }[] = [
+  { value: "none", label: "None" },
+  { value: "0", label: "At time of due date" },
+  { value: "5", label: "5 minutes before" },
+  { value: "10", label: "10 minutes before" },
+  { value: "15", label: "15 minutes before" },
+  { value: "60", label: "1 hour before" },
+  { value: "120", label: "2 hours before" },
+  { value: "1440", label: "1 day before" },
+  { value: "2880", label: "2 days before" },
+];
+export const REMINDER_MINUTES = [0, 5, 10, 15, 60, 120, 1440, 2880];
+/** Extra date settings of a card, saved together with the due date. */
+export type DateMore = { start: string | null; repeat: Repeat; reminder: number | null };

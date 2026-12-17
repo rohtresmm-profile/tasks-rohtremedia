@@ -8,6 +8,7 @@ import { requireMe } from "@/lib/auth";
 import { copyChecklists } from "./phase46-actions";
 import type { Database } from "@/lib/database.types";
 import { supabaseServer } from "@/lib/supabase/server";
+import { REMINDER_MINUTES, REPEATS, type DateMore } from "@/lib/due";
 
 type Result = { ok: true } | { ok: false; error: string };
 type Abc = Database["public"]["Enums"]["option_abc"];
@@ -91,6 +92,24 @@ export async function setDue(cardId: string, iso: string | null): Promise<Result
   if (iso !== null && Number.isNaN(new Date(iso).getTime())) return { ok: false, error: "That date is not valid." };
   const supabase = await supabaseServer();
   const { data, error } = await supabase.from("cards").update({ due_at: iso }).eq("id", cardId).select("id").maybeSingle();
+  if (error || !data) return { ok: false, error: say(error, "You cannot change this card.") };
+  await done(cardId, null);
+  return { ok: true };
+}
+
+/** Saves the Dates popup in one go: due date, start date, repeat and reminder (2026-12-17). */
+export async function setCardDates(cardId: string, due: string | null, more: DateMore): Promise<Result> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const bad = (v: string | null) => v !== null && Number.isNaN(new Date(v).getTime());
+  if (bad(due) || bad(more.start)) return { ok: false, error: "That date is not valid." };
+  if (due && more.start && new Date(more.start) > new Date(due)) return { ok: false, error: "The start date must be on or before the due date." };
+  if (!REPEATS.some((r) => r.value === more.repeat)) return { ok: false, error: "Pick how often it repeats." };
+  if (more.reminder !== null && !REMINDER_MINUTES.includes(more.reminder)) return { ok: false, error: "Pick a reminder from the list." };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.from("cards")
+    .update({ due_at: due, start_at: more.start, due_repeat: due ? more.repeat : "never", due_reminder: more.reminder })
+    .eq("id", cardId).select("id").maybeSingle();
   if (error || !data) return { ok: false, error: say(error, "You cannot change this card.") };
   await done(cardId, null);
   return { ok: true };

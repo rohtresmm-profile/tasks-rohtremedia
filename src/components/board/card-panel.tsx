@@ -35,7 +35,7 @@ function IconInfoDot({ size = 16 }: { size?: number }) {
   );
 }
 import { runAiRewrite } from "@/app/(app)/b/ai-actions";
-import { dueState } from "@/lib/due";
+import { dueState, type Repeat } from "@/lib/due";
 import { fmtDateTime } from "@/lib/format";
 import { colorName, type BoardLabel } from "@/lib/labels";
 import { LabelChip } from "./card-labels";
@@ -76,6 +76,9 @@ export type PanelCard = {
   labelIds: string[];
   memberIds: string[];
   due: string | null;
+  start: string | null;     // 2026-12-17: start date, repeat and reminder (Dates popup)
+  repeat: Repeat;
+  reminder: number | null;
   cover: "a" | "b" | "c" | null;
   // phase 4.6
   complete: boolean;
@@ -89,7 +92,7 @@ export type PanelCard = {
   references: ReferenceVideo[];
   coverImg: string | null; // the chosen thumbnail if uploaded, else a YouTube preview
   coverIsUpload: boolean;  // true when coverImg is the uploaded thumbnail
-  ai: { ready: boolean; latest: AiSuggestion | null };  // Phase 8
+  ai: { ready: boolean; allowed: boolean; latest: AiSuggestion | null };  // Phase 8; allowed = switched on for this person by an admin
   uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio: StoredFile[]; copyright: StoredFile[]; files: StoredFile[] };
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
 };
@@ -335,7 +338,7 @@ export function CardPanel({
               className={pickState.key === "labels" ? "lp-pop" : pickState.key === "dates" ? "dc-pop" : ""} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
               {pick === "labels" && <LabelsPanel cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} canEdit={editable} onClose={() => setPickState(null)} onDone={pickDone} onFail={pickFail} />}
               {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
-              {pick === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
+              {pick === "dates" && <DuePicker cardId={card.id} due={card.due} more={{ start: card.start, repeat: card.repeat, reminder: card.reminder }} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
               {pick === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
@@ -408,6 +411,7 @@ export function CardPanel({
               notify={notify}
               ai={{
                 ready: card.ai.ready,
+                allowed: card.ai.allowed,
                 missing: [
                   !Object.keys(card.uploads.thumbs).length && "at least one thumbnail (A/B test)",
                   !(card.scripts[0]?.body ?? card.script).trim() && "the script .txt file in Attachments",
@@ -580,7 +584,7 @@ const writeDraft = (cardId: string, v: string | null) => {
 
 function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
   cardId: string; value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void;
-  notify: Notify; ai: { ready: boolean; missing: string };
+  notify: Notify; ai: { ready: boolean; allowed: boolean; missing: string };
 }) {
   const router = useRouter();
   const [generating, startGen] = useTransition();
@@ -615,8 +619,8 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
     router.refresh();
   });
   const aiButton = editable ? (
-    <button type="button" className="btn-ai btn-ai-sm" data-no-loader disabled={!ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
-      title={!ai.ready ? "Add OPENAI_API_KEY to the server settings first" : ai.missing ? `Add ${ai.missing} first` : "Write the description with AI from the thumbnails and the script"}>
+    <button type="button" className="btn-ai btn-ai-sm" data-no-loader disabled={!ai.allowed || !ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
+      title={!ai.allowed ? "AI is not switched on for you. Ask an admin to turn it on in Admin > People." : !ai.ready ? "Add OPENAI_API_KEY to the server settings first" : ai.missing ? `Add ${ai.missing} first` : "Write the description with AI from the thumbnails and the script"}>
       <IconSpark size={14} className="btn-ai-spark" /> {generating ? "Generating…" : "Generate"}
     </button>
   ) : null;

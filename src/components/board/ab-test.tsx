@@ -34,7 +34,7 @@ export function AbTest({ cardId, editable, thumbs, cover, titles, titleChosen, d
   cardId: string; editable: boolean;
   thumbs: Partial<Record<Abc, StoredFile>>; cover: Abc | null;
   titles: Record<Abc, string>; titleChosen: Abc | null; description: string;
-  ai: { ready: boolean; latest: AiSuggestion | null };
+  ai: { ready: boolean; allowed: boolean; latest: AiSuggestion | null };
   scriptWords: number; scriptName: string; notify: Notify;
 }) {
   const router = useRouter();
@@ -84,14 +84,16 @@ export function AbTest({ cardId, editable, thumbs, cover, titles, titleChosen, d
             <small>
               {generating
                 ? `Reading thumbnail ${ROWS.filter((o) => thumbs[o]).map((o) => o.toUpperCase()).join(", then ")} and the script. Usually 10 to 40 seconds.`
-                : !ai.ready
+                : !ai.allowed
+                  ? "AI is not switched on for you. Ask an admin to turn it on in Admin > People."
+                  : !ai.ready
                   ? "Not connected yet: add OPENAI_API_KEY to the server settings (.env.local), then restart."
                   : missing.length
                     ? `Add ${missing.join(" and ")} first.`
                     : `Reads thumbnail ${ROWS.filter((o) => thumbs[o]).map((o) => o.toUpperCase()).join(", then ")} and ${scriptName || "the script"} (${scriptWords.toLocaleString("en-IN")} words), then writes one title for each.`}
             </small>
           </span>
-          <button type="button" className="btn-ai ab-gen-btn" data-no-loader disabled={!ai.ready || missing.length > 0 || generating || saving} onClick={generate}>
+          <button type="button" className="btn-ai ab-gen-btn" data-no-loader disabled={!ai.allowed || !ai.ready || missing.length > 0 || generating || saving} onClick={generate}>
             <IconSpark size={16} className="btn-ai-spark" /> {generating ? "Generating…" : "Generate"}
           </button>
         </div>

@@ -36,8 +36,12 @@ async function editableCard(cardId: string) {
   return { me, supabase, card, code: (card.boards as { code: string } | null)?.code ?? "" };
 }
 
+/** AI features are switched on per person by an admin (Admin > People). */
+const NO_AI = "AI features are not switched on for you. Ask an admin to turn them on in Admin > People.";
+
 export async function runAiRewrite(cardId: string): Promise<{ ok: true; titles: Partial<Record<Abc, string>>; description: string } | Fail> {
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  if (!(await requireMe()).aiAccess) return { ok: false, error: NO_AI };
   if (!aiReady()) return { ok: false, error: "AI rewrite is not connected yet. Add OPENAI_API_KEY to the server settings (.env.local), then restart." };
   if (!r2Ready()) return { ok: false, error: "File storage is not connected, so the thumbnails cannot be read." };
   const c = await editableCard(cardId);
@@ -76,7 +80,7 @@ export async function runAiRewrite(cardId: string): Promise<{ ok: true; titles: 
 
 export async function applyAiSuggestion(suggestionId: string, what: { titles?: Abc[]; description?: boolean }): Promise<{ ok: true } | Fail> {
   if (!isId(suggestionId)) return { ok: false, error: "Unknown suggestion." };
-  await requireMe();
+  if (!(await requireMe()).aiAccess) return { ok: false, error: NO_AI };
   const supabase = await supabaseServer();
   const { data: s } = await supabase.from("ai_suggestions").select("card_id, titles, description").eq("id", suggestionId).maybeSingle();
   if (!s) return { ok: false, error: "That suggestion is gone." };

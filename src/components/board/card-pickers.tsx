@@ -6,7 +6,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import {
-  copyCardTo, loadTargets, moveCardTo, setCardMember, setCover, setDue, type MoveTarget,
+  copyCardTo, loadTargets, moveCardTo, setCardDates, setCardMember, setCover, setDue, type MoveTarget,
 } from "@/app/(app)/b/card-actions";
 import { Avatar } from "@/components/brand";
 import { IconCheck } from "@/components/icons";
@@ -14,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { DateCalendar } from "@/components/ui/date-calendar";
 import type { BoardLabel } from "@/lib/labels";
 import { LabelsPanel } from "./labels-panel";
+import type { DateMore } from "@/lib/due";
 
 type Done = (message: string) => void;
 type Fail = (message: string) => void;
@@ -114,8 +115,9 @@ export function CoverPicker({ cardId, current, onDone, onFail }: {
 }
 
 // ---------------------------------------------------------------- due date
-export function DuePicker({ cardId, due, onDone, onFail }: {
+export function DuePicker({ cardId, due, more, onDone, onFail }: {
   cardId: string; due: string | null; onDone: Done; onFail: Fail;
+  more?: DateMore; // the card window passes start date, repeat and reminder (2026-12-17)
 }) {
   const { pending, act } = useAct(onDone, onFail);
   return (
@@ -124,8 +126,13 @@ export function DuePicker({ cardId, due, onDone, onFail }: {
       <DateCalendar
         value={due}
         busy={pending}
-        onSave={(iso) => act(() => setDue(cardId, iso), "Due date saved.")}
-        onRemove={() => act(() => setDue(cardId, null), "Due date removed.")}
+        more={more}
+        onSave={(iso, m) => (m
+          ? act(() => setCardDates(cardId, iso, m), "Dates saved.")
+          : iso && act(() => setDue(cardId, iso), "Due date saved."))}
+        onRemove={() => (more
+          ? act(() => setCardDates(cardId, null, { start: null, repeat: "never", reminder: more.reminder }), "Dates removed.")
+          : act(() => setDue(cardId, null), "Due date removed."))}
       />
     </div>
   );

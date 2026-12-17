@@ -10,6 +10,7 @@ import { dueShort } from "@/lib/due";
 import { previewCover } from "@/lib/cover";
 import { r2Ready, viewR2 } from "@/lib/r2";
 import { aiReady } from "@/lib/ai-rewrite";
+import type { Repeat } from "@/lib/due";
 import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 
 import { BoardStar } from "@/components/board/board-star";
@@ -99,7 +100,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ? supabase
         .from("cards")
         .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
-          due_at, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
+          due_at, start_at, due_repeat, due_reminder, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
           author:profiles!cards_created_by_fkey(name, email),
           attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, duration_s, uploaded_at, by:profiles!attachments_uploaded_by_fkey(name, email)),
           card_labels(label_id),
@@ -338,6 +339,9 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           labelIds: (card.card_labels ?? []).map((r) => r.label_id),
           memberIds: (card.card_members ?? []).map((r) => r.user_id),
           due: card.due_at,
+          start: card.start_at,
+          repeat: card.due_repeat as Repeat,
+          reminder: card.due_reminder,
           cover: card.thumbnail_chosen,
           complete: Boolean(card.completed_at),
           template: card.is_template,
@@ -369,6 +373,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           coverIsUpload: Boolean(chosenThumb && storage),
           ai: {
             ready: aiReady() && storage,
+            allowed: me.aiAccess, // switched on per person by an admin
             latest: (() => {
               const s = (card.ai_suggestions ?? [])[0];
               return s ? {

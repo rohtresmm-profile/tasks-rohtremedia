@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
-  addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setTempPassword, suspendPerson, updatePerson,
+  addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setFeatureAccess, setTempPassword, suspendPerson, updatePerson,
 } from "../../actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -25,7 +25,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
   const supabase = await supabaseServer();
 
   const [{ data: person }, { data: boards }, { data: memberships }, auth] = await Promise.all([
-    supabase.from("profiles").select("id, name, email, is_owner, suspended_at, created_at").eq("id", id).maybeSingle(),
+    supabase.from("profiles").select("id, name, email, is_owner, suspended_at, created_at, ai_access, dub_access").eq("id", id).maybeSingle(),
     supabase.from("boards").select("id, name, code, archived_at").order("name"),
     supabase.from("board_members").select("board_id, role, added_at").eq("user_id", id),
     authInfo(),
@@ -126,6 +126,36 @@ export default async function PersonPage({ params, searchParams }: { params: Par
         </div>
 
         <div className="stack-col">
+          <section className="panel">
+            <header className="panel-head">
+              <h2>Feature access</h2>
+              <p>Everyone can use boards for their own work. AI features cost money per use, so they stay off until you switch them on for a person.</p>
+            </header>
+            {person.is_owner ? (
+              <p className="muted-sm">Admins always have every feature.</p>
+            ) : (
+              <ul className="fa-list">
+                {([
+                  ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
+                  ["dub", "AI dubbing", "Dub published videos into other languages (coming soon).", person.dub_access],
+                ] as const).map(([key, name, note, on]) => (
+                  <li key={key} className="fa-row">
+                    <span className="fa-text"><b>{name}</b><small>{note}</small></span>
+                    <form action={setFeatureAccess}>
+                      <input type="hidden" name="user_id" value={person.id} />
+                      <input type="hidden" name="feature" value={key} />
+                      <input type="hidden" name="on" value={on ? "0" : "1"} />
+                      <SubmitButton className={`fa-switch${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${name}: ${on ? "on, switch off" : "off, switch on"}`}
+                        disabled={Boolean(person.suspended_at)}>
+                        <i aria-hidden="true" /><span>{on ? "On" : "Off"}</span>
+                      </SubmitButton>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
           <section className="panel">
             <header className="panel-head"><h2>Password</h2><p>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</p></header>
             <form action={setTempPassword}>

@@ -6,7 +6,11 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { supabaseServer } from "./supabase/server";
 
-export type Me = { id: string; email: string; name: string; isOwner: boolean };
+export type Me = {
+  id: string; email: string; name: string; isOwner: boolean;
+  /** Feature access set by an admin (Admin > People). Admins always have every feature. */
+  aiAccess: boolean; dubAccess: boolean;
+};
 
 // cache(): the layout and the page share one lookup per request.
 export const getMe = cache(async function getMe(): Promise<Me | null> {
@@ -16,12 +20,15 @@ export const getMe = cache(async function getMe(): Promise<Me | null> {
   if (!id) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, name, is_owner, suspended_at")
+    .select("id, email, name, is_owner, suspended_at, ai_access, dub_access")
     .eq("id", id)
     .maybeSingle();
   // No profile (deleted) or suspended by an admin: treat as signed out.
   if (!profile || profile.suspended_at) return null;
-  return { id: profile.id, email: profile.email, name: profile.name, isOwner: profile.is_owner };
+  return {
+    id: profile.id, email: profile.email, name: profile.name, isOwner: profile.is_owner,
+    aiAccess: profile.is_owner || profile.ai_access, dubAccess: profile.is_owner || profile.dub_access,
+  };
 });
 
 export async function requireMe(): Promise<Me> {

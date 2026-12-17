@@ -196,6 +196,26 @@ export async function setAdmin(formData: FormData) {
   go(back, "ok", makeAdmin ? "They are now an admin." : "Admin rights removed.");
 }
 
+/** Feature access per person (2026-12-17): AI writing and AI dubbing are off
+ *  until an admin switches them on here. Admins always have every feature. */
+export async function setFeatureAccess(formData: FormData) {
+  const me = await requireAdmin();
+  const id = text(formData, "user_id");
+  const feature = text(formData, "feature");
+  const on = text(formData, "on") === "1";
+  const back = `/admin/users/${id}`;
+  const column = feature === "ai" ? "ai_access" : feature === "dub" ? "dub_access" : null;
+  if (!column) go(back, "error", "Unknown feature.");
+  const person = await loadPerson(id);
+  if (!person) go("/admin/users", "error", "That person no longer exists.");
+  const { error } = await supabaseAdmin().from("profiles").update(column === "ai_access" ? { ai_access: on } : { dub_access: on }).eq("id", id);
+  if (error) go(back, "error", `Could not change the feature: ${error.message}`);
+  const what = feature === "ai" ? "AI writing" : "AI dubbing";
+  await audit(me, on ? `user.${feature}_on` : `user.${feature}_off`, label(person!));
+  refresh();
+  go(back, "ok", `${what} ${on ? "switched on" : "switched off"} for them.`);
+}
+
 export async function deletePerson(formData: FormData) {
   const me = await requireAdmin();
   const id = text(formData, "user_id");

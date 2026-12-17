@@ -233,7 +233,7 @@ function DateControl({ id, field, initial, editable, save }: {
             busy={busy}
             label={field.name}
             defaultTime="12:00"
-            onSave={async (iso) => { setBusy(true); const ok = await save({ type: "date", date: iso }); setBusy(false); if (ok) setAnchor(null); }}
+            onSave={async (iso) => { if (!iso) return; setBusy(true); const ok = await save({ type: "date", date: iso }); setBusy(false); if (ok) setAnchor(null); }}
             onRemove={async () => { setBusy(true); const ok = await save(null); setBusy(false); if (ok) setAnchor(null); }}
           />
         </Popover>

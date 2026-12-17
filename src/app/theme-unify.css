@@ -1173,3 +1173,28 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .tg-close:hover, .icon-btn.tg-close:hover { background: #fff; color: #000; }
 .tg-close:focus:not(:focus-visible) { outline: none; }
 .tg-note { border-radius: 10px; background: var(--surface-2); color: var(--fg-2); }
+
+/* ------------------------------------------------------------ Admin > People > person: feature access switches (owner, 2026-12-17) */
+.fa-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fa-row { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); }
+.fa-row:first-child { border-top: 0; padding-top: 4px; }
+.fa-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.fa-text b { font-size: 14px; font-weight: 600; }
+.fa-text small { font-size: 12.5px; color: var(--fg-3); line-height: 1.45; }
+.fa-switch { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px 0 6px; border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--fg-2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease; }
+.fa-switch i { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--line-strong); transition: background-color 200ms ease; }
+.fa-switch i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25); transition: transform 220ms cubic-bezier(0.22, 0.9, 0.3, 1); }
+.fa-switch.is-on { border-color: color-mix(in srgb, #1f9d5c 45%, transparent); background: color-mix(in srgb, #1f9d5c 8%, #fff); color: #18794a; }
+.fa-switch.is-on i { background: #1f9d5c; }
+.fa-switch.is-on i::after { transform: translateX(14px); }
+.fa-switch:hover:not(:disabled) { border-color: var(--fg-3); }
+.fa-switch:disabled { opacity: 0.5; cursor: not-allowed; }
+.fa-switch[data-loading="true"] i, .fa-switch[data-loading="true"] span { visibility: hidden; }
+
+/* Dates popup: start date, range between start and due, the active box */
+.dc-pop .dc-day.is-range { background: color-mix(in srgb, var(--brand) 9%, transparent); border-radius: 0; }
+.dc-pop .dc-day.is-start { background: color-mix(in srgb, var(--brand) 22%, #fff); color: var(--brand); font-weight: 700; }
+.dc-pop .dc-row.is-target .dc-input:not(:disabled) { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
+.dc-pop .dc-row-start { grid-template-columns: 18px minmax(0, 1fr); }
+.dc-pop .rt-block { width: 100%; }

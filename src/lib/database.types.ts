@@ -902,6 +902,8 @@ export type Database = {
           description: string | null
           done_at: string | null
           due_at: string | null
+          due_reminder: number | null
+          due_repeat: string
           expires_at: string | null
           expiry_reason: string | null
           final_render_url: string | null
@@ -913,6 +915,7 @@ export type Database = {
           position: number
           published_url: string | null
           script: string | null
+          start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
           title_a: string | null
           title_b: string | null
@@ -931,6 +934,8 @@ export type Database = {
           description?: string | null
           done_at?: string | null
           due_at?: string | null
+          due_reminder?: number | null
+          due_repeat?: string
           expires_at?: string | null
           expiry_reason?: string | null
           final_render_url?: string | null
@@ -942,6 +947,7 @@ export type Database = {
           position: number
           published_url?: string | null
           script?: string | null
+          start_at?: string | null
           thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
           title_a?: string | null
           title_b?: string | null
@@ -959,6 +965,8 @@ export type Database = {
           description?: string | null
           done_at?: string | null
           due_at?: string | null
+          due_reminder?: number | null
+          due_repeat?: string
           expires_at?: string | null
           expiry_reason?: string | null
           final_render_url?: string | null
@@ -970,6 +978,7 @@ export type Database = {
           position?: number
           published_url?: string | null
           script?: string | null
+          start_at?: string | null
           thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
           title_a?: string | null
           title_b?: string | null
@@ -1388,9 +1397,11 @@ export type Database = {
       }
       profiles: {
         Row: {
+          ai_access: boolean
           created_at: string
           digest_email: boolean
           digest_sent_on: string | null
+          dub_access: boolean
           email: string
           id: string
           is_owner: boolean
@@ -1401,9 +1412,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ai_access?: boolean
           created_at?: string
           digest_email?: boolean
           digest_sent_on?: string | null
+          dub_access?: boolean
           email?: string
           id: string
           is_owner?: boolean
@@ -1413,9 +1426,11 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ai_access?: boolean
           created_at?: string
           digest_email?: boolean
           digest_sent_on?: string | null
+          dub_access?: boolean
           email?: string
           id?: string
           is_owner?: boolean
@@ -1675,6 +1690,8 @@ export type Database = {
           description: string | null
           done_at: string | null
           due_at: string | null
+          due_reminder: number | null
+          due_repeat: string
           expires_at: string | null
           expiry_reason: string | null
           final_render_url: string | null
@@ -1686,6 +1703,7 @@ export type Database = {
           position: number
           published_url: string | null
           script: string | null
+          start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
           title_a: string | null
           title_b: string | null
@@ -1712,6 +1730,8 @@ export type Database = {
           description: string | null
           done_at: string | null
           due_at: string | null
+          due_reminder: number | null
+          due_repeat: string
           expires_at: string | null
           expiry_reason: string | null
           final_render_url: string | null
@@ -1723,6 +1743,7 @@ export type Database = {
           position: number
           published_url: string | null
           script: string | null
+          start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
           title_a: string | null
           title_b: string | null
