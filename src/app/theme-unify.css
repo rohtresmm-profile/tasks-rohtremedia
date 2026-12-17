@@ -1278,3 +1278,27 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .fa-switch:active { transform: none; }
 .fa-switch:focus-visible { outline: none; }
 .fa-switch:focus-visible i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+
+/* ------------------------------------------------------------ sidebar like the board dock (owner, 2026-12-17, third pass)
+   Each link has its icon in a small square (like Planner / Board in the
+   dock). Hover colours the whole button (light grey wash, darker icon
+   square); the current page is a solid red button with white text and a
+   light icon square. No icon movement, no press effect, no focus box after
+   a click. */
+.side-link { height: 40px; gap: 10px; padding: 0 12px 0 6px; border-radius: 10px; color: var(--fg-2); font-weight: 500; box-shadow: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.side-link:hover { padding-left: 6px; }
+.side-link > svg, .side-link:hover > svg, .side-link[href]:hover > svg {
+  box-sizing: border-box; flex: none; width: 28px; height: 28px; padding: 6px; border-radius: 8px;
+  background: var(--surface-2); color: var(--fg-2); transform: none !important; animation: none !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+.side-link:hover { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
+.side-link:hover > svg { background: #fff; color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+.side-link.is-active, .side-link.is-active:hover {
+  background: var(--brand); color: #fff; font-weight: 600;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.side-link.is-active > svg, .side-link.is-active:hover > svg { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+.side-link:focus { outline: none; }
+.side-link:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: 2px; }
