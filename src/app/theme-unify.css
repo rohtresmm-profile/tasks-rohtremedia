@@ -1160,3 +1160,16 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .auth-note { margin-top: 12px; }
 .auth-foot { margin: 0; font-size: 13.5px; }
 @media (max-height: 760px) { .auth-deco { display: none; } .auth-page { justify-content: flex-start; } }
+
+/* ------------------------------------------------------------ template preview window (owner, 2026-12-17)
+   Close button: a white round button on the cover picture (it was a dark X on
+   a dark photo); no red box around the window when it opens. */
+.tg-modal:focus, .tg-modal:focus-visible, .tg-modal-wrap:focus { outline: none; }
+.tg-modal { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -24px rgba(17, 17, 20, 0.5); }
+.tg-close, .icon-btn.tg-close {
+  position: absolute; top: 12px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92); color: #27272a; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3); backdrop-filter: blur(6px);
+}
+.tg-close:hover, .icon-btn.tg-close:hover { background: #fff; color: #000; }
+.tg-close:focus:not(:focus-visible) { outline: none; }
+.tg-note { border-radius: 10px; background: var(--surface-2); color: var(--fg-2); }
