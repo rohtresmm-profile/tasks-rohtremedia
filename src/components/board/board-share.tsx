@@ -136,6 +136,7 @@ export function BoardShare({ boardId, boardName, members, people, link, isAdmin,
           <button type="button" className="share-scrim" aria-label="Close" onClick={() => setOpen(false)} />
           <section className="share" role="dialog" aria-modal="true" aria-labelledby="share-title">
             <header className="share-head">
+              <span className="share-head-icon" aria-hidden="true"><IconPeople size={16} /></span>
               <h2 id="share-title">Share board</h2>
               {toast && (
                 <span className={`share-toast ${toast.kind === "ok" ? "is-ok" : "is-bad"}`} role="status">

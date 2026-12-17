@@ -1686,3 +1686,25 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .nb-dot-btn i { width: 10px; height: 10px; box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 .nb-item.is-unread .nb-dot-btn i { background: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
 .nb-empty-icon { background: var(--bad-soft); color: var(--brand); }
+
+/* ------------------------------------------------------------ Share board popup, final (owner, 2026-12-17)
+   Header like Filter / Notifications (red people square + title). The link
+   is a white bay with a red link icon; Copy link / Delete link are small
+   buttons (no underlines). Members listed as rows with a grey hover. */
+.share-head { display: flex; align-items: center; gap: 10px; }
+.share-head h2 { flex: 1; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.share-head-icon { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px;
+  background: linear-gradient(135deg, #ff5a61, var(--brand) 55%, #a3141c); color: #fff; box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--brand) 70%, transparent); }
+.share-link { gap: 14px; padding: 14px 16px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.share-link-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--bad-soft); color: var(--brand); }
+.share-link-text b { font-size: 14px; font-weight: 600; line-height: 1.45; }
+.share-link-text span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 0; }
+.share-link-text .btn-link, .share-link-text .btn-link:hover {
+  height: 28px; padding: 0 10px; border-radius: 7px; font-size: 12.5px; font-weight: 600; text-decoration: none;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--or-border-strong);
+}
+.share-link-text .btn-link:hover { background: var(--surface-2); }
+.share-link-text .btn-link-muted, .share-link-text .btn-link-muted:hover { color: var(--brand); border-color: color-mix(in srgb, var(--brand) 30%, transparent); }
+.share-link-text .btn-link-muted:hover { background: var(--bad-soft); }
+.share-members li, .share-members > div { border-radius: 10px; transition: background-color 150ms ease; }
+.share-members li:hover, .share-members > div:hover { background: var(--or-hover, var(--surface-2)); }
