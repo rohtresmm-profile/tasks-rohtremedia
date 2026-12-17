@@ -39,8 +39,6 @@ function Ring({ done, size = 30 }: { done: number; size?: number }) {
   );
 }
 
-const STRIP = ["Titles A · B · C", "Thumbnails", "Script", "Voice-over", "Frame.io render", "Copyright check", "AI title ideas", "Daily digest", "Webhooks", "n8n and agents", "62 templates", "Planner"];
-
 export default async function Landing() {
   const me = await getMe();
   const cta = me ? (
@@ -96,14 +94,7 @@ export default async function Landing() {
         <a href="#tour" className="lz-scroll" aria-label="Scroll to explore"><span /> Scroll to explore</a>
       </section>
 
-      {/* 2. scrolling strip */}
-      <div className="lz-strip" aria-hidden="true">
-        <div className="lz-strip-track">
-          {[...STRIP, ...STRIP].map((s, i) => <span key={i}>{s}<i>✦</i></span>)}
-        </div>
-      </div>
-
-      {/* 3. the product, live */}
+      {/* 2. the product, live */}
       <section className="lz-tour lv-shot" id="tour" aria-label="What Rohtrello looks like">
         <Reveal className="lz-head">
           <p className="lz-kicker">The product</p>

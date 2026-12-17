@@ -106,14 +106,6 @@ html:has(.lz) { scroll-behavior: smooth; }
 @keyframes lz-in { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: none; } }
 @keyframes lz-bob { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-14px) rotate(1deg); } }
 
-/* ------------------------------------------------------------ scrolling strip */
-.lz-strip { overflow: hidden; padding: 18px 0; background: var(--lz-red); color: #fff; transform: rotate(-1.2deg) scale(1.02); margin: -14px 0 0; position: relative; z-index: 3; }
-.lz-strip-track { display: flex; width: max-content; gap: 0; animation: lz-marquee 38s linear infinite; }
-.lz-strip span { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; font-family: var(--font-display), sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.lz-strip i { font-style: normal; font-size: 14px; opacity: 0.6; }
-.lz-strip:hover .lz-strip-track { animation-play-state: paused; }
-@keyframes lz-marquee { to { transform: translateX(-50%); } }
-
 /* ------------------------------------------------------------ product tour (board demo) */
 .lz-tour.lv-shot { max-width: none; margin: 0; padding: 88px 0 56px; animation: none; }
 .lz-tour > .lv-app, .lz-tour > .lv-legend { max-width: 1180px; margin-left: auto; margin-right: auto; }
