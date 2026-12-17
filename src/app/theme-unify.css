@@ -1608,3 +1608,16 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-head .icon-btn:hover { background: var(--surface-2); color: var(--fg); }
 .au-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
 .au-head .btn-primary:disabled { background: var(--surface-2); color: var(--fg-3); border: 1px solid var(--or-border-strong); }
+
+/* ------------------------------------------------------------ trigger type buttons (Card move, Dates...) (owner, 2026-12-17)
+   No grey icon squares: just a small icon above the name. Hover and picked
+   both use the soft light-red look of the Automation menu ("Rules"): light red
+   fill, light red edge, red text and icon. No double ring after a click. */
+.au-tab { gap: 6px; padding: 12px 14px 10px; border: 1px solid var(--or-border-strong); background: var(--surface); color: var(--fg); box-shadow: none !important; outline: none !important; }
+.au-tab .au-tab-icon, .au-tab.is-on .au-tab-icon, .au-tab:hover .au-tab-icon {
+  width: auto; height: auto; padding: 0; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--fg-2);
+}
+.au-tab .au-tab-icon svg { width: 18px; height: 18px; }
+.au-tab:hover, .au-tab.is-on, .au-tab.is-on:hover { background: var(--sel-bg); border-color: var(--sel-border); color: var(--brand); }
+.au-tab:hover .au-tab-icon, .au-tab.is-on .au-tab-icon { color: var(--brand); }
+.au-tab:focus, .au-tab:focus-visible { box-shadow: none !important; outline: none !important; }
