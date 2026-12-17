@@ -1198,3 +1198,77 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .dc-pop .dc-row.is-target .dc-input:not(:disabled) { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .dc-pop .dc-row-start { grid-template-columns: 18px minmax(0, 1fr); }
 .dc-pop .rt-block { width: 100%; }
+
+/* ------------------------------------------------------------ glassy white top bar (owner, 2026-12-17)
+   Replaces the graphite bar: frosted white glass (the page shows through,
+   blurred), a hairline and soft shadow under it, dark "Roh" + red "trello",
+   light search box with a red focus ring, red Create. */
+.topbar {
+  background: rgba(255, 255, 255, 0.72); color: var(--fg);
+  backdrop-filter: saturate(1.6) blur(16px); -webkit-backdrop-filter: saturate(1.6) blur(16px);
+  box-shadow: inset 0 -1px 0 rgba(17, 17, 20, 0.07), 0 6px 20px -16px rgba(17, 17, 20, 0.35);
+}
+.topbar .tb-word { color: var(--fg); }
+.topbar .tb-word span { color: var(--brand); }
+.topbar .topbar-menu { color: var(--fg-2); }
+.topbar .topbar-menu:hover, .topbar .topbar-menu.is-on { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
+.topbar .topbar-search { background: rgba(255, 255, 255, 0.7); border-color: rgba(17, 17, 20, 0.1); color: var(--fg-3); box-shadow: inset 0 1px 2px rgba(17, 17, 20, 0.04); }
+.topbar .topbar-search:hover { background: #fff; border-color: rgba(17, 17, 20, 0.16); }
+.topbar .topbar-search:focus-within { background: #fff; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.topbar .topbar-search input { color: var(--fg); }
+.topbar .topbar-search input::placeholder { color: var(--fg-3); }
+.topbar .topbar-search kbd { background: #fff; border-color: var(--line-strong); color: var(--fg-3); }
+.topbar .menu summary .avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--line-strong); }
+.topbar .menu summary:hover .avatar { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px color-mix(in srgb, var(--brand) 55%, transparent); }
+.topbar .nav-progress i { background: var(--brand); }
+.topbar :focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); }
+
+/* ------------------------------------------------------------ sidebar hover (owner, 2026-12-17)
+   A soft red-tinted wash sweeps in from the left, a slim red bar grows at the
+   left edge, the label slides 3px right and the icon turns red. The current
+   page keeps the bar and the tint. */
+.side-link { position: relative; overflow: hidden; isolation: isolate; transition: color 180ms ease; }
+.side-link::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 10%, transparent), color-mix(in srgb, var(--brand) 3%, transparent) 70%, transparent);
+  transform: scaleX(0); transform-origin: left; opacity: 0;
+  transition: transform 320ms cubic-bezier(0.22, 0.9, 0.3, 1), opacity 220ms ease;
+}
+.side-link::after {
+  content: ""; position: absolute; left: 0; top: 50%; width: 3px; height: 0; border-radius: 3px; background: var(--brand);
+  translate: 0 -50%; transition: height 260ms cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+.side-link:hover { background: transparent; color: var(--fg); }
+.side-link:hover::before { transform: scaleX(1); opacity: 1; }
+.side-link:hover::after { height: 18px; }
+.side-link > svg { transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1), color 180ms ease; }
+.side-link:hover > svg { color: var(--brand); }
+.side-link:hover { padding-left: calc(var(--side-pad, 10px) + 3px); }
+.side-link { padding-left: var(--side-pad, 10px); transition: color 180ms ease, padding-left 240ms cubic-bezier(0.22, 0.9, 0.3, 1); }
+.side-link.is-active { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.side-link.is-active::after { height: 22px; }
+.side-link.is-active::before { display: none; }
+@media (prefers-reduced-motion: reduce) { .side-link, .side-link::before, .side-link::after, .side-link > svg { transition: none; } }
+
+/* ------------------------------------------------------------ notifications popup (owner, 2026-12-17)
+   No grey tool band (Mark all as read / Clear read are quiet text buttons in
+   one thin row), unread items get a faint red tint instead of cream, the card
+   link is a compact grey pill, and the round avatar/icon sits on the left. */
+.nb-head { padding: 12px 10px 10px 16px; }
+.nb-head > b { font-weight: 700; font-size: 15.5px; }
+.nb-tools { padding: 6px 12px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.nb-tools .btn-text { height: 28px; padding: 0 8px; border-radius: 6px; font-weight: 600; color: var(--fg-2); }
+.nb-tools .btn-text:hover:not(:disabled) { background: var(--surface-2); color: var(--fg); }
+.nb-list { padding: 6px; }
+.nb-item { border-radius: 10px; padding: 12px 10px; }
+.nb-item:hover { background: var(--or-hover, var(--surface-2)); }
+.nb-item.is-unread { background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
+.nb-item.is-unread:hover { background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+.nb-item + .nb-item { margin-top: 2px; }
+.nb-text { font-size: 13.5px; }
+.nb-item.is-unread .nb-text { font-weight: 600; }
+.nb-card { width: fit-content; max-width: 100%; padding: 4px 10px; border-radius: 999px; border: 0; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+.nb-card:hover { background: var(--surface); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); }
+.nb-title { font-size: 12.5px; font-weight: 600; }
+.nb-sys-due { background: var(--brand); }
+.nb-quote-bad { background: var(--bad-soft); color: var(--brand); }
