@@ -166,7 +166,9 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
 
           {view === "help" ? (
             <section className="au-help">
+              <p className="au-eyebrow">Automation guide</p>
               <h2>How rules work</h2>
+              <p className="au-lead">A rule watches this board and changes the card for you. The eight points below cover everything it can and cannot do.</p>
               <ol>
                 <li><b>Trigger.</b> Something that happens on this board: a card added, moved, archived, completed; a label or member added or removed; a due date set; a checklist finished; a comment or link added; a custom field set. Pick <em>by anyone</em>, or <em>by me</em> to run it only when the rule&apos;s maker does it.</li>
                 <li><b>Actions.</b> Up to six, run in order on that card: move or copy it (this or another board you can edit), mark it complete or not, archive it, add or remove a label or a person, set or remove the due date, or post a comment as the rule&apos;s maker.</li>
