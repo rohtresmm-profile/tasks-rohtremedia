@@ -1821,30 +1821,6 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .apps-item:hover .apps-ext { color: var(--fg); }
 .apps-logo-light { box-shadow: inset 0 0 0 1px var(--line); }
 
-/* ------------------------------------------------------------ graphite glass top bar (owner, 2026-12-17)
-   Replaces the glassy white bar: dark graphite glass (the page shows through,
-   blurred), white "Roh" + red "trello", smoked search box, red Create. */
-.topbar {
-  background: rgba(29, 29, 33, 0.78); color: var(--gr-fg);
-  backdrop-filter: saturate(1.5) blur(18px); -webkit-backdrop-filter: saturate(1.5) blur(18px);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -18px rgba(0, 0, 0, 0.6);
-  border-bottom-color: transparent;
-}
-.topbar .tb-word { color: #fff; }
-.topbar .tb-word span { color: #ff4d55; }
-.topbar .topbar-menu { color: var(--gr-fg-2); }
-.topbar .topbar-menu:hover, .topbar .topbar-menu.is-on { background: var(--gr-hover); color: #fff; }
-.topbar .topbar-search { background: rgba(255, 255, 255, 0.07); border-color: var(--gr-line-2); color: var(--gr-fg-3); box-shadow: none; }
-.topbar .topbar-search:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.22); }
-.topbar .topbar-search:focus-within { background: rgba(255, 255, 255, 0.1); border-color: var(--brand); box-shadow: 0 0 0 3px rgba(214, 32, 42, 0.28); }
-.topbar .topbar-search input { color: #fff; }
-.topbar .topbar-search input::placeholder { color: var(--gr-fg-3); }
-.topbar .topbar-search kbd { background: rgba(255, 255, 255, 0.08); border-color: var(--gr-line-2); color: var(--gr-fg-2); }
-.topbar .menu summary .avatar { box-shadow: 0 0 0 2px #1d1d21, 0 0 0 3.5px rgba(255, 255, 255, 0.22); }
-.topbar .menu summary:hover .avatar { box-shadow: 0 0 0 2px #1d1d21, 0 0 0 3.5px color-mix(in srgb, var(--brand) 70%, transparent); }
-.topbar .nav-progress i { background: #ff4d55; }
-.topbar :focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); }
-
 /* Card quick-edit menu (right-click / pencil): graphite pills like the dock,
    white text, red icon; hover gets a soft red tint. Delete stays red. */
 .qe-btn {
@@ -1860,15 +1836,7 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .qe-btn.is-danger, .qe-btn.is-danger svg { color: #ff6b72; }
 .qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: color-mix(in srgb, var(--brand) 85%, #1d1d21); color: #fff; }
 .qe-btn.is-danger:hover svg, .qe-btn.is-danger.is-on svg { color: #fff; }
-/* darker graphite (owner picked darker, 2026-12-17): near-black glass that
-   matches the dock and inbox */
-.topbar {
-  background: rgba(17, 17, 20, 0.9);
-  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.07), 0 10px 26px -18px rgba(0, 0, 0, 0.7);
-}
-.topbar .topbar-search { background: rgba(255, 255, 255, 0.06); }
-.topbar .menu summary .avatar { box-shadow: 0 0 0 2px #111114, 0 0 0 3.5px rgba(255, 255, 255, 0.22); }
-.topbar .menu summary:hover .avatar { box-shadow: 0 0 0 2px #111114, 0 0 0 3.5px color-mix(in srgb, var(--brand) 70%, transparent); }
+/* darker graphite quick-edit buttons (owner, 2026-12-17); top bar went back to white glass */
 .qe-btn { background: rgba(17, 17, 20, 0.94); }
 .qe-btn:hover, .qe-btn.is-on { background: #232328; }
 .qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: color-mix(in srgb, var(--brand) 85%, #111114); }
