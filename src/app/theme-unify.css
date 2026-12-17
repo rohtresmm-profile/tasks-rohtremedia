@@ -1471,3 +1471,37 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .docs-nav-ops a:hover { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
 .docs-nav-ops a.is-active, .docs-nav-ops a.is-active:hover { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(17, 17, 20, 0.06); }
 .docs-nav-m { min-width: 40px; height: 20px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 5px; font-size: 10px; }
+
+/* ------------------------------------------------------------ board top bar buttons (filter, bell, automation, menu) (owner, 2026-12-17)
+   Same as the card window's tool buttons: white squares with a hairline and a
+   dark icon, a grey hover; on a photo they read clearly. Counts are red. */
+.board-page .bar-btn:not(.bar-btn-solid), .board-bar .bar-btn:not(.bar-btn-solid) {
+  background: rgba(255, 255, 255, 0.92); color: var(--fg); border: 0; border-radius: 8px;
+  box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.08), 0 2px 6px -2px rgba(17, 17, 20, 0.25); backdrop-filter: blur(6px);
+  transition: background-color 150ms ease, box-shadow 150ms ease, color 150ms ease;
+}
+.board-page .bar-btn:not(.bar-btn-solid):hover:not(:disabled), .board-bar .bar-btn:not(.bar-btn-solid):hover:not(:disabled) { background: #fff; color: var(--fg); box-shadow: 0 0 0 1px rgba(17, 17, 20, 0.14), 0 4px 10px -4px rgba(17, 17, 20, 0.3); }
+.board-page .bar-btn[aria-expanded="true"]:not(.bar-btn-solid) { background: #fff; color: var(--brand); box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 55%, transparent); }
+.board-page .bar-btn svg { color: inherit; }
+.nb-badge { background: var(--brand); color: #fff; box-shadow: 0 0 0 2px #fff; }
+.board-page .bh-star .bar-btn, .board-page .bt-star .bar-btn { color: var(--fg-2); }
+
+/* ------------------------------------------------------------ filter popup in the Rohtrello look (owner, 2026-12-17) */
+.bf-btn-wrap.is-on .bf-btn { background: var(--brand); color: #fff; box-shadow: 0 4px 10px -4px color-mix(in srgb, var(--brand) 70%, transparent); }
+.bf-count { background: #fff; color: var(--brand); }
+.bf-head-icon { background: linear-gradient(135deg, #ff5a61, var(--brand) 55%, #a3141c); color: #fff; }
+.bf-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.bf-check:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.bf-check:hover { background: var(--or-hover, var(--surface-2)); }
+.bf-check.is-on .bf-box { background: var(--brand); box-shadow: none; color: #fff; }
+.bf-ico-soon { background: var(--bad-soft); color: var(--brand); }
+.bf-banner b { color: #fff; }
+
+/* ------------------------------------------------------------ automation menu icons (like the main sidebar) */
+.au-nav { display: flex; align-items: center; gap: 10px; padding: 0 12px 0 6px; text-align: left; }
+.au-ico { box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-2); color: var(--fg-2);
+  transition: background-color 160ms ease, color 160ms ease; }
+.au-nav:hover .au-ico { background: #fff; color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+.au-nav.is-on .au-ico { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+.au-nav-n { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 11.5px; font-weight: 600; }
+.au-nav.is-on .au-nav-n { background: rgba(255, 255, 255, 0.25); color: #fff; }

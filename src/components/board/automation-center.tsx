@@ -15,7 +15,7 @@ import { deleteRule, loadRules, runRuleNow, saveRule, setRuleEnabled, type Rule 
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import {
   IconAlert, IconArrowRight, IconBack, IconBolt, IconCalendar, IconCheck, IconCheckBox, IconChevron, IconClock, IconClose, IconComment, IconCopy,
-  IconFields, IconMove, IconPencil, IconPeople, IconPlus, IconSearch, IconTag, IconTrash,
+  IconBoards, IconBulb, IconFields, IconMove, IconPencil, IconPeople, IconPlus, IconSearch, IconSlate, IconTag, IconTrash,
 } from "@/components/icons";
 import { Select, type Option } from "@/components/ui/select";
 import {
@@ -24,6 +24,12 @@ import {
 } from "@/lib/automation";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { hueOf, type BoardLabel } from "@/lib/labels";
+
+// Menu icons (2026-12-17): each item has its icon in a small square, like the main sidebar.
+const NAV_ICON: Record<string, React.ReactNode> = {
+  rule: <IconBolt size={16} />, schedule: <IconClock size={16} />, due: <IconCalendar size={16} />,
+  card_button: <IconSlate size={16} />, board_button: <IconBoards size={16} />,
+};
 
 type Person = { id: string; name: string };
 type Field = { id: string; name: string };
@@ -140,17 +146,17 @@ function AutomationCenter({ boardId, boardName, meId, canManage, labels, people,
           <p className="au-side-label">Automations</p>
           {(["rule", "schedule", "due"] as RuleKind[]).map((k) => (
             <button key={k} type="button" className={`au-nav${view === k ? " is-on" : ""}`} onClick={() => { setView(k); setEditing(null); setQuery(""); }}>
-              {HEAD[k][0]} {ofKind(k).length > 0 && <span>{ofKind(k).length}</span>}
+              <span className="au-ico">{NAV_ICON[k]}</span>{HEAD[k][0]} {ofKind(k).length > 0 && <span className="au-nav-n">{ofKind(k).length}</span>}
             </button>
           ))}
           <p className="au-side-label">Custom buttons</p>
           {(["card_button", "board_button"] as RuleKind[]).map((k) => (
             <button key={k} type="button" className={`au-nav${view === k ? " is-on" : ""}`} onClick={() => { setView(k); setEditing(null); setQuery(""); }}>
-              {HEAD[k][0]} {ofKind(k).length > 0 && <span>{ofKind(k).length}</span>}
+              <span className="au-ico">{NAV_ICON[k]}</span>{HEAD[k][0]} {ofKind(k).length > 0 && <span className="au-nav-n">{ofKind(k).length}</span>}
             </button>
           ))}
           <p className="au-side-label">More</p>
-          <button type="button" className={`au-nav${view === "help" ? " is-on" : ""}`} onClick={() => { setView("help"); setEditing(null); }}>How rules work</button>
+          <button type="button" className={`au-nav${view === "help" ? " is-on" : ""}`} onClick={() => { setView("help"); setEditing(null); }}><span className="au-ico"><IconBulb size={16} /></span>How rules work</button>
           <p className="au-side-note">{canManage ? "Managers and admins can create and change rules." : "Only managers and admins can change rules. You can see them here."}</p>
         </aside>
 
