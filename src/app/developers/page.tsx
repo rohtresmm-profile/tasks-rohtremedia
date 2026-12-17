@@ -9,7 +9,7 @@ import { LogoMark } from "@/components/brand";
 import { IconAlert, IconArrowRight, IconBell, IconBolt, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
 import { CodeBlock, CodeTabs, CopyText } from "./copy-code";
 import { DocsNav, DocsPager, type NavResource } from "./docs-nav";
-import { appUrl } from "@/lib/app-url";
+import { LIVE_URL } from "@/lib/app-url";
 
 export const metadata = { title: "API documentation" };
 
@@ -34,7 +34,8 @@ const TAG_TEXT: Record<string, string> = {
 const opTitle = (summary: string) => ({ title: summary.replace(/\s*\(write key\)\s*$/, ""), write: /\(write key\)/.test(summary) });
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-const origin = appUrl; // APP_URL, the live address on Vercel production, or this request's address
+// The documentation always shows the live address (owner, 2026-12-17), also when run locally.
+const origin = async () => LIVE_URL;
 
 /** Flattens a request body schema into rows: name, type, required, note. */
 function fields(schema: Schema, all: Record<string, Schema>): { name: string; type: string; required: boolean; note: string }[] {
