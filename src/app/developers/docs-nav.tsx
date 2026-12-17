@@ -1,42 +1,56 @@
 "use client";
 
-// Left menu of the API docs, like Trello's REST reference: guides, then each
-// resource folds open to its operations. The item on screen is highlighted,
-// its resource opens by itself and the menu scrolls to keep it in view.
-import { useEffect, useRef, useState } from "react";
+// API docs, one section at a time (owner, 2026-12-17). The left menu works
+// like tabs: Webhooks shows only Webhooks, n8n only n8n, a REST resource
+// shows only its endpoints. The address keeps the section (#webhooks), so
+// links, Back and Forward work. Every "#…" link on the page switches too
+// (tiles, "Browse endpoints", the operation lists). An operation link opens
+// its resource and scrolls to that operation.
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type NavOp = { id: string; method: string; label: string };
 export type NavResource = { id: string; label: string; ops: NavOp[] };
+type Item = { id: string; label: string };
 
-export function DocsNav({ guides, resources }: { guides: { id: string; label: string }[]; resources: NavResource[] }) {
-  const [active, setActive] = useState(guides[0]?.id ?? "");
+const FIRST = "start";
+
+/** The section to show for an address hash, and the item inside it to scroll to. */
+function resolve(hash: string): { page: string; target: string | null } {
+  const id = decodeURIComponent(hash.replace(/^#/, ""));
+  if (!id) return { page: FIRST, target: null };
+  const el = document.getElementById(id);
+  const page = el?.closest<HTMLElement>(".docs-page");
+  if (!el || !page) return { page: FIRST, target: null };
+  return { page: page.id, target: page.id === id ? null : id };
+}
+
+function useDocsHash() {
+  const [state, setState] = useState<{ page: string; target: string | null }>({ page: FIRST, target: null });
+  useEffect(() => {
+    const sync = () => setState(resolve(window.location.hash));
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, []);
+  return state;
+}
+
+export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavResource[] }) {
+  const { page, target } = useDocsHash();
+  const active = target ?? page;
   const [open, setOpen] = useState<Set<string>>(() => new Set());
   const navRef = useRef<HTMLElement>(null);
 
-  // which section is on screen: the last heading that passed the top band
+  // show only the chosen section; scroll to the top, or to the chosen operation
   useEffect(() => {
-    const ids = [...guides.map((g) => g.id), ...resources.flatMap((r) => [r.id, ...r.ops.map((o) => o.id)])];
-    const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
-    let frame = 0;
-    const pick = () => {
-      frame = 0;
-      let current = els[0]?.id ?? "";
-      for (const el of els) {
-        if (el.getBoundingClientRect().top - 96 <= 0) current = el.id; else break;
-      }
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = els[els.length - 1]?.id ?? current;
-      setActive(current);
-    };
-    const onScroll = () => { if (!frame) frame = requestAnimationFrame(pick); };
-    pick();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (frame) cancelAnimationFrame(frame); };
-  }, [guides, resources]);
+    document.querySelectorAll<HTMLElement>(".docs-page").forEach((el) => el.classList.toggle("is-shown", el.id === page));
+    if (target) document.getElementById(target)?.scrollIntoView({ block: "start" });
+    else window.scrollTo({ top: 0 });
+  }, [page, target]);
 
-  // open the resource that holds the active item; keep the active link visible in the menu
+  // the resource that holds the current page opens by itself; keep its link in view
   useEffect(() => {
-    const owner = resources.find((r) => r.id === active || r.ops.some((o) => o.id === active));
+    const owner = resources.find((r) => r.id === page);
     if (owner) setOpen((s) => (s.has(owner.id) ? s : new Set(s).add(owner.id)));
     const link = navRef.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(active)}"]`);
     const nav = navRef.current;
@@ -44,32 +58,26 @@ export function DocsNav({ guides, resources }: { guides: { id: string; label: st
       const l = link.getBoundingClientRect(), n = nav.getBoundingClientRect();
       if (l.top < n.top + 8 || l.bottom > n.bottom - 8) nav.scrollTo({ top: nav.scrollTop + (l.top - n.top) - n.height / 3, behavior: "smooth" });
     }
-  }, [active, resources]);
+  }, [page, active, resources]);
 
-  const go = (id: string) => (e: React.MouseEvent) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    e.preventDefault();
-    el.scrollIntoView({ behavior: "smooth", block: "start" });
-    history.replaceState(null, "", `#${id}`);
-    setActive(id);
-  };
-  const toggle = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const toggle = useCallback((id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }), []);
 
   return (
     <nav ref={navRef} className="docs-nav" aria-label="Contents">
       <p className="docs-nav-title">Guides</p>
       {guides.map((g) => (
-        <a key={g.id} href={`#${g.id}`} data-nav={g.id} onClick={go(g.id)} className={`docs-nav-link${active === g.id ? " is-active" : ""}`}>{g.label}</a>
+        <a key={g.id} href={`#${g.id}`} data-nav={g.id} aria-current={page === g.id ? "page" : undefined}
+          className={`docs-nav-link${page === g.id ? " is-active" : ""}`}>{g.label}</a>
       ))}
       <p className="docs-nav-title">REST API</p>
       {resources.map((r) => {
         const isOpen = open.has(r.id);
-        const inside = active === r.id || r.ops.some((o) => o.id === active);
+        const here = page === r.id;
         return (
           <div key={r.id} className={`docs-nav-res${isOpen ? " is-open" : ""}`}>
-            <div className={`docs-nav-res-row${inside ? " is-inside" : ""}`}>
-              <a href={`#${r.id}`} data-nav={r.id} onClick={(e) => { go(r.id)(e); setOpen((s) => new Set(s).add(r.id)); }}>{r.label}</a>
+            <div className={`docs-nav-res-row${here ? " is-inside" : ""}`}>
+              <a href={`#${r.id}`} data-nav={r.id} aria-current={here && !target ? "page" : undefined}
+                onClick={() => setOpen((s) => new Set(s).add(r.id))}>{r.label}</a>
               <button type="button" aria-label={isOpen ? `Close ${r.label}` : `Open ${r.label}`} aria-expanded={isOpen} onClick={() => toggle(r.id)}>
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
               </button>
@@ -77,7 +85,7 @@ export function DocsNav({ guides, resources }: { guides: { id: string; label: st
             {isOpen && (
               <div className="docs-nav-ops">
                 {r.ops.map((o) => (
-                  <a key={o.id} href={`#${o.id}`} data-nav={o.id} onClick={go(o.id)} className={active === o.id ? "is-active" : undefined}>
+                  <a key={o.id} href={`#${o.id}`} data-nav={o.id} className={target === o.id ? "is-active" : undefined}>
                     <span className={`docs-nav-m docs-nav-m-${o.method}`}>{o.method === "delete" ? "DEL" : o.method.toUpperCase()}</span>
                     <span className="docs-nav-op">{o.label}</span>
                   </a>
@@ -87,6 +95,21 @@ export function DocsNav({ guides, resources }: { guides: { id: string; label: st
           </div>
         );
       })}
+    </nav>
+  );
+}
+
+/** Previous / next section at the bottom of each section. */
+export function DocsPager({ order }: { order: Item[] }) {
+  const { page } = useDocsHash();
+  const i = Math.max(0, order.findIndex((x) => x.id === page));
+  const prev = order[i - 1];
+  const next = order[i + 1];
+  if (!prev && !next) return null;
+  return (
+    <nav className="docs-pager" aria-label="More sections">
+      {prev ? <a href={`#${prev.id}`} className="docs-pager-link"><small>Previous</small><b>← {prev.label}</b></a> : <span />}
+      {next ? <a href={`#${next.id}`} className="docs-pager-link is-next"><small>Next</small><b>{next.label} →</b></a> : <span />}
     </nav>
   );
 }

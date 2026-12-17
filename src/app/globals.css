@@ -4495,9 +4495,6 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 .docs-nav-m-get { color: var(--ok); } .docs-nav-m-post { color: #2457b8; } .docs-nav-m-patch { color: #8a5300; } .docs-nav-m-put { color: #6a3fc6; } .docs-nav-m-delete { color: var(--bad); }
 .docs-nav-ops a.is-active .docs-nav-m { color: #fff; opacity: 0.85; }
 
-.docs-ref-head { margin: 36px 0 14px; }
-.docs-ref-head h2 { font-size: 28px; letter-spacing: -0.03em; margin: 4px 0 6px; }
-.docs-ref-head p:last-child { color: var(--fg-3); margin: 0; }
 .docs-res { background: var(--surface); border-radius: var(--r-panel); box-shadow: var(--shadow-1); margin-bottom: 18px; scroll-margin-top: 72px; overflow: hidden; }
 .docs-res-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; padding: 24px; border-bottom: 1px solid var(--line);
   background: linear-gradient(180deg, var(--paper), var(--surface)); }

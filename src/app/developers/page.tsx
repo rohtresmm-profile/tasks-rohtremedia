@@ -9,7 +9,7 @@ import { openApi } from "@/lib/api/openapi";
 import { LogoMark } from "@/components/brand";
 import { IconAlert, IconArrowRight, IconBell, IconBolt, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
 import { CodeBlock, CodeTabs, CopyText } from "./copy-code";
-import { DocsNav, type NavResource } from "./docs-nav";
+import { DocsNav, DocsPager, type NavResource } from "./docs-nav";
 
 export const metadata = { title: "API documentation" };
 
@@ -173,7 +173,8 @@ export default async function DevelopersPage() {
         <aside className="docs-side"><DocsNav guides={guides} resources={resources} /></aside>
 
         <main className="docs-main">
-          <section id="start" className="docs-hero">
+          <div id="start" className="docs-page is-shown">
+          <section className="docs-hero">
             <p className="docs-eyebrow">Rohtrello API · v1</p>
             <h1>Build on Rohtrello</h1>
             <p className="docs-lead">
@@ -200,6 +201,7 @@ export default async function DevelopersPage() {
                 <span>{t.text}</span>
               </a>
             ))}
+          </div>
           </div>
 
           <Panel id="quick" icon={<IconBolt size={18} />} title="Quick start">
@@ -376,15 +378,11 @@ def comment(card: str, text: str) -> dict:
             </ol>
           </Panel>
 
-          <div className="docs-ref-head">
-            <p className="docs-eyebrow">REST API reference</p>
-            <h2>Endpoints</h2>
-            <p>Every resource lists its operations; each one has its fields on the left and ready code on the right. <span className="docs-req">*</span> required.</p>
-          </div>
           {byTag.map((g) => (
-            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="docs-res">
+            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="docs-page docs-res">
               <div className="docs-res-head">
                 <div>
+                  <p className="docs-eyebrow">REST API</p>
                   <h2>{g.tag}</h2>
                   <p>{TAG_TEXT[g.tag] ?? ""}</p>
                 </div>
@@ -448,6 +446,7 @@ def comment(card: str, text: str) -> dict:
               })}
             </section>
           ))}
+          <DocsPager order={[...guides, ...resources.map((r) => ({ id: r.id, label: r.label }))]} />
           <footer className="docs-foot">
             <LogoMark size={20} /> <span>Rohtrello by RohTre Media · API v1 · Questions or a missing endpoint: ask the Rohtrello admin.</span>
           </footer>
@@ -459,7 +458,7 @@ def comment(card: str, text: str) -> dict:
 
 function Panel({ id, icon, title, children }: { id: string; icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="docs-panel">
+    <section id={id} className="docs-page docs-panel">
       <header className="docs-panel-head"><span className="docs-panel-icon">{icon}</span><h2>{title}</h2></header>
       {children}
     </section>

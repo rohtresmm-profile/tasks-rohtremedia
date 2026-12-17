@@ -337,3 +337,52 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(.page-swap), ::view-transition-new(.page-swap) { animation: none; }
 }
+
+/* ------------------------------------------------------------ API docs: one section at a time (owner, 2026-12-17)
+   Only the section picked in the left menu shows; it fades in. Clean menu:
+   grey links, the current one in a soft red tint with a red bar. */
+.docs-page:not(.is-shown) { display: none; }
+.docs-page.is-shown { animation: docs-in 200ms ease-out both; }
+@keyframes docs-in { from { opacity: 0; } to { opacity: 1; } }
+.docs-main { padding-top: 28px; }
+.docs-panel { padding: 28px 32px; margin-bottom: 0; border-radius: 12px; box-shadow: none; border: 1px solid var(--line); }
+.docs-panel-head { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.docs-panel-head h2 { font-size: 22px; }
+.docs-res { scroll-margin-top: 72px; }
+.docs-res .docs-eyebrow { margin-bottom: 4px; }
+.docs-tile { border-radius: 12px; box-shadow: none; border: 1px solid var(--line); transition: border-color 160ms ease, background-color 160ms ease; }
+.docs-tile:hover { transform: none; box-shadow: none; border-color: color-mix(in srgb, var(--brand) 45%, transparent); background: var(--sel-bg); }
+
+/* left menu */
+.docs-side { padding-top: 24px; }
+.docs-nav { padding: 0 12px 40px 0; scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.docs-nav:hover { scrollbar-color: var(--line-strong) transparent; }
+.docs-nav-title { margin: 20px 0 6px 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--fg-3); }
+.docs-nav-link, .docs-nav-res-row a { position: relative; min-height: 34px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--fg-2); text-decoration: none; }
+.docs-nav-link:hover, .docs-nav-res-row a:hover { background: var(--or-hover); color: var(--fg); }
+.docs-nav .docs-nav-link.is-active, .docs-nav-res-row.is-inside a[aria-current="page"] { background: var(--sel-bg); color: var(--brand); font-weight: 600; }
+.docs-nav .docs-nav-link.is-active::before, .docs-nav-res-row.is-inside a[aria-current="page"]::before {
+  content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--brand);
+}
+.docs-nav-res-row { border-radius: 6px; }
+.docs-nav-res-row.is-inside { background: none; }
+.docs-nav-res-row.is-inside a { color: var(--fg); font-weight: 600; }
+.docs-nav-res-row button { width: 28px; height: 28px; border-radius: 6px; }
+.docs-nav-res-row button:hover { background: var(--or-hover); }
+.docs-nav-ops { margin: 2px 0 8px 14px; padding-left: 8px; border-left: 1px solid var(--line); }
+.docs-nav-ops a { min-height: 30px; border-radius: 6px; font-size: 13px; }
+.docs-nav-ops a:hover { background: var(--or-hover); }
+.docs-nav-ops a.is-active { background: var(--sel-bg); color: var(--brand); }
+.docs-nav-ops a.is-active .docs-nav-m { color: inherit; opacity: 1; }
+
+/* previous / next */
+.docs-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 20px 0 8px; }
+.docs-pager-link { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); text-decoration: none; }
+.docs-main .docs-pager-link { color: var(--fg); }
+.docs-main .docs-pager-link:hover { text-decoration: none; border-color: color-mix(in srgb, var(--brand) 45%, transparent); background: var(--sel-bg); }
+.docs-pager-link.is-next { text-align: right; }
+.docs-pager-link small { font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.docs-pager-link b { font-size: 14.5px; font-weight: 600; }
+@media (max-width: 600px) { .docs-pager { grid-template-columns: 1fr; } .docs-pager-link.is-next { text-align: left; } }
+@media (prefers-reduced-motion: reduce) { .docs-page.is-shown { animation: none; } }
+.docs-opr { scroll-margin-top: 76px; }
