@@ -105,7 +105,8 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
               </button>
             </div>
-            {isOpen && (
+            {/* always rendered so it can slide open and shut (grid rows 0fr <-> 1fr) */}
+            <div className="docs-nav-fold" aria-hidden={!isOpen} inert={!isOpen}>
               <div className="docs-nav-ops">
                 {r.ops.map((o) => (
                   <a key={o.id} href={`#${o.id}`} data-nav={o.id} className={target === o.id ? "is-active" : undefined}>
@@ -114,7 +115,7 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
                   </a>
                 ))}
               </div>
-            )}
+            </div>
           </div>
         );
       })}
