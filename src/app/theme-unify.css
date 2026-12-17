@@ -1066,3 +1066,58 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .abd .ab-foot { gap: 8px; }
 .abd .ab-foot .btn-sm { height: 34px; padding: 0 16px; border-radius: 8px; }
 .abd .ab-desc { margin-top: 4px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
+
+/* ------------------------------------------------------------ script reader (owner, 2026-12-17)
+   Reads like a document: light grey backdrop, the script on a white sheet in
+   the middle (comfortable 17px text), a clean bar with the card code, file
+   name, a "Current" tag and the word count, and the Copy / Download / close
+   buttons on the right. */
+.reader { background: var(--surface-2); }
+.reader-bar { height: 60px; padding: 0 16px 0 22px; gap: 14px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.reader-bar .card-code { padding: 2px 8px; border-radius: 6px; background: var(--surface-2); font-size: 11.5px; color: var(--fg-2); }
+.reader-bar b { font-size: 15px; font-weight: 600; color: var(--fg); }
+.reader-bar .muted-sm { font-size: 12.5px; color: var(--fg-3); white-space: nowrap; }
+.reader-bar .btn-sm { height: 34px; border-radius: 8px; gap: 6px; }
+.reader-bar .icon-btn { width: 34px; height: 34px; border-radius: 8px; }
+.reader-bar .icon-btn:hover { background: var(--surface-2); }
+.reader-text {
+  max-width: 760px; margin: 28px auto 48px; padding: 44px 56px 56px; box-sizing: border-box; flex: none; overflow: visible;
+  background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--line), 0 12px 32px -20px rgba(17, 17, 20, 0.3);
+  font-size: 17px; line-height: 1.8; color: #27272a;
+}
+.reader { overflow-y: auto; }
+@media (max-width: 760px) { .reader-text { margin: 12px; padding: 24px 20px; font-size: 16px; } .reader-bar .muted-sm { display: none; } }
+
+/* ------------------------------------------------------------ quick buttons on a card (archive, pencil) (owner, 2026-12-17)
+   White squares with a hairline; pencil hover = grey, archive hover = light
+   red with a red icon (it was a solid red block with an invisible icon). */
+.board-page .card-quick { background: rgba(255, 255, 255, 0.96); color: var(--fg-2); border: 0; box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgba(17, 17, 20, 0.08); }
+.board-page .card-quick:hover { background: var(--surface-2); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); }
+.board-page .card-quick.card-archive:hover { background: var(--bad-soft); color: var(--brand); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); }
+
+/* ------------------------------------------------------------ quick edit (pencil on a card) (owner, 2026-12-17)
+   The action list beside the card: white buttons with a hairline and soft
+   shadow (they were dark graphite pills); Delete in red. The title box: thin
+   red edge instead of a thick dark ring. */
+.qe-scrim { background: rgba(17, 17, 20, 0.45); }
+.qe-title { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 55%, transparent), 0 18px 40px -16px rgba(0, 0, 0, 0.45); border-radius: 12px; }
+.qe-actions { gap: 6px; }
+.qe-btn {
+  height: 36px; padding: 0 14px 0 12px; border-radius: 9px; background: var(--surface); color: var(--fg); font-weight: 500;
+  box-shadow: 0 0 0 1px var(--line), 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+}
+.qe-btn svg { color: var(--fg-2); }
+.qe-btn:hover, .qe-btn.is-on { background: var(--surface-2); color: var(--fg); }
+.qe-btn:hover svg, .qe-btn.is-on svg { color: var(--brand); }
+.qe-btn.is-danger { color: var(--brand); }
+.qe-btn.is-danger svg { color: var(--brand); }
+.qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: var(--bad-soft); color: var(--brand); }
+.qe-btn:focus:not(:focus-visible) { outline: none; }
+.reader-bar { position: sticky; top: 0; z-index: 1; flex: none; }
+
+/* the ⋯ menu on a file row: grey (not red) while open, items with a grey hover, Remove in red */
+.modal-card .modal-main button.mm-btn[aria-expanded="true"] { background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.mm-list button, .pop .mm-list button { min-height: 36px; padding: 8px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--fg); }
+.mm-list button:hover, .mm-list button:focus-visible { background: var(--or-hover, var(--surface-2)); color: var(--fg); }
+.mm-list .is-danger, .mm-list button.is-danger { color: var(--brand); }
+.mm-list button.is-danger:hover { background: var(--bad-soft); color: var(--brand); }
