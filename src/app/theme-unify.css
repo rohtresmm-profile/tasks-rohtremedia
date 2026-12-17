@@ -1044,3 +1044,25 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .bay-actions .btn-text-plain { order: -1; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); font-size: 13.5px; font-weight: 500; }
 .bay-actions .btn-text-plain:hover:not(:disabled) { background: var(--surface-2); color: var(--fg); }
 .bay-actions .btn-primary.btn-sm { height: 32px; padding: 0 16px; border-radius: 8px; }
+
+/* ------------------------------------------------------------ A/B test rows in the Rohtrello look (owner, 2026-12-17)
+   Each pair is one white card with a thin border (no grey box with a second
+   white box inside). The title sits right in the card; clicking into it gives
+   the soft red focus ring. Empty thumbnail slots: light dashed box that turns
+   red on hover. The chosen pair: red edge and faint red tint. Save titles is
+   the red main button, Discard the white one. */
+.abd .ab-row { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); padding: 12px; gap: 16px; border-radius: 12px; transition: box-shadow 150ms ease, background-color 150ms ease; }
+.abd .ab-row:hover { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.abd .ab-row.is-chosen { background: color-mix(in srgb, var(--brand) 4%, var(--surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 55%, transparent); }
+.abd .ab-title { background: transparent; box-shadow: none; padding: 6px 4px 4px; border-radius: 8px; }
+.abd .ab-title:focus-within { background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 55%, transparent), 0 0 0 4px color-mix(in srgb, var(--brand) 10%, transparent); padding: 6px 10px 4px; }
+.abd .ab-title.is-bad { box-shadow: 0 0 0 1px var(--brand); }
+.abd .ab-title-label { font-weight: 600; color: var(--fg-3); }
+.abd .ab-title-view, .abd .ab-title textarea { font-size: 16px; font-weight: 600; color: var(--fg); }
+.abd .th-empty { border: 1.5px dashed var(--line-strong); background: var(--surface-2); color: var(--fg-3); }
+.abd label.th-empty:hover { border-color: color-mix(in srgb, var(--brand) 55%, transparent); background: color-mix(in srgb, var(--brand) 5%, var(--surface)); color: var(--brand); }
+.abd label.th-empty:hover b { color: var(--brand); }
+.abd .th-empty b { font-weight: 600; }
+.abd .ab-foot { gap: 8px; }
+.abd .ab-foot .btn-sm { height: 34px; padding: 0 16px; border-radius: 8px; }
+.abd .ab-desc { margin-top: 4px; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
