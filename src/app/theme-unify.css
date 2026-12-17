@@ -1032,3 +1032,15 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .desc-tools button:focus:not(:focus-visible) { outline: none; }
 .desc-tools .desc-help-btn { color: var(--fg-2); font-weight: 500; }
 .desc-tools .desc-help-btn.is-on { color: var(--brand); }
+/* Description, round two: white toolbar, no drag handle (the box grows by
+   itself), a soft red ring only while typing, and Save / Discard as a proper
+   button pair on the right. */
+.desc-tools { background: var(--surface); border-bottom: 1px solid var(--line); padding: 6px 8px; }
+.desc-tools button:hover, .desc-tools button.is-on { background: var(--surface-2); box-shadow: none; }
+.desc-editor.is-open { border-color: var(--line-strong); }
+.desc-editor.is-open:focus-within { border-color: color-mix(in srgb, var(--brand) 60%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent); }
+.desc-editor .area, .desc-editor.is-open .area { resize: none; min-height: 180px; }
+.desc-editor + .bay-actions, .bay .bay-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.bay-actions .btn-text-plain { order: -1; height: 32px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--fg); font-size: 13.5px; font-weight: 500; }
+.bay-actions .btn-text-plain:hover:not(:disabled) { background: var(--surface-2); color: var(--fg); }
+.bay-actions .btn-primary.btn-sm { height: 32px; padding: 0 16px; border-radius: 8px; }
