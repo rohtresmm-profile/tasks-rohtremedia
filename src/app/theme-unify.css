@@ -472,3 +472,21 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .admin-tabs.has-slider > .admin-tab.is-active { box-shadow: none; }
 .seg a, .seg button, .admin-tab { transition: color 200ms ease; }
 @media (prefers-reduced-motion: reduce) { .tab-slider { transition: none; } }
+
+/* ------------------------------------------------------------ popup header height + Members picker (owner, 2026-12-17)
+   The popup titles kept the browser's default heading margins (about 20px
+   above and below), so every header was twice as tall as it should be. */
+.pop-head, .pop .lp-head { min-height: 48px; padding-top: 6px; padding-bottom: 6px; }
+.pop-head h4, .pop .lp-head h4 { margin: 0; line-height: 1.3; }
+
+/* members: quiet rows, the people on the card marked by a red tick only */
+.pop .pm .pk-search { margin-bottom: 0; }
+.pop .pm-head { margin: 14px 4px 6px; }
+.pop .pm-list { margin: 0 -4px; }
+.pop .pm-row { min-height: 44px; padding: 6px 8px; gap: 12px; }
+.pop .pm-row.is-on { background: none; }
+.pop .pm-row:hover, .pop .pm-row:focus-visible, .pop .pm-row.is-on:hover { background: var(--or-hover, var(--surface-2)); }
+.pop .pm-row .avatar { box-shadow: none; }
+.pop .pm-row.is-on .pm-name { font-weight: 600; }
+.pop .pm-row svg { color: var(--brand); }
+.pop .pm .pk-empty { margin: 10px 4px 2px; }
