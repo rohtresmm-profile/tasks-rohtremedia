@@ -660,6 +660,7 @@ export type Database = {
           name: string
           next_card_number: number
           updated_at: string
+          visibility: string
           workspace_id: string
         }
         ComputedFields: never
@@ -677,6 +678,7 @@ export type Database = {
           name: string
           next_card_number?: number
           updated_at?: string
+          visibility?: string
           workspace_id: string
         }
         Update: {
@@ -693,6 +695,7 @@ export type Database = {
           name?: string
           next_card_number?: number
           updated_at?: string
+          visibility?: string
           workspace_id?: string
         }
         Relationships: [
@@ -1877,6 +1880,10 @@ export type Database = {
         Returns: undefined
       }
       run_rule_now: { Args: { p_rule: string }; Returns: number }
+      set_board_visibility: {
+        Args: { p_board: string; p_visibility: string }
+        Returns: undefined
+      }
       webhook_retry: { Args: { p_delivery: string }; Returns: undefined }
       webhook_test: { Args: { p_hook: string }; Returns: number }
     }

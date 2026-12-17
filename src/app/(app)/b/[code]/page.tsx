@@ -28,6 +28,8 @@ import { boardBg, boardBgIsLight } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
+import { BoardVisibility } from "@/components/board/board-visibility";
+import type { Visibility } from "@/app/(app)/b/visibility-actions";
 
 type ValueRow = {
   card_id: string; field_id: string; value_text: string | null; value_number: number | null; value_date: string | null;
@@ -59,7 +61,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   // one after another. Round 1: who I am and the board.
   const [me, { data: board }] = await Promise.all([
     requireMe(),
-    supabase.from("boards").select("id, name, code, client_name, archived_at, background, description, is_template").eq("code", code).maybeSingle(),
+    supabase.from("boards").select("id, name, code, client_name, archived_at, background, description, is_template, visibility, workspaces(name)").eq("code", code).maybeSingle(),
   ]);
   if (!board) notFound();
 
@@ -418,6 +420,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
+          <BoardVisibility boardId={board.id} value={board.visibility as Visibility} workspace={board.workspaces?.name ?? "RohTre Media"}
+            canManage={canManage && !board.archived_at} />
           <BoardShare
             boardId={board.id}
             boardName={board.name}
@@ -441,6 +445,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             isAdmin={me.isOwner}
             canManage={canManage}
             canEdit={canEdit}
+            visibility={board.visibility as Visibility}
+            workspace={board.workspaces?.name ?? "RohTre Media"}
           />
         </div>
       </header>

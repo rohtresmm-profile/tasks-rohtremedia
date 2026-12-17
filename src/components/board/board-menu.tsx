@@ -29,6 +29,8 @@ import { daysLeft } from "@/lib/expiry";
 const expiryText = (iso: string) => { const n = Math.max(0, daysLeft(iso)); return n === 0 ? "today" : `in ${n} day${n === 1 ? "" : "s"}`; };
 import { Avatar } from "@/components/brand";
 import { fmtDateTime } from "@/lib/format";
+import { VIS, VisibilityList } from "@/components/board/board-visibility";
+import type { Visibility } from "@/app/(app)/b/visibility-actions";
 
 type Props = {
   boardId: string;
@@ -43,11 +45,13 @@ type Props = {
   isAdmin: boolean;
   canManage: boolean;
   canEdit: boolean;
+  visibility: Visibility; // 2026-12-17
+  workspace: string;
 };
 
-type View = "menu" | "about" | "background" | "labels" | "activity" | "archived" | "export" | "copy" | "close" | "delete";
+type View = "menu" | "about" | "visibility" | "background" | "labels" | "activity" | "archived" | "export" | "copy" | "close" | "delete";
 const TITLES: Record<View, string> = {
-  menu: "Menu", about: "About this board", background: "Change background", labels: "Labels", activity: "Activity",
+  menu: "Menu", about: "About this board", visibility: "Change visibility", background: "Change background", labels: "Labels", activity: "Activity",
   archived: "Archived items", export: "Print, export and share", copy: "Copy board", close: "Close board", delete: "Delete board",
 };
 
@@ -121,7 +125,7 @@ export function BoardMenu(p: Props) {
                     onClick={() => { close(); window.dispatchEvent(new Event("rt:open-share")); }} />
                   <div className="dm-sep" />
                   <Item icon={<IconText size={18} />} label="About this board" hint={p.description ? "Name and description" : "Add a description to your board"} onClick={() => go("about")} />
-                  <Item icon={<IconLock size={18} />} label="Visibility: Board members" hint="Only people added to the board, plus admins" onClick={() => go("about")} />
+                  <Item icon={VIS.find((o) => o.value === p.visibility)?.icon ?? <IconLock size={18} />} label={`Visibility: ${VIS.find((o) => o.value === p.visibility)?.label ?? "Private"}`} onClick={() => go("visibility")} />
                   <Item icon={<IconExternal size={18} />} label="Print, export and share" hint="JSON or CSV download, card links" onClick={() => go("export")} />
                   <Item icon={<IconStar size={18} filled={starred} />} label={starred ? "Unstar" : "Star"}
                     onClick={() => {
@@ -150,6 +154,7 @@ export function BoardMenu(p: Props) {
                 </nav>
               )}
 
+              {view === "visibility" && <VisibilityList boardId={p.boardId} value={p.visibility} workspace={p.workspace} canManage={p.canManage} onDone={(t, good) => (good ? ok(t) : bad(t))} />}
               {view === "about" && <About {...p} pending={pending} onSave={(n, d) => act(() => saveAbout(p.boardId, n, d), "Board details saved.")} />}
               {view === "background" && <Background {...p} pending={pending} onPick={(token) => {
                 setMsg(null);
@@ -203,8 +208,6 @@ function About({ name, description, canManage, pending, onSave }: Props & { pend
           placeholder="What is this board for? Client, channel, upload rhythm…" />
       </label>
       <p className="dm-note">{d.length.toLocaleString("en-IN")} / 2,000 characters</p>
-      <p className="dm-label">Visibility</p>
-      <p className="dm-note"><b>Board members.</b> Only people added to this board can open it, plus admins. Clients see it read-only.</p>
       {canManage
         ? <button type="button" className="btn btn-dark btn-sm" disabled={pending || !n.trim() || (n === name && d === description)} onClick={() => onSave(n, d)}>Save</button>
         : <p className="dm-note">Only managers can change these.</p>}

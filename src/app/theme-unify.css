@@ -1742,3 +1742,25 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .dm-sep { margin: 6px 2px; }
 .dm-swatch { width: 20px; height: 20px; border-radius: 5px; }
 @media (prefers-reduced-motion: reduce) { .drawer { animation: none; } }
+
+/* ------------------------------------------------------------ Change visibility (owner, 2026-12-17)
+   Like Trello's list: icon, name, one-line explanation, a red tick on the
+   chosen one. Private icon red, Workspace grey, Public green. Rows get a light
+   grey hover; the chosen row a light red tint. */
+.vis-list { display: grid; gap: 2px; }
+.vis-item { display: flex; align-items: flex-start; gap: 12px; width: 100%; padding: 10px 10px; border: 0; border-radius: 10px; background: none;
+  text-align: left; font: inherit; color: var(--fg); cursor: pointer; transition: background-color 150ms ease; }
+.vis-item:hover:not(:disabled) { background: var(--surface-2); }
+.vis-item.is-on { background: var(--sel-bg); }
+.vis-item:disabled { cursor: default; }
+.vis-item:disabled:not(.is-on) { opacity: 0.6; }
+.vis-icon { flex: none; margin-top: 1px; color: var(--fg-2); }
+.vis-private .vis-icon { color: var(--brand); }
+.vis-public .vis-icon { color: #1f9d5c; }
+.vis-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.vis-text b { font-size: 14px; font-weight: 600; }
+.vis-text small { font-size: 12.5px; line-height: 1.45; color: var(--fg-3); }
+.vis-item > svg:last-child { flex: none; margin-top: 2px; color: var(--brand); }
+.vis-item:focus:not(:focus-visible) { outline: none; }
+.vis-note { margin: 6px 10px 2px; font-size: 12px; color: var(--fg-3); }
+.vis-pop .pop-body { padding: 6px; }
