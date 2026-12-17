@@ -248,3 +248,13 @@ html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
 @media (max-width: 720px) { .xp-actions { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .xp-track i { transition: none; } }
 .pop .ap-recent button.is-on { background: var(--sel-bg); box-shadow: inset 0 0 0 1px var(--sel-border); }
+
+/* ------------------------------------------------------------ "Delete … for good?" popups (owner, 2026-12-17)
+   Red trash tile + question, a grey note, then Cancel and Delete on the right, above a thin line. */
+.dc-confirm { gap: 12px; padding: 4px 4px 2px; }
+.dc-confirm-head { display: flex; align-items: center; gap: 10px; }
+.dc-confirm-icon { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--bad-soft); color: var(--brand); }
+.dc-confirm-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--fg); }
+.dc-confirm-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
+.dc-confirm-note b { color: var(--fg); font-weight: 600; }
+.dc-confirm-actions { justify-content: flex-end; gap: 8px; margin: 2px -10px -12px; padding: 10px 10px 10px; border-top: 1px solid var(--line); }

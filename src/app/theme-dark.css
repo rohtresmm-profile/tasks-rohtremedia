@@ -110,3 +110,91 @@ html[data-mode="dark"] .planner-day.is-outside { background: repeating-linear-gr
 html[data-mode="dark"] .gate-open { background: var(--warn-soft); color: #f4c27a; }
 html[data-mode="dark"] .gate-ok { background: var(--ok-soft); color: #7fd9a2; }
 html[data-mode="dark"] .planner-day.is-today { background: var(--brand-soft); }
+
+/* ---------------------------------------------------------------- dark mode sweep (2026-12-17)
+   Every spot that still had a light colour written straight into the base
+   styles (pastel fills, white chips, dark hex text) gets a dark version:
+   the same hue as a deep tint on the dark surface, with light text. */
+html[data-mode="dark"] {
+  --tint-green: color-mix(in srgb, #3fbf72 16%, var(--surface));
+  --tint-amber: color-mix(in srgb, #f0a742 16%, var(--surface));
+  --tint-orange: color-mix(in srgb, #f08a42 16%, var(--surface));
+  --tint-red: color-mix(in srgb, #e5323b 18%, var(--surface));
+  --tint-violet: color-mix(in srgb, #9b7bf0 18%, var(--surface));
+  --tint-blue: color-mix(in srgb, #5b8def 18%, var(--surface));
+  --tint-teal: color-mix(in srgb, #2fb8a6 16%, var(--surface));
+  --tint-lime: color-mix(in srgb, #9acb3c 16%, var(--surface));
+  --tint-pink: color-mix(in srgb, #e85d9e 16%, var(--surface));
+  --tint-slate: color-mix(in srgb, #8b95a5 14%, var(--surface));
+}
+
+/* coloured lists keep their colour, as a deep tint */
+html[data-mode="dark"] .board-page .list.list-c-green { background: var(--tint-green); }
+html[data-mode="dark"] .board-page .list.list-c-amber { background: var(--tint-amber); }
+html[data-mode="dark"] .board-page .list.list-c-orange { background: var(--tint-orange); }
+html[data-mode="dark"] .board-page .list.list-c-violet { background: var(--tint-violet); }
+html[data-mode="dark"] .board-page .list.list-c-blue { background: var(--tint-blue); }
+html[data-mode="dark"] .board-page .list.list-c-teal { background: var(--tint-teal); }
+html[data-mode="dark"] .board-page .list.list-c-lime { background: var(--tint-lime); }
+html[data-mode="dark"] .board-page .list.list-c-pink { background: var(--tint-pink); }
+html[data-mode="dark"] .board-page .list.list-c-slate { background: var(--tint-slate); }
+
+/* soft chips and tags */
+html[data-mode="dark"] .label-green, html[data-mode="dark"] .st-tag-ok, html[data-mode="dark"] .role-editor { background: var(--tint-green); color: #8fe0ae; }
+html[data-mode="dark"] .label-amber { background: var(--tint-amber); color: #f4c27a; }
+html[data-mode="dark"] .label-orange { background: var(--tint-orange); color: #f5b07f; }
+html[data-mode="dark"] .label-red, html[data-mode="dark"] .st-tag-bad { background: var(--tint-red); color: #ff9a9f; }
+html[data-mode="dark"] .label-violet, html[data-mode="dark"] .docs-m-put { background: var(--tint-violet); color: #c4b2ff; }
+html[data-mode="dark"] .label-blue, html[data-mode="dark"] .docs-m-post { background: var(--tint-blue); color: #a9c4ff; }
+html[data-mode="dark"] .label-teal { background: var(--tint-teal); color: #85ddd0; }
+html[data-mode="dark"] .label-lime { background: var(--tint-lime); color: #c3e58a; }
+html[data-mode="dark"] .label-pink { background: var(--tint-pink); color: #f6a8cb; }
+html[data-mode="dark"] .label-slate { background: var(--tint-slate); color: #c6ccd6; }
+html[data-mode="dark"] .pp-pill-manager { background: var(--surface-2); color: var(--fg); }
+html[data-mode="dark"] .hb-list-done { background: var(--tint-violet); }
+
+/* docs: method colours readable on dark */
+html[data-mode="dark"] .docs-nav-m-post, html[data-mode="dark"] .docs-opbox-post { color: #8fb3ff; }
+html[data-mode="dark"] .docs-nav-m-patch, html[data-mode="dark"] .docs-opbox-patch { color: #f4c27a; }
+html[data-mode="dark"] .docs-nav-m-put, html[data-mode="dark"] .docs-opbox-put { color: #c4b2ff; }
+html[data-mode="dark"] .docs-ln { color: #8d8d97; }
+html[data-mode="dark"] .docs-note { border-color: color-mix(in srgb, #f0a742 40%, transparent); background: var(--tint-amber); }
+html[data-mode="dark"] .secret-note { color: #f4c27a; }
+
+/* admin overview */
+html[data-mode="dark"] .stat-ink .stat-icon { background: var(--surface-2); color: var(--fg); }
+html[data-mode="dark"] .stat-brand .stat-icon, html[data-mode="dark"] .stat-bad .stat-icon { background: var(--tint-red); color: #ff9a9f; }
+html[data-mode="dark"] .stat-tape .stat-icon { background: var(--tint-amber); color: #f4c27a; }
+html[data-mode="dark"] .stat-blue .stat-icon { background: var(--tint-blue); color: #a9c4ff; }
+html[data-mode="dark"] .todo a:hover { background: var(--tint-amber); }
+html[data-mode="dark"] .table tbody tr:hover, html[data-mode="dark"] .table tbody tr:hover td { background: rgba(255, 255, 255, 0.04); }
+
+/* warnings, notes and highlights */
+html[data-mode="dark"] .btn-warn { border-color: color-mix(in srgb, #f0a742 45%, transparent); }
+html[data-mode="dark"] .btn-warn:hover:not(:disabled) { background: var(--tint-amber); }
+html[data-mode="dark"] .board-page .card-meta .badge-time { background: var(--tint-red); color: #ff9a9f; }
+html[data-mode="dark"] .nb-item.is-unread { background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+html[data-mode="dark"] .nb-item.is-unread:hover { background: color-mix(in srgb, var(--brand) 13%, var(--surface)); }
+html[data-mode="dark"] .nb-quote-bad, html[data-mode="dark"] .au-rule-error, html[data-mode="dark"] .ab-note.is-bad { background: var(--tint-red); color: #ffb3b7; }
+html[data-mode="dark"] .ab-note { background: var(--tint-green); color: #a6e8be; }
+html[data-mode="dark"] .au-note { background: var(--tint-amber); color: #f4d29c; }
+html[data-mode="dark"] .au-row.is-picked { background: color-mix(in srgb, var(--brand) 8%, var(--surface)); }
+html[data-mode="dark"] .ab-title.is-ai .ab-title-label em:not(.ab-chosen) { background: var(--tint-amber); color: #f4d29c; }
+html[data-mode="dark"] .cm-themed .cm-item.is-danger .cm-ico, html[data-mode="dark"] .cm-themed .cm-item.is-danger:hover { background: var(--tint-red); }
+
+/* card window bits */
+html[data-mode="dark"] .th-tile.is-drop .th-frame, html[data-mode="dark"] .fs-slot.is-drop { background: var(--tint-amber); }
+html[data-mode="dark"] .fs-progress { background: rgba(20, 20, 22, 0.8); color: var(--fg); }
+html[data-mode="dark"] .modal.modal-card .panel-msg.field-error, html[data-mode="dark"] .modal.modal-card .panel-msg.flash-ok { background: var(--surface); }
+html[data-mode="dark"] .ab-row .th-btn.th-pick { background: var(--surface-2); color: var(--fg); }
+html[data-mode="dark"] .modal-close { background: rgba(20, 20, 22, 0.8); color: var(--fg); }
+html[data-mode="dark"] .tg-close { background: rgba(20, 20, 22, 0.85); color: var(--fg); }
+html[data-mode="dark"] .card-quick:hover { background: var(--surface-3); }
+html[data-mode="dark"] .topbar .topbar-search:focus-within { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
+
+/* popups: the new headers, rows and delete confirm on dark */
+html[data-mode="dark"] .pop-head, html[data-mode="dark"] .pop .lp-head, html[data-mode="dark"] .dc-confirm-actions,
+html[data-mode="dark"] .pop .ap-foot, html[data-mode="dark"] .pop .ap-sep { border-color: var(--line-strong); }
+html[data-mode="dark"] .dc-confirm-icon { background: var(--tint-red); color: #ff8088; }
+html[data-mode="dark"] .xp-icon { color: #ff8088; }
+html[data-mode="dark"] .xp.is-warn .xp-icon { color: #fff; }
