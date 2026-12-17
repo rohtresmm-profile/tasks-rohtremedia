@@ -1522,3 +1522,31 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .nb-item, .nb-item + .nb-item { margin: 0; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
 .nb-item:hover { background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong), 0 4px 12px -8px rgba(17, 17, 20, 0.25); }
 .nb-item.is-unread, .nb-item.is-unread:hover { background: var(--surface); box-shadow: 0 0 0 1px var(--sel-border), 0 0 0 4px color-mix(in srgb, var(--brand) 6%, transparent); }
+
+/* ------------------------------------------------------------ rule builder in the card window look (owner, 2026-12-17)
+   Steps bar: a white bay; the current step light red with red text (not a
+   solid red pill), done steps green. Trigger tabs: card-toolbar style (white,
+   thin border; picked = light red, red edge and icon). Trigger / action rows:
+   white bays with a thin border; the + is a white round button with a red
+   plus that turns solid red on hover; greyed when the row is not filled in. */
+.au-stepper { background: var(--surface); box-shadow: 0 0 0 1px var(--line); border-radius: 12px; padding: 10px; }
+.au-stepper-item { border-radius: 8px; color: var(--fg-2); }
+.au-stepper-item:not(:disabled):hover { background: var(--surface-2); }
+.au-stepper-item.is-on, .au-stepper-item.is-on:hover { background: var(--sel-bg); color: var(--brand); box-shadow: inset 0 0 0 1px var(--sel-border); }
+.au-stepper-n { background: var(--surface-2); color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.au-stepper-item.is-on .au-stepper-n { background: var(--brand); color: #fff; box-shadow: none; }
+.au-stepper-item.is-done .au-stepper-n { background: #1f9d5c; color: #fff; }
+
+.au-tabs { gap: 8px; }
+.au-tab { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--surface); color: var(--fg); font-weight: 500; box-shadow: none; transition: background-color 150ms ease, border-color 150ms ease; }
+.au-tab:hover { background: var(--surface-2); border-color: var(--fg-3); }
+.au-tab.is-on, .au-tab.is-on:hover { background: var(--sel-bg); border-color: var(--sel-border); color: var(--brand); font-weight: 600; }
+.au-tab-icon { background: var(--surface-2); color: var(--fg-2); }
+.au-tab.is-on .au-tab-icon { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--sel-border); }
+
+.au-row { background: var(--surface); border: 0; box-shadow: 0 0 0 1px var(--line); border-radius: 12px; transition: box-shadow 150ms ease; }
+.au-row:hover { box-shadow: 0 0 0 1px var(--line-strong), 0 4px 12px -8px rgba(17, 17, 20, 0.25); }
+.au-row.is-picked { background: var(--sel-bg); box-shadow: 0 0 0 1.5px var(--sel-border); }
+.au-add { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--sel-border), 0 2px 6px -2px rgba(17, 17, 20, 0.2); transition: background-color 150ms ease, color 150ms ease; }
+.au-add:hover:not(:disabled) { background: var(--brand); color: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--brand) 70%, transparent); }
+.au-add:disabled { opacity: 1; background: var(--surface-2); color: var(--fg-3); box-shadow: 0 0 0 1px var(--line); }
