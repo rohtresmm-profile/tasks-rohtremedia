@@ -1505,3 +1505,14 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-nav.is-on .au-ico { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
 .au-nav-n { margin-left: auto; min-width: 20px; height: 20px; padding: 0 6px; display: inline-grid; place-items: center; border-radius: 999px; background: var(--surface-2); color: var(--fg-2); font-size: 11.5px; font-weight: 600; }
 .au-nav.is-on .au-nav-n { background: rgba(255, 255, 255, 0.25); color: #fff; }
+
+/* workspace switcher fixes (owner, 2026-12-17): the menu stays inside the
+   sidebar (it was cut off on the right, hiding the tick), and the button has
+   no red box after a click (a soft ring only for keyboard focus). */
+.ws-pop { left: 0; right: 0; min-width: 0; }
+.ws-item { padding: 6px 10px 6px 8px; }
+.ws-item > svg:last-child { margin-left: auto; }
+.ws-btn:focus, .ws-btn:focus-visible { outline: none; }
+.ws-btn:focus-visible { box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 35%, transparent); }
+.ws-item:focus:not(:focus-visible), .ws-action:focus:not(:focus-visible) { outline: none; }
+.ws-item.is-on { background: var(--surface-2); }
