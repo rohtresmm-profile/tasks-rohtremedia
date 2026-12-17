@@ -1336,3 +1336,71 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .ws-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .ws-delete { margin-top: 4px; padding: 8px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 12.5px; color: var(--brand); text-align: left; cursor: pointer; }
 .ws-delete:hover { background: var(--bad-soft); }
+
+/* ------------------------------------------------------------ Settings + Automation side menus like the main sidebar (owner, 2026-12-17)
+   Grey hover on the whole button; the open page is solid red with white text
+   (icons sit in small squares in Settings). No press effect, no focus box. */
+.st-link, .au-nav { height: 40px; border-radius: 10px; font-weight: 500; color: var(--fg-2); box-shadow: none;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.st-link { gap: 10px; padding: 0 12px 0 6px; }
+.st-link > svg { box-sizing: border-box; flex: none; width: 28px; height: 28px; padding: 6px; border-radius: 8px; background: var(--surface-2); color: var(--fg-2);
+  transition: background-color 160ms ease, color 160ms ease; }
+.st-link:hover, .au-nav:hover { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
+.st-link:hover > svg { background: #fff; color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+.st-link.is-on, .st-link.is-on:hover, .au-nav.is-on, .au-nav.is-on:hover {
+  background: var(--brand); color: #fff; font-weight: 600;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.st-link.is-on > svg, .st-link.is-on svg, .au-nav.is-on svg { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+.st-link:focus:not(:focus-visible), .au-nav:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+.st-link.is-on:focus:not(:focus-visible), .au-nav.is-on:focus:not(:focus-visible) { box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent); }
+.st-nav, .au-side, .au-main, .st-main { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+/* ------------------------------------------------------------ Automation window in the Rohtrello look (owner, 2026-12-17)
+   Every leftover dark / yellow piece becomes red or neutral: header and empty
+   icons (red, with a visible bolt), step numbers, picked items, tabs, the
+   stepper, chips, focus rings, the on/off switch (red when on). */
+.au-brand-icon { background: linear-gradient(135deg, #ff5a61, var(--brand) 55%, #a3141c); color: #fff; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--brand) 70%, transparent); }
+.au-empty-icon { background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent); }
+.au-empty-icon svg, .au-brand-icon svg { opacity: 1; }
+.au-search:focus-within, .au-num:focus, .au-text:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.au-chip { background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent); font-weight: 600; }
+.au-step-n, .au-picked-n { background: var(--brand); color: #fff; }
+.au-picked-tag { background: var(--brand); color: #fff; }
+.au-note { background: var(--surface-2); color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--line); }
+.au-stepper-item.is-on { background: var(--brand); color: #fff; }
+.au-stepper-item.is-on .au-stepper-n { background: #fff; color: var(--brand); }
+.au-tab.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.au-tab.is-on .au-tab-icon { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.au-row.is-picked { border-color: color-mix(in srgb, var(--brand) 55%, transparent); background: color-mix(in srgb, var(--brand) 5%, var(--surface)); }
+.au-add:focus-visible, .au-switch input:focus-visible + .au-switch-track { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.au-form-check input { accent-color: var(--brand); }
+.au-day.is-on { background: var(--brand); border-color: var(--brand); color: #fff; }
+.au-preview-board svg { color: #fff; }
+.au-switch input:checked + .au-switch-track { background: var(--brand); }
+.au-toast { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgba(17, 17, 20, 0.35); }
+
+/* ------------------------------------------------------------ API docs Next / Previous as buttons (owner, 2026-12-17)
+   Next is the red shimmer pill (like Generate); Previous a white pill. No
+   underlines, no pink box. */
+.docs-pager { align-items: center; }
+.docs-main a.docs-pager-link, .docs-main a.docs-pager-link:hover { text-decoration: none; }
+.docs-main a.docs-pager-link {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: none; height: 42px; padding: 0 18px; border-radius: 999px;
+  background: var(--surface); color: var(--fg); box-shadow: 0 0 0 1px var(--line-strong); border: 0; font-weight: 600;
+}
+.docs-main a.docs-pager-link:hover { background: var(--surface-2); }
+.docs-main a.docs-pager-link small { font-size: 13px; font-weight: 500; color: var(--fg-3); }
+.docs-main a.docs-pager-link b { font-size: 14px; font-weight: 600; color: inherit; }
+.docs-main a.docs-pager-link.is-next {
+  position: relative; overflow: hidden; isolation: isolate; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px color-mix(in srgb, var(--brand) 75%, transparent);
+  background: linear-gradient(135deg, #ff5a61 0%, var(--brand) 48%, #a3141c 100%);
+}
+.docs-main a.docs-pager-link.is-next::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.5) 48%, transparent 72%);
+  transform: translateX(-130%); animation: ai-shimmer 3.2s ease-in-out infinite;
+}
+.docs-main a.docs-pager-link.is-next small { color: rgba(255, 255, 255, 0.8); }
+.docs-main a.docs-pager-link.is-next:hover { filter: brightness(1.06); }
+@media (prefers-reduced-motion: reduce) { .docs-main a.docs-pager-link.is-next::before { animation: none; } }
