@@ -1592,3 +1592,19 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .ws-switch .ws-item, .ws-switch .ws-action { box-sizing: border-box; width: 100%; min-width: 0; }
 .ws-switch .ws-item > svg:last-child { flex: none; margin-left: auto; color: var(--brand); }
 .ws-switch .ws-item.is-on { background: var(--surface-2); }
+
+/* ------------------------------------------------------------ Automation window polish (owner, 2026-12-17)
+   White left panel with a hairline (like the card window), the menu icons
+   visible again (an old pill style for counts was hiding them), a bordered
+   back button, and the main area on the same white. */
+.au-side { background: var(--surface); border-right: 1px solid var(--line); gap: 6px; padding: 20px 16px; }
+.au-side-label { margin: 16px 2px 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--fg-3); }
+.au-nav .au-ico { min-width: 0; padding: 0; background: none !important; border-radius: 0; font-size: inherit; color: var(--fg-2); display: grid; }
+.au-nav .au-ico svg { display: block; }
+.au-nav.is-on .au-ico { color: var(--brand); }
+.au-nav .au-nav-n { min-width: 20px; padding: 0 6px; background: var(--surface-2); color: var(--fg-2); font-weight: 600; }
+.au-nav.is-on .au-nav-n { background: var(--surface); color: var(--brand); }
+.au-head .icon-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--or-border-strong); background: var(--surface); color: var(--fg-2); }
+.au-head .icon-btn:hover { background: var(--surface-2); color: var(--fg); }
+.au-head h2 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.au-head .btn-primary:disabled { background: var(--surface-2); color: var(--fg-3); border: 1px solid var(--or-border-strong); }
