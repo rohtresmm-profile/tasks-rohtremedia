@@ -101,7 +101,7 @@ html[data-mode="dark"] .planner-day.is-outside { background: repeating-linear-gr
 .mode-btn { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 6px; background: transparent; color: var(--fg-2); cursor: pointer;
   transition: background-color 160ms ease, transform 120ms ease; }
 .mode-btn:hover { background: var(--or-hover, rgba(0, 0, 0, 0.05)); color: var(--fg); }
-.mode-btn:active { transform: scale(0.94); }
+
 .mode-btn svg { transition: transform 320ms cubic-bezier(0.25, 0.8, 0.25, 1); }
 .mode-btn:hover svg { transform: rotate(-18deg); }
 @media (prefers-reduced-motion: reduce) { .mode-btn svg { transition: none; } }
@@ -198,3 +198,11 @@ html[data-mode="dark"] .pop .ap-foot, html[data-mode="dark"] .pop .ap-sep { bord
 html[data-mode="dark"] .dc-confirm-icon { background: var(--tint-red); color: #ff8088; }
 html[data-mode="dark"] .xp-icon { color: #ff8088; }
 html[data-mode="dark"] .xp.is-warn .xp-icon { color: #fff; }
+
+/* buttons on dark (2026-12-17): red stays red with white text, warning turns light amber */
+html[data-mode="dark"] .btn-primary, html[data-mode="dark"] .btn-danger { background: var(--brand); color: #fff; }
+html[data-mode="dark"] .btn-primary:hover:not(:disabled), html[data-mode="dark"] .btn-danger:hover:not(:disabled) { background: var(--brand-hover); color: #fff; }
+html[data-mode="dark"] .btn-warn { background: var(--tint-amber); color: #f4c27a; }
+html[data-mode="dark"] .btn-tape { background: var(--surface-3); color: var(--fg); }
+html[data-mode="dark"] .btn-tape:hover:not(:disabled) { background: #3c3c43; }
+html[data-mode="dark"] .docs-top .docs-chip { background: var(--surface-2); border-color: var(--line-strong); color: var(--fg-2); }

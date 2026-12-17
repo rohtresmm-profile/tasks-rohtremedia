@@ -16,6 +16,9 @@ export function ModeToggle() {
   function toggle() {
     const next = !dark;
     const d = document.documentElement;
+    // Colours fade across for a moment instead of snapping (see .mode-switching in theme-unify.css).
+    d.classList.add("mode-switching");
+    window.setTimeout(() => d.classList.remove("mode-switching"), 420);
     if (next) d.dataset.mode = "dark";
     else delete d.dataset.mode;
     document.cookie = `rt-mode=${next ? "dark" : "light"}; path=/; max-age=31536000; samesite=lax`;

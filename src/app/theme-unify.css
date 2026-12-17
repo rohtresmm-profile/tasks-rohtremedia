@@ -258,3 +258,47 @@ html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
 .dc-confirm-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
 .dc-confirm-note b { color: var(--fg); font-weight: 600; }
 .dc-confirm-actions { justify-content: flex-end; gap: 8px; margin: 2px -10px -12px; padding: 10px 10px 10px; border-top: 1px solid var(--line); }
+
+/* ------------------------------------------------------------ smoother everywhere (owner, 2026-12-17)
+   Every link, button, field, row and menu item fades its colours on hover and
+   focus instead of snapping. :where() keeps this at zero weight, so any part
+   that already has its own motion keeps it. */
+:where(a, button, .btn, input, textarea, select, summary, label, [role="menuitem"], [role="option"], [role="tab"],
+  .card, .board-tile, .side-link, .side-board, .pm-row, .lp-bar, .tr, tr, td) {
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 180ms ease, opacity 160ms ease, filter 160ms ease;
+}
+/* switching light/dark: every colour cross-fades for 0.35s */
+html.mode-switching, html.mode-switching *, html.mode-switching *::before, html.mode-switching *::after {
+  transition: background-color 350ms ease, color 350ms ease, border-color 350ms ease, fill 350ms ease, stroke 350ms ease, box-shadow 350ms ease !important;
+}
+/* page changes: a slightly longer, softer fade */
+::view-transition-old(page-swap) { animation-duration: 200ms; animation-timing-function: ease; }
+::view-transition-new(page-swap) { animation-duration: 240ms; animation-timing-function: ease; }
+@media (prefers-reduced-motion: reduce) {
+  :where(a, button, .btn, input, textarea, select, summary, label, [role="menuitem"], [role="option"], [role="tab"], .card, .board-tile, .side-link, .side-board, .pm-row, .lp-bar, .tr, tr, td) { transition: none; }
+  html.mode-switching, html.mode-switching *, html.mode-switching *::before, html.mode-switching *::after { transition: none !important; }
+}
+
+/* ------------------------------------------------------------ one button set, light and dark (owner, 2026-12-17)
+   Main action: solid red, white text.  Danger: the same red (never pink).
+   Secondary: white with a grey border.  Quiet: no fill until hover.
+   Undo (tape): charcoal with white text.  Warning: amber outline. */
+.btn-primary, .btn-danger { background: var(--brand); color: #fff; border: 1px solid transparent; box-shadow: none; }
+.btn-primary:hover:not(:disabled), .btn-danger:hover:not(:disabled) { background: var(--brand-hover); color: #fff; box-shadow: none; }
+.btn-primary svg, .btn-danger svg { color: #fff; }
+a.btn-primary, a.btn-primary:visited, .docs-top a.btn-primary, .docs-top a.btn-primary:hover { color: #fff; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
+.btn-warn { background: var(--warn-soft); color: color-mix(in srgb, var(--warn) 55%, #000); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); }
+.btn-warn:hover:not(:disabled) { background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
+.btn-ghost-dark { color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+.btn-ghost-dark:hover:not(:disabled) { background: rgba(255, 255, 255, 0.1); color: #fff; }
+.btn-link-muted { color: var(--fg-2); }
+.btn-text-plain { color: var(--fg-2); }
+
+/* ------------------------------------------------------------ API docs page header and hero (owner, 2026-12-17) */
+.docs-top .docs-chip { background: var(--surface-2); border-color: var(--line); color: var(--fg-2); }
+.docs-top-nav a:not(.btn) { color: var(--fg-2); }
+.docs-top-nav a:not(.btn):hover { color: var(--fg); }
+.docs-hero .docs-eyebrow { color: rgba(255, 255, 255, 0.62); }
+.docs-hero p { color: rgba(255, 255, 255, 0.78); }
+.docs-hero .docs-base { border-color: rgba(255, 255, 255, 0.14); }
