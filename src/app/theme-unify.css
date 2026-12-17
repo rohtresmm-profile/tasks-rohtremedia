@@ -1428,3 +1428,46 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 /* no underlines on the Next / Previous buttons (the page's link hover rule was adding them) */
 .docs-main .docs-pager a.docs-pager-link, .docs-main .docs-pager a.docs-pager-link:hover,
 .docs-main .docs-pager a.docs-pager-link *, .docs-main .docs-pager a.docs-pager-link:hover * { text-decoration: none !important; }
+
+/* ------------------------------------------------------------ API docs menu, rebuilt like the main sidebar (owner, 2026-12-17, final)
+   Every item: icon in a small square + label, 40px tall, 10px corners.
+   Hover = light grey wash on the whole row. Current = solid red button with
+   white text and a light icon square. REST groups: the arrow sits inside the
+   row; only the current group is open, its endpoints listed below in a
+   slim column with small method tags. */
+.docs-nav { padding: 0 10px 40px 4px; }
+.docs-nav-title { margin: 18px 0 6px 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: var(--fg-3); }
+.docs-nav-link, .docs-nav-res-row a {
+  display: flex; align-items: center; gap: 10px; height: 40px; min-height: 40px; padding: 0 12px 0 6px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; color: var(--fg-2); text-decoration: none; box-shadow: none;
+}
+.dn-ico { box-sizing: border-box; flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px;
+  background: var(--surface-2); color: var(--fg-2); transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease; }
+.docs-nav-link:hover, .docs-nav-res-row:hover a { background: transparent; color: var(--fg); }
+.docs-nav-link:hover { background: rgba(17, 17, 20, 0.05); }
+.docs-nav-link:hover .dn-ico, .docs-nav-res-row:hover .dn-ico { background: #fff; color: var(--fg); box-shadow: 0 0 0 1px var(--line); }
+.docs-nav .docs-nav-link.is-active, .docs-nav .docs-nav-link.is-active:hover { background: var(--brand); color: #fff; font-weight: 600;
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+.docs-nav-link.is-active .dn-ico, .docs-nav-link.is-active:hover .dn-ico { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+
+.docs-nav-res-row { display: flex; align-items: center; gap: 0; border-radius: 10px; background: transparent; box-shadow: none; transition: background-color 150ms ease; }
+.docs-nav-res-row a { flex: 1; min-width: 0; background: transparent !important; }
+.docs-nav-res-row:hover { background: rgba(17, 17, 20, 0.05); }
+.docs-nav-res-row button { flex: none; width: 28px; height: 28px; margin-right: 6px; border-radius: 8px; color: var(--fg-3); background: transparent; }
+.docs-nav-res-row button:hover { background: rgba(17, 17, 20, 0.06); color: var(--fg); }
+.docs-nav-res-row.is-inside:not(:has(a[aria-current="page"])) a { color: var(--fg); font-weight: 600; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]), .docs-nav-res-row.is-inside:has(a[aria-current="page"]):hover {
+  background: var(--brand); box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--brand) 80%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) a { color: #fff; font-weight: 600; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) .dn-ico { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) button { color: rgba(255, 255, 255, 0.85); background: transparent; }
+.docs-nav-res-row.is-inside:has(a[aria-current="page"]) button:hover { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+/* endpoints under the open group */
+.docs-nav-ops { margin: 4px 0 8px 20px; padding: 0 0 0 12px; border-left: 1px solid var(--line); gap: 2px; }
+.docs-nav-res:not(.is-open) .docs-nav-ops { margin: 0 0 0 20px; }
+.docs-nav-ops a { height: 32px; min-height: 32px; padding: 0 8px; gap: 10px; border-radius: 8px; font-size: 13px; color: var(--fg-2); }
+.docs-nav-ops a:hover { background: rgba(17, 17, 20, 0.05); color: var(--fg); }
+.docs-nav-ops a.is-active, .docs-nav-ops a.is-active:hover { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgba(17, 17, 20, 0.06); }
+.docs-nav-m { min-width: 40px; height: 20px; padding: 0 5px; display: inline-grid; place-items: center; border-radius: 5px; font-size: 10px; }

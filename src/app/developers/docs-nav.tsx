@@ -7,6 +7,23 @@
 // (tiles, "Browse endpoints", the operation lists). An operation link opens
 // its resource and scrolls to that operation.
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  IconAlert, IconBell, IconBolt, IconBoards, IconCheckBox, IconComment, IconGridView, IconKey, IconListView, IconPaperclip,
+  IconScript, IconSearch, IconShield, IconSpark, IconTag, IconUpload,
+} from "@/components/icons";
+
+// Menu icons (2026-12-17): every item has its icon in a small square, like
+// the main Rohtrello sidebar.
+const GUIDE_ICON: Record<string, React.ReactNode> = {
+  start: <IconGridView size={16} />, quick: <IconBolt size={16} />, auth: <IconKey size={16} />, errors: <IconAlert size={16} />,
+  webhooks: <IconBell size={16} />, n8n: <IconBolt size={16} />, python: <IconScript size={16} />, agents: <IconSpark size={16} />,
+  "upload-post": <IconUpload size={16} />,
+};
+const RES_ICON: Record<string, React.ReactNode> = {
+  Basics: <IconShield size={16} />, Search: <IconSearch size={16} />, Boards: <IconBoards size={16} />, Lists: <IconListView size={16} />,
+  Cards: <IconCheckBox size={16} />, Comments: <IconComment size={16} />, Checklists: <IconCheckBox size={16} />,
+  "Labels and members": <IconTag size={16} />, Files: <IconPaperclip size={16} />, Webhooks: <IconBell size={16} />,
+};
 
 export type NavOp = { id: string; method: string; label: string };
 export type NavResource = { id: string; label: string; ops: NavOp[] };
@@ -73,8 +90,9 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
 
   // the resource that holds the current page opens by itself; keep its link in view
   useEffect(() => {
+    // only the group you are in stays open (others fold away)
     const owner = resources.find((r) => r.id === page);
-    if (owner) setOpen((s) => (s.has(owner.id) ? s : new Set(s).add(owner.id)));
+    setOpen(owner ? new Set([owner.id]) : new Set());
     const link = navRef.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(active)}"]`);
     const nav = navRef.current;
     if (link && nav) {
@@ -90,7 +108,7 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
       <p className="docs-nav-title">Guides</p>
       {guides.map((g) => (
         <a key={g.id} href={`#${g.id}`} data-nav={g.id} aria-current={page === g.id ? "page" : undefined}
-          className={`docs-nav-link${page === g.id ? " is-active" : ""}`}>{g.label}</a>
+          className={`docs-nav-link${page === g.id ? " is-active" : ""}`}><span className="dn-ico">{GUIDE_ICON[g.id]}</span>{g.label}</a>
       ))}
       <p className="docs-nav-title">REST API</p>
       {resources.map((r) => {
@@ -100,7 +118,7 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
           <div key={r.id} className={`docs-nav-res${isOpen ? " is-open" : ""}`}>
             <div className={`docs-nav-res-row${here ? " is-inside" : ""}`}>
               <a href={`#${r.id}`} data-nav={r.id} aria-current={here && !target ? "page" : undefined}
-                onClick={() => setOpen((s) => new Set(s).add(r.id))}>{r.label}</a>
+                onClick={() => setOpen(new Set([r.id]))}><span className="dn-ico">{RES_ICON[r.label]}</span>{r.label}</a>
               <button type="button" aria-label={isOpen ? `Close ${r.label}` : `Open ${r.label}`} aria-expanded={isOpen} onClick={() => toggle(r.id)}>
                 <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
               </button>
