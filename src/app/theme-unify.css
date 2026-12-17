@@ -839,3 +839,19 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .topbar .nav-progress i { background: #ff4d55; }
 .topbar a:focus:not(:focus-visible), .topbar button:focus:not(:focus-visible), .topbar summary:focus:not(:focus-visible) { outline: none; }
 .topbar :focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+
+/* ------------------------------------------------------------ card tabs styled like the board dock (owner, 2026-12-17)
+   Graphite bar under the card: each tab has an icon square; the open tab is
+   solid red with white text (like Board in the dock). No separators, no
+   underline, no focus box after a click. */
+.modal-wrap > .card-dock { gap: 4px; padding: 6px; border-radius: 14px; background: var(--gr-bg);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), inset 0 1px 0 var(--gr-line), 0 16px 36px -14px rgba(0, 0, 0, 0.6); }
+.card-dock button { height: 40px; padding: 0 14px 0 6px; gap: 8px; border-radius: 10px; color: var(--gr-fg-2); font-weight: 600; }
+.card-dock button svg { box-sizing: border-box; width: 28px; height: 28px; padding: 6px; border-radius: 8px; background: var(--gr-raise); color: var(--gr-fg-2); transition: background-color 160ms ease, color 160ms ease; }
+.card-dock button:hover { background: var(--gr-hover); color: var(--gr-fg); }
+.card-dock button:hover svg { color: var(--gr-fg); }
+.card-dock button.is-on, .card-dock button.is-on:hover { background: var(--brand); color: #fff; box-shadow: 0 4px 12px -4px rgba(214, 32, 42, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2); }
+.card-dock button.is-on svg { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.card-dock button::before, .card-dock button::after, .card-dock button.is-on::after { display: none; content: none; }
+.card-dock button:focus:not(:focus-visible) { outline: none; }
+.card-dock button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
