@@ -454,3 +454,21 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
   background: var(--surface); border-top: 1px solid var(--line);
 }
 .ap-pop .ap-foot .btn-primary:disabled { background: var(--surface-2); color: var(--fg-3); border-color: var(--line); opacity: 1; }
+
+/* ------------------------------------------------------------ sliding tab markers (owner, 2026-12-17)
+   The white pill of segmented bars and the red underline of the admin tabs
+   glide to the picked option (TabSlider). The options themselves no longer
+   paint their own "on" background, so only the gliding marker shows. */
+.has-slider { position: relative; isolation: isolate; }
+.tab-slider { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0;
+  transition: transform 300ms cubic-bezier(0.22, 0.9, 0.3, 1), width 300ms cubic-bezier(0.22, 0.9, 0.3, 1), height 300ms ease, opacity 150ms ease; }
+.tab-slider.no-anim { transition: none; }
+.has-slider > a, .has-slider > button { position: relative; z-index: 1; }
+/* segmented: white pill with a hairline */
+.tab-slider-pill { border-radius: 6px; background: var(--surface); box-shadow: 0 0 0 1px var(--or-border-strong), 0 1px 2px rgba(3, 8, 10, 0.06); }
+.seg.has-slider > a.is-on, .seg.has-slider > button.is-on { background: transparent; box-shadow: none; }
+/* admin tabs: the red line */
+.tab-slider-line { top: auto; bottom: 0; height: 2px; border-radius: 2px; background: var(--brand); }
+.admin-tabs.has-slider > .admin-tab.is-active { box-shadow: none; }
+.seg a, .seg button, .admin-tab { transition: color 200ms ease; }
+@media (prefers-reduced-motion: reduce) { .tab-slider { transition: none; } }
