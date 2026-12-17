@@ -1,9 +1,12 @@
 // Admin > Developers (Phase 7): API keys, webhooks, their delivery log, and
-// the IDs n8n needs. Server-only tables, read with the secret key after
+// the IDs n8n needs. Laid out like OpenRouter's keys page (2026-12-17): a
+// switcher, then one table at a time with its "New" button opening a popup. Server-only tables, read with the secret key after
 // requireAdmin().
 import { Flash } from "@/components/brand";
 import { CopyId } from "@/components/admin/copy-id";
 import { SecretBox } from "@/components/admin/secret-box";
+import Link from "next/link";
+import { FormDialog } from "@/components/admin/form-dialog";
 import { IconPlus } from "@/components/icons";
 import { WEBHOOK_EVENTS } from "@/lib/api/events";
 import { API_RATE_PER_MINUTE } from "@/lib/api/server";
@@ -54,187 +57,218 @@ export default async function Developers({ searchParams }: { searchParams: Searc
     </fieldset>
   );
 
+  const TABS = [
+    ["keys", "API keys", liveKeys.length],
+    ["webhooks", "Webhooks", (hooks ?? []).length],
+    ["deliveries", "Delivery log", null],
+    ["ids", "IDs for n8n", null],
+  ] as const;
+  const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : "keys";
+
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
       <SecretBox />
 
-      <section className="panel dev-intro">
-        <div className="dev-intro-text">
-          <h2>Connect n8n, upload-post and AI agents</h2>
+      {/* header: what this is, and the docs (OpenRouter keys-page layout, 2026-12-17) */}
+      <header className="dv-head">
+        <div>
+          <h2>Developers</h2>
           <p>
-            Bots use an <b>API key</b> to read and change cards, and a <b>webhook</b> to hear about changes the moment they happen.
-            A key acts as the admin who made it, so its changes show in Activity under that name and the Ready to publish check still applies.
-            Up to {API_RATE_PER_MINUTE} requests a minute per key.
+            Connect n8n, upload-post and AI agents. An <b>API key</b> lets a bot read and change cards as the admin who made it;
+            a <b>webhook</b> tells it the moment something happens. Up to {API_RATE_PER_MINUTE} requests a minute per key.
           </p>
         </div>
-        <div className="dev-intro-links">
-          <a href="/developers" target="_blank" rel="noreferrer" className="btn btn-dark btn-sm">API documentation ↗</a>
+        <div className="dv-links">
+          <a href="/developers" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">API documentation ↗</a>
           <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">openapi.json</a>
         </div>
-      </section>
+      </header>
 
-      {/* ------------------------------------------------ API keys */}
-      <section className="panel table-wrap" id="keys">
-        <header className="panel-head dev-pad dev-head">
-          <div>
-            <h2>API keys <span className="count">{liveKeys.length}</span></h2>
-            <p>Revoke a key the moment it is not needed or might have leaked. A new key is shown once.</p>
+      <nav className="seg dv-tabs" aria-label="Developers">
+        {TABS.map(([k, label, n]) => (
+          <Link key={k} href={`/admin/developers?tab=${k}`} className={tab === k ? "is-on" : ""} aria-current={tab === k ? "page" : undefined} scroll={false}>
+            {label}{n !== null && <span className="dv-n">{n}</span>}
+          </Link>
+        ))}
+      </nav>
+
+      {tab === "keys" && (
+        <section className="dv-sec" id="keys">
+          <div className="dv-sec-head">
+            <div>
+              <h3>API keys</h3>
+              <p>A new key is shown once. Revoke a key the moment it is not needed or might have leaked.</p>
+            </div>
+            <FormDialog label="New key" title="Make an API key" note="The key is shown once, right after you make it.">
+              <form action={createApiKey} className="form dev-form">
+                <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload bot" /></label>
+                <fieldset className="field dev-checks">
+                  <legend>Access</legend>
+                  <label className="dev-check"><input type="radio" name="scope" value="read" defaultChecked /> Read only</label>
+                  <label className="dev-check"><input type="radio" name="scope" value="write" /> Read and write (create, change, move cards, upload files)</label>
+                </fieldset>
+                {boardChecks}
+                <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Make key</button></div>
+              </form>
+            </FormDialog>
           </div>
-        </header>
-        <details className="dev-new" open={!liveKeys.length}>
-          <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Make an API key</summary>
-          <form action={createApiKey} className="form dev-form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload bot" /></label>
-            <fieldset className="field dev-checks">
-              <legend>Access</legend>
-              <label className="dev-check"><input type="radio" name="scope" value="read" defaultChecked /> Read only</label>
-              <label className="dev-check"><input type="radio" name="scope" value="write" /> Read and write (create, change, move cards, upload files)</label>
-            </fieldset>
-            {boardChecks}
-            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Make key</button></div>
-          </form>
-        </details>
-          <table className="table">
-            <thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Boards</th><th>Last used</th><th aria-label="Revoke" /></tr></thead>
-            <tbody>
-              {!liveKeys.length && <tr><td colSpan={6} className="table-empty">No API keys yet.</td></tr>}
-              {liveKeys.map((k) => (
-                <tr key={k.id}>
-                  <td><strong>{k.name}</strong><div className="muted-sm">by {personName.get(k.owner_id) ?? "a former admin"}, {fmtAgo(k.created_at)}</div></td>
-                  <td className="mono-sm">{k.prefix}…</td>
-                  <td>{k.scope === "write" ? <span className="status status-wait">Read and write</span> : <span className="status status-ok">Read only</span>}</td>
-                  <td className="cell-text dev-wrap">{scopeText(k.board_ids)}</td>
-                  <td className="cell-text">{k.last_used_at ? <time dateTime={k.last_used_at} title={fmtDateTime(k.last_used_at)}>{fmtAgo(k.last_used_at)}</time> : "Never"}</td>
-                  <td className="cell-actions">
-                    <form action={revokeApiKey}><input type="hidden" name="id" value={k.id} /><button type="submit" className="btn btn-light btn-sm">Revoke</button></form>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {oldKeys.length > 0 && <p className="muted-sm dev-pad">Revoked: {oldKeys.map((k) => k.name).join(", ")}.</p>}
-      </section>
-
-      {/* ------------------------------------------------ webhooks */}
-      <section className="panel table-wrap" id="webhooks">
-        <header className="panel-head dev-pad dev-head">
-          <div>
-            <h2>Webhooks <span className="count">{(hooks ?? []).length}</span></h2>
-            <p>Rohtrello calls these https addresses when the ticked events happen. Failed calls are retried after 1, 5 and 30 minutes. The signing secret is shown once.</p>
+          <div className="dv-card">
+            <table className="table">
+              <thead><tr><th>Name</th><th>Key</th><th>Access</th><th>Boards</th><th>Last used</th><th aria-label="Revoke" /></tr></thead>
+              <tbody>
+                {!liveKeys.length && <tr><td colSpan={6} className="table-empty">No API keys yet.</td></tr>}
+                {liveKeys.map((k) => (
+                  <tr key={k.id}>
+                    <td><strong>{k.name}</strong><div className="muted-sm">by {personName.get(k.owner_id) ?? "a former admin"}, {fmtAgo(k.created_at)}</div></td>
+                    <td className="mono-sm">{k.prefix}…</td>
+                    <td>{k.scope === "write" ? <span className="status status-wait">Read and write</span> : <span className="status status-ok">Read only</span>}</td>
+                    <td className="cell-text dev-wrap">{scopeText(k.board_ids)}</td>
+                    <td className="cell-text">{k.last_used_at ? <time dateTime={k.last_used_at} title={fmtDateTime(k.last_used_at)}>{fmtAgo(k.last_used_at)}</time> : "Never"}</td>
+                    <td className="cell-actions">
+                      <form action={revokeApiKey}><input type="hidden" name="id" value={k.id} /><button type="submit" className="btn btn-light btn-sm">Revoke</button></form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="dv-foot">{liveKeys.length} key{liveKeys.length === 1 ? "" : "s"}{oldKeys.length > 0 && <> · revoked: {oldKeys.map((k) => k.name).join(", ")}</>}</p>
           </div>
-        </header>
-        <details className="dev-new" open={!(hooks ?? []).length}>
-          <summary className="btn btn-light btn-sm"><IconPlus size={15} /> Add a webhook</summary>
-          <form action={createWebhook} className="form dev-form">
-            <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload-post" /></label>
-            <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required autoComplete="off" placeholder="https://n8n.example.com/webhook/..." /></label>
-            <fieldset className="field dev-checks dev-events">
-              <legend>Events</legend>
-              {WEBHOOK_EVENTS.map(([v, label]) => (
-                <label key={v} className="dev-check"><input type="checkbox" name="events" value={v} defaultChecked={v === "card.ready_to_publish"} /> {label} <span className="mono-sm">{v}</span></label>
-              ))}
-            </fieldset>
-            {boardChecks}
-            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Add webhook</button></div>
-          </form>
-        </details>
-          <table className="table">
-            <thead><tr><th>Name</th><th>Events</th><th>Last result</th><th aria-label="Actions" /></tr></thead>
-            <tbody>
-              {!(hooks ?? []).length && <tr><td colSpan={4} className="table-empty">No webhooks yet.</td></tr>}
-              {(hooks ?? []).map((h) => (
-                <tr key={h.id}>
-                  <td className="dev-wrap">
-                    <strong>{h.name}</strong> {!h.active && <span className="status">Off</span>}
-                    <div className="mono-sm dev-url">{h.url}</div>
-                    <div className="muted-sm">{scopeText(h.board_ids)}</div>
-                  </td>
-                  <td className="cell-text dev-wrap">{h.events.map((e) => <span key={e} className="dev-event" title={EVENT_NAME[e]}>{e}</span>)}</td>
-                  <td className="cell-text">
-                    {h.last_status ? <span className={STATUS[h.last_status]?.[1]}>{STATUS[h.last_status]?.[0]}</span> : <span className="muted-sm">Nothing sent yet</span>}
-                    {h.last_at && <div className="muted-sm">{fmtAgo(h.last_at)}</div>}
-                  </td>
-                  <td className="cell-actions">
-                    <div className="dev-actions">
-                      <form action={testWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm" disabled={!h.active}>Send test</button></form>
-                      <form action={toggleWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm">{h.active ? "Switch off" : "Switch on"}</button></form>
-                      <form action={deleteWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm dev-danger">Delete</button></form>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-      </section>
+        </section>
+      )}
 
-      {/* ------------------------------------------------ delivery log */}
-      <section className="panel table-wrap" id="deliveries">
-        <header className="panel-head dev-pad">
-          <h2>Delivery log</h2>
-          <p>The latest 50 webhook calls (kept 30 days). Results arrive within a minute.</p>
-        </header>
-        <table className="table">
-          <thead><tr><th>When</th><th>Webhook</th><th>Event</th><th>Card</th><th>Result</th><th>Tries</th><th aria-label="Retry" /></tr></thead>
-          <tbody>
-            {!(deliveries ?? []).length && <tr><td colSpan={7} className="table-empty">Nothing sent yet.</td></tr>}
-            {(deliveries ?? []).map((d) => {
-              const card = (d.payload as { card?: { code?: string } } | null)?.card;
-              const [label, cls] = STATUS[d.status] ?? [d.status, "status"];
+      {tab === "webhooks" && (
+        <section className="dv-sec" id="webhooks">
+          <div className="dv-sec-head">
+            <div>
+              <h3>Webhooks</h3>
+              <p>Rohtrello calls these https addresses when the ticked events happen. Failed calls are retried after 1, 5 and 30 minutes.</p>
+            </div>
+            <FormDialog label="Add webhook" title="Add a webhook" note="Its signing secret is shown once, right after you add it.">
+              <form action={createWebhook} className="form dev-form">
+                <label className="field"><span>Name</span><input name="name" maxLength={60} required autoComplete="off" placeholder="n8n upload-post" /></label>
+                <label className="field"><span>Address (https)</span><input name="url" type="url" maxLength={500} required autoComplete="off" placeholder="https://n8n.example.com/webhook/..." /></label>
+                <fieldset className="field dev-checks dev-events">
+                  <legend>Events</legend>
+                  {WEBHOOK_EVENTS.map(([v, label]) => (
+                    <label key={v} className="dev-check"><input type="checkbox" name="events" value={v} defaultChecked={v === "card.ready_to_publish"} /> {label} <span className="mono-sm">{v}</span></label>
+                  ))}
+                </fieldset>
+                {boardChecks}
+                <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Add webhook</button></div>
+              </form>
+            </FormDialog>
+          </div>
+          <div className="dv-card">
+            <table className="table">
+              <thead><tr><th>Name</th><th>Events</th><th>Last result</th><th aria-label="Actions" /></tr></thead>
+              <tbody>
+                {!(hooks ?? []).length && <tr><td colSpan={4} className="table-empty">No webhooks yet.</td></tr>}
+                {(hooks ?? []).map((h) => (
+                  <tr key={h.id}>
+                    <td className="dev-wrap">
+                      <strong>{h.name}</strong> {!h.active && <span className="status">Off</span>}
+                      <div className="mono-sm dev-url">{h.url}</div>
+                      <div className="muted-sm">{scopeText(h.board_ids)}</div>
+                    </td>
+                    <td className="cell-text dev-wrap">{h.events.map((e) => <span key={e} className="dev-event" title={EVENT_NAME[e]}>{e}</span>)}</td>
+                    <td className="cell-text">
+                      {h.last_status ? <span className={STATUS[h.last_status]?.[1]}>{STATUS[h.last_status]?.[0]}</span> : <span className="muted-sm">Nothing sent yet</span>}
+                      {h.last_at && <div className="muted-sm">{fmtAgo(h.last_at)}</div>}
+                    </td>
+                    <td className="cell-actions">
+                      <div className="dev-actions">
+                        <form action={testWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm" disabled={!h.active}>Send test</button></form>
+                        <form action={toggleWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm">{h.active ? "Switch off" : "Switch on"}</button></form>
+                        <form action={deleteWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm dev-danger">Delete</button></form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="dv-foot">{(hooks ?? []).length} webhook{(hooks ?? []).length === 1 ? "" : "s"}</p>
+          </div>
+        </section>
+      )}
+
+      {tab === "deliveries" && (
+        <section className="dv-sec" id="deliveries">
+          <div className="dv-sec-head">
+            <div>
+              <h3>Delivery log</h3>
+              <p>The latest 50 webhook calls (kept 30 days). Results arrive within a minute.</p>
+            </div>
+          </div>
+          <div className="dv-card">
+            <table className="table">
+              <thead><tr><th>When</th><th>Webhook</th><th>Event</th><th>Card</th><th>Result</th><th>Tries</th><th aria-label="Retry" /></tr></thead>
+              <tbody>
+              {!(deliveries ?? []).length && <tr><td colSpan={7} className="table-empty">Nothing sent yet.</td></tr>}
+              {(deliveries ?? []).map((d) => {
+                const card = (d.payload as { card?: { code?: string } } | null)?.card;
+                const [label, cls] = STATUS[d.status] ?? [d.status, "status"];
+                return (
+                  <tr key={d.id}>
+                    <td className="cell-text"><time dateTime={d.created_at} title={fmtDateTime(d.created_at)}>{fmtAgo(d.created_at)}</time></td>
+                    <td className="cell-text">{hookName.get(d.webhook_id) ?? "deleted"}</td>
+                    <td className="mono-sm">{d.event}</td>
+                    <td className="mono-sm">{card?.code ?? "—"}</td>
+                    <td className="cell-text dev-wrap">
+                      <span className={cls}>{label}</span>
+                      {(d.response_code || d.last_error) && <div className="muted-sm">{d.response_code ? `HTTP ${d.response_code}` : ""}{d.response_code && d.last_error ? " · " : ""}{d.last_error ?? ""}</div>}
+                      {d.status === "pending" && <div className="muted-sm">next try {fmtDateTime(d.next_try_at)}</div>}
+                    </td>
+                    <td className="cell-text">{d.attempts}</td>
+                    <td className="cell-actions">
+                      {d.status === "failed" && <form action={retryDelivery}><input type="hidden" name="id" value={d.id} /><button type="submit" className="btn btn-light btn-sm">Try again</button></form>}
+                    </td>
+                  </tr>
+                );
+              })}
+              </tbody>
+            </table>
+            <p className="dv-foot">{(deliveries ?? []).length} call{(deliveries ?? []).length === 1 ? "" : "s"}</p>
+          </div>
+        </section>
+      )}
+
+      {tab === "ids" && (
+        <section className="dv-sec" id="ids">
+          <div className="dv-sec-head">
+            <div>
+              <h3>IDs for n8n</h3>
+              <p>Every board, list and card has a permanent ID that never changes when things are renamed or moved. Cards also accept their code, like TFV-042. <b>Board JSON</b> opens the whole board as data.</p>
+            </div>
+          </div>
+          {!liveBoards.length && <div className="dv-card"><p className="table-empty">No boards yet.</p></div>}
+          <div className="dev-ids">
+            {liveBoards.map((b, i) => {
+              const boardLists = (lists ?? []).filter((l) => l.board_id === b.id);
               return (
-                <tr key={d.id}>
-                  <td className="cell-text"><time dateTime={d.created_at} title={fmtDateTime(d.created_at)}>{fmtAgo(d.created_at)}</time></td>
-                  <td className="cell-text">{hookName.get(d.webhook_id) ?? "deleted"}</td>
-                  <td className="mono-sm">{d.event}</td>
-                  <td className="mono-sm">{card?.code ?? "—"}</td>
-                  <td className="cell-text dev-wrap">
-                    <span className={cls}>{label}</span>
-                    {(d.response_code || d.last_error) && <div className="muted-sm">{d.response_code ? `HTTP ${d.response_code}` : ""}{d.response_code && d.last_error ? " · " : ""}{d.last_error ?? ""}</div>}
-                    {d.status === "pending" && <div className="muted-sm">next try {fmtDateTime(d.next_try_at)}</div>}
-                  </td>
-                  <td className="cell-text">{d.attempts}</td>
-                  <td className="cell-actions">
-                    {d.status === "failed" && <form action={retryDelivery}><input type="hidden" name="id" value={d.id} /><button type="submit" className="btn btn-light btn-sm">Try again</button></form>}
-                  </td>
-                </tr>
+                <details key={b.id} className="dev-board" open={liveBoards.length === 1 && i === 0}>
+                  <summary className="dev-id-row dev-id-board">
+                    <span className="dev-chev" aria-hidden="true">›</span>
+                    <strong>{b.name}</strong> <span className="mono-sm">{b.code}</span>
+                    <span className="muted-sm">{boardLists.length} lists</span>
+                    <span className="dev-id-tools">
+                      <span className="mono-sm dev-id dev-id-wide">{b.id}</span>
+                      <a href={`/b/${b.code}.json`} target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Board JSON</a>
+                      <CopyId value={b.id} />
+                    </span>
+                  </summary>
+                  {boardLists.map((l) => (
+                    <div key={l.id} className="dev-id-row">
+                      <span>{l.name}{l.kind !== "normal" && <span className="muted-sm"> · {l.kind === "ready" ? "Ready to publish" : "Done"}</span>}</span>
+                      <span className="dev-id-tools"><span className="mono-sm dev-id">{l.id}</span><CopyId value={l.id} /></span>
+                    </div>
+                  ))}
+                </details>
               );
             })}
-          </tbody>
-        </table>
-      </section>
-
-      {/* ------------------------------------------------ IDs */}
-      <section className="panel" id="ids">
-        <header className="panel-head">
-          <h2>IDs for n8n</h2>
-          <p>Click a board to see its lists. Every board, list and card has a permanent ID that never changes when things are renamed or moved. Cards also accept their code, like TFV-042. <b>Board JSON</b> opens the whole board as data.</p>
-        </header>
-        <div className="dev-ids">
-          {liveBoards.map((b, i) => {
-            const boardLists = (lists ?? []).filter((l) => l.board_id === b.id);
-            return (
-              <details key={b.id} className="dev-board" open={liveBoards.length === 1 && i === 0}>
-                <summary className="dev-id-row dev-id-board">
-                  <span className="dev-chev" aria-hidden="true">›</span>
-                  <strong>{b.name}</strong> <span className="mono-sm">{b.code}</span>
-                  <span className="muted-sm">{boardLists.length} lists</span>
-                  <span className="dev-id-tools">
-                    <span className="mono-sm dev-id dev-id-wide">{b.id}</span>
-                    <a href={`/b/${b.code}.json`} target="_blank" rel="noreferrer" className="btn btn-light btn-sm">Board JSON</a>
-                    <CopyId value={b.id} />
-                  </span>
-                </summary>
-                {boardLists.map((l) => (
-                  <div key={l.id} className="dev-id-row">
-                    <span>{l.name}{l.kind !== "normal" && <span className="muted-sm"> · {l.kind === "ready" ? "Ready to publish" : "Done"}</span>}</span>
-                    <span className="dev-id-tools"><span className="mono-sm dev-id">{l.id}</span><CopyId value={l.id} /></span>
-                  </div>
-                ))}
-              </details>
-            );
-          })}
-        </div>
-      </section>
+          </div>
+        </section>
+      )}
     </>
   );
 }

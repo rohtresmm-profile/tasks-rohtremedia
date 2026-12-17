@@ -16,7 +16,7 @@ const BACK = "/admin/developers";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 function go(key: "ok" | "error", msg: string, hash = ""): never {
-  redirect(`${BACK}?${key}=${encodeURIComponent(msg)}${hash ? `#${hash}` : ""}`);
+  redirect(`${BACK}?${hash ? `tab=${hash}&` : ""}${key}=${encodeURIComponent(msg)}`);
 }
 const boardsFrom = (f: FormData) => {
   const ids = f.getAll("boards").map(String).filter((v) => UUID_RE.test(v));
