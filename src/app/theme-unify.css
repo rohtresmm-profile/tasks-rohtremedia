@@ -867,3 +867,25 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 }
 .board-page .card-title.is-complete, .card-title.is-complete { color: #3f3f46; }
 .card:has(.card-title.is-complete) .card-track { border-top-color: color-mix(in srgb, #1f9d5c 35%, transparent); }
+
+/* ------------------------------------------------------------ the 15-day delete clock stands out (owner, 2026-12-17)
+   On the card: the trash + days badge is a small red pill (solid red and
+   pulsing in the last 3 days). In the open card: the "Deleted in …" box is a
+   warm red alert, not a plain white card. */
+.board-page .card-meta .badge.badge-time { gap: 4px; padding: 0 8px; border-radius: 999px; background: var(--bad-soft); color: var(--brand); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent); }
+.board-page .card-meta .badge.badge-time svg { color: var(--brand); }
+.board-page .card-meta .badge.badge-time.is-warn { background: var(--brand); color: #fff; box-shadow: none; }
+.board-page .card-meta .badge.badge-time.is-warn svg { color: #fff; }
+
+.xp {
+  background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 11%, #fff) 0%, color-mix(in srgb, var(--brand) 5%, #fff) 60%, #fff 100%);
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
+  box-shadow: 0 8px 20px -14px color-mix(in srgb, var(--brand) 60%, transparent);
+}
+.xp-icon { background: var(--brand); color: #fff; box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--brand) 70%, transparent); }
+.xp-timer { background: #fff; color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 25%, transparent); }
+.xp-track { background: color-mix(in srgb, var(--brand) 16%, #fff); }
+.xp-note { color: var(--fg-2); }
+.xp .btn-light { background: #fff; }
+.xp.is-warn { background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 20%, #fff) 0%, color-mix(in srgb, var(--brand) 9%, #fff) 100%); border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
