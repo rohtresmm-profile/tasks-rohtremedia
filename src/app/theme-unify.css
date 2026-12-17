@@ -1777,8 +1777,8 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 }
 .board-page .board-bar .bar-btn-icon:hover, .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.ab-board-btn):hover:not(:disabled),
 .board-page .board-bar .bar-btn[aria-expanded="true"]:not(.bar-btn-solid) { background: rgba(255, 255, 255, 0.18); color: #fff; }
-.board-page .board-bar .bt-star .bar-btn { width: 34px; height: 34px; background: transparent; border: 0; }
-.board-page .board-bar .bt-star .bar-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.board-page .board-bar .bar-star .bar-btn { width: 34px; height: 34px; background: transparent; border: 0; }
+.board-page .board-bar .bar-star .bar-btn:hover { background: rgba(255, 255, 255, 0.18); }
 .board-page .board-bar .board-role { margin: 0 2px 0 4px; }
 .board-page.is-light-bg .board-bar .bar-btn-icon, .board-page.is-light-bg .board-bar .bar-btn:not(.bar-btn-solid) { color: #fff; }
 .board-page .board-bar .star-btn.is-on, .board-page .board-bar .star-btn.is-on:hover { color: var(--star, #f5b301); }
@@ -1798,3 +1798,5 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
    Any of the 30 list colours tints the list: a light wash of the chosen colour
    (dark colours stay readable because only a fifth of the colour is used). */
 .board-page .list.is-tinted { background: color-mix(in srgb, var(--list-hex, #a1a1aa) 24%, #f4f4f5); }
+/* the star in the board bar (it used the board-tile wrapper, which hides the star until hover) */
+.bar-star { display: inline-flex; }

@@ -421,7 +421,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
-          <span className="bt-star"><BoardStar boardId={board.id} starred={Boolean(myStar)} /></span>
+          <span className="bar-star"><BoardStar boardId={board.id} starred={Boolean(myStar)} /></span>
           <BoardVisibility boardId={board.id} value={board.visibility as Visibility} workspace={board.workspaces?.name ?? "RohTre Media"}
             canManage={canManage && !board.archived_at} />
           <BoardShare
