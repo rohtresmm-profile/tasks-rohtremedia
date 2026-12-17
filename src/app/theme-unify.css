@@ -1793,3 +1793,8 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
   box-shadow: 0 4px 12px -4px rgba(214, 32, 42, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: transform 320ms cubic-bezier(0.3, 1.3, 0.5, 1), width 320ms cubic-bezier(0.3, 1.3, 0.5, 1), opacity 160ms ease; }
 .card-dock.has-slider > button { z-index: 1; }
+
+/* ------------------------------------------------------------ coloured lists (owner, 2026-12-17)
+   Any of the 30 list colours tints the list: a light wash of the chosen colour
+   (dark colours stay readable because only a fifth of the colour is used). */
+.board-page .list.is-tinted { background: color-mix(in srgb, var(--list-hex, #a1a1aa) 24%, #f4f4f5); }

@@ -24,7 +24,7 @@ import { setCardArchived } from "@/app/(app)/b/actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
 import { dueShort, dueState } from "@/lib/due";
-import type { BoardLabel, LabelColor } from "@/lib/labels";
+import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -360,8 +360,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                     <section
                       ref={listDrag.innerRef}
                       {...listDrag.draggableProps}
-                      style={dropStyle(listDrag.draggableProps.style, listSnap)}
-                      className={`list list-${list.kind}${list.color ? ` list-c-${list.color}` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
+                      style={{ ...dropStyle(listDrag.draggableProps.style, listSnap), ...(list.color ? { "--list-hex": LABEL_COLORS.find((c) => c.id === list.color)?.hex } : {}) } as React.CSSProperties}
+                      className={`list list-${list.kind}${list.color ? ` list-c-${list.color} is-tinted` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
                       aria-label={list.name}
                       data-list-id={list.id}
                     >

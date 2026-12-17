@@ -8,11 +8,13 @@ import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
 import { detectLink, type LinkProvider } from "@/lib/link-kind";
 import { supabaseServer } from "@/lib/supabase/server";
+import { LABEL_COLORS } from "@/lib/labels";
 
 type Result = { ok: true } | { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
-const LIST_COLORS = ["green", "amber", "orange", "red", "violet", "blue", "teal", "lime", "pink", "slate"];
+// every label colour can colour a list (2026-12-17)
+const LIST_COLORS: string[] = LABEL_COLORS.map((c) => c.id);
 const KEEP_SCRIPT_VERSIONS = 4; // current + 3 old (owner decision)
 
 function say(e: { code?: string; message?: string } | null, fallback: string) {
