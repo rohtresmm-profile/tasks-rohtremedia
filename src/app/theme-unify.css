@@ -920,3 +920,53 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .dc-pop .dc-save { height: 38px; margin-top: 6px; border-radius: 8px; font-size: 14px; }
 .dc-pop .dc-save.btn-light { margin-top: 0; border: 0; background: var(--surface-2); color: var(--fg); }
 .dc-pop .dc-save.btn-light:hover:not(:disabled) { background: var(--surface-3, #e1e1e6); }
+
+/* ------------------------------------------------------------ AI Generate button + A/B test dialog (owner, 2026-12-17)
+   Generate is the one "special" button in Rohtrello: a red gradient pill with
+   a sparkle that twinkles and a light shimmer sweeping across it every few
+   seconds; while it works the shimmer runs fast. The AI strip in the A/B test
+   uses a soft red tint with a red sparkle tile. The dialog no longer shows a
+   red box around it when it opens. */
+.btn-ai {
+  position: relative; overflow: hidden; isolation: isolate; gap: 8px; height: 40px; padding: 0 20px 0 16px;
+  border: 0; border-radius: 999px; color: #fff; font-weight: 600; letter-spacing: 0.01em;
+  background: linear-gradient(135deg, #ff5a61 0%, var(--brand) 48%, #a3141c 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 6px 16px -6px color-mix(in srgb, var(--brand) 75%, transparent);
+  transition: box-shadow 200ms ease, filter 200ms ease;
+}
+.btn-ai::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 48%, rgba(255, 255, 255, 0.15) 55%, transparent 75%);
+  transform: translateX(-130%); animation: ai-shimmer 3.2s ease-in-out infinite;
+}
+@keyframes ai-shimmer { 0%, 55% { transform: translateX(-130%); } 100% { transform: translateX(130%); } }
+.btn-ai:hover:not(:disabled) { filter: brightness(1.06) saturate(1.05); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), 0 10px 22px -8px color-mix(in srgb, var(--brand) 85%, transparent); }
+.btn-ai:hover:not(:disabled)::before { animation-duration: 1.6s; }
+.btn-ai:active:not(:disabled) { transform: none; filter: none; }
+.btn-ai:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent); }
+.btn-ai:disabled { opacity: 1; cursor: not-allowed; background: var(--surface-2); color: var(--fg-3); box-shadow: inset 0 0 0 1px var(--line); }
+.btn-ai:disabled::before { display: none; }
+.btn-ai-spark { flex: none; animation: ai-twinkle 2.4s ease-in-out infinite; transform-origin: center; }
+@keyframes ai-twinkle { 0%, 70%, 100% { transform: scale(1) rotate(0); opacity: 1; } 80% { transform: scale(1.25) rotate(18deg); opacity: 0.85; } 90% { transform: scale(0.92) rotate(-6deg); } }
+.btn-ai:disabled .btn-ai-spark { animation: none; }
+.btn-ai-sm { height: 32px; padding: 0 14px 0 12px; font-size: 12.5px; gap: 6px; }
+/* while generating: fast shimmer */
+.ab-gen.is-running .btn-ai, .btn-ai[aria-busy="true"] { background: linear-gradient(135deg, #ff5a61 0%, var(--brand) 48%, #a3141c 100%); color: #fff; box-shadow: none; }
+.ab-gen.is-running .btn-ai::before { display: block; animation-duration: 1.1s; }
+
+/* the AI strip in the A/B test */
+.ab-gen { padding: 14px 16px; border-radius: 12px; background: linear-gradient(100deg, color-mix(in srgb, var(--brand) 8%, #fff) 0%, #fff 70%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent); }
+.ab-gen-icon { width: 38px; height: 38px; border-radius: 10px; background: linear-gradient(135deg, #ff5a61, var(--brand) 55%, #a3141c); color: #fff;
+  box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--brand) 70%, transparent); }
+.ab-gen-text b { font-size: 14.5px; font-weight: 600; }
+.ab-gen-text small { color: var(--fg-2); }
+
+/* the A/B dialog itself */
+.abd:focus, .abd:focus-visible { outline: none; }
+.abd { border-radius: 14px; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -24px rgba(17, 17, 20, 0.45); }
+.abd-head { padding: 14px 14px 14px 22px; }
+.abd-head h3 { font-size: 17px; font-weight: 700; }
+.abd .ab-row { border-radius: 12px; }
+.abd .ab-row.is-chosen { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--brand) 55%, transparent); background: color-mix(in srgb, var(--brand) 4%, var(--surface)); }
+@media (prefers-reduced-motion: reduce) { .btn-ai::before, .btn-ai-spark { animation: none; } }

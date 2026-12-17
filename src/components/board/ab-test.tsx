@@ -92,7 +92,7 @@ export function AbTest({ cardId, editable, thumbs, cover, titles, titleChosen, d
             </small>
           </span>
           <button type="button" className="btn-ai ab-gen-btn" disabled={!ai.ready || missing.length > 0 || generating || saving} onClick={generate}>
-            {generating ? "Generating..." : "Generate"} <span aria-hidden="true">&rarr;</span>
+            <IconSpark size={16} className="btn-ai-spark" /> {generating ? "Generating…" : "Generate titles"}
           </button>
         </div>
       )}
