@@ -165,3 +165,9 @@ html[data-mode="dark"] .feed-box:focus { border-color: var(--brand); }
 .fd .dev-check input { accent-color: var(--brand); }
 .fd .form-actions { display: flex; justify-content: flex-end; padding-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .fd[open], .fd[open]::backdrop { animation: none; } }
+
+/* ------------------------------------------------------------ starred boards: an amber-gold star (owner, 2026-12-17) */
+:root { --star: #f5b301; }
+.star-btn.is-on, .bh-star.is-on .bar-btn { color: var(--star); }
+.star-btn.is-on svg, .bh-star.is-on .bar-btn svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.35)); }
+.star-btn:not(.is-on):hover, .bh-star:not(.is-on) .bar-btn:hover { color: #ffd45c; }
