@@ -1550,3 +1550,7 @@ p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center;
 .au-add { background: var(--surface); color: var(--brand); box-shadow: 0 0 0 1px var(--sel-border), 0 2px 6px -2px rgba(17, 17, 20, 0.2); transition: background-color 150ms ease, color 150ms ease; }
 .au-add:hover:not(:disabled) { background: var(--brand); color: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--brand) 70%, transparent); }
 .au-add:disabled { opacity: 1; background: var(--surface-2); color: var(--fg-3); box-shadow: 0 0 0 1px var(--line); }
+/* Automation menu buttons: no shadow, glow or focus ring around them (owner, 2026-12-17) */
+.au-nav, .au-nav:hover, .au-nav.is-on, .au-nav.is-on:hover, .au-nav:focus, .au-nav:focus-visible, .au-nav.is-on:focus, .au-nav.is-on:focus-visible {
+  box-shadow: none !important; outline: none !important;
+}
