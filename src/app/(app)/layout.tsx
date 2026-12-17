@@ -15,6 +15,7 @@ import { SidebarToggle } from "@/components/sidebar-toggle";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { signOut } from "../actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 // App frame for every signed-in page: ink top bar, left sidebar with the
 // boards you can open, and the page on the right (Trello-style layout, our look).
@@ -55,7 +56,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               </div>
               <Link href="/settings" className="menu-item"><IconUser size={16} /> Settings</Link>
               <form action={signOut}>
-                <button type="submit" className="menu-item"><IconLogout size={16} /> Sign out</button>
+                <SubmitButton className="menu-item"><IconLogout size={16} /> Sign out</SubmitButton>
               </form>
             </div>
           </details>

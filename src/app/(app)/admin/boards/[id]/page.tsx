@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import { addMember, removeMember, setBoardArchived, updateBoard } from "../../actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Board · Admin" };
 type Params = Promise<{ id: string }>;
@@ -77,13 +78,13 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
                       <input type="hidden" name="user_id" value={p.id} />
                       <input type="hidden" name="back" value={back} />
                       <Select name="role" defaultValue={m.role} ariaLabel={`Role of ${p.name || p.email}`} options={ROLE_OPTIONS} size="sm" />
-                      <button type="submit" className="btn btn-light btn-sm">Save</button>
+                      <SubmitButton className="btn btn-light btn-sm">Save</SubmitButton>
                     </form>
                     <form action={removeMember}>
                       <input type="hidden" name="board_id" value={board.id} />
                       <input type="hidden" name="user_id" value={p.id} />
                       <input type="hidden" name="back" value={back} />
-                      <button type="submit" className="btn-text">Remove</button>
+                      <SubmitButton className="btn-text">Remove</SubmitButton>
                     </form>
                   </li>
                 );
@@ -97,7 +98,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
               <Select name="user_id" placeholder="Add a person…" ariaLabel="Person" className="rt-grow"
                 options={free.map((p) => ({ value: p.id, label: p.name || p.email, hint: p.is_owner ? "Admin" : p.email }))} />
               <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
-              <button type="submit" className="btn btn-light">Add</button>
+              <SubmitButton className="btn btn-light">Add</SubmitButton>
             </form>
           )}
         </section>
@@ -109,7 +110,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
               <input type="hidden" name="board_id" value={board.id} />
               <label className="field"><span>Board name</span><input name="name" defaultValue={board.name} maxLength={80} required /></label>
               <label className="field"><span>Client</span><input name="client_name" defaultValue={board.client_name} maxLength={120} /></label>
-              <div className="form-actions"><button type="submit" className="btn btn-dark">Save board</button></div>
+              <div className="form-actions"><SubmitButton className="btn btn-dark">Save board</SubmitButton></div>
             </form>
           </section>
 
@@ -123,9 +124,9 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
             <form action={setBoardArchived}>
               <input type="hidden" name="board_id" value={board.id} />
               <input type="hidden" name="archive" value={board.archived_at ? "0" : "1"} />
-              <button type="submit" className={board.archived_at ? "btn btn-dark" : "btn btn-warn"}>
+              <SubmitButton className={board.archived_at ? "btn btn-dark" : "btn btn-warn"}>
                 {board.archived_at ? "Restore board" : "Archive board"}
-              </button>
+              </SubmitButton>
             </form>
           </section>
         </div>

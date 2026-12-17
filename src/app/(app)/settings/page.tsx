@@ -20,6 +20,7 @@ import { changePassword, clearReadNotices, readAllNotices, updateName } from "./
 import { PatternsToggle } from "./display-toggle";
 import { DigestToggle } from "./digest-toggle";
 import { emailReady } from "@/lib/digest";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -73,7 +74,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
           <p className="st-hint">Shown on cards, comments and activity.</p>
           <form action={updateName} className="form">
             <label className="field"><span>Name</span><input name="name" defaultValue={me.name} maxLength={80} required /></label>
-            <div className="form-actions"><button type="submit" className="btn btn-primary">Save name</button></div>
+            <div className="form-actions"><SubmitButton className="btn btn-primary">Save name</SubmitButton></div>
           </form>
         </section>
         <section className="st-card">
@@ -84,7 +85,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
               <label className="field"><span>New password</span><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></label>
               <label className="field"><span>Repeat it</span><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></label>
             </div>
-            <div className="form-actions"><button type="submit" className="btn btn-dark">Change password</button></div>
+            <div className="form-actions"><SubmitButton className="btn btn-dark">Change password</SubmitButton></div>
           </form>
         </section>
       </>
@@ -171,8 +172,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
             <div><b>{total ?? 0}</b><span>In total</span></div>
           </div>
           <div className="st-actions">
-            <form action={readAllNotices}><button type="submit" className="btn btn-light btn-sm" disabled={!unread}>Mark all as read</button></form>
-            <form action={clearReadNotices}><button type="submit" className="btn btn-light btn-sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</button></form>
+            <form action={readAllNotices}><SubmitButton className="btn btn-light btn-sm" disabled={!unread}>Mark all as read</SubmitButton></form>
+            <form action={clearReadNotices}><SubmitButton className="btn btn-light btn-sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</SubmitButton></form>
           </div>
         </section>
         <section className="st-card">

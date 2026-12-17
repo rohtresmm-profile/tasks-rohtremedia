@@ -394,3 +394,36 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .docs-pager:has(> span:first-child) { grid-template-columns: 1fr 1fr; }
 .docs-main { min-height: calc(100vh - 56px); display: flex; flex-direction: column; }
 .docs-main > .docs-foot { margin-top: auto; padding-top: 24px; }
+
+/* ------------------------------------------------------------ loaders (owner, 2026-12-17)
+   1. A pressed button that is working (saving, deleting, sharing, uploading,
+      signing in) keeps its size, hides its label and shows a small spinner.
+      Set by PressLoader / SubmitButton as data-loading="true".
+   2. Lists that are still fetching ("Loading…") show a spinner before the text. */
+@keyframes rt-spin { to { transform: rotate(360deg); } }
+:where(button[data-loading="true"]) { position: relative; }
+button[data-loading="true"], button[data-loading="true"]:disabled {
+  color: transparent !important; opacity: 1 !important; cursor: progress; pointer-events: none;
+}
+button[data-loading="true"] > * { visibility: hidden; }
+button[data-loading="true"]::after {
+  content: "" !important; position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; box-sizing: border-box;
+  border-radius: 999px; border: 2px solid var(--spin-track, color-mix(in srgb, var(--fg) 18%, transparent));
+  border-top-color: var(--spin-color, var(--fg-2)); animation: rt-spin 0.7s linear infinite;
+  background: none; transform-origin: center; opacity: 1; visibility: visible;
+}
+.btn-primary[data-loading="true"], .btn-danger[data-loading="true"], .btn-tape[data-loading="true"], .bar-btn-solid[data-loading="true"] {
+  --spin-color: #fff; --spin-track: rgba(255, 255, 255, 0.35);
+}
+.btn-primary[data-loading="true"]:disabled, .btn-danger[data-loading="true"]:disabled { background: var(--brand); }
+.btn-sm[data-loading="true"]::after, .icon-btn[data-loading="true"]::after, .btn-text[data-loading="true"]::after { width: 14px; height: 14px; }
+
+.rt-spin {
+  display: inline-block; flex: none; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; box-sizing: border-box;
+  border-radius: 999px; border: 2px solid color-mix(in srgb, var(--fg) 15%, transparent); border-top-color: var(--brand);
+  animation: rt-spin 0.7s linear infinite;
+}
+p:has(> .rt-spin) { display: flex; align-items: center; justify-content: center; color: var(--fg-3); }
+@media (prefers-reduced-motion: reduce) {
+  button[data-loading="true"]::after, .rt-spin { animation-duration: 1.6s; }
+}

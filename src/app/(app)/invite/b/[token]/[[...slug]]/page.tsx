@@ -4,6 +4,7 @@ import { joinBoardByLink } from "@/app/(app)/b/share-actions";
 import { LogoMark } from "@/components/brand";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Join board" };
 type Params = Promise<{ token: string; slug?: string[] }>;
@@ -31,7 +32,7 @@ export default async function JoinBoardPage({ params }: { params: Params }) {
             <p className="lede">You were invited to the board <b>{info.board_code}</b> as {info.role === "client" ? "a client (view only)" : "an editor (add and move cards)"}.</p>
             <form action={joinBoardByLink} className="join-actions">
               <input type="hidden" name="token" value={token} />
-              <button type="submit" className="btn btn-primary btn-lg">Join board</button>
+              <SubmitButton className="btn btn-primary btn-lg">Join board</SubmitButton>
               <Link href="/boards" className="btn btn-light btn-lg">Not now</Link>
             </form>
           </>

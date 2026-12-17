@@ -11,6 +11,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import {
   addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setTempPassword, suspendPerson, updatePerson,
 } from "../../actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Person · Admin" };
 type Params = Promise<{ id: string }>;
@@ -70,7 +71,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               <input type="hidden" name="user_id" value={person.id} />
               <label className="field"><span>Name</span><input name="name" defaultValue={person.name} maxLength={80} required /></label>
               <label className="field"><span>Email (sign-in)</span><input name="email" type="email" defaultValue={person.email} required /></label>
-              <div className="form-actions"><button type="submit" className="btn btn-dark">Save details</button></div>
+              <div className="form-actions"><SubmitButton className="btn btn-dark">Save details</SubmitButton></div>
             </form>
           </section>
 
@@ -97,13 +98,13 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                         <input type="hidden" name="user_id" value={person.id} />
                         <input type="hidden" name="back" value={back} />
                         <Select name="role" defaultValue={m.role} ariaLabel={`Role on ${b.name}`} options={ROLE_OPTIONS} size="sm" />
-                        <button type="submit" className="btn btn-light btn-sm">Save</button>
+                        <SubmitButton className="btn btn-light btn-sm">Save</SubmitButton>
                       </form>
                       <form action={removeMember}>
                         <input type="hidden" name="board_id" value={b.id} />
                         <input type="hidden" name="user_id" value={person.id} />
                         <input type="hidden" name="back" value={back} />
-                        <button type="submit" className="btn-text">Remove</button>
+                        <SubmitButton className="btn-text">Remove</SubmitButton>
                       </form>
                     </li>
                   );
@@ -117,7 +118,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                 <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow"
                   options={freeBoards.map((b) => ({ value: b.id, label: b.name, hint: b.code }))} />
                 <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
-                <button type="submit" className="btn btn-light">Add</button>
+                <SubmitButton className="btn btn-light">Add</SubmitButton>
               </form>
             )}
             <p className="hint">Manager: runs the board and adds editors and clients. Editor: works on cards. Client: views and approves.</p>
@@ -129,7 +130,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
             <header className="panel-head"><h2>Password</h2><p>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</p></header>
             <form action={setTempPassword}>
               <input type="hidden" name="user_id" value={person.id} />
-              <button type="submit" className="btn btn-light">Make a temporary password</button>
+              <SubmitButton className="btn btn-light">Make a temporary password</SubmitButton>
             </form>
           </section>
 
@@ -144,14 +145,14 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               {person.suspended_at ? (
                 <form action={reactivatePerson}>
                   <input type="hidden" name="user_id" value={person.id} />
-                  <button type="submit" className="btn btn-dark">Reactivate</button>
+                  <SubmitButton className="btn btn-dark">Reactivate</SubmitButton>
                 </form>
               ) : person.is_owner ? (
                 <p className="muted-sm">Remove admin rights first to suspend an admin.</p>
               ) : (
                 <form action={suspendPerson}>
                   <input type="hidden" name="user_id" value={person.id} />
-                  <button type="submit" className="btn btn-warn">Suspend</button>
+                  <SubmitButton className="btn btn-warn">Suspend</SubmitButton>
                 </form>
               )}
             </section>
@@ -166,9 +167,9 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               <form action={setAdmin}>
                 <input type="hidden" name="user_id" value={person.id} />
                 <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
-                <button type="submit" className="btn btn-light" disabled={Boolean(person.suspended_at)}>
+                <SubmitButton className="btn btn-light" disabled={Boolean(person.suspended_at)}>
                   {person.is_owner ? "Remove admin rights" : "Make admin"}
-                </button>
+                </SubmitButton>
               </form>
             </section>
           )}
@@ -185,7 +186,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                   <span>Type <b>{person.email}</b> to confirm</span>
                   <input name="confirm" autoComplete="off" required />
                 </label>
-                <div className="form-actions"><button type="submit" className="btn btn-danger">Delete login</button></div>
+                <div className="form-actions"><SubmitButton className="btn btn-danger">Delete login</SubmitButton></div>
               </form>
             </section>
           )}

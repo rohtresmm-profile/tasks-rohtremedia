@@ -170,7 +170,7 @@ export function MovePicker({ cardId, boardId: here, onDone, onFail }: {
   return (
     <div className="pk">
       <p className="pk-title">Move card</p>
-      {!targets ? <p className="pk-empty">Loading…</p> : (
+      {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
         <>
           <Where targets={targets} boardId={boardId} setBoardId={setBoardId} listId={listId} setListId={setListId} />
           {boardId !== here && <p className="pk-note">On another board the card gets that board&apos;s next number, and drops labels and members that do not belong there.</p>}
@@ -201,7 +201,7 @@ export function CopyPicker({ cardId, boardId: here, title, onDone, onFail }: {
       <span className="pk-field-label">Title</span>
       <textarea className="pk-area" rows={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} aria-label="Title of the copy" />
       <p className="pk-note">Copies the titles, description, script and due date. Never files, links or the publish state.</p>
-      {!targets ? <p className="pk-empty">Loading…</p> : (
+      {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
         <>
           <Where targets={targets} boardId={boardId} setBoardId={setBoardId} listId={listId} setListId={setListId} normalOnly />
           <button type="button" className="btn btn-primary btn-sm pk-wide" disabled={pending || !listId || !name.trim()}

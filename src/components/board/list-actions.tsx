@@ -170,7 +170,7 @@ export function ListActions({
 
           {view === "move" && (
             <div className="la-body la-form">
-              {!targets ? <p className="pk-empty">Loading…</p> : (
+              {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
                 <>
                   <span className="pk-field-label">Board</span>
                   <Select ariaLabel="Board" size="sm" className="rt-block" value={toBoard}

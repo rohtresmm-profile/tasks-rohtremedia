@@ -14,6 +14,7 @@ import "./theme-creator-red.css";
 // OpenRouter-style interface layer (2026-12-16): shapes, borders, spacing and
 // motion like openrouter.ai, keeping our colours and fonts.
 import "./theme-or.css";
+import { PressLoader } from "@/components/press-loader";
 import "./theme-unify.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
@@ -44,7 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sidebarClosed = jar.get("rt-sidebar")?.value === "closed";
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
-      <body>{children}</body>
+      <body>{children}<PressLoader /></body>
     </html>
   );
 }

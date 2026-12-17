@@ -3,6 +3,7 @@ import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { signUp } from "./actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Create your login" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -48,7 +49,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
         {error && (
           <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
         )}
-        <button type="submit" className="btn btn-primary btn-block">Create login</button>
+        <SubmitButton className="btn btn-primary btn-block">Create login</SubmitButton>
       </form>
       <p className="auth-note"><IconLock size={14} /> No code? Ask an admin to invite you from the admin panel.</p>
     </AuthShell>

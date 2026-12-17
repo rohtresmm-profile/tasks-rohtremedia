@@ -4,6 +4,7 @@ import { Avatar, Flash } from "@/components/brand";
 import { daysUntil, fmtDate } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cancelInvite, invitePerson, resendInvite } from "../actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Invites · Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -36,7 +37,7 @@ export default async function InvitesPage({ searchParams }: { searchParams: Sear
             <input type="hidden" name="back" value="/admin/invites" />
             <label className="field"><span>Name</span><input name="name" maxLength={80} required /></label>
             <label className="field"><span>Email</span><input name="email" type="email" required /></label>
-            <div className="form-actions"><button type="submit" className="btn btn-dark">Create invite code</button></div>
+            <div className="form-actions"><SubmitButton className="btn btn-dark">Create invite code</SubmitButton></div>
           </form>
           <p className="hint">After they sign up, add them to boards from People.</p>
         </section>
@@ -66,11 +67,11 @@ export default async function InvitesPage({ searchParams }: { searchParams: Sear
                       : <span className="status status-ok">{left} day{left === 1 ? "" : "s"} left</span>}
                     <form action={resendInvite}>
                       <input type="hidden" name="email" value={i.email} />
-                      <button type="submit" className="btn btn-light btn-sm">New code</button>
+                      <SubmitButton className="btn btn-light btn-sm">New code</SubmitButton>
                     </form>
                     <form action={cancelInvite}>
                       <input type="hidden" name="email" value={i.email} />
-                      <button type="submit" className="btn-text">Cancel</button>
+                      <SubmitButton className="btn-text">Cancel</SubmitButton>
                     </form>
                   </li>
                 );

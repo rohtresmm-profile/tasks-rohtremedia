@@ -110,7 +110,7 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
               }}>Clear read</button>
             </div>
             {items === null ? (
-              <p className="nb-empty">Loading…</p>
+              <p className="nb-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p>
             ) : shown.length === 0 ? (
               <div className="nb-empty">
                 <span className="nb-empty-icon" aria-hidden="true"><IconBell size={22} /></span>

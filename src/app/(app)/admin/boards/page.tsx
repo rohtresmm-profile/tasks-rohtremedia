@@ -6,6 +6,7 @@ import { fmtDate } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import { createBoard } from "../actions";
 import { DeleteBoardButton } from "@/components/admin/delete-board-button";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Boards · Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -73,7 +74,7 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
               <label className="field"><span>Code</span><input name="code" maxLength={6} required placeholder="TFV" className="upper" /></label>
               <label className="field"><span>Client (optional)</span><input name="client_name" maxLength={120} /></label>
             </div>
-            <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Create board</button></div>
+            <div className="form-actions"><SubmitButton className="btn btn-primary"><IconPlus size={16} /> Create board</SubmitButton></div>
           </form>
         </section>
       </div>

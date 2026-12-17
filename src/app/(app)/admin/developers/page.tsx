@@ -14,6 +14,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { createApiKey, createWebhook, deleteWebhook, retryDelivery, revokeApiKey, testWebhook, toggleWebhook } from "./actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Developers · Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -109,7 +110,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
                   <label className="dev-check"><input type="radio" name="scope" value="write" /> Read and write (create, change, move cards, upload files)</label>
                 </fieldset>
                 {boardChecks}
-                <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Make key</button></div>
+                <div className="form-actions"><SubmitButton className="btn btn-primary"><IconPlus size={16} /> Make key</SubmitButton></div>
               </form>
             </FormDialog>
           </div>
@@ -126,7 +127,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
                     <td className="cell-text dev-wrap">{scopeText(k.board_ids)}</td>
                     <td className="cell-text">{k.last_used_at ? <time dateTime={k.last_used_at} title={fmtDateTime(k.last_used_at)}>{fmtAgo(k.last_used_at)}</time> : "Never"}</td>
                     <td className="cell-actions">
-                      <form action={revokeApiKey}><input type="hidden" name="id" value={k.id} /><button type="submit" className="btn btn-light btn-sm">Revoke</button></form>
+                      <form action={revokeApiKey}><input type="hidden" name="id" value={k.id} /><SubmitButton className="btn btn-light btn-sm">Revoke</SubmitButton></form>
                     </td>
                   </tr>
                 ))}
@@ -155,7 +156,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
                   ))}
                 </fieldset>
                 {boardChecks}
-                <div className="form-actions"><button type="submit" className="btn btn-primary"><IconPlus size={16} /> Add webhook</button></div>
+                <div className="form-actions"><SubmitButton className="btn btn-primary"><IconPlus size={16} /> Add webhook</SubmitButton></div>
               </form>
             </FormDialog>
           </div>
@@ -178,9 +179,9 @@ export default async function Developers({ searchParams }: { searchParams: Searc
                     </td>
                     <td className="cell-actions">
                       <div className="dev-actions">
-                        <form action={testWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm" disabled={!h.active}>Send test</button></form>
-                        <form action={toggleWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm">{h.active ? "Switch off" : "Switch on"}</button></form>
-                        <form action={deleteWebhook}><input type="hidden" name="id" value={h.id} /><button type="submit" className="btn btn-light btn-sm dev-danger">Delete</button></form>
+                        <form action={testWebhook}><input type="hidden" name="id" value={h.id} /><SubmitButton className="btn btn-light btn-sm" disabled={!h.active}>Send test</SubmitButton></form>
+                        <form action={toggleWebhook}><input type="hidden" name="id" value={h.id} /><SubmitButton className="btn btn-light btn-sm">{h.active ? "Switch off" : "Switch on"}</SubmitButton></form>
+                        <form action={deleteWebhook}><input type="hidden" name="id" value={h.id} /><SubmitButton className="btn btn-light btn-sm dev-danger">Delete</SubmitButton></form>
                       </div>
                     </td>
                   </tr>
@@ -221,7 +222,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
                     </td>
                     <td className="cell-text">{d.attempts}</td>
                     <td className="cell-actions">
-                      {d.status === "failed" && <form action={retryDelivery}><input type="hidden" name="id" value={d.id} /><button type="submit" className="btn btn-light btn-sm">Try again</button></form>}
+                      {d.status === "failed" && <form action={retryDelivery}><input type="hidden" name="id" value={d.id} /><SubmitButton className="btn btn-light btn-sm">Try again</SubmitButton></form>}
                     </td>
                   </tr>
                 );

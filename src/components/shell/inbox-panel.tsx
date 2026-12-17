@@ -117,7 +117,7 @@ export function InboxPanel() {
       {msg && <p className={`inbox-msg ${msg.ok ? "is-ok" : "is-bad"}`} role="status">{msg.text}</p>}
 
       <div className="inbox-body">
-        {items === null ? <p className="inbox-empty">Loading…</p> : sorted.length === 0 ? (
+        {items === null ? <p className="inbox-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : sorted.length === 0 ? (
           archived ? <p className="inbox-empty">No archived items.</p> : (
             <div className="inbox-intro">
               {/* floating ideas: video, script, voice-over, link, idea */}

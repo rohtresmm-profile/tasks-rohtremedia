@@ -4,6 +4,7 @@ import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { signIn } from "./actions";
+import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Sign in" };
 
@@ -50,7 +51,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
         {error && (
           <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
         )}
-        <button type="submit" className="btn btn-primary btn-block">Sign in</button>
+        <SubmitButton className="btn btn-primary btn-block">Sign in</SubmitButton>
       </form>
 
       <div className="auth-split"><span>or</span></div>
