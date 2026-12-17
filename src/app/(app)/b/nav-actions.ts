@@ -5,7 +5,7 @@
 // board stays admin-only, the same rule as the admin panel.
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/admin-tools";
-import { requireAdmin, requireMe } from "@/lib/auth";
+import { requireMe } from "@/lib/auth";
 import { isBgToken } from "@/lib/board-bg";
 import { defaultListRows } from "@/lib/board-defaults";
 import { DEFAULT_FIELDS, type FieldType } from "@/lib/custom-fields";
@@ -77,7 +77,10 @@ export type NewBoard = { name: string; code: string; client: string; background:
 
 /** "Create board" panel. Admins only (as in the admin panel). */
 export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true; code: string } | { ok: false; error: string; field?: "name" | "code" }> {
-  const me = await requireAdmin();
+  // Every invited person may create boards (owner, 2026-12-17). Admins insert
+  // directly as before; members go through create_own_board, which also makes
+  // them the board's manager so they can set it up and share it.
+  const me = await requireMe();
   const name = String(input.name ?? "").replace(/\s+/g, " ").trim();
   const code = String(input.code ?? "").trim().toUpperCase();
   const client = String(input.client ?? "").trim();
@@ -90,11 +93,10 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   const background = input.background ?? gallery?.cover ?? null;
 
   const supabase = await supabaseServer();
-  const { data, error } = await supabase
-    .from("boards")
-    .insert({ name, code, client_name: client, background, created_by: me.id })
-    .select("id")
-    .single();
+  const { data, error } = me.isOwner
+    ? await supabase.from("boards").insert({ name, code, client_name: client, background, created_by: me.id }).select("id").single()
+    : await supabase.rpc("create_own_board", { p_name: name, p_code: code, p_client: client, p_background: background as string })
+        .then(({ data: id, error: e }) => ({ data: id ? { id: id as string } : null, error: e }));
   if (error || !data) {
     return error?.code === "23505"
       ? { ok: false, error: `The code ${code} is already used by another board.`, field: "code" }

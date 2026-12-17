@@ -67,7 +67,8 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
     );
   };
 
-  const newTile = me.isOwner && (
+  // Every invited person can create boards for their own work (owner, 2026-12-17).
+  const newTile = (
     <OpenCreateBoard className="bh-tile bh-new">
       <span className="bh-new-plus"><IconPlus size={20} /></span>
       <span>Create new board</span>
@@ -80,10 +81,8 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
       {all.length === 0 ? (
         <div className="empty">
           <h2>No boards yet</h2>
-          <p>{me.isOwner ? "Create the first board for a client or channel." : "Ask the owner to add you to a board."}</p>
-          {me.isOwner && (
-            <OpenCreateBoard className="btn btn-primary"><IconPlus size={16} /> Create board</OpenCreateBoard>
-          )}
+          <p>{me.isOwner ? "Create the first board for a client or channel." : "Create a board for your own work, or ask an admin to add you to a team board."}</p>
+          <OpenCreateBoard className="btn btn-primary"><IconPlus size={16} /> Create board</OpenCreateBoard>
         </div>
       ) : (
         <>

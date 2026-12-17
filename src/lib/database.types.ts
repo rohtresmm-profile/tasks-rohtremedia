@@ -1738,6 +1738,15 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      create_own_board: {
+        Args: {
+          p_background: string
+          p_client: string
+          p_code: string
+          p_name: string
+        }
+        Returns: string
+      }
       delete_board: {
         Args: { p_board: string; p_code: string }
         Returns: undefined

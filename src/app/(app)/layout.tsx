@@ -40,7 +40,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
           <kbd>/</kbd>
         </form>
-        {me.isOwner && <CreateBoard templates={(boards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />}
+        <CreateBoard templates={(boards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />
         <div className="topbar-right">
           <details className="menu">
             <summary aria-label="Account menu">
