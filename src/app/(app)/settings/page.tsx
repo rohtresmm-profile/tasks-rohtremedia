@@ -12,6 +12,7 @@ import {
 } from "@/components/icons";
 import { currentWorkspace } from "@/lib/workspace";
 import { WorkspaceForm } from "./workspace-form";
+import { ActivityRange } from "./activity-range";
 import { PasswordInput } from "@/components/password-input";
 import { activityParts, type Part } from "@/lib/activity";
 import { requireMe } from "@/lib/auth";
@@ -109,13 +110,31 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   }
 
   if (tab === "activity") {
-    const { data } = await supabase.from("activity").select("id, action, data, at, card_id, boards(code, name), cards(number)")
-      .eq("actor_id", me.id).order("at", { ascending: false }).limit(60);
+    // Time frame: ?range=7|30|90|all (default 30) or ?from=YYYY-MM-DD&to=YYYY-MM-DD
+    const day = /^\d{4}-\d{2}-\d{2}$/;
+    const from = typeof sp.from === "string" && day.test(sp.from) ? sp.from : "";
+    const to = typeof sp.to === "string" && day.test(sp.to) ? sp.to : "";
+    const custom = Boolean(from && to && from <= to);
+    const range = typeof sp.range === "string" && ["7", "30", "90", "all"].includes(sp.range) ? sp.range : "30";
+    const fmtDay = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    const label = custom ? `${fmtDay(from)} – ${fmtDay(to)}` : range === "all" ? "All time" : `Last ${range} days`;
+    let q = supabase.from("activity").select("id, action, data, at, card_id, boards(code, name), cards(number)").eq("actor_id", me.id);
+    if (custom) {
+      const end = new Date(`${to}T00:00:00`); end.setDate(end.getDate() + 1);
+      q = q.gte("at", new Date(`${from}T00:00:00`).toISOString()).lt("at", end.toISOString());
+    } else if (range !== "all") {
+      q = q.gte("at", new Date(Date.now() - Number(range) * 86_400_000).toISOString());
+    }
+    const { data } = await q.order("at", { ascending: false }).limit(200);
     body = (
       <>
-        <Head title="Activity" text="What you did lately, on every board." />
+        <Head title="Activity" text="What you did, on every board." />
+        <div className="st-toolbar">
+          <span className="st-muted">{data?.length ?? 0}{(data?.length ?? 0) === 200 ? "+" : ""} {(data?.length ?? 0) === 1 ? "action" : "actions"}</span>
+          <ActivityRange range={custom ? "" : range} from={custom ? from : ""} to={custom ? to : ""} label={label} />
+        </div>
         <section className="st-card">
-          {!data?.length ? <p className="st-empty">Nothing yet.</p> : (
+          {!data?.length ? <p className="st-empty">Nothing in this time frame.</p> : (
             <ol className="st-feed">
               {data.map((r) => {
                 const b = r.boards as unknown as { code: string; name: string } | null;

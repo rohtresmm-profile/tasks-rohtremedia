@@ -105,7 +105,20 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
       return [`changed ${s(d.field)} from ${q(d.from)} to ${q(d.to)} on `, card];
     case "card.comment": return ["commented on ", card];
     case "card.edit": return [`edited the ${s(d.section) || "content"} of `, card];
-    default: return [action.replace(/[._]/g, " "), " on ", card];
+    case "board.background": return ["changed the board background"];
+    case "board.about": return ["edited the board details"];
+    case "board.update": return ["edited the board"];
+    case "board.member_set": return [`changed a member's role${d.role ? ` to ${s(d.role)}` : ""}`];
+    case "board.member_remove": return ["removed a member from the board"];
+    case "board.join_link": return ["joined the board with the invite link"];
+    case "board.link_create": return ["created the board invite link"];
+    case "board.link_delete": return ["deleted the board invite link"];
+    case "board.close": return ["closed the board"];
+    case "board.reopen": return ["reopened the board"];
+    case "board.archive": return ["archived the board"];
+    case "board.restore": return ["restored the board"];
+    case "board.create": return ["created the board"];
+    default: return action.startsWith("board.") ? [action.slice(6).replace(/[._]/g, " ") + " (board)"] : [action.replace(/[._]/g, " "), " on ", card];
   }
 }
 
