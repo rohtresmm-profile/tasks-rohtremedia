@@ -1,0 +1,101 @@
+/* ==========================================================================
+   ROHTRELLO UI STANDARD (2026-12-18). Loaded LAST, so it wins.
+   The rules are written down in docs/ui-standard.md; every new page, popup
+   or component follows them. Use the tokens below, never raw sizes.
+   ========================================================================== */
+:root {
+  /* control heights */
+  --ctl-sm: 32px;   /* small buttons, icon buttons, row actions, popup buttons */
+  --ctl-bar: 36px;  /* toolbar buttons (board bar, card toolbar), popup inputs, menu rows */
+  --ctl-md: 40px;   /* default buttons, page inputs and dropdowns */
+  --ctl-lg: 48px;   /* sign-in / landing only */
+  /* radii */
+  --r-ctl: 8px;     /* buttons, inputs, dropdowns, icon buttons, menu rows */
+  --r-box: 12px;    /* cards, panels, popups, dialogs, tables */
+  --r-pill: 999px;  /* tags, counts, avatars */
+  /* lines and fills */
+  --std-line: var(--or-border, rgba(17, 17, 20, 0.08));          /* card edge */
+  --std-line-strong: var(--or-border-strong, rgba(17, 17, 20, 0.16)); /* control edge */
+  --std-hover: var(--surface-2);                                   /* neutral hover */
+  --std-tint: var(--dd-hover);                                     /* red hover / picked */
+  --std-tint-faint: color-mix(in srgb, var(--brand) 3%, var(--surface)); /* row hover */
+  --std-ring: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); /* focus */
+  --std-primary-off: color-mix(in srgb, var(--brand) 32%, #fff);  /* disabled primary */
+}
+
+/* ---------------------------------------------------------------- buttons */
+.btn { height: var(--ctl-md); padding: 0 16px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 500; gap: 8px; box-shadow: none; }
+.btn-sm { height: var(--ctl-sm); padding: 0 12px; font-size: 13px; }
+.btn-lg { height: var(--ctl-lg); border-radius: var(--r-ctl); }
+.btn:active { transform: none; }
+
+/* primary: red, darker red on hover, soft red when disabled */
+.btn-primary { background: var(--brand); color: #fff; border: 1px solid transparent; }
+.btn-primary:hover:not(:disabled) { background: var(--brand-hover, #b81b24); color: #fff; filter: none; }
+.btn-primary:disabled { background: var(--std-primary-off); color: #fff; border-color: transparent; opacity: 1; cursor: not-allowed; }
+
+/* secondary (light / dark / outline / warn all look the same): white, light
+   edge, light grey on hover; the edge never turns dark */
+.btn-light, .btn-dark, .btn-outline, .btn-warn {
+  background: var(--surface); color: var(--fg); border: 1px solid var(--std-line-strong);
+}
+.btn-light:hover:not(:disabled), .btn-dark:hover:not(:disabled), .btn-outline:hover:not(:disabled), .btn-warn:hover:not(:disabled) {
+  background: var(--std-hover); color: var(--fg); border-color: var(--std-line-strong);
+}
+.btn-light:disabled, .btn-dark:disabled, .btn-outline:disabled, .btn-warn:disabled { opacity: 0.5; cursor: not-allowed; }
+/* risky secondary (Remove, Archive, Suspend, Delete when not final) */
+.btn-warn, .adm-archive, .st-del { color: var(--brand); }
+
+/* danger (final delete): solid red like primary */
+.btn-danger { background: var(--brand); color: #fff; border: 1px solid transparent; }
+.btn-danger:hover:not(:disabled) { background: var(--brand-hover, #b81b24); color: #fff; }
+.btn-danger:disabled { background: var(--std-primary-off); color: #fff; opacity: 1; }
+
+/* icon buttons: square, small, grey icon */
+.icon-btn { border-radius: var(--r-ctl); }
+
+/* every control: one focus ring, no dark outlines */
+.btn:focus:not(:focus-visible), .icon-btn:focus:not(:focus-visible) { outline: none; }
+.btn:focus-visible, .icon-btn:focus-visible { outline: none; box-shadow: var(--std-ring); }
+
+/* ---------------------------------------------------------------- inputs */
+.field input:not([type="checkbox"]):not([type="radio"]), .field select, .form input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.inline-form select, .inline-form input:not([type="hidden"]) {
+  height: var(--ctl-md); border-radius: var(--r-ctl); border: 1px solid var(--std-line-strong); background: var(--surface);
+}
+.field textarea, .form textarea { border-radius: var(--r-ctl); border: 1px solid var(--std-line-strong); }
+.field input:focus, .field select:focus, .field textarea:focus, .form input:focus, .form textarea:focus, .inline-form select:focus, .inline-form input:focus {
+  outline: none; border-color: var(--brand); box-shadow: var(--std-ring);
+}
+.rt-select { border-radius: var(--r-ctl); }
+.rt-select:not(.rt-select-sm) { min-height: var(--ctl-md); }
+.pk-search, .pop .pk-search, .arch-search { height: var(--ctl-bar); border-radius: var(--r-ctl); }
+.pk-search:focus, .arch-search:focus { outline: none; border-color: var(--brand); box-shadow: var(--std-ring); }
+
+/* ---------------------------------------------------------------- cards and panels */
+.panel, .st-card, .dv-card, .table-wrap.panel {
+  border: 0; border-radius: var(--r-box); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line);
+}
+.panel.danger { box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent); }
+.pop, .rt-options, .share, .modal-card { border-radius: var(--r-box); }
+
+/* ---------------------------------------------------------------- tables */
+.table th { font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.table tbody tr:hover td { background: var(--std-tint-faint); }
+
+/* ---------------------------------------------------------------- tags */
+.st-tag, .role-pill, .status, .count { border-radius: var(--r-pill); }
+
+/* ---------------------------------------------------------------- toolbars
+   Board bar and card toolbar share the toolbar height. */
+.board-page .board-bar .bar-btn { height: var(--ctl-bar); border-radius: var(--r-ctl); }
+.board-page .board-bar .bar-btn-icon { width: var(--ctl-bar); }
+.modal-tool, .card-toolbar button, .modal-card .card-toolbar button { height: var(--ctl-bar); border-radius: var(--r-ctl); }
+.modal-tool { width: var(--ctl-bar); }
+
+/* ---------------------------------------------------------------- page headers
+   Same back button everywhere (admin, settings). */
+.back-link { height: var(--ctl-sm); border-radius: var(--r-ctl); }
+
+/* settings: action buttons sit a little below the number boxes */
+.st-stats + .st-actions { margin-top: 12px; }

@@ -1,0 +1,91 @@
+# Rohtrello UI standard
+
+One theme for the whole product. Every new page, popup, panel or component
+follows this, and any UI change is checked against it before it is done.
+The tokens live in `src/app/theme-standard.css` (loaded last). Use the
+tokens, never raw pixel sizes.
+
+## Theme
+
+- Light mode only. Brand red `--brand` on white surfaces, grey page background.
+- Fonts: Bricolage Grotesque for headings, DM Sans for everything else.
+- No glow, lift, scale or press animation on buttons or cards. Motion is
+  limited to colour/background fades (120–160 ms) and sliding tab markers.
+
+## Sizes
+
+| Token | Size | Use |
+|---|---|---|
+| `--ctl-sm` | 32px | `.btn-sm`, icon buttons, row actions (Save / Remove / Manage), buttons inside popups, back buttons |
+| `--ctl-bar` | 36px | toolbar buttons (board bar, card toolbar, modal tools), inputs and menu rows inside popups |
+| `--ctl-md` | 40px | default `.btn`, page inputs, dropdowns, form buttons |
+| `--ctl-lg` | 48px | sign-in and landing page only |
+
+Radii: `--r-ctl` 8px for buttons, inputs, dropdowns, icon buttons, menu rows;
+`--r-box` 12px for cards, panels, popups, dialogs, tables; `--r-pill` for
+tags, counts and avatars.
+
+## Buttons
+
+| Kind | Class | Look | Hover |
+|---|---|---|---|
+| Primary (the main action of a form or section) | `.btn-primary` | red fill, white text | darker red; disabled = soft red, never grey |
+| Secondary | `.btn-light` (`.btn-dark`, `.btn-outline`, `.btn-warn` look the same) | white, 1px light edge, dark text | light grey fill; the edge stays light, never dark |
+| Risky secondary (Remove, Archive, Suspend) | `.btn-light` + red text (`.adm-remove`, `.adm-archive`) | white, red text | light red fill, red edge |
+| Final delete | `.btn-danger` | red fill | darker red |
+| Icon button | `.icon-btn` | white square, light edge, grey icon (in panels/cards) | light grey; delete/remove icons go light red |
+| Text button | `.btn-text-plain` | no box | colour only |
+
+- One primary button per section, placed at the bottom right of a form
+  (Cancel before it, on its left).
+- Buttons in the same row have the same height.
+- Focus: one 3px light red ring (`--std-ring`); no dark outlines.
+
+## Inputs
+
+- Page inputs and dropdowns: `--ctl-md` high, `--r-ctl`, 1px light edge.
+- Inside popups: `--ctl-bar` high.
+- Focus: red edge + `--std-ring`. Never a dark border, never two rings.
+- Disabled primary submit = soft red (`--std-primary-off`).
+
+## Cards and panels
+
+- White, `--r-box`, a 1px light edge (`box-shadow: 0 0 0 1px var(--std-line)`),
+  no heavy shadow. Danger panels: light red edge, dark title.
+- Padding 20–24px. Gap between cards 14–16px.
+- Header: title (h2/h3) + one grey line of help text under it.
+- Stat or fact boxes: white with a light edge, label grey 12px on top,
+  value 15px semibold below.
+- Clickable cards/rows: hover = faint red tint (`--std-tint-faint`) and a
+  light red edge; no lift, no black outline.
+
+## Menus, popups and lists
+
+- Popup: white, `--r-box`, header with title + close ✕, opens up when there
+  is no room below (Popover handles it).
+- Every menu row: hover = light red fill (`--std-tint`) with red text and
+  icon. Picked row = same light red with a red ✓.
+- Danger rows (Delete): red text, light red hover.
+- Tables: grey 12px headers, rows with a faint red tint on hover.
+
+## Sidebars
+
+- Only the home/app sidebar uses the dock style (icons in squares, solid
+  red active row).
+- Every other sidebar (Settings, API docs, admin sections): plain line
+  icons, grey section names, very light grey hover, the open item on a
+  light red tint with red text and icon. Trees use a thin guide line.
+
+## Tags and status
+
+- Pills (`--r-pill`): green for good (Active, On, Complete), light red for
+  problems (Suspended, Problem, None), grey for neutral.
+
+## Checklist for any UI change
+
+1. Uses the tokens above (no new heights, radii or colours).
+2. Buttons: right kind, right size, same height as their neighbours.
+3. Hover, focus and disabled states match this page.
+4. Cards/panels: white, 12px, light edge, even padding and gaps.
+5. Light mode only; no glow, lift or press animation.
+6. Looks like the rest of Rohtrello next to an existing page.

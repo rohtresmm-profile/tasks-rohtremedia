@@ -17,6 +17,8 @@ import "./theme-or.css";
 import { PressLoader } from "@/components/press-loader";
 import { TabSlider } from "@/components/tab-slider";
 import "./theme-unify.css";
+// The UI standard (docs/ui-standard.md): tokens and shared rules, loaded last.
+import "./theme-standard.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
