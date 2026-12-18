@@ -2109,7 +2109,7 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 .cell-actions .adm-del:hover:not(:disabled), .cell-actions .btn.adm-del:hover:not(:disabled), .cell-actions .adm-del[aria-expanded="true"] {
   background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); box-shadow: none; filter: none; transform: none;
 }
-.cell-actions .adm-del:hover svg, .cell-actions .adm-del[aria-expanded="true"] svg { color: var(--brand); }
+.cell-actions .btn.adm-del:hover:not(:disabled) svg, .cell-actions .btn.adm-del[aria-expanded="true"] svg { color: var(--brand); }
 .cell-go svg { display: block; margin-left: auto; }
 
 /* Create a board form: even spacing, 44px fields, full-width red button
