@@ -1853,3 +1853,15 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) {
   .planner-page .dock { transition: none; }
 }
+
+/* Search box (owner, 2026-12-18): one ring only. The top bar's focus outline
+   was also drawn round the text field inside, giving a second box. */
+.topbar .topbar-search input,
+.topbar .topbar-search input:focus,
+.topbar .topbar-search input:focus-visible { outline: none; border: 0; background: transparent; box-shadow: none; }
+
+/* Labels popup buttons keep their light border on hover, like A/B test and
+   the other card buttons (an older rule removed it). */
+.lp-pop .lp-wide:not(.btn-danger),
+.lp-pop .lp-wide:not(.btn-danger):hover:not(:disabled) { border: 1px solid var(--or-border-strong); }
+.lp-pop .lp-wide:not(.btn-danger):hover:not(:disabled) { background: var(--surface-2); }
