@@ -2027,3 +2027,46 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 /* Next button: no glow */
 .docs-main a.docs-pager-link.is-next { box-shadow: none; }
 .docs-main a.docs-pager-link.is-next:hover { filter: none; background: var(--brand-hover, #b81b24); }
+
+/* ------------------------------------------------------------ admin pages polish (owner, 2026-12-18) */
+/* Boards table: name on one line, rows lift to a light tint on hover, the
+   open arrow is the same white bordered square as card icon buttons. */
+.table td, .table th { vertical-align: middle; }
+.row-link .person-cell strong { white-space: nowrap; }
+.row-link .person-cell { min-width: 160px; }
+.table tbody tr.row-link:hover td { background: color-mix(in srgb, var(--brand) 3%, var(--surface)); }
+.cell-actions { width: 1%; white-space: nowrap; text-align: right; }
+.cell-go { width: 52px; padding-right: 16px !important; text-align: right; }
+.cell-go svg {
+  box-sizing: content-box; padding: 8px; border-radius: 8px; background: var(--surface); color: var(--fg-2);
+  box-shadow: inset 0 0 0 1px var(--or-border-strong); transition: background-color 150ms ease, color 150ms ease;
+}
+.row-link:hover .cell-go svg { background: var(--dd-hover); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent); }
+.cell-actions .btn:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+
+/* Overview: every stat icon in the same light red square (was grey / red /
+   blue / yellow), numbers in the display font. */
+.stat .stat-icon, .stat[class*="stat-"] .stat-icon {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--dd-hover); color: var(--brand); box-shadow: none;
+}
+.stat-value { font-family: var(--font-display, inherit); letter-spacing: -0.02em; }
+.two-col-even .quick { gap: 8px; padding-top: 14px; }
+.quick .btn { height: 36px; }
+.mini-list a { padding: 10px 12px; border-radius: 10px; }
+.mini-list .mini-count { background: var(--surface); box-shadow: inset 0 0 0 1px var(--or-border-strong); color: var(--fg-2); }
+.mini-list a:hover > svg:last-child { transform: none; }
+.todo a { border-radius: 10px; }
+
+/* IDs for n8n: board header with a real chevron, grey monospace IDs,
+   all buttons the same height, a light hover on each row. */
+details.dev-board > summary.dev-id-row { padding: 10px 14px; background: var(--paper, var(--surface-2)); }
+details.dev-board > summary:hover { background: color-mix(in srgb, var(--brand) 3%, var(--surface)); }
+.dev-chev { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 4px; border-radius: 6px; font-size: 0; color: var(--fg-3); transition: transform 200ms ease, color 150ms ease; }
+.dev-chev svg { transform: rotate(0deg); }
+details.dev-board[open] .dev-chev { transform: rotate(90deg); color: var(--brand); }
+details.dev-board > summary:hover .dev-chev { color: var(--fg); }
+.dev-id-row { min-height: 52px; padding: 8px 14px; }
+.dev-id-row:not(summary):hover { background: color-mix(in srgb, var(--brand) 3%, var(--surface)); }
+.dev-id { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12.5px; color: var(--fg-3); }
+.dev-id-tools { display: inline-flex; align-items: center; gap: 8px; }
+.dev-id-tools .btn { height: 34px; min-width: 96px; justify-content: center; }

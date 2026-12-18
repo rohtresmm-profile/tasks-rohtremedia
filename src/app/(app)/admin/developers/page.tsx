@@ -7,7 +7,7 @@ import { CopyId } from "@/components/admin/copy-id";
 import { SecretBox } from "@/components/admin/secret-box";
 import Link from "next/link";
 import { FormDialog } from "@/components/admin/form-dialog";
-import { IconPlus } from "@/components/icons";
+import { IconChevron, IconPlus } from "@/components/icons";
 import { WEBHOOK_EVENTS } from "@/lib/api/events";
 import { API_RATE_PER_MINUTE } from "@/lib/api/server";
 import { requireAdmin } from "@/lib/auth";
@@ -249,7 +249,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
               return (
                 <details key={b.id} className="dev-board" open={liveBoards.length === 1 && i === 0}>
                   <summary className="dev-id-row dev-id-board">
-                    <span className="dev-chev" aria-hidden="true">›</span>
+                    <span className="dev-chev" aria-hidden="true"><IconChevron size={14} /></span>
                     <strong>{b.name}</strong> <span className="mono-sm">{b.code}</span>
                     <span className="muted-sm">{boardLists.length} lists</span>
                     <span className="dev-id-tools">
