@@ -1,14 +1,17 @@
 // Settings, laid out like Trello's settings: a left menu with Personal
-// settings (Profile, Activity, Cards, Notifications, Display) and Workspace
-// (Overview, Boards, Members, Automations), and the chosen section on the
-// right. Everything shown here is real data from Rohtrello; row-level
+// settings (Profile and visibility, Activity, Cards, Notifications, Display,
+// Applications, AI settings) and the current Workspace (Settings, Boards,
+// Members, Automations), and the chosen section in a centred column. Everything shown here is real data from Rohtrello; row-level
 // security decides what each person sees.
 import Link from "next/link";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { Sentence } from "@/components/board/comments-panel";
 import {
-  IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconClose, IconEye, IconPeople, IconSettings, IconShield, IconUser,
+  IconApps, IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconClose, IconExternal, IconEye, IconKey, IconPeople, IconSettings,
+  IconShield, IconSpark, IconUser,
 } from "@/components/icons";
+import { currentWorkspace } from "@/lib/workspace";
+import { WorkspaceForm } from "./workspace-form";
 import { PasswordInput } from "@/components/password-input";
 import { activityParts, type Part } from "@/lib/activity";
 import { requireMe } from "@/lib/auth";
@@ -25,20 +28,24 @@ import { SubmitButton } from "@/components/ui/submit-button";
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-type Tab = "profile" | "activity" | "cards" | "notifications" | "display" | "workspace" | "boards" | "members" | "automations";
+type Tab = "profile" | "activity" | "cards" | "notifications" | "display" | "applications" | "ai"
+  | "workspace" | "boards" | "members" | "automations";
 const PERSONAL: [Tab, string, React.ReactNode][] = [
-  ["profile", "Profile", <IconUser key="i" size={17} />],
+  ["profile", "Profile and visibility", <IconUser key="i" size={17} />],
   ["activity", "Activity", <IconClock key="i" size={17} />],
   ["cards", "Cards", <IconCheckBox key="i" size={17} />],
   ["notifications", "Notifications", <IconBell key="i" size={17} />],
   ["display", "Display", <IconEye key="i" size={17} />],
+  ["applications", "Applications", <IconApps key="i" size={17} />],
+  ["ai", "AI settings", <IconSpark key="i" size={17} />],
 ];
 const WORKSPACE: [Tab, string, React.ReactNode, boolean][] = [
-  ["workspace", "Overview", <IconSettings key="i" size={17} />, false],
+  ["workspace", "Settings", <IconSettings key="i" size={17} />, false],
   ["boards", "Boards", <IconBoards key="i" size={17} />, false],
-  ["members", "Members", <IconPeople key="i" size={17} />, true],
+  ["members", "Members", <IconPeople key="i" size={17} />, false],
   ["automations", "Automations", <IconBolt key="i" size={17} />, false],
 ];
+const WS_KIND: Record<string, string> = { company: "Company workspace", team: "Team workspace", personal: "Personal workspace · only you" };
 const RULE_KIND: Record<string, string> = { schedule: "Scheduled", due: "Due date", card_button: "Card button", board_button: "Board button" };
 const ROLE_NAME: Record<string, string> = { manager: "Manager", editor: "Editor", client: "Client", admin: "Admin" };
 const titleOf = (c: { title_a: string | null; title_b: string | null; title_c: string | null; title_chosen: string | null }) =>
@@ -54,13 +61,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const tab: Tab = allowed.includes(asked) ? asked : "profile";
   const supabase = await supabaseServer();
   const display = me.name || me.email;
+  const { current: ws } = await currentWorkspace(me.id);
+  const wsName = ws?.name ?? "RohTre Media";
 
   let body: React.ReactNode = null;
 
   if (tab === "profile") {
     body = (
       <>
-        <Head title="Profile" text="How you appear to people on your boards." />
+        <Head title="Profile and visibility" text="How you appear to people on your boards." />
+        <div className="st-banner" aria-hidden="true">
+          <span className="sb-ico sb-1"><IconBoards size={18} /></span>
+          <span className="sb-ico sb-2"><IconCheckBox size={18} /></span>
+          <span className="sb-avatar"><Avatar name={display} size={72} /></span>
+          <span className="sb-ico sb-3"><IconBell size={18} /></span>
+          <span className="sb-ico sb-4"><IconSpark size={18} /></span>
+        </div>
         <section className="st-card st-profile">
           <Avatar name={display} size={64} />
           <div>
@@ -70,8 +86,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
           </div>
         </section>
         <section className="st-card">
-          <h3>Display name</h3>
-          <p className="st-hint">Shown on cards, comments and activity.</p>
+          <h3>About</h3>
+          <p className="st-hint">Your name is shown on cards, comments and activity to everyone on your boards. Your email is only shown to people on the same boards and to admins.</p>
           <form action={updateName} className="form">
             <label className="field"><span>Name</span><input name="name" defaultValue={me.name} maxLength={80} required /></label>
             <div className="form-actions"><SubmitButton className="btn btn-primary">Save name</SubmitButton></div>
@@ -217,35 +233,123 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     );
   }
 
-  if (tab === "workspace") {
-    const [{ count: boards }, { count: people }, { count: rules }] = await Promise.all([
-      supabase.from("boards").select("id", { count: "exact", head: true }).is("archived_at", null),
-      supabase.from("profiles").select("id", { count: "exact", head: true }),
-      supabase.from("automation_rules").select("id", { count: "exact", head: true }),
-    ]);
+  if (tab === "applications") {
+    const services: [string, string, boolean][] = [
+      ["Cloudflare R2", "File storage for thumbnails, voice-over, copyright checks and attachments", Boolean(process.env.R2_BUCKET)],
+      ["OpenAI", "Writes A/B titles and description drafts", Boolean(process.env.OPENAI_API_KEY)],
+      ["Resend", "Sends the daily email digest", emailReady()],
+    ];
     body = (
       <>
-        <Head title="Workspace settings" text="How RohTre Media's Rohtrello works." />
+        <Head title="Applications" text="Tools that work with Rohtrello: the REST API, webhooks, n8n and AI agents." />
+        <section className="st-card">
+          <h3>API and webhooks</h3>
+          <p className="st-hint">Bots and tools (n8n, upload-post, Python scripts, AI agents) read and change cards with an API key, and hear about changes through signed webhooks. Every change goes through the same rules as the app.</p>
+          <div className="st-actions">
+            {me.isOwner
+              ? <Link href="/admin/developers" className="btn btn-primary btn-sm"><IconKey size={15} /> API keys and webhooks</Link>
+              : <span className="st-muted">API keys are made by an admin. Ask one if a tool needs access.</span>}
+            <Link href="/developers" className="btn btn-light btn-sm" target="_blank">API documentation <IconExternal size={14} /></Link>
+          </div>
+        </section>
+        <section className="st-card">
+          <h3>Links Rohtrello understands</h3>
+          <ul className="st-apps">
+            <li><b>Frame.io</b><span>Final render links on a card, checked when saved</span></li>
+            <li><b>YouTube</b><span>Published links and reference videos</span></li>
+            <li><b>Google Drive, Dropbox and others</b><span>Any link as a card attachment</span></li>
+          </ul>
+        </section>
+        {me.isOwner && (
+          <section className="st-card">
+            <h3>Connected services</h3>
+            <p className="st-hint">Set on the server (Vercel environment variables). Only admins see this.</p>
+            <ul className="st-apps">
+              {services.map(([n, d, on]) => (
+                <li key={n}><b>{n}</b><span>{d}</span>
+                  {on ? <span className="st-tag st-tag-ok">Connected</span> : <span className="st-tag st-tag-bad">Not set</span>}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
+    );
+  }
+
+  if (tab === "ai") {
+    const rows: [string, string, boolean][] = [
+      ["A/B titles and descriptions", "Generate three title ideas and a description draft on a card", me.aiAccess],
+      ["AI dubbing", "Dub a finished video into other languages (coming in a later phase)", me.dubAccess],
+    ];
+    body = (
+      <>
+        <Head title="AI settings" text="Which AI features you can use. Everyone can use Rohtrello for their own tasks; AI features are switched on per person by an admin." />
+        <section className="st-card">
+          <ul className="st-apps">
+            {rows.map(([n, d, on]) => (
+              <li key={n}><b>{n}</b><span>{d}</span>
+                {on ? <span className="st-tag st-tag-ok">On for you</span> : <span className="st-tag">Off</span>}</li>
+            ))}
+          </ul>
+          <p className="st-hint">{me.isOwner
+            ? "Admins always have every AI feature. Switch them on or off for other people in Admin → People."
+            : "Need an AI feature? Ask an admin to switch it on for you."}</p>
+          {me.isOwner && <div className="st-actions"><Link href="/admin/users" className="btn btn-light btn-sm">Manage access</Link></div>}
+        </section>
+        <section className="st-card">
+          <h3>How your data is used</h3>
+          <p className="st-hint">Only the card text needed for a request (titles, description, script) is sent to OpenAI when you press Generate. Nothing is sent in the background.</p>
+        </section>
+      </>
+    );
+  }
+
+  if (tab === "workspace") {
+    const [{ count: boards }, { count: people }, { count: rules }] = await Promise.all([
+      ws ? supabase.from("boards").select("id", { count: "exact", head: true }).is("archived_at", null).eq("workspace_id", ws.id)
+        : supabase.from("boards").select("id", { count: "exact", head: true }).is("archived_at", null),
+      ws ? supabase.from("workspace_members").select("user_id", { count: "exact", head: true }).eq("workspace_id", ws.id)
+        : supabase.from("profiles").select("id", { count: "exact", head: true }),
+      supabase.from("automation_rules").select("id", { count: "exact", head: true }),
+    ]);
+    const isCompany = !ws || ws.kind === "company";
+    const owns = me.isOwner || ws?.role === "owner";
+    body = (
+      <>
+        <Head title="Workspace settings" text={`How ${wsName} works. Switch workspace from the menu at the top of the sidebar.`} />
         <section className="st-card st-profile">
-          <LogoMark size={64} />
+          {isCompany ? <LogoMark size={64} /> : <Avatar name={wsName} size={64} />}
           <div>
-            <b>RohTre Media</b>
-            <span>Private workspace · invite only</span>
+            <b>{wsName}</b>
+            <span>{WS_KIND[ws?.kind ?? "company"]}</span>
           </div>
         </section>
         <section className="st-card">
           <div className="st-stats">
             <div><b>{boards ?? 0}</b><span>Open boards</span></div>
-            <div><b>{people ?? 0}</b><span>People you can see</span></div>
-            <div><b>{rules ?? 0}</b><span>Automations</span></div>
+            <div><b>{people ?? 0}</b><span>Members</span></div>
+            <div><b>{rules ?? 0}</b><span>Automations you can see</span></div>
           </div>
         </section>
-        <section className="st-card">
+        {ws && ws.kind !== "personal" && owns && (
+          <section className="st-card">
+            <h3>Name</h3>
+            <WorkspaceForm id={ws.id} name={ws.name} canRename canDelete={ws.kind === "team"} />
+          </section>
+        )}
+        {isCompany && <section className="st-card">
           <h3>Visibility</h3>
           <div className="st-row"><div className="st-row-text"><b><IconShield size={14} /> Private, invite only</b>
             <span>Only people the admin invites can sign in. Each person sees only the boards they are on; admins see every board.</span></div>
             {me.isOwner && <Link href="/admin/invites" className="btn btn-light btn-sm">Invites</Link>}</div>
-        </section>
+        </section>}
+        {ws?.kind === "personal" && (
+          <section className="st-card">
+            <h3>Visibility</h3>
+            <div className="st-row"><div className="st-row-text"><b><IconShield size={14} /> Only you</b>
+              <span>Boards here are yours. Share a board from its Share button to work on it with someone.</span></div></div>
+          </section>
+        )}
         <section className="st-card">
           <h3>The 15-day rule</h3>
           <div className="st-row"><div className="st-row-text"><b>Finished cards are deleted after 15 days</b>
@@ -268,12 +372,13 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
 
   if (tab === "boards") {
     const [{ data: boards }, { data: members }] = await Promise.all([
-      supabase.from("boards").select("id, name, code, client_name").is("archived_at", null).order("name"),
+      ws ? supabase.from("boards").select("id, name, code, client_name").is("archived_at", null).eq("workspace_id", ws.id).order("name")
+        : supabase.from("boards").select("id, name, code, client_name").is("archived_at", null).order("name"),
       supabase.from("board_members").select("board_id, user_id, role"),
     ]);
     body = (
       <>
-        <Head title="Boards" text="Every board you can open, with your role on it." />
+        <Head title="Boards" text={`Boards in ${wsName} that you can open, with your role on each.`} />
         <section className="st-card st-flush">
           {!boards?.length ? <p className="st-empty">No boards yet.</p> : (
             <table className="table st-table">
@@ -300,24 +405,29 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     );
   }
 
-  if (tab === "members" && me.isOwner) {
-    const [{ data: people }, { data: members }] = await Promise.all([
+  if (tab === "members") {
+    const [{ data: wsPeople }, { data: allPeople }, { data: members }] = await Promise.all([
+      ws ? supabase.from("workspace_members").select("role, profiles(id, name, email, is_owner, suspended_at)").eq("workspace_id", ws.id)
+        : Promise.resolve({ data: [] as { role: string; profiles: null }[] }),
       supabase.from("profiles").select("id, name, email, is_owner, suspended_at").order("name"),
       supabase.from("board_members").select("user_id"),
     ]);
+    type P = { id: string; name: string; email: string; is_owner: boolean; suspended_at: string | null };
+    const inWs = (wsPeople ?? []).flatMap((r) => (r.profiles ? [r.profiles as unknown as P] : []));
+    const people = (ws && ws.kind !== "company" ? inWs : (allPeople ?? []) as P[]).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
     body = (
       <>
-        <Head title="Members" text="Everyone in the workspace. Change access in the Admin panel." />
+        <Head title="Members" text={me.isOwner ? `Everyone in ${wsName}. Change access in the Admin panel.` : `People in ${wsName}.`} />
         <section className="st-card st-flush">
           <table className="table st-table">
             <thead><tr><th>Person</th><th>Role</th><th>Boards</th><th aria-label="Open" /></tr></thead>
             <tbody>
-              {(people ?? []).map((p) => (
+              {people.map((p) => (
                 <tr key={p.id}>
                   <td><span className="st-person"><Avatar name={p.name || p.email} size={28} /><span><b>{p.name || "No name"}</b><small>{p.email}</small></span></span></td>
                   <td>{p.suspended_at ? <span className="st-tag st-tag-bad">Suspended</span> : <span className={`role-pill ${p.is_owner ? "role-admin" : "role-client"}`}>{p.is_owner ? "Admin" : "Member"}</span>}</td>
                   <td>{(members ?? []).filter((m) => m.user_id === p.id).length}</td>
-                  <td className="st-right"><Link href={`/admin/users/${p.id}`} className="btn btn-light btn-sm">Manage</Link></td>
+                  <td className="st-right">{me.isOwner && <Link href={`/admin/users/${p.id}`} className="btn btn-light btn-sm">Manage</Link>}</td>
                 </tr>
               ))}
             </tbody>
@@ -368,15 +478,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
           <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
         ))}
         <p className="st-nav-label">Workspace</p>
-        <p className="st-ws"><LogoMark size={22} /> RohTre Media</p>
+        <p className="st-ws">{!ws || ws.kind === "company" ? <LogoMark size={22} /> : <Avatar name={wsName} size={22} />} {wsName}</p>
         {WORKSPACE.filter((t) => !t[3] || me.isOwner).map(([id, name, icon]) => (
           <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
         ))}
       </aside>
       <main className="st-main">
+        <div className="st-col">
         <Link href="/boards" className="icon-btn st-close" aria-label="Close settings" title="Close"><IconClose size={17} /></Link>
         <Flash ok={ok} error={error} />
         {body}
+        </div>
       </main>
     </div>
   );
