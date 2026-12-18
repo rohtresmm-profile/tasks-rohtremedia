@@ -6,7 +6,7 @@
 // links, Back and Forward work. Every "#…" link on the page switches too
 // (tiles, "Browse endpoints", the operation lists). An operation link opens
 // its resource and scrolls to that operation.
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IconAlert, IconBell, IconBolt, IconBoards, IconCheckBox, IconComment, IconGridView, IconKey, IconListView, IconPaperclip,
   IconScript, IconSearch, IconShield, IconSpark, IconTag, IconUpload,
@@ -57,7 +57,6 @@ function useDocsHash() {
 export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavResource[] }) {
   const { page, target, n } = useDocsHash();
   const active = target ?? page;
-  const [open, setOpen] = useState<Set<string>>(() => new Set());
   const navRef = useRef<HTMLElement>(null);
 
   // Every "#…" link on the page: switch sections ourselves instead of letting
@@ -88,20 +87,15 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
     return () => cancelAnimationFrame(id);
   }, [page, target, n]);
 
-  // the resource that holds the current page opens by itself; keep its link in view
+  // keep the current link in view
   useEffect(() => {
-    // only the group you are in stays open (others fold away)
-    const owner = resources.find((r) => r.id === page);
-    setOpen(owner ? new Set([owner.id]) : new Set());
     const link = navRef.current?.querySelector<HTMLElement>(`[data-nav="${CSS.escape(active)}"]`);
     const nav = navRef.current;
     if (link && nav) {
       const l = link.getBoundingClientRect(), n = nav.getBoundingClientRect();
       if (l.top < n.top + 8 || l.bottom > n.bottom - 8) nav.scrollTo({ top: nav.scrollTop + (l.top - n.top) - n.height / 3, behavior: "smooth" });
     }
-  }, [page, active, resources]);
-
-  const toggle = useCallback((id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }), []);
+  }, [active]);
 
   return (
     <nav ref={navRef} className="docs-nav" aria-label="Contents">
@@ -111,32 +105,10 @@ export function DocsNav({ guides, resources }: { guides: Item[]; resources: NavR
           className={`docs-nav-link${page === g.id ? " is-active" : ""}`}><span className="dn-ico">{GUIDE_ICON[g.id]}</span>{g.label}</a>
       ))}
       <p className="docs-nav-title">REST API</p>
-      {resources.map((r) => {
-        const isOpen = open.has(r.id);
-        const here = page === r.id;
-        return (
-          <div key={r.id} className={`docs-nav-res${isOpen ? " is-open" : ""}`}>
-            <div className={`docs-nav-res-row${here ? " is-inside" : ""}`}>
-              <a href={`#${r.id}`} data-nav={r.id} aria-current={here && !target ? "page" : undefined}
-                onClick={() => setOpen(new Set([r.id]))}><span className="dn-ico">{RES_ICON[r.label]}</span>{r.label}</a>
-              <button type="button" aria-label={isOpen ? `Close ${r.label}` : `Open ${r.label}`} aria-expanded={isOpen} onClick={() => toggle(r.id)}>
-                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 8 4 4 4-4" /></svg>
-              </button>
-            </div>
-            {/* always rendered so it can slide open and shut (grid rows 0fr <-> 1fr) */}
-            <div className="docs-nav-fold" aria-hidden={!isOpen} inert={!isOpen}>
-              <div className="docs-nav-ops">
-                {r.ops.map((o) => (
-                  <a key={o.id} href={`#${o.id}`} data-nav={o.id} className={target === o.id ? "is-active" : undefined}>
-                    <span className={`docs-nav-m docs-nav-m-${o.method}`}>{o.method === "delete" ? "DEL" : o.method.toUpperCase()}</span>
-                    <span className="docs-nav-op">{o.label}</span>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      {resources.map((r) => (
+        <a key={r.id} href={`#${r.id}`} data-nav={r.id} aria-current={page === r.id ? "page" : undefined}
+          className={`docs-nav-link${page === r.id ? " is-active" : ""}`}><span className="dn-ico">{RES_ICON[r.label]}</span>{r.label}</a>
+      ))}
     </nav>
   );
 }
