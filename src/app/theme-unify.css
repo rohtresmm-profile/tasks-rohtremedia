@@ -1840,3 +1840,16 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .qe-btn { background: rgba(17, 17, 20, 0.94); }
 .qe-btn:hover, .qe-btn.is-on { background: #232328; }
 .qe-btn.is-danger:hover, .qe-btn.is-danger.is-on { background: color-mix(in srgb, var(--brand) 85%, #111114); }
+
+/* Planner inbox (owner, 2026-12-18): same full-height side panel as on the
+   board, lined up with the calendar's top, with the dock centred in the
+   space beside it instead of overlapping the panel. */
+@media (min-width: 761px) {
+  .planner-page .inbox { margin: 22px 0 22px 20px; height: auto; align-self: stretch; }
+  .planner-page .dock { position: absolute; left: calc(50% + var(--pl-dock-shift, 0px)); transition: left 280ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .planner-page:has(.inbox:not(.is-closing)) { --pl-dock-shift: 162px; }
+  .planner-page:has(.inbox:not(.is-closing)) .planner { padding-left: 22px; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: reduce) {
+  .planner-page .dock { transition: none; }
+}
