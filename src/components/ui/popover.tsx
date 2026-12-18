@@ -37,7 +37,12 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     const vh = window.innerHeight;
     const w = Math.min(width, vw - EDGE * 2);
     const left = Math.max(EDGE, Math.min(align === "end" ? r.right - w : r.left, vw - w - EDGE));
-    const natural = box.current?.scrollHeight ?? 0;
+    // Full content height: the body scrolls inside the box, so add up the
+    // parts (header + whole body) rather than reading the clipped box.
+    const el = box.current;
+    const natural = el
+      ? Array.from(el.children).reduce((sum, c) => sum + (c as HTMLElement).scrollHeight, 0) + (el.offsetHeight - el.clientHeight)
+      : 0;
     const below = vh - EDGE - (r.bottom + GAP);   // room under the button
     const above = r.top - GAP - EDGE;             // room over the button
     if (tall && natural > below) {
