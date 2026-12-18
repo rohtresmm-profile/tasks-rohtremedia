@@ -2121,3 +2121,24 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 #new-board .field input { height: 44px; border-radius: 10px; }
 #new-board .form-actions { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); }
 #new-board .form-actions .btn-primary { width: 100%; height: 44px; justify-content: center; }
+
+/* ------------------------------------------------------------ Share board popup (owner, 2026-12-18)
+   Flat light red header icon (no glow), red Share button that is soft red
+   until there is someone to share with, dropdowns with a light border, and
+   member rows that only get a faint tint on hover (name stays dark). */
+.share .share-head-icon {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--dd-hover); color: var(--brand); box-shadow: none !important;
+}
+.share .share-add .btn-primary { height: 44px; padding: 0 18px; border-radius: 10px; box-shadow: none; }
+.share .share-add .btn-primary:disabled { background: color-mix(in srgb, var(--brand) 32%, #fff); color: #fff; border-color: transparent; opacity: 1; cursor: not-allowed; }
+.share .rt-select { border: 1px solid var(--or-border-strong); box-shadow: none; }
+.share .rt-select:hover { background: var(--surface-2); border-color: var(--or-border-strong); }
+.share .rt-select:focus-visible, .share .rt-select[aria-expanded="true"] { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); outline: none; }
+.share .share-input input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.share .share-members li, .share .share-members > div { border-radius: 10px; padding: 8px 10px; }
+.share .share-members li:hover, .share .share-members > div:hover {
+  background: color-mix(in srgb, var(--brand) 3%, var(--surface)) !important; color: var(--fg) !important;
+}
+.share .share-members li:hover :is(b, strong, .share-who b, .share-who strong) { color: var(--fg) !important; }
+.share .share-members li:hover small, .share .share-members li:hover .share-who span { color: var(--fg-3) !important; }
+.share .share-link-icon { background: var(--dd-hover); color: var(--brand); box-shadow: none; }
