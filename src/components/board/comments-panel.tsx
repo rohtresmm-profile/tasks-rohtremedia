@@ -159,8 +159,8 @@ function NewComment({ cardId }: { cardId: string }) {
       />
       {err && <p className="field-msg">{err}</p>}
       <div className="feed-actions">
-        <button type="button" className="btn btn-dark btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
-        <button type="button" className="btn-text btn-text-plain" onClick={() => { setV(""); setOpen(false); setErr(""); }}>Cancel</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
+        <button type="button" className="btn btn-light btn-sm" onClick={() => { setV(""); setOpen(false); setErr(""); }}>Cancel</button>
         {v.length > COMMENT_MAX - 200 && <span className="muted-sm">{COMMENT_MAX - v.length} left</span>}
       </div>
     </div>
@@ -202,7 +202,7 @@ function CommentEntry({ item, now, href, mine, canDelete }: {
                 if (e.key === "Escape") { e.stopPropagation(); setEditing(false); setV(item.body); }
               }} />
             <div className="feed-actions">
-              <button type="button" className="btn btn-dark btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
+              <button type="button" className="btn btn-primary btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
               <button type="button" className="btn-text btn-text-plain" onClick={() => { setEditing(false); setV(item.body); setErr(""); }}>Cancel</button>
             </div>
           </>

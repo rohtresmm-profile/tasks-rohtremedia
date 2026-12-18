@@ -2070,3 +2070,20 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 .dev-id { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace); font-size: 12.5px; color: var(--fg-3); }
 .dev-id-tools { display: inline-flex; align-items: center; gap: 8px; }
 .dev-id-tools .btn { height: 34px; min-width: 96px; justify-content: center; }
+
+/* Comment box buttons (owner, 2026-12-18): red Save like every other save,
+   white bordered Cancel; disabled Save is a soft red, not a grey block. */
+.feed-actions { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.feed-actions .btn-primary:disabled { background: color-mix(in srgb, var(--brand) 32%, #fff); color: #fff; border-color: transparent; opacity: 1; cursor: not-allowed; }
+
+/* Cover picker A / B / C (owner, 2026-12-18): no black frame. Empty slots
+   are light grey with a dashed hairline; hover and the picked one are light
+   red with a red edge and letter. */
+.pk-cover {
+  border: 1.5px dashed var(--or-border-strong); border-radius: 10px; background: var(--surface-2); color: var(--fg-2);
+  font-weight: 600; transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.pk-cover:hover:not(:disabled) { background: var(--dd-hover); border-color: color-mix(in srgb, var(--brand) 45%, transparent); color: var(--brand); }
+.pk-cover.is-on, .pk-cover.is-on:hover { border: 1.5px solid var(--brand); background: var(--dd-hover); color: var(--brand); box-shadow: none; }
+.pk-cover:focus:not(:focus-visible) { outline: none; }
+.pk-cover:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 2px; }
