@@ -1968,3 +1968,62 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
   background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
 }
 .modal-card .modal-main .fs-tools, .modal-card .modal-main .att-row .att-tools { gap: 8px; }
+
+/* ------------------------------------------------------------ docs sidebar, OpenRouter style (owner, 2026-12-18)
+   Simple list: plain line icons (no squares), quiet grey labels, a very light
+   grey hover, the open page on a light red tint with red text and icon. No
+   solid red rows, no shadows. Endpoint groups open as a tree with a thin
+   guide line. The dock-style sidebar stays only on the home page. */
+.docs-side .docs-nav { padding: 0 12px 40px 8px; }
+.docs-side .docs-nav-title { margin: 18px 0 4px 10px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+.docs-side .docs-nav .docs-nav-link,
+.docs-side .docs-nav .docs-nav-res-row a {
+  display: flex; align-items: center; gap: 10px; height: 34px; min-height: 34px; padding: 0 10px; border-radius: 8px;
+  font-size: 14px; font-weight: 500; color: var(--fg-2); background: transparent; box-shadow: none;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.docs-side .docs-nav .dn-ico,
+.docs-side .docs-nav .docs-nav-link:hover .dn-ico,
+.docs-side .docs-nav .docs-nav-res-row:hover .dn-ico {
+  width: 18px; height: 18px; border-radius: 0; background: none !important; box-shadow: none !important; color: var(--fg-3);
+}
+.docs-side .docs-nav .dn-ico svg { width: 16px; height: 16px; }
+.docs-side .docs-nav .docs-nav-link:hover { background: rgba(17, 17, 20, 0.04); color: var(--fg); }
+.docs-side .docs-nav .docs-nav-link:hover .dn-ico { color: var(--fg-2); }
+.docs-side .docs-nav .docs-nav-link.is-active,
+.docs-side .docs-nav .docs-nav-link.is-active:hover {
+  background: var(--dd-hover); color: var(--brand); font-weight: 600; box-shadow: none;
+}
+.docs-side .docs-nav .docs-nav-link.is-active .dn-ico { color: var(--brand); }
+.docs-side .docs-nav .docs-nav-link.is-active::before { content: none; }
+
+/* group rows (Basics, Boards...) with their chevron */
+.docs-side .docs-nav .docs-nav-res-row { border-radius: 8px; background: transparent; box-shadow: none; }
+.docs-side .docs-nav .docs-nav-res-row:hover { background: rgba(17, 17, 20, 0.04); }
+.docs-side .docs-nav .docs-nav-res-row:hover a { color: var(--fg); }
+.docs-side .docs-nav .docs-nav-res-row button,
+.docs-side .docs-nav .docs-nav-res-row button:hover {
+  width: 26px; height: 26px; margin-right: 4px; border: 0; border-radius: 6px; background: transparent; box-shadow: none; color: var(--fg-3);
+}
+.docs-side .docs-nav .docs-nav-res-row button:hover { color: var(--fg); }
+.docs-side .docs-nav .docs-nav-res-row button svg { width: 14px; height: 14px; }
+.docs-side .docs-nav .docs-nav-res-row.is-inside:has(a[aria-current="page"]),
+.docs-side .docs-nav .docs-nav-res-row.is-inside:has(a[aria-current="page"]):hover { background: var(--dd-hover); box-shadow: none; }
+.docs-side .docs-nav .docs-nav-res-row.is-inside a,
+.docs-side .docs-nav .docs-nav-res-row.is-inside:has(a[aria-current="page"]) a { color: var(--brand); font-weight: 600; }
+.docs-side .docs-nav .docs-nav-res-row.is-inside .dn-ico,
+.docs-side .docs-nav .docs-nav-res-row.is-inside:has(a[aria-current="page"]) .dn-ico { color: var(--brand); }
+.docs-side .docs-nav .docs-nav-res-row.is-inside:has(a[aria-current="page"]) button { color: var(--brand); background: transparent; }
+
+/* the tree under an open group */
+.docs-side .docs-nav .docs-nav-ops { margin: 2px 0 6px 19px; padding: 0 0 0 10px; border-left: 1px solid var(--line); gap: 1px; }
+.docs-side .docs-nav .docs-nav-res:not(.is-open) .docs-nav-ops { margin: 0 0 0 19px; }
+.docs-side .docs-nav .docs-nav-ops a { height: 30px; min-height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--fg-2); box-shadow: none; background: transparent; }
+.docs-side .docs-nav .docs-nav-ops a:hover { background: rgba(17, 17, 20, 0.04); color: var(--fg); }
+.docs-side .docs-nav .docs-nav-ops a.is-active,
+.docs-side .docs-nav .docs-nav-ops a.is-active:hover { background: var(--dd-hover); color: var(--brand); font-weight: 600; box-shadow: none; }
+.docs-side .docs-nav .docs-nav-ops a.is-active .docs-nav-m { background: #fff; }
+
+/* Next button: no glow */
+.docs-main a.docs-pager-link.is-next { box-shadow: none; }
+.docs-main a.docs-pager-link.is-next:hover { filter: none; background: var(--brand-hover, #b81b24); }
