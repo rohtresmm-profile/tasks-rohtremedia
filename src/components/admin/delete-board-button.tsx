@@ -25,7 +25,7 @@ export function DeleteBoardButton({ boardId, code, name }: { boardId: string; co
         <IconTrash size={15} /> Delete
       </button>
       {anchor && (
-        <Popover anchor={anchor} title="Delete board" width={330} align="end" onClose={close}>
+        <Popover anchor={anchor} title="Delete board" width={380} align="end" onClose={close}>
           <div className="dc-confirm">
             <p className="dc-confirm-title">Delete {name} ({code}) for good?</p>
             <p className="dc-confirm-note">
