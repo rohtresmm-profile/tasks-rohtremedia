@@ -1934,20 +1934,6 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 /* danger rows (Delete, Remove) keep their red-on-red */
 :is(.mm-list, .cm-list, .list-menu-pop, .dm-list) .is-danger:hover { background: var(--bad-soft) !important; color: var(--brand) !important; }
 
-/* ------------------------------------------------------------ file rows: download + delete (owner, 2026-12-18)
-   Same plain icon button for both (no box); light red on hover. */
-.fs-tools { gap: 4px; }
-.fs-tools .icon-btn,
-.modal-card .modal-main .fs-tools button.icon-btn:not(.modal-tool):not(.modal-label-add):not(.lp-pencil):not(.is-round) {
-  display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px;
-  background: transparent; box-shadow: none; color: var(--fg-3); transition: background-color 140ms ease, color 140ms ease;
-}
-.fs-tools .icon-btn:hover:not(:disabled),
-.modal-card .modal-main .fs-tools button.icon-btn:not(.modal-tool):hover:not(:disabled) {
-  background: var(--dd-hover); color: var(--brand); box-shadow: none;
-}
-.fs-tools .icon-btn:disabled { opacity: 0.45; }
-
 /* ------------------------------------------------------------ voice-over player (owner, 2026-12-18)
    White bar with a hairline like the cards; red play button, red played part
    and red dot; time / speed / volume grey, red on hover. */
@@ -1964,3 +1950,21 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .ap-len { color: var(--fg-3); }
 .ap-speed, .ap-mute { color: var(--fg-2); background: transparent; }
 .ap-speed:hover, .ap-mute:hover, .ap-mute[aria-pressed="true"] { background: var(--dd-hover); color: var(--brand); }
+
+/* ------------------------------------------------------------ card icon buttons, one look (owner, 2026-12-18)
+   Every small icon button in the card (open, more, download, delete, edit...)
+   is the white square with a light border used on attachment rows. Hover:
+   light grey; delete / remove: light red with a red icon. Links (download,
+   open) get exactly the same box as buttons. */
+.modal-card .modal-main :is(a, button).icon-btn:not(.modal-tool):not(.modal-label-add):not(.lp-pencil):not(.is-round) {
+  display: inline-grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px;
+  background: var(--surface); color: var(--fg-2); box-shadow: inset 0 0 0 1px var(--or-border-strong);
+  transition: background-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+}
+.modal-card .modal-main :is(a, button).icon-btn:not(.modal-tool):not(.modal-label-add):not(.lp-pencil):not(.is-round):hover:not(:disabled) {
+  background: var(--surface-2); color: var(--fg); box-shadow: inset 0 0 0 1px var(--or-border-strong);
+}
+.modal-card .modal-main button.icon-btn:is([aria-label^="Delete"], [aria-label^="Remove"], [title="Delete"], [title="Remove"], .fs-del, .fm-trash, .nb-del, .rl-x):hover:not(:disabled) {
+  background: var(--bad-soft); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+.modal-card .modal-main .fs-tools, .modal-card .modal-main .att-row .att-tools { gap: 8px; }
