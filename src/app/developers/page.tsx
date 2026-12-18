@@ -183,7 +183,7 @@ export default async function DevelopersPage() {
             </div>
             <div className="docs-hero-actions">
               <Link href="/admin/developers" className="btn btn-primary"><IconKey size={16} /> Get an API key</Link>
-              <a href="#ref-cards" className="btn btn-ghost-dark">Browse endpoints <IconArrowRight size={16} /></a>
+              <a href="#ref-cards" className="btn btn-primary">Browse endpoints <IconArrowRight size={16} /></a>
             </div>
           </section>
 

@@ -99,3 +99,18 @@
 
 /* settings: action buttons sit a little below the number boxes */
 .st-stats + .st-actions { margin-top: 12px; }
+
+/* API docs (owner, 2026-12-18): every button on the page is the standard red
+   button, like "Open Rohtrello": brand red, 8px corners, white text, darker
+   red on hover; no pill shape, gradient, shimmer or glow. */
+.docs-main a.docs-pager-link, .docs-main a.docs-pager-link.is-next, .docs-main a.docs-pager-link:not(.is-next) {
+  display: inline-flex; align-items: center; gap: 8px; height: var(--ctl-md); padding: 0 16px; border: 0;
+  border-radius: var(--r-ctl); background: var(--brand); color: #fff; box-shadow: none; filter: none; font-weight: 500;
+}
+.docs-main a.docs-pager-link::before, .docs-main a.docs-pager-link.is-next::before { content: none; animation: none; }
+.docs-main a.docs-pager-link:hover, .docs-main a.docs-pager-link.is-next:hover, .docs-main a.docs-pager-link:not(.is-next):hover {
+  background: var(--brand-hover, #b81b24); color: #fff; box-shadow: none; filter: none;
+}
+.docs-main a.docs-pager-link small, .docs-main a.docs-pager-link.is-next small { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
+.docs-main a.docs-pager-link b, .docs-main a.docs-pager-link.is-next b { font-size: 14px; font-weight: 600; color: #fff; }
+.docs-hero .btn { height: var(--ctl-md); border-radius: var(--r-ctl); }
