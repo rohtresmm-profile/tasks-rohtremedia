@@ -255,7 +255,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
           <section className="st-card">
             <h3>Admin</h3>
             <div className="st-actions">
-              <Link href="/admin" className="btn btn-dark btn-sm">Admin panel</Link>
+              <Link href="/admin" className="btn btn-primary btn-sm">Admin panel</Link>
               <Link href="/admin/users" className="btn btn-light btn-sm">People</Link>
               <Link href="/admin/boards" className="btn btn-light btn-sm">Boards</Link>
               <Link href="/admin/audit" className="btn btn-light btn-sm">Audit log</Link>
