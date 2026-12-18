@@ -2097,3 +2097,27 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
 }
 .stat:focus:not(:focus-visible) { outline: none; }
+
+/* Admin boards: Delete button (owner, 2026-12-18). White with a light
+   border; on hover light red with a red bin and text. No shadow, no fading. */
+.cell-actions .adm-del, .cell-actions .btn.adm-del {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 8px;
+  background: var(--surface); color: var(--fg); border: 1px solid var(--or-border-strong); box-shadow: none; opacity: 1;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+.cell-actions .adm-del svg { opacity: 1; color: var(--fg-2); transition: color 150ms ease; }
+.cell-actions .adm-del:hover:not(:disabled), .cell-actions .btn.adm-del:hover:not(:disabled), .cell-actions .adm-del[aria-expanded="true"] {
+  background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); box-shadow: none; filter: none; transform: none;
+}
+.cell-actions .adm-del:hover svg, .cell-actions .adm-del[aria-expanded="true"] svg { color: var(--brand); }
+.cell-go svg { display: block; margin-left: auto; }
+
+/* Create a board form: even spacing, 44px fields, full-width red button
+   under a hairline. */
+#new-board .form { display: grid; gap: 14px; }
+#new-board .form-grid { gap: 12px; }
+#new-board .field { display: grid; gap: 6px; margin: 0; }
+#new-board .field label, #new-board .field > span { font-size: 13px; font-weight: 600; color: var(--fg); }
+#new-board .field input { height: 44px; border-radius: 10px; }
+#new-board .form-actions { margin-top: 4px; padding-top: 16px; border-top: 1px solid var(--line); }
+#new-board .form-actions .btn-primary { width: 100%; height: 44px; justify-content: center; }
