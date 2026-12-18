@@ -1865,3 +1865,38 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .lp-pop .lp-wide:not(.btn-danger),
 .lp-pop .lp-wide:not(.btn-danger):hover:not(:disabled) { border: 1px solid var(--or-border-strong); }
 .lp-pop .lp-wide:not(.btn-danger):hover:not(:disabled) { background: var(--surface-2); }
+
+/* Comment box (owner, 2026-12-18): one red focus ring (no dark outline on
+   top), resizes up and down only and never shrinks below three lines, so
+   the text is never cut off. */
+.feed-box:not(.is-closed) {
+  min-height: 84px; max-height: 360px; resize: vertical; line-height: 1.5;
+  padding: 10px 12px; border: 1px solid var(--or-border-strong); background: var(--surface);
+}
+.feed-box:focus, .feed-box:focus-visible {
+  outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+/* Link inputs (Frame.io, YouTube, references): light border, one red focus
+   ring instead of a black border plus a pink glow. */
+.link-input { border: 1px solid var(--or-border-strong); background: var(--surface); border-radius: 10px; transition: border-color 140ms ease, box-shadow 140ms ease; }
+.link-input:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); }
+.link-input.is-bad { border-color: var(--bad); }
+.link-input input:focus, .link-input input:focus-visible { outline: none; box-shadow: none; }
+
+/* Save buttons under link inputs: red primary; while disabled a soft red
+   instead of a flat grey block. */
+.bay-actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.bay-actions .btn-primary:disabled { background: color-mix(in srgb, var(--brand) 32%, #fff); color: #fff; border-color: transparent; opacity: 1; cursor: not-allowed; }
+
+/* Several Frame.io links */
+.rl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.rl-list .link-field { margin: 0; }
+.rl-main {
+  flex: none; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600;
+  background: var(--sel-bg); color: var(--brand);
+}
+.rl-x { flex: none; width: 28px; height: 28px; color: var(--fg-3); }
+.rl-x:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); }
+.rl-list + .link-input, .rl-list + .rl-add { margin-top: 10px; }
+.rl-add { display: inline-flex; align-items: center; gap: 6px; }

@@ -44,7 +44,7 @@ import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
-  moveCard, saveDescription, savePublished, saveRender, setCardArchived,
+  addRenderLink, moveCard, removeRenderLink, saveDescription, savePublished, setCardArchived,
 } from "@/app/(app)/b/actions";
 import {
   IconAlert, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
@@ -63,6 +63,7 @@ export type PanelCard = {
   description: string;
   script: string;
   renderUrl: string;
+  renderLinks: string[];
   publishedUrl: string;
   files: { thumbChosen: boolean; audio: boolean; copyright: boolean };
   listId: string;
@@ -433,8 +434,9 @@ export function CardPanel({
                 empty="Upload the voice-over" more="Add more voice-over files" />
             </Bay>
 
-            <Render value={card.renderUrl} editable={editable} busy={pending}
-              onSave={(v, done) => act(() => saveRender(card.id, v), v ? "Frame.io link checked and saved." : "Link removed.", done)} />
+            <RenderLinks links={card.renderLinks} editable={editable} busy={pending}
+              onAdd={(v, done) => act(() => addRenderLink(card.id, v), "Frame.io link checked and saved.", done)}
+              onRemove={(v) => act(() => removeRenderLink(card.id, v), "Link removed.")} />
 
             <Bay icon={<IconShield size={18} />} title="Copyright check" note="Screenshots · any image · needed before Ready to publish">
               <MultiFileSlot cardId={card.id} slot="copyright" files={card.uploads.copyright} editable={editable} notify={notify}
@@ -779,10 +781,63 @@ function LinkSection({ icon, title, note, value, editable, busy, placeholder, ar
   );
 }
 
-function Render({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
+/** Final render: any number of Frame.io share links (first one is the main link). */
+function RenderLinks({ links, editable, busy, onAdd, onRemove }: {
+  links: string[]; editable: boolean; busy: boolean;
+  onAdd: (v: string, done: () => void) => void; onRemove: (v: string) => void;
+}) {
+  const [adding, setAdding] = useState(false);
+  const [v, setV] = useState("");
+  const result = v.trim() ? checkFrameio(v) : null;
+  const ok = Boolean(result?.ok);
+  const showInput = editable && (adding || links.length === 0);
+  const save = () => { if (ok && !busy) onAdd(v.trim(), () => { setV(""); setAdding(false); }); };
+  const cancel = () => { setV(""); setAdding(false); };
   return (
-    <LinkSection icon={<ProviderLogo url="https://f.io/" size={20} />} title="Final render (Frame.io)" note="Paste the Frame.io share link" value={value} editable={editable} busy={busy}
-      placeholder="https://f.io/…" ariaLabel="Frame.io share link" check={checkFrameio} saveText="Check and save" emptyText="No render link yet." onSave={onSave} />
+    <Bay icon={<ProviderLogo url="https://f.io/" size={20} />} title="Final render (Frame.io)"
+      note={links.length > 1 ? `${links.length} links` : "Paste the Frame.io share link"}>
+      {links.length > 0 && (
+        <ul className="rl-list">
+          {links.map((u, i) => (
+            <li key={u} className="link-field is-ok">
+              <ProviderLogo url={u} size={20} />
+              <span className="link-text">{u}</span>
+              {i === 0 && links.length > 1 && <span className="rl-main">Main</span>}
+              <a className="btn-link" href={u} target="_blank" rel="noopener noreferrer">Open</a>
+              {editable && (
+                <button type="button" className="icon-btn rl-x" aria-label={`Remove ${u}`} disabled={busy} onClick={() => onRemove(u)}>
+                  <IconClose size={14} />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {showInput && (
+        <>
+          <div className={`link-input${result && !result.ok ? " is-bad" : ""}`}>
+            <ProviderLogo url="https://f.io/" size={18} />
+            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://f.io/…" aria-label="Frame.io share link" inputMode="url" spellCheck={false}
+              autoFocus={adding}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && adding) { e.stopPropagation(); cancel(); }
+                if (e.key === "Enter") { e.preventDefault(); save(); }
+              }} />
+          </div>
+          {result && !result.ok && <p className="field-msg">{result.error}</p>}
+          {(v.trim() || adding) && (
+            <div className="bay-actions">
+              <button type="button" className="btn-text btn-text-plain" onClick={cancel}>Cancel</button>
+              <button type="button" className="btn btn-primary btn-sm" disabled={busy || !ok} onClick={save}>Check and save</button>
+            </div>
+          )}
+        </>
+      )}
+      {editable && links.length > 0 && !adding && (
+        <button type="button" className="btn btn-light btn-sm rl-add" onClick={() => setAdding(true)}><IconPlus size={14} /> Add another link</button>
+      )}
+      {!editable && links.length === 0 && <p className="muted-sm">No render link yet.</p>}
+    </Bay>
   );
 }
 

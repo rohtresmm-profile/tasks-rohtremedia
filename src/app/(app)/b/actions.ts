@@ -235,30 +235,53 @@ export async function saveScript(cardId: string, text: string): Promise<Result> 
   return patchCard(cardId, { script: v.trim() ? v : null }, "script");
 }
 
-/**
- * Saves the Frame.io render link after two checks: the link form (only the
- * verified Frame.io share-link forms), then a quick request to Frame.io to
- * see that the share exists. Only f.io and next.frame.io can be requested,
- * because checkFrameio refuses every other host.
- */
-export async function saveRender(cardId: string, url: string): Promise<Result & { note?: string }> {
-  if (!url.trim()) return patchCard(cardId, { final_render_url: null }, "render");
-  const c = checkFrameio(url);
-  if (!c.ok) return { ok: false, error: c.error };
-  let note: string | undefined;
+/** Asks Frame.io whether a share link exists (same check as saveRender). */
+async function frameioAlive(url: string): Promise<{ ok: boolean; note?: string }> {
   try {
-    const res = await fetch(c.url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(6000), cache: "no-store" });
+    const res = await fetch(url, { method: "GET", redirect: "manual", signal: AbortSignal.timeout(6000), cache: "no-store" });
     const loc = res.headers.get("location") ?? "";
-    const alive = c.url.startsWith("https://f.io/")
+    const alive = url.startsWith("https://f.io/")
       ? res.status >= 300 && res.status < 400 && loc.startsWith("https://next.frame.io/share/")
       : res.status < 400;
-    if (!alive) return { ok: false, error: "Frame.io does not know this link (it may be deleted or mistyped). Copy the share link again." };
     await res.body?.cancel();
+    return { ok: alive };
   } catch {
-    note = "Saved, but Frame.io could not be reached to double-check the link.";
+    return { ok: true, note: "Saved, but Frame.io could not be reached to double-check the link." };
   }
-  const r = await patchCard(cardId, { final_render_url: c.url }, "render");
-  return r.ok && note ? { ...r, note } : r;
+}
+
+/**
+ * Several Frame.io links per card: the first is final_render_url (the main
+ * one every check uses), the rest are in render_extra (up to 10).
+ */
+export async function addRenderLink(cardId: string, url: string): Promise<Result & { note?: string }> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const c = checkFrameio(url);
+  if (!c.ok) return { ok: false, error: c.error };
+  const supabase = await supabaseServer();
+  const { data: card } = await supabase.from("cards").select("final_render_url, render_extra").eq("id", cardId).maybeSingle();
+  if (!card) return { ok: false, error: "You cannot edit this card." };
+  const all = [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u));
+  if (all.includes(c.url)) return { ok: false, error: "This link is already on the card." };
+  if (all.length >= 11) return { ok: false, error: "A card can hold up to 11 Frame.io links." };
+  const alive = await frameioAlive(c.url);
+  if (!alive.ok) return { ok: false, error: "Frame.io does not know this link (it may be deleted or mistyped). Copy the share link again." };
+  const r = card.final_render_url
+    ? await patchCard(cardId, { render_extra: [...(card.render_extra ?? []), c.url] }, "render")
+    : await patchCard(cardId, { final_render_url: c.url }, "render");
+  return r.ok && alive.note ? { ...r, note: alive.note } : r;
+}
+
+/** Removes one Frame.io link; if it was the main one, the next link takes its place. */
+export async function removeRenderLink(cardId: string, url: string): Promise<Result> {
+  await requireMe();
+  if (!isId(cardId)) return { ok: false, error: "Unknown card." };
+  const supabase = await supabaseServer();
+  const { data: card } = await supabase.from("cards").select("final_render_url, render_extra").eq("id", cardId).maybeSingle();
+  if (!card) return { ok: false, error: "You cannot edit this card." };
+  const all = [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u) && u !== url);
+  return patchCard(cardId, { final_render_url: all[0] ?? null, render_extra: all.slice(1) }, "render");
 }
 
 export async function savePublished(cardId: string, url: string): Promise<Result> {

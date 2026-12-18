@@ -16,7 +16,7 @@ const HOUR = 3600 * 1000;
 const linkExpiry = () => new Date(Math.floor(Date.now() / HOUR) * HOUR + 2 * HOUR).toISOString();
 
 const CARD_SELECT = `id, number, board_id, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script,
-  final_render_url, published_url, due_at, completed_at, archived_at, created_at, updated_at, done_at, expires_at, expiry_reason, keep_count,
+  final_render_url, render_extra, published_url, due_at, completed_at, archived_at, created_at, updated_at, done_at, expires_at, expiry_reason, keep_count,
   boards(id, code, name), lists(id, name, kind),
   attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, duration_s, uploaded_at),
   card_labels(board_labels(id, name, color)),
@@ -71,6 +71,7 @@ export async function cardJson(cardId: string) {
     to_sort: slot("to_sort"),
     url_expires_at: linkExpiry(),
     final_render_url: c.final_render_url,
+    final_render_links: [c.final_render_url, ...(c.render_extra ?? [])].filter(Boolean),
     published_url: c.published_url,
     links: (c.card_links ?? []).sort((a, b) => a.position - b.position).map((l) => ({ id: l.id, kind: l.kind, title: l.title, url: l.url })),
     labels: (c.card_labels ?? []).map((l) => (l.board_labels as unknown as { id: string; name: string; color: string } | null)).filter(Boolean),

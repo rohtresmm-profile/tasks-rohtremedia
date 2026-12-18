@@ -101,7 +101,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     wantCard
       ? supabase
         .from("cards")
-        .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
+        .select(`id, number, list_id, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, render_extra, published_url,
           due_at, start_at, due_repeat, due_reminder, completed_at, is_template, archived_at, created_at, expires_at, expiry_reason, keep_count,
           author:profiles!cards_created_by_fkey(name, email),
           attachments(id, slot, is_current, deleted_at, storage_key, file_name, mime, bytes, width, height, duration_s, uploaded_at, by:profiles!attachments_uploaded_by_fkey(name, email)),
@@ -325,6 +325,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           description: card.description ?? "",
           script: card.script ?? "",
           renderUrl: card.final_render_url ?? "",
+          renderLinks: [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u)),
           publishedUrl: card.published_url ?? "",
           files: {
             thumbChosen: Boolean(card.thumbnail_chosen && slotsHere.has(`thumb_${card.thumbnail_chosen}`)),

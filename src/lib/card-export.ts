@@ -26,7 +26,7 @@ type Client = Awaited<ReturnType<typeof supabaseServer>>;
 type Person = { name: string; email: string } | null;
 type Abc = "a" | "b" | "c";
 
-const SELECT = `id, number, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url,
+const SELECT = `id, number, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, render_extra, published_url,
   due_at, completed_at, archived_at, created_at, done_at, expires_at, expiry_reason, keep_count,
   boards(code, name), lists(name),
   author:profiles!cards_created_by_fkey(name, email),
@@ -141,6 +141,7 @@ export async function loadCardExport(supabase: Client, cardId: string): Promise<
     head("Links");
     const links = [...(c.card_links ?? [])].sort((x, y) => x.position - y.position);
     L.push(`Final render: ${c.final_render_url ?? "none"}`);
+    for (const u of c.render_extra ?? []) L.push(`Final render (more): ${u}`);
     L.push(`Published: ${c.published_url ?? "none"}`);
     for (const l of links) L.push(`- ${l.title ? `${l.title}: ` : ""}${l.url}${l.kind ? `  (${l.kind})` : ""}`);
 

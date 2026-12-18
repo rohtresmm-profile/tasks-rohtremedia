@@ -927,6 +927,7 @@ export type Database = {
           number: number
           position: number
           published_url: string | null
+          render_extra: string[]
           script: string | null
           start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
@@ -959,6 +960,7 @@ export type Database = {
           number: number
           position: number
           published_url?: string | null
+          render_extra?: string[]
           script?: string | null
           start_at?: string | null
           thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
@@ -990,6 +992,7 @@ export type Database = {
           number?: number
           position?: number
           published_url?: string | null
+          render_extra?: string[]
           script?: string | null
           start_at?: string | null
           thumbnail_chosen?: Database["public"]["Enums"]["option_abc"] | null
@@ -1785,6 +1788,7 @@ export type Database = {
           number: number
           position: number
           published_url: string | null
+          render_extra: string[]
           script: string | null
           start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
@@ -1825,6 +1829,7 @@ export type Database = {
           number: number
           position: number
           published_url: string | null
+          render_extra: string[]
           script: string | null
           start_at: string | null
           thumbnail_chosen: Database["public"]["Enums"]["option_abc"] | null
