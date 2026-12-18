@@ -1900,3 +1900,67 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 .rl-x:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); }
 .rl-list + .link-input, .rl-list + .rl-add { margin-top: 10px; }
 .rl-add { display: inline-flex; align-items: center; gap: 6px; }
+
+/* ------------------------------------------------------------ one hover for every popup and menu row (owner, 2026-12-18)
+   Copied from "Add to card": the hovered row turns light red and its text and
+   icon turn red. Members, dropdowns, avatar menu, apps, workspace, visibility,
+   board menu, switch boards, list / card / checklist menus, share, pickers,
+   attach "recent", filter options, admin / search mini lists. White bordered
+   buttons (A/B test, Labels...) and the sidebars keep their own style. */
+:is(.add-menu button, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item, a.apps-item,
+  .pop .pm-row, .pk-people button, .pp-row, .ws-item, .ws-action, .vis-item, .dm-item, .sw-list .sw-open,
+  .fm-opt .fm-opt-name, .la-item, .cl-menu button, .share-suggest li, .share-members li, .share-members > div,
+  .mini-list a, .ap-recent button, .rt-options li.is-active, .rt-options li.is-selected.is-active):is(:hover, :focus-visible, .is-active):not(:disabled):not(.is-disabled):not(.is-danger) {
+  background: var(--dd-hover) !important; color: var(--brand) !important; box-shadow: none !important; outline: none;
+}
+:is(.add-menu button, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item,
+  .pop .pm-row, .pk-people button, .pp-row, .ws-item, .ws-action, .vis-item, .dm-item, .sw-list .sw-open,
+  .fm-opt .fm-opt-name, .la-item, .cl-menu button, .share-suggest li, .share-members li,
+  .mini-list a, .ap-recent button):is(:hover, :focus-visible):not(:disabled):not(.is-danger) :is(svg, b, strong, .pm-name, .dm-icon, .pp-ico, .apps-ext) {
+  color: var(--brand) !important;
+}
+/* small text under a row stays readable grey */
+:is(.apps-item, .ws-item, .vis-item, .sw-list .sw-open, .ap-recent button, .share-members li, .pp-row):hover :is(small, .apps-host) { color: var(--fg-3) !important; }
+/* avatars, label chips and board thumbs keep their own colours */
+:is(.pop .pm-row, .pk-people button, .share-members li, .share-suggest li):hover .avatar,
+:is(.pop .pm-row, .pk-people button, .share-members li, .share-suggest li):hover .avatar * { color: #fff !important; }
+.sw-list .sw-open:hover :is(.sw-thumb, .sw-thumb *) { color: inherit !important; }
+/* the picked row (card member, current workspace, current visibility,
+   chosen option) sits on the same light red with a red tick */
+:is(.pop .pm-row.is-on, .pk-people button.is-on, .ws-item.is-on, .ws-item.is-current, .vis-item.is-on, .rt-options li.is-selected) {
+  background: var(--dd-hover); color: var(--fg);
+}
+:is(.pop .pm-row.is-on, .pk-people button.is-on, .vis-item.is-on, .rt-options li.is-selected) svg:last-child { color: var(--brand); }
+/* danger rows (Delete, Remove) keep their red-on-red */
+:is(.mm-list, .cm-list, .list-menu-pop, .dm-list) .is-danger:hover { background: var(--bad-soft) !important; color: var(--brand) !important; }
+
+/* ------------------------------------------------------------ file rows: download + delete (owner, 2026-12-18)
+   Same plain icon button for both (no box); light red on hover. */
+.fs-tools { gap: 4px; }
+.fs-tools .icon-btn,
+.modal-card .modal-main .fs-tools button.icon-btn:not(.modal-tool):not(.modal-label-add):not(.lp-pencil):not(.is-round) {
+  display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 8px;
+  background: transparent; box-shadow: none; color: var(--fg-3); transition: background-color 140ms ease, color 140ms ease;
+}
+.fs-tools .icon-btn:hover:not(:disabled),
+.modal-card .modal-main .fs-tools button.icon-btn:not(.modal-tool):hover:not(:disabled) {
+  background: var(--dd-hover); color: var(--brand); box-shadow: none;
+}
+.fs-tools .icon-btn:disabled { opacity: 0.45; }
+
+/* ------------------------------------------------------------ voice-over player (owner, 2026-12-18)
+   White bar with a hairline like the cards; red play button, red played part
+   and red dot; time / speed / volume grey, red on hover. */
+.ap-player { background: var(--surface); box-shadow: inset 0 0 0 1px var(--or-border-strong); border-radius: 10px; max-width: none; }
+.ap-play { background: var(--brand); color: #fff; border-radius: 8px; }
+.ap-play:hover { background: var(--brand-hover, #b81b24); }
+.ap-seek::-webkit-slider-runnable-track { background: linear-gradient(to right, var(--brand) var(--p, 0%), var(--line-strong) var(--p, 0%)); }
+.ap-seek::-moz-range-track { background: var(--line-strong); }
+.ap-seek::-webkit-slider-thumb { background: var(--brand); }
+.ap-seek::-moz-range-progress { background: var(--brand); }
+.ap-seek::-moz-range-thumb { background: var(--brand); }
+.ap-seek:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 25%, transparent); }
+.ap-time { color: var(--fg-2); font-weight: 500; }
+.ap-len { color: var(--fg-3); }
+.ap-speed, .ap-mute { color: var(--fg-2); background: transparent; }
+.ap-speed:hover, .ap-mute:hover, .ap-mute[aria-pressed="true"] { background: var(--dd-hover); color: var(--brand); }
