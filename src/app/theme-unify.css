@@ -2142,3 +2142,36 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 .share .share-members li:hover :is(b, strong, .share-who b, .share-who strong) { color: var(--fg) !important; }
 .share .share-members li:hover small, .share .share-members li:hover .share-who span { color: var(--fg-3) !important; }
 .share .share-link-icon { background: var(--dd-hover); color: var(--brand); box-shadow: none; }
+
+/* ------------------------------------------------------------ admin: one board page (owner, 2026-12-18) */
+.person-head { padding: 24px 28px; gap: 20px; }
+.person-head .board-chip-xl { border-radius: 14px; }
+.person-head .facts { gap: 32px; }
+.person-head .facts dt { font-size: 12px; font-weight: 500; color: var(--fg-3); }
+.person-head .facts dd { margin-top: 4px; font-size: 15px; font-weight: 600; color: var(--fg); }
+
+/* people rows: role dropdown, Save and Remove all 36px, in one line */
+.people-flat li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.role-form { display: flex; align-items: center; gap: 8px; }
+.role-form .rt-select, .role-form .btn { height: 36px; }
+.role-form .rt-select { min-width: 120px; }
+.btn.adm-remove { color: var(--fg); }
+.btn.adm-remove:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+
+/* add a person: same 44px row, red Add */
+.inline-form-flat { display: flex; gap: 8px; align-items: center; margin-top: 16px; }
+.inline-form-flat .rt-select, .inline-form-flat .btn { height: 44px; }
+.inline-form-flat .btn-primary { padding: 0 20px; }
+
+/* Board details: Save board on the right, 44px fields */
+.stack-col .form .field input { height: 44px; border-radius: 10px; }
+.stack-col .form-actions { display: flex; justify-content: flex-end; }
+
+/* Archive board: calm card with a light red edge, white button that turns
+   light red on hover (no yellow warning look). */
+.panel.danger { box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 22%, transparent); border-color: transparent; }
+.panel.danger h2 { color: var(--fg); }
+.btn.adm-archive { color: var(--brand); }
+.btn.adm-archive:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+.back-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; margin-left: -10px; border-radius: 8px; color: var(--fg-2); font-weight: 600; text-decoration: none; }
+.back-link:hover { background: var(--dd-hover); color: var(--brand); }

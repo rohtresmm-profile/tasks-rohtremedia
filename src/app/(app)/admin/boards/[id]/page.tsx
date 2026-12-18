@@ -84,7 +84,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
                       <input type="hidden" name="board_id" value={board.id} />
                       <input type="hidden" name="user_id" value={p.id} />
                       <input type="hidden" name="back" value={back} />
-                      <SubmitButton className="btn-text">Remove</SubmitButton>
+                      <SubmitButton className="btn btn-light btn-sm adm-remove">Remove</SubmitButton>
                     </form>
                   </li>
                 );
@@ -98,7 +98,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
               <Select name="user_id" placeholder="Add a person…" ariaLabel="Person" className="rt-grow"
                 options={free.map((p) => ({ value: p.id, label: p.name || p.email, hint: p.is_owner ? "Admin" : p.email }))} />
               <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
-              <SubmitButton className="btn btn-light">Add</SubmitButton>
+              <SubmitButton className="btn btn-primary">Add</SubmitButton>
             </form>
           )}
         </section>
@@ -124,7 +124,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
             <form action={setBoardArchived}>
               <input type="hidden" name="board_id" value={board.id} />
               <input type="hidden" name="archive" value={board.archived_at ? "0" : "1"} />
-              <SubmitButton className={board.archived_at ? "btn btn-dark" : "btn btn-warn"}>
+              <SubmitButton className={board.archived_at ? "btn btn-primary" : "btn btn-light adm-archive"}>
                 {board.archived_at ? "Restore board" : "Archive board"}
               </SubmitButton>
             </form>
