@@ -104,7 +104,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                         <input type="hidden" name="board_id" value={b.id} />
                         <input type="hidden" name="user_id" value={person.id} />
                         <input type="hidden" name="back" value={back} />
-                        <SubmitButton className="btn-text">Remove</SubmitButton>
+                        <SubmitButton className="btn btn-light btn-sm adm-remove">Remove</SubmitButton>
                       </form>
                     </li>
                   );
@@ -118,7 +118,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                 <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow"
                   options={freeBoards.map((b) => ({ value: b.id, label: b.name, hint: b.code }))} />
                 <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
-                <SubmitButton className="btn btn-light">Add</SubmitButton>
+                <SubmitButton className="btn btn-primary">Add</SubmitButton>
               </form>
             )}
             <p className="hint">Manager: runs the board and adds editors and clients. Editor: works on cards. Client: views and approves.</p>
@@ -175,14 +175,14 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               {person.suspended_at ? (
                 <form action={reactivatePerson}>
                   <input type="hidden" name="user_id" value={person.id} />
-                  <SubmitButton className="btn btn-dark">Reactivate</SubmitButton>
+                  <SubmitButton className="btn btn-primary">Reactivate</SubmitButton>
                 </form>
               ) : person.is_owner ? (
                 <p className="muted-sm">Remove admin rights first to suspend an admin.</p>
               ) : (
                 <form action={suspendPerson}>
                   <input type="hidden" name="user_id" value={person.id} />
-                  <SubmitButton className="btn btn-warn">Suspend</SubmitButton>
+                  <SubmitButton className="btn btn-light adm-archive">Suspend</SubmitButton>
                 </form>
               )}
             </section>

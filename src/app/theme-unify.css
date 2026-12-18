@@ -2305,3 +2305,13 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 .person-head .facts dt { font-size: 12px; font-weight: 500; color: var(--fg-3); }
 .person-head .facts dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; color: var(--fg); white-space: nowrap; }
 @media (max-width: 900px) { .person-head .facts { margin-left: 0; flex-wrap: wrap; } }
+
+/* Admin person page (owner, 2026-12-18): same look as the board page.
+   Board access rows: role dropdown, Save, Remove in one even line; danger
+   card with a light red edge and a dark title; confirm field in the theme. */
+.panel .people-flat li, .panel .people li { align-items: center; }
+.panel .people .role-form, .panel .people-flat .role-form { display: flex; align-items: center; gap: 8px; }
+.panel .role-form .rt-select, .panel .role-form .btn { height: 36px; }
+.panel.danger .field input, .panel.danger input[type="text"], .panel.danger input:not([type]) { height: 44px; border-radius: 10px; }
+.panel.danger .form-actions { display: flex; justify-content: flex-end; }
+.panel .fa-switch:focus:not(:focus-visible) { outline: none; }
