@@ -114,3 +114,35 @@
 .docs-main a.docs-pager-link small, .docs-main a.docs-pager-link.is-next small { font-size: 13px; font-weight: 500; color: rgba(255, 255, 255, 0.8); }
 .docs-main a.docs-pager-link b, .docs-main a.docs-pager-link.is-next b { font-size: 14px; font-weight: 600; color: #fff; }
 .docs-hero .btn { height: var(--ctl-md); border-radius: var(--r-ctl); }
+
+/* Workspace menu (sidebar top), per the standard (owner, 2026-12-18) */
+.ws-switch .ws-btn, .ws-switch .ws-btn:focus, .ws-switch .ws-btn[aria-expanded="true"] { outline: none; border: 0; box-shadow: none; border-radius: var(--r-box); }
+.ws-switch .ws-btn:hover, .ws-switch .ws-btn.is-open { background: var(--std-hover); }
+.ws-switch .ws-btn:focus-visible { box-shadow: var(--std-ring); }
+.ws-switch .ws-pop { border-radius: var(--r-box); padding: 6px; box-shadow: 0 0 0 1px var(--std-line), 0 16px 36px -16px rgba(17, 17, 20, 0.3); }
+.ws-pop-label { margin: 6px 8px 4px; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+.ws-switch .ws-item { min-height: var(--ctl-md); border-radius: var(--r-ctl); }
+.ws-switch .ws-item.is-on { background: var(--std-tint); }
+.ws-switch .ws-item.is-on b { color: var(--fg); }
+.ws-switch .ws-item.is-on svg:last-child { color: var(--brand); }
+/* footer actions: plain rows (no resting tint), red hover like every menu row */
+.ws-pop-foot { gap: 1px; }
+.ws-switch .ws-action {
+  height: var(--ctl-bar); padding: 0 10px; gap: 10px; border-radius: var(--r-ctl);
+  background: transparent; color: var(--fg); font-size: 14px; font-weight: 500;
+}
+.ws-switch .ws-action svg { color: var(--fg-3); }
+.ws-switch .ws-action.is-danger, .ws-switch .ws-action.is-danger svg { color: var(--brand); }
+.ws-switch .ws-action:hover, .ws-switch .ws-action:focus-visible { background: var(--std-tint) !important; color: var(--brand) !important; outline: none; }
+.ws-switch .ws-action:hover svg { color: var(--brand); }
+/* create / rename / delete forms inside the menu */
+.ws-form { display: grid; gap: 10px; padding: 6px 4px 4px; }
+.ws-form .pk-search { width: 100%; box-sizing: border-box; }
+.ws-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.ws-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--fg-3); }
+.ws-warn { padding: 10px 12px; border-radius: var(--r-ctl); background: var(--bad-soft); color: var(--fg-2); }
+.ws-warn b { color: var(--brand); }
+.ws-confirm { display: grid; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--fg-2); }
+/* settings: typed confirm row */
+.st-confirm { align-items: center; }
+.st-confirm .pk-search { flex: 1; min-width: 180px; height: var(--ctl-sm); }

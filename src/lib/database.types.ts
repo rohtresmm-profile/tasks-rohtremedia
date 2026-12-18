@@ -1862,7 +1862,10 @@ export type Database = {
         Args: { p_board: string; p_code: string }
         Returns: undefined
       }
-      delete_workspace: { Args: { p_ws: string }; Returns: undefined }
+      delete_workspace: {
+        Args: { p_name: string; p_ws: string }
+        Returns: number
+      }
       join_board_by_link: { Args: { p_token: string }; Returns: string }
       keep_card: { Args: { p_card: string }; Returns: string }
       move_card: {

@@ -12,6 +12,7 @@ export function WorkspaceForm({ id, name, canRename, canDelete }: { id: string; 
   const [v, setV] = useState(name);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [asking, setAsking] = useState(false);
+  const [typed, setTyped] = useState("");
   const [pending, start] = useTransition();
   const clean = v.replace(/\s+/g, " ").trim();
 
@@ -39,17 +40,19 @@ export function WorkspaceForm({ id, name, canRename, canDelete }: { id: string; 
         <div className="st-danger">
           <div className="st-row-text">
             <b>Delete this workspace</b>
-            <span>Only an empty workspace can be deleted: move or delete its boards first.</span>
+            <span>Deletes the workspace and every board in it, with their lists, cards, comments and files, for everyone. It cannot be undone.</span>
           </div>
           {asking ? (
-            <div className="st-actions">
-              <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => start(async () => {
-                const r = await deleteWorkspace(id);
+            <div className="st-actions st-confirm">
+              <input className="pk-search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Type ${name} to confirm`}
+                aria-label="Workspace name to confirm" autoComplete="off" spellCheck={false} autoFocus />
+              <button type="button" className="btn btn-danger btn-sm" disabled={pending || typed.trim().toLowerCase() !== name.trim().toLowerCase()} onClick={() => start(async () => {
+                const r = await deleteWorkspace(id, typed);
                 if (!r.ok) { setMsg({ ok: false, text: r.error }); setAsking(false); return; }
                 router.push("/boards");
                 router.refresh();
               })}>{pending ? "Deleting…" : "Yes, delete it"}</button>
-              <button type="button" className="btn btn-light btn-sm" onClick={() => setAsking(false)}>Cancel</button>
+              <button type="button" className="btn btn-light btn-sm" onClick={() => { setAsking(false); setTyped(""); }}>Cancel</button>
             </div>
           ) : (
             <button type="button" className="btn btn-light btn-sm st-del" onClick={() => setAsking(true)}>Delete workspace</button>

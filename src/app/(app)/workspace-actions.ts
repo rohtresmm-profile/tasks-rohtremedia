@@ -46,12 +46,13 @@ export async function renameWorkspace(id: string, name: string): Promise<Result>
   return { ok: true };
 }
 
-export async function deleteWorkspace(id: string): Promise<Result> {
+/** Deletes a team workspace with all its boards. Its owner or an admin types the name to confirm. */
+export async function deleteWorkspace(id: string, typedName: string): Promise<Result & { boards?: number }> {
   await requireMe();
   const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("delete_workspace", { p_ws: id });
-  if (error) return { ok: false, error: error.message };
+  const { data, error } = await supabase.rpc("delete_workspace", { p_ws: id, p_name: String(typedName ?? "") });
+  if (error) return { ok: false, error: ["42501", "22023", "P0001"].includes(error.code ?? "") ? error.message : "Could not delete the workspace." };
   (await cookies()).delete(WS_COOKIE);
   revalidatePath("/", "layout");
-  return { ok: true };
+  return { ok: true, boards: data ?? 0 };
 }

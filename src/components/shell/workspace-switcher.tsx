@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { LogoMark } from "@/components/brand";
-import { IconCheck, IconPlus } from "@/components/icons";
+import { IconCheck, IconPencil, IconPlus, IconTrash } from "@/components/icons";
 import { createWorkspace, deleteWorkspace, renameWorkspace, switchWorkspace } from "@/app/(app)/workspace-actions";
 
 export type WsItem = { id: string; name: string; kind: "company" | "team" | "personal"; role: "owner" | "member" | null };
@@ -29,7 +29,7 @@ function WsMark({ ws, size = 34 }: { ws: WsItem; size?: number }) {
 export function WorkspaceSwitcher({ current, all, isAdmin }: { current: WsItem | null; all: WsItem[]; isAdmin: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [mode, setMode] = useState<"list" | "new" | "edit">("list");
+  const [mode, setMode] = useState<"list" | "new" | "edit" | "delete">("list");
   const [name, setName] = useState("");
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
@@ -88,12 +88,30 @@ export function WorkspaceSwitcher({ current, all, isAdmin }: { current: WsItem |
               </ul>
               <div className="ws-pop-foot">
                 <button type="button" className="ws-action" onClick={() => { setName(""); setMode("new"); }}><IconPlus size={15} /> Create workspace</button>
-                {canEdit && <button type="button" className="ws-action" onClick={() => { setName(current.name); setMode("edit"); }}>Rename or delete “{current.name}”</button>}
+                {canEdit && <button type="button" className="ws-action" onClick={() => { setName(current.name); setMode("edit"); }}><IconPencil size={15} /> Rename workspace</button>}
+                {canEdit && <button type="button" className="ws-action is-danger" onClick={() => { setName(""); setErr(""); setMode("delete"); }}><IconTrash size={15} /> Delete workspace</button>}
               </div>
             </>
           )}
 
-          {mode !== "list" && (
+          {mode === "delete" && (
+            <form className="ws-form" onSubmit={(e) => { e.preventDefault(); run(() => deleteWorkspace(current.id, name)); }}>
+              <p className="ws-pop-label">Delete workspace</p>
+              <p className="ws-note ws-warn">This deletes <b>{current.name}</b> and every board in it, with their lists, cards, comments and files, for everyone. It cannot be undone.</p>
+              <label className="ws-confirm"><span>Type <b>{current.name}</b> to confirm</span>
+                <input className="pk-search" value={name} maxLength={60} autoFocus autoComplete="off" spellCheck={false}
+                  aria-label="Workspace name to confirm" onChange={(e) => setName(e.target.value)} />
+              </label>
+              {err && <p className="field-msg">{err}</p>}
+              <div className="ws-form-actions">
+                <button type="button" className="btn btn-light btn-sm" onClick={() => { setMode("list"); setErr(""); }}>Back</button>
+                <button type="submit" className="btn btn-danger btn-sm"
+                  disabled={pending || name.trim().toLowerCase() !== current.name.trim().toLowerCase()}>{pending ? "Deleting…" : "Delete for good"}</button>
+              </div>
+            </form>
+          )}
+
+          {(mode === "new" || mode === "edit") && (
             <form className="ws-form" onSubmit={(e) => {
               e.preventDefault();
               if (mode === "new") run(() => createWorkspace(name));
@@ -108,11 +126,6 @@ export function WorkspaceSwitcher({ current, all, isAdmin }: { current: WsItem |
                 <button type="button" className="btn btn-light btn-sm" onClick={() => { setMode("list"); setErr(""); }}>Back</button>
                 <button type="submit" className="btn btn-primary btn-sm" disabled={pending || !name.trim()}>{mode === "new" ? "Create" : "Save"}</button>
               </div>
-              {mode === "edit" && (
-                <button type="button" className="ws-delete" disabled={pending} onClick={() => run(() => deleteWorkspace(current.id))}>
-                  Delete this workspace (only when it has no boards)
-                </button>
-              )}
             </form>
           )}
         </div>
