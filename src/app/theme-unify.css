@@ -2087,3 +2087,13 @@ details.dev-board > summary:hover .dev-chev { color: var(--fg); }
 .pk-cover.is-on, .pk-cover.is-on:hover { border: 1.5px solid var(--brand); background: var(--dd-hover); color: var(--brand); box-shadow: none; }
 .pk-cover:focus:not(:focus-visible) { outline: none; }
 .pk-cover:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 40%, transparent); outline-offset: 2px; }
+
+/* Admin stat cards (owner, 2026-12-18): no black outline or lift on hover;
+   a light red edge and tint like the other clickable cards. */
+.stat { transition: background-color 150ms ease, box-shadow 150ms ease; }
+.stat:hover, .stat:focus-visible {
+  transform: none; outline: none;
+  background: color-mix(in srgb, var(--brand) 3%, var(--surface));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent);
+}
+.stat:focus:not(:focus-visible) { outline: none; }
