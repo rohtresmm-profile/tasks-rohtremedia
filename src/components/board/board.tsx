@@ -168,7 +168,7 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
               )}
               {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
               {card.daysLeft !== undefined && (
-                <span className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
+                <span suppressHydrationWarning className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
                   <TrashLid size={14} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
                 </span>
               )}

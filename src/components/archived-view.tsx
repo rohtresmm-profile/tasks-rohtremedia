@@ -53,7 +53,7 @@ export function ArchivedView({ cards, lists, boards }: { cards: ArchivedCard[]; 
                 <Link href={`/b/${c.boardCode}?card=${c.number}`}><b>{c.title}</b></Link>
                 <small>{c.code} · {c.boardName} · archived {fmtAgo(c.archivedAt)}</small>
               </span>
-              {c.expiresAt && <span className={`arch-when${daysLeft(c.expiresAt) <= 3 ? " is-warn" : ""}`} title={fmtDateTime(c.expiresAt)}>Deleted {left(c.expiresAt)}</span>}
+              {c.expiresAt && <span suppressHydrationWarning className={`arch-when${daysLeft(c.expiresAt) <= 3 ? " is-warn" : ""}`} title={fmtDateTime(c.expiresAt)}>Deleted {left(c.expiresAt)}</span>}
               {c.canRestore && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => setCardArchived(c.id, false), `${c.code} is back on its board.`)}>Restore</button>}
               {c.canDelete && (confirm === c.id
                 ? <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteCardForever(c.id), `${c.code} deleted for good.`); }}>Delete for good</button>
@@ -73,7 +73,7 @@ export function ArchivedView({ cards, lists, boards }: { cards: ArchivedCard[]; 
                 <Link href={`/b/${l.boardCode}`}><b>{l.name}</b></Link>
                 <small>List on {l.boardName} · archived {fmtAgo(l.archivedAt)}</small>
               </span>
-              <span className={`arch-when${daysLeft(l.expiresAt) <= 3 ? " is-warn" : ""}`} title={fmtDateTime(l.expiresAt)}>Deleted with its cards {left(l.expiresAt)}</span>
+              <span suppressHydrationWarning className={`arch-when${daysLeft(l.expiresAt) <= 3 ? " is-warn" : ""}`} title={fmtDateTime(l.expiresAt)}>Deleted with its cards {left(l.expiresAt)}</span>
               {l.canRestore && <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => run(() => restoreList(l.id), `${l.name} is back on its board.`)}>Restore</button>}
               {l.canDelete && (confirm === l.id
                 ? <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(null); run(() => deleteListForever(l.id), `${l.name} deleted for good, with its cards.`); }}>Delete for good</button>
