@@ -5,6 +5,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
+import { drainStorageQueue } from "@/lib/file-store";
 import { supabaseServer } from "@/lib/supabase/server";
 import { myWorkspaces, WS_COOKIE } from "@/lib/workspace";
 
@@ -52,6 +53,8 @@ export async function deleteWorkspace(id: string, typedName: string): Promise<Re
   const supabase = await supabaseServer();
   const { data, error } = await supabase.rpc("delete_workspace", { p_ws: id, p_name: String(typedName ?? "") });
   if (error) return { ok: false, error: ["42501", "22023", "P0001"].includes(error.code ?? "") ? error.message : "Could not delete the workspace." };
+  // every board's files were queued by delete_workspace; remove them from Cloudflare now
+  await drainStorageQueue(2000);
   (await cookies()).delete(WS_COOKIE);
   revalidatePath("/", "layout");
   return { ok: true, boards: data ?? 0 };

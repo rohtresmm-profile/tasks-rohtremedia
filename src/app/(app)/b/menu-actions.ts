@@ -12,7 +12,7 @@ import { fmtAgo } from "@/lib/format";
 import type { FieldType } from "@/lib/custom-fields";
 import { seedFields } from "@/lib/custom-fields-seed";
 import { isLabelColor, type BoardLabel, type LabelColor } from "@/lib/labels";
-import { removeStoredFiles } from "@/lib/file-store";
+import { drainStorageQueue, removeStoredFiles } from "@/lib/file-store";
 import { listExpiresAt } from "@/lib/expiry";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -280,6 +280,8 @@ export async function deleteBoard(boardId: string, typedCode: string): Promise<R
   const { data: board } = await supabase.from("boards").select("code, name").eq("id", boardId).maybeSingle();
   const { error } = await supabase.rpc("delete_board", { p_board: boardId, p_code: typedCode });
   if (error) return { ok: false, error: ["42501", "22023", "P0002"].includes(error.code ?? "") ? error.message : "Could not delete the board." };
+  // the board's files were queued by delete_board; remove them from Cloudflare now, not at the nightly clean-up
+  await drainStorageQueue(2000);
   if (board) await audit(me, "board.delete", `${board.code} · ${board.name}`);
   revalidatePath("/boards");
   revalidatePath("/archived");
