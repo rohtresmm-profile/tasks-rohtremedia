@@ -6,8 +6,8 @@
 // to the CSS variable --drag-tilt on <html>; theme-standard.css uses it.
 import { useCallback, useEffect, useRef } from "react";
 
-const REST = 2;    // resting tilt in degrees
-const MAX = 9;     // biggest swing either way
+const REST = 1.5;  // resting tilt in degrees
+const MAX = 6;     // biggest swing either way
 
 export function useCardSway() {
   const raf = useRef(0);
@@ -27,18 +27,20 @@ export function useCardSway() {
     let lastT = performance.now();
     let target = 0;
     let tilt = 0;
+    let vel = 0;   // smoothed hand speed, so small jitters do not shake the card
     const move = (e: PointerEvent | MouseEvent | TouchEvent) => {
       const x = "touches" in e ? e.touches[0]?.clientX ?? lastX ?? 0 : e.clientX;
       const now = performance.now();
       if (lastX !== null) {
         const v = (x - lastX) / Math.max(8, now - lastT); // px per ms
-        target = Math.max(-MAX, Math.min(MAX, v * 14));
+        vel = vel * 0.7 + v * 0.3;
+        target = Math.max(-MAX, Math.min(MAX, vel * 10));
       }
       lastX = x; lastT = now;
     };
     const tick = () => {
-      target *= 0.86;                   // the push fades when the hand slows
-      tilt += (target - tilt) * 0.18;   // spring toward it
+      target *= 0.9;                    // the push fades when the hand slows
+      tilt += (target - tilt) * 0.1;    // soft spring toward it (like a card held at the top)
       document.documentElement.style.setProperty("--drag-tilt", `${(REST + tilt).toFixed(2)}deg`);
       raf.current = requestAnimationFrame(tick);
     };

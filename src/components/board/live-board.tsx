@@ -82,7 +82,7 @@ function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: Dr
   return {
     ...style,
     transform: `translate(${moveTo.x}px, ${moveTo.y}px)`,
-    transition: "transform 180ms cubic-bezier(0.2, 0, 0, 1)",
+    transition: "transform 260ms cubic-bezier(0.2, 0.8, 0.2, 1)",
   };
 }
 
