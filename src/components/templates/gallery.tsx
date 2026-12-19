@@ -8,8 +8,16 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
 import { LogoMark } from "@/components/brand";
-import { IconArrowRight, IconClose, IconSearch } from "@/components/icons";
+import { IconArrowRight, IconBoards, IconBulb, IconCalendar, IconCheckBox, IconClose, IconGridView, IconInbox, IconLink, IconPalette, IconPeople, IconPlay, IconSearch, IconSettings, IconShare, IconSpark, IconStar, IconTag, IconUser } from "@/components/icons";
 import type { Template, TemplateCategory } from "@/lib/templates";
+
+// a line icon for every category in the sidebar (same style as the API docs sidebar)
+const CAT_ICON: Record<string, React.ReactNode> = {
+  video: <IconPlay size={16} />, business: <IconBoards size={16} />, design: <IconPalette size={16} />, education: <IconBulb size={16} />,
+  engineering: <IconSettings size={16} />, marketing: <IconShare size={16} />, hr: <IconPeople size={16} />, personal: <IconUser size={16} />,
+  productivity: <IconCheckBox size={16} />, product: <IconSpark size={16} />, project: <IconCalendar size={16} />, remote: <IconLink size={16} />,
+  sales: <IconTag size={16} />, support: <IconInbox size={16} />, team: <IconStar size={16} />,
+};
 
 type Cat = TemplateCategory & { thumb: string };
 type Tpl = Template & { thumb: string };
@@ -47,10 +55,14 @@ export function TemplateGallery({ categories, templates, canCreate, initialCateg
   return (
     <div className="tg">
       <aside className="tg-side" aria-label="Template categories">
-        <button type="button" className={`tg-side-item${!cat ? " is-on" : ""}`} onClick={() => pick("")}>All templates</button>
+        <button type="button" className={`tg-side-item${!cat ? " is-on" : ""}`} aria-current={!cat ? "page" : undefined} onClick={() => pick("")}>
+          <span className="tg-side-ico" aria-hidden="true"><IconGridView size={16} /></span>All templates
+        </button>
         <p className="tg-side-label">Categories</p>
         {categories.map((c) => (
-          <button key={c.id} type="button" className={`tg-side-item${cat === c.id ? " is-on" : ""}`} onClick={() => pick(c.id)}>{c.name}</button>
+          <button key={c.id} type="button" className={`tg-side-item${cat === c.id ? " is-on" : ""}`} aria-current={cat === c.id ? "page" : undefined} onClick={() => pick(c.id)}>
+            <span className="tg-side-ico" aria-hidden="true">{CAT_ICON[c.id] ?? <IconBoards size={16} />}</span>{c.name}
+          </button>
         ))}
       </aside>
 

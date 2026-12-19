@@ -506,3 +506,18 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .nb-tools .btn { height: var(--ctl-sm); padding: 0 12px; font-size: 13px; font-weight: 500; }
 .nb-tools .btn:disabled { background: var(--surface); color: var(--fg-3); border-color: var(--std-line); opacity: 0.7; cursor: default; box-shadow: none; }
 .nb-tools .nb-clear:hover:not(:disabled) { color: var(--brand); }
+
+/* ---------- Templates sidebar = API docs sidebar (owner, 2026-12-19) ----------
+   Plain line icons, 34px rows, quiet section label, thin scrollbar, a hairline
+   on the right. Hover and current come from the shared rule below. */
+.tg-side { gap: 1px; padding: 4px 12px 24px 4px; border-right: 1px solid var(--std-line); scrollbar-width: thin; scrollbar-color: var(--std-line) transparent; }
+.tg-side::-webkit-scrollbar { width: 6px; }
+.tg-side::-webkit-scrollbar-thumb { background: var(--std-line); border-radius: var(--r-pill); }
+.tg-side-label { margin: 18px 0 4px 10px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+.tg-side .tg-side-item { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 500; color: var(--fg-2); background: transparent; }
+.tg-side-ico { display: grid; place-items: center; flex: none; width: 18px; height: 18px; color: var(--fg-3); }
+.tg-side .tg-side-item:is(:hover, :focus-visible) { background: var(--std-tint); color: var(--brand); outline: none; }
+.tg-side .tg-side-item:is(:hover, :focus-visible) .tg-side-ico { color: var(--brand); }
+.tg-side .tg-side-item.is-on:not(:hover):not(:focus-visible) { background: transparent; color: var(--brand); font-weight: 600; }
+.tg-side .tg-side-item.is-on .tg-side-ico { color: var(--brand); }
+@media (max-width: 760px) { .tg-side { border-right: 0; padding: 0 0 4px; } .tg-side-label { display: none; } }
