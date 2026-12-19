@@ -352,7 +352,14 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           <b>{matchCount}</b> card{matchCount === 1 ? "" : "s"} match the filter. Cards cannot be dragged while it is on.
         </div>
       )}
-      <DragDropContext onDragStart={(s) => { if (s.type !== "LIST") sway.start(); }} onDragEnd={onDragEnd}>
+      <DragDropContext
+        // Card drags auto-scroll the board sideways (owner, 2026-12-19). The drag
+        // library supports only one scroll box per list, so for the length of a
+        // card drag the lists' own scrolling is clipped (position kept) and the
+        // board is the scroll box it moves and keeps measured. See theme-standard.css.
+        onBeforeCapture={(b) => { if (cards.some((c) => c.id === b.draggableId)) document.documentElement.classList.add("rt-card-drag"); }}
+        onDragStart={(s) => { if (s.type !== "LIST") sway.start(); }}
+        onDragEnd={(r) => { document.documentElement.classList.remove("rt-card-drag"); onDragEnd(r); }}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
             <div className="board-canvas" data-board-id={boardId} ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
