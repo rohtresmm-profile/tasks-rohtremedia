@@ -8,8 +8,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
-import { IconBack, IconClose, IconMore, IconPlus } from "@/components/icons";
-import { Select } from "@/components/ui/select";
+import { IconBack, IconClose, IconMore, IconPlus, IconLock } from "@/components/icons";
 import { OPEN_CREATE_BOARD } from "./events";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 
@@ -164,21 +163,24 @@ export function CreateBoard({ templates = [] }: { templates?: { id: string; name
               <p className="cb-note">{effectiveCode ? <>Cards will be numbered <b>{effectiveCode}-001</b>, {effectiveCode}-002 and so on.</> : "The code starts every card number."}</p>
               {touched && codeBad && <p className="field-msg">Code: 2 to 6 letters or digits, starting with a letter.</p>}
 
-              <div className="cb-field">
-                <span className="cb-label">Visibility</span>
-                <Select ariaLabel="Visibility" value="members" className="rt-block"
-                  options={[{ value: "members", label: "Board members", hint: "Only people added to the board, plus admins" }]} />
-              </div>
-
+              {/* choice cards instead of a dropdown, so nothing spills out of the popup (owner, 2026-12-19) */}
               <div className="cb-field">
                 <span className="cb-label">Start with</span>
-                <Select ariaLabel="Start with" value={template} className="rt-block" onChange={setTemplate}
-                  options={[
-                    { value: "pipeline", label: "Video pipeline template", hint: "Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published" },
+                <div className="cb-starts" role="radiogroup" aria-label="Start with">
+                  {[
+                    { value: "pipeline", label: "Video pipeline", hint: "Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published" },
                     { value: "empty", label: "Empty board", hint: "No lists; add your own" },
                     ...templates.map((t) => ({ value: t.id, label: t.name, hint: "Your template: its lists and labels" })),
-                  ]} />
+                  ].map((o) => (
+                    <button key={o.value} type="button" role="radio" aria-checked={template === o.value}
+                      className={`cb-start${template === o.value ? " is-on" : ""}`} onClick={() => setTemplate(o.value)}>
+                      <span className="cb-start-dot" aria-hidden="true" />
+                      <span className="cb-start-text"><b>{o.label}</b><small>{o.hint}</small></span>
+                    </button>
+                  ))}
+                </div>
               </div>
+              <p className="cb-vis"><IconLock size={14} /> Only people you add to the board can see it. Admins always can.</p>
 
             </div>
           )}

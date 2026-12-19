@@ -637,3 +637,24 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .topbar-search .ts-pop .ts-ico { flex: none; width: 28px; }
 .topbar-search .ts-pop .ts-text { flex: 1 1 auto; }
 .topbar-search .ts-pop .ts-adv kbd { flex: none; }
+
+/* Create board popup (owner, 2026-12-19): "Start with" as choice cards
+   inside the popup (the dropdown spilled out past its edge); visibility is
+   a short note, since boards always start members-only. */
+.cb-starts { display: grid; gap: 6px; }
+.cb-start {
+  display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 10px 12px; text-align: left;
+  border: 1px solid var(--std-line); border-radius: var(--r-ctl); background: var(--surface); font: inherit; color: var(--fg); cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.cb-start:hover { background: var(--std-tint-faint); border-color: color-mix(in srgb, var(--brand) 30%, var(--std-line)); }
+.cb-start:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--std-ring); }
+.cb-start.is-on { border-color: var(--brand); background: var(--std-tint-faint); }
+.cb-start-dot { flex: none; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; border: 1.5px solid var(--std-line-strong, #a1a1aa); background: var(--surface); transition: border-color 120ms ease, box-shadow 120ms ease; }
+.cb-start.is-on .cb-start-dot { border-color: var(--brand); box-shadow: inset 0 0 0 3.5px var(--surface), inset 0 0 0 8px var(--brand); }
+.cb-start-text { display: grid; gap: 2px; min-width: 0; }
+.cb-start-text b { font-size: 14px; font-weight: 600; }
+.cb-start.is-on .cb-start-text b { color: var(--brand); }
+.cb-start-text small { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
+.cb-vis { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; font-size: 12.5px; color: var(--fg-3); }
+.cb-vis svg { flex: none; }
