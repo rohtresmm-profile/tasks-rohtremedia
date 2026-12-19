@@ -6,6 +6,7 @@ import { IconBoards, IconCalendar, IconGridView, IconLogout, IconPeople, IconSea
 import { AppSwitcher } from "@/components/app-switcher";
 import { PageTransition } from "@/components/page-transition";
 import { SearchShortcut } from "@/components/search-shortcut";
+import { TopbarSearch } from "@/components/topbar-search";
 import { BoardSwitcher } from "@/components/shell/board-switcher";
 import { CreateBoard } from "@/components/shell/create-board";
 import { SideLink } from "@/components/side-link";
@@ -42,11 +43,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="tb-logo"><LogoMark size={32} animated /></span>
           <span className="tb-word">Roh<span>trello</span></span>
         </Link>
-        <form className="topbar-search" action="/search" role="search">
-          <IconSearch size={16} />
-          <input name="q" placeholder="Search cards" aria-label="Search cards" maxLength={100} />
-          <kbd>/</kbd>
-        </form>
+        <TopbarSearch />
         <CreateBoard templates={(allBoards ?? []).filter((b) => b.is_template).map((b) => ({ id: b.id, name: b.name }))} />
         <div className="topbar-right">
           <details className="menu">
