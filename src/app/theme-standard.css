@@ -658,3 +658,8 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .cb-start-text small { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
 .cb-vis { display: flex; align-items: center; gap: 6px; margin: 12px 0 4px; font-size: 12.5px; color: var(--fg-3); }
 .cb-vis svg { flex: none; }
+/* board menu danger rows (Close board, Delete board): red text and icon,
+   and the same light red hover as every other menu row (was grey) */
+.dm-item.is-danger, .dm-item.is-danger svg, .dm-item.is-danger .dm-icon { color: var(--brand); }
+.dm-item.is-danger:is(:hover, :focus-visible) { background: var(--std-tint) !important; color: var(--brand) !important; outline: none; box-shadow: none !important; }
+.dm-item.is-danger:is(:hover, :focus-visible) :is(svg, .dm-icon) { color: var(--brand) !important; }
