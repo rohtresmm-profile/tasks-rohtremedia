@@ -15,7 +15,7 @@ declare
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
   b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int; cl_a uuid; f_drop uuid; f_opt uuid; f_txt uuid; cm_a uuid;
-  n int; ok boolean;
+  n int; ok boolean; w_t uuid;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
 begin
@@ -45,8 +45,10 @@ begin
 
   update public.profiles set is_owner = true where id = u_owner;
 
-  insert into public.boards (name, code) values ('Zz Board A', 'ZZA') returning id into b_a;
-  insert into public.boards (name, code) values ('Zz Board B', 'ZZB') returning id into b_b;
+  -- no built-in workspaces since 2026-12-19: the test boards get their own (rolled back with the rest)
+  insert into public.workspaces (name, kind, created_by) values ('Zz Workspace', 'team', u_owner) returning id into w_t;
+  insert into public.boards (name, code, workspace_id) values ('Zz Board A', 'ZZA', w_t) returning id into b_a;
+  insert into public.boards (name, code, workspace_id) values ('Zz Board B', 'ZZB', w_t) returning id into b_b;
   insert into public.lists (board_id, name, position) values (b_a, 'To do', 1) returning id into l_a;
   insert into public.lists (board_id, name, position) values (b_b, 'To do', 1) returning id into l_b;
   insert into public.board_members values
@@ -95,7 +97,7 @@ begin
     get diagnostics n = row_count; ok := (n = 0);
   exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'manager cannot promote an editor to manager'); oks := array_append(oks, ok);
-  begin insert into public.boards (name, code) values ('Zz new', 'ZZN'); ok := false;
+  begin insert into public.boards (name, code, workspace_id) values ('Zz new', 'ZZN', w_t); ok := false;
   exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'manager cannot create a board'); oks := array_append(oks, ok);
   delete from public.boards where id = b_a;

@@ -631,3 +631,9 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
   .as-when { display: none; }
   .ts-pop { position: fixed; left: 8px; right: 8px; top: calc(var(--topbar-h) + 4px); }
 }
+/* the search box's old ".topbar-search span { flex: 1 }" rule stretched the
+   dropdown's icon squares into wide bars; dropdown parts size themselves */
+.topbar-search .ts-pop span { flex: initial; }
+.topbar-search .ts-pop .ts-ico { flex: none; width: 28px; }
+.topbar-search .ts-pop .ts-text { flex: 1 1 auto; }
+.topbar-search .ts-pop .ts-adv kbd { flex: none; }

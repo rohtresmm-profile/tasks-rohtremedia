@@ -96,7 +96,7 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   const supabase = await supabaseServer();
   // the board goes into the workspace you are in (2026-12-17)
   const { current: ws } = await currentWorkspace(me.id);
-  if (!ws) return { ok: false, error: "Pick a workspace first." };
+  if (!ws) return { ok: false, error: "Create a workspace first: use the workspace menu at the top of the sidebar." };
   const { data, error } = me.isOwner
     ? await supabase.from("boards").insert({ name, code, client_name: client, background, created_by: me.id, workspace_id: ws.id }).select("id").single()
     : await supabase.rpc("create_own_board", { p_name: name, p_code: code, p_client: client, p_background: background as string, p_workspace: ws.id })
