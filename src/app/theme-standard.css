@@ -521,3 +521,44 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .tg-side .tg-side-item.is-on:not(:hover):not(:focus-visible) { background: transparent; color: var(--brand); font-weight: 600; }
 .tg-side .tg-side-item.is-on .tg-side-ico { color: var(--brand); }
 @media (max-width: 760px) { .tg-side { border-right: 0; padding: 0 0 4px; } .tg-side-label { display: none; } }
+
+/* ---------- List flight (owner, 2026-12-19) ----------
+   Dragging a list feels like dragging a card: it lifts a little, turns
+   slightly see-through, leans gently with the hand (half the card's swing),
+   gets a thin red edge and a deep soft shadow, and settles where it lands.
+   rotate/scale are separate from the drag library's own transform. */
+.board-page .list { transition: rotate 260ms cubic-bezier(0.2, 0.8, 0.2, 1), scale 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease, box-shadow 220ms ease; }
+.board-page .list.is-dragging {
+  transform-origin: 50% 24px; opacity: 0.9; scale: 1.02; rotate: calc(var(--drag-tilt, 1.5deg) * 0.5);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 70%, transparent), 0 30px 56px -20px rgba(24, 24, 27, 0.5), 0 12px 20px -12px rgba(24, 24, 27, 0.3) !important;
+  transition: scale 220ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease, box-shadow 220ms ease;
+  animation: list-lift 300ms cubic-bezier(0.2, 0.8, 0.2, 1); cursor: grabbing;
+}
+@keyframes list-lift { 0% { scale: 1; opacity: 1; } 60% { scale: 1.03; } 100% { scale: 1.02; opacity: 0.9; } }
+.board-page .list.is-landed { animation: list-land 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes list-land {
+  0%   { scale: 1.02; opacity: 0.9; box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--brand) 70%, transparent), 0 16px 30px -16px rgba(24, 24, 27, 0.4); }
+  45%  { scale: 0.99; opacity: 1; }
+  100% { scale: 1; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-page .list.is-dragging { rotate: none; scale: 1; animation: none; }
+  .board-page .list.is-landed { animation: none; }
+}
+
+/* ---------- "Add list" box (owner, 2026-12-19) ----------
+   Same panel as a list; a standard 40px white field with one red focus
+   ring; Add list (red) and a grey close button, both 32px. */
+.board-page .list.list-composer { display: grid; gap: 8px; width: 272px; padding: 8px; background: var(--list, #f1f1f4); border-radius: 12px; box-shadow: 0 0 0 1px var(--or-border, rgba(3, 8, 10, 0.09)); }
+.board-page .list-composer .lc-input {
+  width: 100%; height: var(--ctl-md); padding: 0 12px; box-sizing: border-box;
+  border: 1px solid var(--std-line-strong, var(--std-line)); border-radius: var(--r-ctl); background: var(--surface);
+  font: inherit; font-size: 14px; font-weight: 500; color: var(--fg); box-shadow: none; outline: none;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.board-page .list-composer .lc-input::placeholder { color: var(--fg-3); font-weight: 400; }
+.board-page .list-composer .lc-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--std-ring); }
+.board-page .list-composer .lc-row { display: flex; align-items: center; gap: 6px; }
+.board-page .list-composer .lc-row .btn { height: var(--ctl-sm); padding: 0 14px; }
+.board-page .list-composer .lc-cancel { width: var(--ctl-sm); height: var(--ctl-sm); border-radius: var(--r-ctl); color: var(--fg-2); background: transparent; }
+.board-page .list-composer .lc-cancel:hover { background: rgba(27, 23, 34, 0.07); color: var(--fg); }

@@ -292,7 +292,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   function onDragEnd(r: DropResult) {
     const { destination: dest, source: src, draggableId, type } = r;
     sway.stop();
-    if (type !== "LIST" && dest) setLanded(draggableId);
+    if (dest) setLanded(draggableId);
     if (!dest || (dest.droppableId === src.droppableId && dest.index === src.index)) return;
 
     if (type === "LIST") {
@@ -358,7 +358,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
         // card drag the lists' own scrolling is clipped (position kept) and the
         // board is the scroll box it moves and keeps measured. See theme-standard.css.
         onBeforeCapture={(b) => { if (cards.some((c) => c.id === b.draggableId)) document.documentElement.classList.add("rt-card-drag"); }}
-        onDragStart={(s) => { if (s.type !== "LIST") sway.start(); }}
+        onDragStart={() => sway.start()}
         onDragEnd={(r) => { document.documentElement.classList.remove("rt-card-drag"); onDragEnd(r); }}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
@@ -372,7 +372,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       {...listDrag.draggableProps}
                       {...(listDrag.dragHandleProps ?? {})}
                       style={dropStyle(listDrag.draggableProps.style, listSnap)}
-                      className={`list list-collapsed list-${list.kind}`}
+                      className={`list list-collapsed list-${list.kind}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}${landed === list.id ? " is-landed" : ""}`}
                       aria-label={`${list.name} (collapsed)`}
                     >
                       <button type="button" className="list-expand" onClick={() => toggleCollapsed(list.id)} aria-label={`Expand ${list.name}`} title="Expand list">
@@ -386,7 +386,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       ref={listDrag.innerRef}
                       {...listDrag.draggableProps}
                       style={{ ...dropStyle(listDrag.draggableProps.style, listSnap), ...(list.color ? { "--list-hex": LABEL_COLORS.find((c) => c.id === list.color)?.hex } : {}) } as React.CSSProperties}
-                      className={`list list-${list.kind}${list.color ? ` list-c-${list.color} is-tinted` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}`}
+                      className={`list list-${list.kind}${list.color ? ` list-c-${list.color} is-tinted` : ""}${list.pinned ? " is-pinned" : ""}${listSnap.isDragging && !listSnap.isDropAnimating ? " is-dragging" : ""}${landed === list.id ? " is-landed" : ""}`}
                       aria-label={list.name}
                       data-list-id={list.id}
                     >
@@ -701,6 +701,7 @@ function AddList({ onAdd }: { onAdd: (name: string) => void }) {
   return (
     <div className="list list-composer">
       <input
+        className="lc-input"
         ref={input}
         autoFocus
         maxLength={60}
@@ -711,9 +712,9 @@ function AddList({ onAdd }: { onAdd: (name: string) => void }) {
           if (e.key === "Escape") setOpen(false);
         }}
       />
-      <div className="composer-row">
+      <div className="composer-row lc-row">
         <button type="button" className="btn btn-primary btn-sm" onClick={submit}>Add list</button>
-        <button type="button" className="icon-btn" aria-label="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
+        <button type="button" className="icon-btn lc-cancel" aria-label="Cancel" title="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
       </div>
     </div>
   );
