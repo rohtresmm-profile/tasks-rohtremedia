@@ -8,11 +8,11 @@ import { LogoMark } from "@/components/brand";
 import { IconApps, IconExternal } from "@/components/icons";
 
 const APPS = [
-  { name: "RohTre Media", note: "Company website", href: "https://rohtremedia.com/", logo: "/apps/rohtremedia.svg" },
-  { name: "RohTre Vault", note: "Vault", href: "https://vault.rohtremedia.com/", logo: "/apps/vault.svg" },
-  { name: "RohTre Seller", note: "Seller", href: "https://seller.rohtremedia.com/", logo: "/apps/seller.svg" },
   { name: "RohTre Employee", note: "Employee portal", href: "https://employee.rohtremedia.com/login", logo: "/apps/employee.svg" },
-  { name: "Neal Guides", note: "Guides", href: "https://nealguides.rohtremedia.com/", logo: "/apps/nealguides.svg" },
+  { name: "RohTre Vault", note: "Vault", href: "https://vault.rohtremedia.com/", logo: "/apps/vault.svg" },
+  { name: "Neal Guides", note: "Guides", href: "https://nealguides.rohtremedia.com/", logo: "/apps/nealguides.png" },
+  { name: "RohTre Media", note: "Company website", href: "https://rohtremedia.com/", logo: "/apps/rohtremedia.svg" },
+  { name: "RohTre Seller", note: "Seller", href: "https://seller.rohtremedia.com/", logo: "/apps/seller.svg" },
 ];
 
 export function AppSwitcher() {
