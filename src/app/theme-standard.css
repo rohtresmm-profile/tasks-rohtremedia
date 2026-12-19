@@ -364,3 +364,21 @@
 /* automation menu rows are bordered cards: the current one keeps its white
    card and gets a red border (no tint fill), so it still matches its siblings */
 .au .au-side .au-nav.is-on:not(:hover):not(:focus-visible) { background: var(--surface) !important; border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important; }
+
+/* API documentation link (owner, 2026-12-19): the Generate button's red
+   gradient and shimmer, but keeping the small square-cornered button shape */
+.btn-ai.btn-ai-box { height: var(--ctl-sm); padding: 0 12px; border-radius: var(--r-ctl); font-size: 13px; text-decoration: none; box-shadow: none; }
+.btn-ai.btn-ai-box:hover { box-shadow: none; }
+
+/* API docs pager: plain standard red buttons, no "Previous"/"Next" captions */
+.docs-main a.docs-pager-link, .docs-main a.docs-pager-link.is-next {
+  display: inline-flex; align-items: center; justify-content: center; height: var(--ctl-md); min-height: 0; width: auto;
+  padding: 0 16px; border-radius: var(--r-ctl); font-size: 14px; gap: 0;
+}
+.docs-main a.docs-pager-link small { display: none; }
+.docs-main a.docs-pager-link b { font-size: 14px; font-weight: 600; }
+.docs-pager { display: flex; justify-content: space-between; align-items: center; }
+
+/* timeline zoom: the white pill glides between 2, 4 and 12 weeks */
+.bv-seg.has-slider > button.is-on { background: transparent; box-shadow: none; }
+.bv-seg button { transition: color 200ms ease; }

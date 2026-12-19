@@ -268,7 +268,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
             {me.isOwner
               ? <Link href="/admin/developers" className="btn btn-primary btn-sm"><IconKey size={15} /> API keys and webhooks</Link>
               : <span className="st-muted">API keys are made by an admin. Ask one if a tool needs access.</span>}
-            <Link href="/developers" className="btn btn-light btn-sm" target="_blank">API documentation <IconExternal size={14} /></Link>
+            <Link href="/developers" className="btn-ai btn-ai-sm btn-ai-box" target="_blank">API documentation <IconExternal size={14} /></Link>
           </div>
         </section>
         <section className="st-card">

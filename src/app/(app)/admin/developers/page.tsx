@@ -81,7 +81,7 @@ export default async function Developers({ searchParams }: { searchParams: Searc
           </p>
         </div>
         <div className="dv-links">
-          <a href="/developers" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">API documentation ↗</a>
+          <a href="/developers" target="_blank" rel="noreferrer" className="btn-ai btn-ai-sm btn-ai-box">API documentation ↗</a>
           <a href="/api/v1/openapi.json" target="_blank" rel="noreferrer" className="btn btn-light btn-sm">openapi.json</a>
         </div>
       </header>

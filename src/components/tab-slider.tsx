@@ -13,6 +13,7 @@ const BARS = [
   { bar: ".seg", on: ".is-on", kind: "pill" },
   { bar: ".admin-tabs", on: ".is-active", kind: "line" },
   { bar: ".card-dock", on: ".is-on", kind: "pill" },
+  { bar: ".bv-seg", on: ".is-on", kind: "pill" },
 ] as const;
 
 type Bar = HTMLElement & { __slider?: { pill: HTMLSpanElement; sync: (to?: HTMLElement | null, animate?: boolean) => void } };

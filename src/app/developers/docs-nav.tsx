@@ -122,8 +122,8 @@ export function DocsPager({ order }: { order: Item[] }) {
   if (!prev && !next) return null;
   return (
     <nav className="docs-pager" aria-label="More sections">
-      {prev ? <a href={`#${prev.id}`} className="docs-pager-link"><small>Previous</small><b>← {prev.label}</b></a> : <span />}
-      {next ? <a href={`#${next.id}`} className="docs-pager-link is-next"><small>Next</small><b>{next.label} →</b></a> : <span />}
+      {prev ? <a href={`#${prev.id}`} className="docs-pager-link" aria-label={`Previous: ${prev.label}`}><b>← {prev.label}</b></a> : <span />}
+      {next ? <a href={`#${next.id}`} className="docs-pager-link is-next" aria-label={`Next: ${next.label}`}><b>{next.label} →</b></a> : <span />}
     </nav>
   );
 }
