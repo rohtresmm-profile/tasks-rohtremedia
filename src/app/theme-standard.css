@@ -146,3 +146,34 @@
 /* settings: typed confirm row */
 .st-confirm { align-items: center; }
 .st-confirm .pk-search { flex: 1; min-width: 180px; height: var(--ctl-sm); }
+
+/* ---------- Card flight: dragging a card (owner, 2026-12-19) ----------
+   Lift: the card pops up solid (no see-through), with a red edge and a deep
+   shadow. Swing: it tilts with the speed of your hand (--drag-tilt, set by
+   card-sway.ts) and rests at 2deg. Target: the list it will land in gets a
+   red outline and a light red wash. Land: a short settle bounce and the red
+   edge fades. Uses individual rotate/scale so the library's own transform
+   (which moves the card) is never touched. */
+.board-page .card-wrap .card { transition: rotate 220ms cubic-bezier(0.2, 0, 0, 1), scale 220ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms ease; }
+.board-page .card-wrap.is-dragging .card {
+  opacity: 1; filter: none; transform: none;
+  rotate: var(--drag-tilt, 2deg); scale: 1.04;
+  transition: scale 160ms cubic-bezier(0.2, 0, 0, 1), box-shadow 160ms ease;
+  box-shadow: 0 0 0 2px var(--brand), 0 22px 40px -14px rgba(24, 24, 27, 0.5), 0 8px 14px -8px rgba(24, 24, 27, 0.25) !important;
+  animation: card-lift 240ms cubic-bezier(0.2, 0, 0, 1);
+  cursor: grabbing;
+}
+@keyframes card-lift { 0% { scale: 1; } 55% { scale: 1.07; } 100% { scale: 1.04; } }
+.board-page .list:has(.list-cards.is-over) { box-shadow: 0 0 0 2px var(--brand), 0 12px 28px -14px rgba(0, 0, 0, 0.45); }
+.board-page .list-cards.is-over { background: var(--std-tint-faint); border-radius: var(--r-ctl); }
+.board-page .card-wrap.is-landed .card { animation: card-land 480ms cubic-bezier(0.2, 0, 0, 1); }
+@keyframes card-land {
+  0%   { scale: 1.04; box-shadow: 0 0 0 2px var(--brand), 0 14px 28px -14px rgba(24, 24, 27, 0.4); }
+  35%  { scale: 0.97; }
+  65%  { scale: 1.01; }
+  100% { scale: 1; box-shadow: 0 0 0 0 transparent, var(--shadow-card); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-page .card-wrap.is-dragging .card { rotate: none; scale: 1; animation: none; }
+  .board-page .card-wrap.is-landed .card { animation: none; }
+}

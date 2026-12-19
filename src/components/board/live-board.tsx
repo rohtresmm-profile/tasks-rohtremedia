@@ -26,6 +26,7 @@ import { ListActions } from "./list-actions";
 import { dueShort, dueState } from "@/lib/due";
 import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
+import { useCardSway } from "./card-sway";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
@@ -274,8 +275,19 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   function sortedListsIds() { return lists.map((l) => l.id); }
   const kindOf = (listId: string) => lists.find((l) => l.id === listId)?.kind;
 
+  // card flight: swing while dragging, a short settle where it lands
+  const sway = useCardSway();
+  const [landed, setLanded] = useState<string | null>(null);
+  useEffect(() => {
+    if (!landed) return;
+    const t = setTimeout(() => setLanded(null), 520);
+    return () => clearTimeout(t);
+  }, [landed]);
+
   function onDragEnd(r: DropResult) {
     const { destination: dest, source: src, draggableId, type } = r;
+    sway.stop();
+    if (type !== "LIST" && dest) setLanded(draggableId);
     if (!dest || (dest.droppableId === src.droppableId && dest.index === src.index)) return;
 
     if (type === "LIST") {
@@ -334,7 +346,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           <b>{matchCount}</b> card{matchCount === 1 ? "" : "s"} match the filter. Cards cannot be dragged while it is on.
         </div>
       )}
-      <DragDropContext onDragEnd={onDragEnd}>
+      <DragDropContext onDragStart={(s) => { if (s.type !== "LIST") sway.start(); }} onDragEnd={onDragEnd}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
             <div className="board-canvas" data-board-id={boardId} ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
@@ -403,7 +415,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     {...cardDrag.draggableProps}
                                     {...cardDrag.dragHandleProps}
                                     style={dropStyle(cardDrag.draggableProps.style, snap)}
-                                    className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}`}
+                                    className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}${landed === card.id ? " is-landed" : ""}`}
                                     data-card-id={card.id}
                                     onMouseEnter={(e) => { hovered.current = { card, el: e.currentTarget }; }}
                                     onMouseLeave={() => { if (hovered.current?.card.id === card.id) hovered.current = null; }}
