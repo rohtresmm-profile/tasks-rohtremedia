@@ -439,3 +439,9 @@
 /* the picked zoom keeps the same weight: a bold label widens the bar, which
    the slider reads as a resize and then jumps instead of gliding */
 .bv-seg button, .bv-seg button.is-on { font-weight: 500; }
+
+/* card trash button (owner, 2026-12-19): the "Delete for good?" box opens
+   beside the card, same look as in quick edit; the trash icon turns red on hover */
+.pop.cdel-pop .pop-body { padding: 16px; }
+.pop.cdel-pop .dc-confirm { margin: 0; box-shadow: none; border: 0; }
+.board-page .card-quick.card-delete:hover, .board-page .card-quick.card-delete:focus-visible { color: var(--brand); background: var(--std-tint); }

@@ -27,6 +27,9 @@ import { dueShort, dueState } from "@/lib/due";
 import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
 import { useCardSway } from "./card-sway";
+import { DeleteCardConfirm } from "./delete-card";
+import { TrashLid } from "./expiry";
+import { Popover } from "@/components/ui/popover";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
@@ -107,6 +110,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   const [cards, setCards] = useState(serverCards);
   const [error, setError] = useState("");
   const [quick, setQuick] = useState<{ card: LBCard; rect: DOMRect } | null>(null);
+  // the trash button on a card (managers): "Delete for good?" right next to it
+  const [toDelete, setToDelete] = useState<{ card: LBCard; anchor: HTMLElement } | null>(null);
   const [notice, setNotice] = useState<{ text: string; undo?: () => void } | null>(null);
 
   // Round tick on the card front: mark complete (or not) right on the board.
@@ -453,7 +458,18 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     >
                                       <IconPencil size={14} />
                                     </button>
-                                    {canEdit && (
+                                    {canManage ? (
+                                      <button
+                                        type="button"
+                                        className="card-quick card-archive card-delete"
+                                        aria-label={`Delete ${cardCode(code, card.number)} for good`}
+                                        title="Delete card for good"
+                                        data-no-loader
+                                        onClick={(e) => { e.preventDefault(); e.stopPropagation(); setToDelete({ card, anchor: e.currentTarget }); }}
+                                      >
+                                        <TrashLid size={14} />
+                                      </button>
+                                    ) : canEdit && (
                                       <button
                                         type="button"
                                         className="card-quick card-archive"
@@ -494,6 +510,18 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
           )}
         </Droppable>
       </DragDropContext>
+      {toDelete && (
+        <Popover anchor={toDelete.anchor} onClose={() => setToDelete(null)} width={360} align="end" className="cdel-pop">
+          <DeleteCardConfirm cardId={toDelete.card.id} code={cardCode(code, toDelete.card.number)}
+            onCancel={() => setToDelete(null)}
+            onError={(t) => { setToDelete(null); setError(t); }}
+            onDeleted={() => {
+              const gone = toDelete.card.id;
+              setToDelete(null);
+              setCards((cur) => cur.filter((c) => c.id !== gone));
+            }} />
+        </Popover>
+      )}
       {notice && (
         <div className="board-toast board-toast-ok" role="status">
           {notice.text}
