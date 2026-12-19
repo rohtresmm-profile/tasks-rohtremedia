@@ -40,13 +40,17 @@ function attach(bar: Bar, on: string, kind: string) {
   sync(undefined, false);
 
   // move at once on click; the page then confirms it
+  let clickedAt = 0;
   bar.addEventListener("click", (e) => {
+    clickedAt = performance.now();
     const item = (e.target as Element).closest<HTMLElement>("a, button");
     if (item && item.parentElement === bar && !(item as HTMLButtonElement).disabled) sync(item, true);
   });
   // follow the current option when the page changes it; keep it right on resize
   new MutationObserver(() => sync(undefined, true)).observe(bar, { attributes: true, subtree: true, attributeFilter: ["class", "aria-current", "aria-selected"] });
-  new ResizeObserver(() => sync(undefined, false)).observe(bar);
+  // a bar that changes size right after a click (a label turning bold) still glides;
+  // only a real resize (window, layout) snaps the marker into place
+  new ResizeObserver(() => sync(undefined, performance.now() - clickedAt < 600)).observe(bar);
 }
 
 export function TabSlider() {

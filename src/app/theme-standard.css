@@ -411,3 +411,31 @@
 .bv-bar { background: #3f3f46; }
 .bv-bar-n { text-align: left; color: var(--fg); }
 .bv-wrap:has(.bv-charts) { max-width: 1440px; margin: 0 auto; width: 100%; }
+
+/* ---------- Admin person page (owner, 2026-12-19) ----------
+   Two balanced columns; password, suspend and admin rights are rows of one
+   Account panel (text left, button right, like Feature access); Delete
+   login is a full-width danger strip with the confirm box beside the button. */
+.person-cols { align-items: start; }
+.acct-list { display: grid; margin: 0; padding: 0; list-style: none; }
+.acct-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--std-line); }
+.acct-row:first-child { border-top: 0; padding-top: 4px; }
+.acct-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.acct-text b { font-size: 14px; font-weight: 600; color: var(--fg); }
+.acct-text small { font-size: 13px; line-height: 1.45; color: var(--fg-2); }
+.acct-row form { flex: none; margin: 0; }
+.acct-row .btn { white-space: nowrap; }
+.acct-row .muted-sm { flex: none; max-width: 180px; margin: 0; text-align: right; }
+.person-danger { margin-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px 32px; }
+.person-danger .panel-head { margin: 0; }
+.person-danger .form { display: flex; align-items: flex-end; gap: 10px; margin: 0; }
+.person-danger .form .field { flex: 1; margin: 0; }
+.person-danger .form .form-actions { margin: 0; flex: none; }
+@media (max-width: 900px) {
+  .person-danger { grid-template-columns: minmax(0, 1fr); }
+  .acct-row { flex-wrap: wrap; }
+}
+@media (max-width: 560px) { .person-danger .form { flex-direction: column; align-items: stretch; } }
+/* the picked zoom keeps the same weight: a bold label widens the bar, which
+   the slider reads as a resize and then jumps instead of gliding */
+.bv-seg button, .bv-seg button.is-on { font-weight: 500; }

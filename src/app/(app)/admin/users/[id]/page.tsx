@@ -63,7 +63,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
 
       <SecretBox />
 
-      <div className="two-col">
+      <div className="two-col person-cols">
         <div className="stack-col">
           <section className="panel">
             <header className="panel-head"><h2>Details</h2><p>Name shown on boards, and the email they sign in with.</p></header>
@@ -157,73 +157,72 @@ export default async function PersonPage({ params, searchParams }: { params: Par
           </section>
 
           <section className="panel">
-            <header className="panel-head"><h2>Password</h2><p>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</p></header>
-            <form action={setTempPassword}>
-              <input type="hidden" name="user_id" value={person.id} />
-              <SubmitButton className="btn btn-light">Make a temporary password</SubmitButton>
-            </form>
-          </section>
-
-          {!self && (
-            <section className="panel">
-              <header className="panel-head">
-                <h2>{person.suspended_at ? "Suspended" : "Suspend"}</h2>
-                <p>{person.suspended_at
-                  ? "They cannot sign in or see any board. Their boards, cards and history are kept."
-                  : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}</p>
-              </header>
-              {person.suspended_at ? (
-                <form action={reactivatePerson}>
+            <header className="panel-head"><h2>Account</h2><p>Sign-in help and access for this login.</p></header>
+            <ul className="acct-list">
+              <li className="acct-row">
+                <span className="acct-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
+                <form action={setTempPassword}>
+                <input type="hidden" name="user_id" value={person.id} />
+                <SubmitButton className="btn btn-light">Make a temporary password</SubmitButton>
+                </form>
+              </li>
+              {!self && (
+                <li className="acct-row">
+                  <span className="acct-text">
+                    <b>{person.suspended_at ? "Suspended" : "Suspend"}</b>
+                    <small>{person.suspended_at
+                      ? "They cannot sign in or see any board. Their boards, cards and history are kept."
+                      : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}</small>
+                  </span>
+                  {person.suspended_at ? (
+                  <form action={reactivatePerson}>
                   <input type="hidden" name="user_id" value={person.id} />
                   <SubmitButton className="btn btn-primary">Reactivate</SubmitButton>
-                </form>
-              ) : person.is_owner ? (
-                <p className="muted-sm">Remove admin rights first to suspend an admin.</p>
-              ) : (
-                <form action={suspendPerson}>
+                  </form>
+                  ) : person.is_owner ? (
+                  <p className="muted-sm">Remove admin rights first to suspend an admin.</p>
+                  ) : (
+                  <form action={suspendPerson}>
                   <input type="hidden" name="user_id" value={person.id} />
                   <SubmitButton className="btn btn-light adm-archive">Suspend</SubmitButton>
-                </form>
+                  </form>
+                  )}
+                </li>
               )}
-            </section>
-          )}
-
-          {!self && (
-            <section className="panel">
-              <header className="panel-head">
-                <h2>Admin rights</h2>
-                <p>Admins see every board and can use this panel. Keep this to very few people.</p>
-              </header>
-              <form action={setAdmin}>
-                <input type="hidden" name="user_id" value={person.id} />
-                <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
-                <SubmitButton className="btn btn-light" disabled={Boolean(person.suspended_at)}>
+              {!self && (
+                <li className="acct-row">
+                  <span className="acct-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
+                  <form action={setAdmin}>
+                  <input type="hidden" name="user_id" value={person.id} />
+                  <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
+                  <SubmitButton className="btn btn-light" disabled={Boolean(person.suspended_at)}>
                   {person.is_owner ? "Remove admin rights" : "Make admin"}
-                </SubmitButton>
-              </form>
-            </section>
-          )}
-
-          {!self && !person.is_owner && (
-            <section className="panel danger">
-              <header className="panel-head">
-                <h2>Delete login</h2>
-                <p>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</p>
-              </header>
-              <form action={deletePerson} className="form">
-                <input type="hidden" name="user_id" value={person.id} />
-                <label className="field">
-                  <span>Type <b>{person.email}</b> to confirm</span>
-                  <input name="confirm" autoComplete="off" required />
-                </label>
-                <div className="form-actions"><SubmitButton className="btn btn-danger">Delete login</SubmitButton></div>
-              </form>
-            </section>
-          )}
-
+                  </SubmitButton>
+                  </form>
+                </li>
+              )}
+            </ul>
+          </section>
           {self && <p className="muted-sm pad">This is you. You cannot suspend, demote or delete your own login here.</p>}
         </div>
       </div>
+
+      {!self && !person.is_owner && (
+        <section className="panel danger person-danger">
+          <header className="panel-head">
+            <h2>Delete login</h2>
+            <p>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</p>
+          </header>
+          <form action={deletePerson} className="form">
+          <input type="hidden" name="user_id" value={person.id} />
+          <label className="field">
+          <span>Type <b>{person.email}</b> to confirm</span>
+          <input name="confirm" autoComplete="off" required />
+          </label>
+          <div className="form-actions"><SubmitButton className="btn btn-danger">Delete login</SubmitButton></div>
+          </form>
+        </section>
+      )}
     </>
   );
 }
