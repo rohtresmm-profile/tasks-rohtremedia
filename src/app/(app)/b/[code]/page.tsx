@@ -1,3 +1,5 @@
+import { ViewSwitch, TableView, TimelineView, DashboardView, type ViewCard } from "@/components/board/board-views";
+import { isView, type BoardView } from "@/lib/board-view";
 import { notFound } from "next/navigation";
 import { CardPanel, type PanelList } from "@/components/board/card-panel";
 import { LiveBoard, type LBCard, type LBList } from "@/components/board/live-board";
@@ -56,6 +58,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const supabase = await supabaseServer();
   const openNum = typeof sp.card === "string" ? Number.parseInt(sp.card, 10) : NaN;
   const wantCard = Number.isInteger(openNum) && openNum > 0;
+  const view: BoardView = isView(sp.view) ? sp.view : "board";
 
   // Speed pass: the page loads in 3 rounds of parallel queries instead of ~14
   // one after another. Round 1: who I am and the board.
@@ -77,7 +80,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
       .from("cards")
-      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, completed_at, is_template, expires_at, updated_at")
+      .select("id, number, list_id, position, title_a, title_b, title_c, title_chosen, thumbnail_chosen, description, script, final_render_url, published_url, due_at, start_at, completed_at, is_template, expires_at, updated_at")
       .eq("board_id", board.id)
       .is("archived_at", null)
       .order("position"),
@@ -270,6 +273,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       ],
     };
   });
+  const viewCards: ViewCard[] = lbCards.map((c, i) => ({ ...c, start: (cards ?? [])[i]?.start_at ?? null }));
   const lbLists: LBList[] = (lists ?? []).map((l) => ({ id: l.id, name: l.name, kind: l.kind, position: l.position, color: l.color, pinned: l.pinned }));
   // People who can be put on a card: the board's members, plus you if you are an admin.
   const cardPeople = [
@@ -277,6 +281,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     ...(me.isOwner && !(people ?? []).some((p) => p.id === me.id) ? [{ id: me.id, name: me.name || me.email }] : []),
   ];
 
+  const viewProps = { code: board.code, lists: lbLists, cards: viewCards, labels: boardLabels, people: cardPeople };
   // ---------------------------------------------------------------- opened card
   let panel: React.ReactNode = null;
   const card = openCard;
@@ -395,7 +400,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         labels={boardLabels}
         people={cardPeople}
         lists={panelLists}
-        closeHref={`/b/${board.code}`}
+        closeHref={view === "board" ? `/b/${board.code}` : `/b/${board.code}?view=${view}`}
         canEdit={canEdit}
         canManage={canManage}
         fields={boardFields}
@@ -412,6 +417,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         <h1>{board.name}</h1>
         <span className="board-code">{board.code}</span>
         {board.client_name && <span className="board-client">{board.client_name}</span>}
+        <ViewSwitch code={board.code} view={view} />
         {/* Trello order (2026-12-17): people, board buttons, notifications, automation, filter, star, visibility, Share, menu */}
         <div className="board-bar-end">
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
@@ -456,7 +462,13 @@ export default async function BoardPage({ params, searchParams }: { params: Para
 
       <div className="board-main">
         <InboxPanel />
-        <LiveBoard
+        {view !== "board" ? (
+          <div className="bv-page">
+            {view === "table" && <TableView {...viewProps} />}
+            {view === "timeline" && <TimelineView {...viewProps} />}
+            {view === "dashboard" && <DashboardView {...viewProps} />}
+          </div>
+        ) : <LiveBoard
           boardId={board.id}
           code={board.code}
           lists={lbLists}
@@ -466,7 +478,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           labels={boardLabels}
           people={cardPeople}
           openNumber={wantCard ? openNum : null}
-        />
+        />}
       </div>
 
       {panel}
