@@ -319,11 +319,12 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
     .filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
   const byDue = (["overdue", "soon", "later", "none", "done"] as Status[]).map((s) => ({ key: s, name: STATUS_NAME[s], n: count(s), tone: s })).filter((r) => r.n > 0);
 
-  const tiles: { name: string; n: number; icon: React.ReactNode; tone: string }[] = [
-    { name: "Cards", n: total, icon: <IconBoards size={18} />, tone: "" },
-    { name: "Done", n: count("done"), icon: <IconCheck size={18} />, tone: "is-good" },
-    { name: "Overdue", n: count("overdue"), icon: <IconAlert size={18} />, tone: count("overdue") ? "is-bad" : "" },
-    { name: "Due this week", n: count("soon"), icon: <IconClock size={18} />, tone: "" },
+  const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
+  const tiles: { name: string; n: number; icon: React.ReactNode; tone: string; note: string }[] = [
+    { name: "Cards", n: total, icon: <IconBoards size={18} />, tone: "is-all", note: `in ${lists.length} list${lists.length === 1 ? "" : "s"}` },
+    { name: "Done", n: count("done"), icon: <IconCheck size={18} />, tone: "is-done", note: `${pct(count("done"))}% of cards` },
+    { name: "Overdue", n: count("overdue"), icon: <IconAlert size={18} />, tone: "is-overdue", note: `${pct(count("overdue"))}% of cards` },
+    { name: "Due this week", n: count("soon"), icon: <IconClock size={18} />, tone: "is-soon", note: `${pct(count("soon"))}% of cards` },
   ];
 
   if (total === 0) return <Empty text="No cards on this board yet." />;
@@ -334,8 +335,13 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
         <div className="bv-tiles">
           {tiles.map((t) => (
             <div key={t.name} className={`bv-sheet bv-tile ${t.tone}`}>
-              <div><strong>{t.n}</strong><span>{t.name}</span></div>
-              <span className="bv-tile-ico">{t.icon}</span>
+              <span className="bv-tile-ico" aria-hidden="true">{t.icon}</span>
+              <div className="bv-tile-text">
+                <span className="bv-tile-name">{t.name}</span>
+                <strong>{t.n}</strong>
+                <span className="bv-tile-note">{t.note}</span>
+              </div>
+              {t.tone !== "is-all" && <span className="bv-tile-meter" aria-hidden="true"><i style={{ width: `${pct(t.n)}%` }} /></span>}
             </div>
           ))}
         </div>
