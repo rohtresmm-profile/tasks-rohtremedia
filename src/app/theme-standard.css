@@ -323,3 +323,11 @@
   .board-page .board-bar .bar-btn.bv-switch.bv-switch span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .bv-sort svg, .bv-tl-bar, .board-page .board-bar .bv-switch svg:last-child { transition: none; } }
+/* views menu spacing (owner, 2026-12-19): one padding, 36px rows, 2px apart.
+   Hover = light red row; the current view = red text and tick, no fill,
+   so the two never look the same. */
+.pop.bv-pop .pop-body { padding: 6px; }
+.bv-pop .bv-menu { gap: 2px; padding: 0; }
+.bv-pop .bv-item { height: var(--ctl-bar); padding: 0 10px; font-size: 14px; }
+.bv-pop .bv-item.is-on { background: none; color: var(--brand); font-weight: 600; }
+.bv-pop .bv-item:hover, .bv-pop .bv-item:focus-visible { background: var(--std-tint); color: var(--brand); }

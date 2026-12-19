@@ -55,7 +55,7 @@ export function ViewSwitch({ code, view }: { code: string; view: BoardView }) {
         {cur.icon}<span>{cur.name}</span><IconChevron size={14} />
       </button>
       {open && (
-        <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Views" width={240}>
+        <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Views" width={220} className="bv-pop">
           <div className="bv-menu">
             {VIEWS.map((v) => (
               <Link key={v.id} href={v.id === "board" ? `/b/${code}` : `/b/${code}?view=${v.id}`} className={`bv-item${v.id === view ? " is-on" : ""}`} title={v.note}
