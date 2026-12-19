@@ -19,7 +19,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
-import { IconArchive, IconClose, IconCollapse, IconPencil, IconPlus } from "@/components/icons";
+import { IconArchive, IconClose, IconCollapse, IconPencil, IconPlus, IconAlert, IconCheck } from "@/components/icons";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
@@ -341,8 +341,9 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
     <div className="board-live" onClick={onBoardClick}>
       {opening !== null && <CardSkeleton onClose={() => setOpening(null)} />}
       {error && (
-        <div className="board-toast" role="alert">
-          {error}
+        <div className="board-toast board-toast-bad" role="alert">
+          <span className="bt-ico" aria-hidden="true"><IconAlert size={16} /></span>
+          <span className="bt-text">{error}</span>
           <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setError("")}><IconClose size={14} /></button>
         </div>
       )}
@@ -524,8 +525,9 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       )}
       {notice && (
         <div className="board-toast board-toast-ok" role="status">
-          {notice.text}
-          {notice.undo && <button type="button" className="btn btn-tape btn-sm" onClick={notice.undo}>Undo</button>}
+          <span className="bt-ico" aria-hidden="true"><IconCheck size={16} /></span>
+          <span className="bt-text">{notice.text}</span>
+          {notice.undo && <button type="button" className="btn btn-light btn-sm" onClick={notice.undo}>Undo</button>}
           <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setNotice(null)}><IconClose size={14} /></button>
         </div>
       )}
