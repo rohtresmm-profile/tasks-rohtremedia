@@ -70,8 +70,10 @@ export function CommentsPanel({ cardId, cardNumber, boardCode, feed, meId, canCo
       <header className="feed-head">
         <IconComment size={18} />
         <h3 id="feed-title">Comments and activity</h3>
-        <button type="button" className="btn btn-light btn-sm" aria-pressed={details} onClick={toggleDetails}>
-          {details ? "Hide details" : "Show details"}
+        {/* both labels share one grid cell, so the button keeps the width of the longer one and never moves */}
+        <button type="button" className="btn btn-light btn-sm feed-toggle" aria-pressed={details} onClick={toggleDetails} data-no-loader>
+          <span className={details ? "" : "is-hidden"} aria-hidden={!details}>Hide details</span>
+          <span className={details ? "is-hidden" : ""} aria-hidden={details}>Show details</span>
         </button>
       </header>
 

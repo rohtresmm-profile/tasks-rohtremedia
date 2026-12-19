@@ -466,3 +466,10 @@
 @keyframes bt-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
 @media (prefers-reduced-motion: reduce) { .board-toast { animation: none; } }
 @media (max-width: 760px) { .board-toast { bottom: 88px; width: calc(100vw - 24px); } }
+/* card feed "Show/Hide details": fixed width so it does not jump when toggled */
+.feed-toggle { display: inline-grid; flex: none; }
+.feed-toggle > span { grid-area: 1 / 1; }
+.feed-toggle > span.is-hidden { visibility: hidden; }
+/* card side panels keep room for their scrollbar, so content (the Show/Hide
+   details button) does not shift sideways when the list grows */
+.modal-card .modal-right, .modal-card .modal-left, .modal-card .modal-main { scrollbar-gutter: stable; }
