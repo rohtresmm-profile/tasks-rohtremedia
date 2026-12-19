@@ -99,7 +99,8 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
               </div>
               <button type="button" className="icon-btn" aria-label="Close" onClick={() => setAnchor(null)}><IconClose size={15} /></button>
             </header>
-            <div className="nb-tools">
+            {/* both act instantly (the list updates at once), so no spinner: they only grey out because nothing is left to do */}
+            <div className="nb-tools" data-no-loader>
               <button type="button" className="btn-text" disabled={!unread} onClick={() => {
                 setItems((cur) => cur?.map((x) => ({ ...x, read: true })) ?? cur);
                 setUnread(0);
