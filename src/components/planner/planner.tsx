@@ -104,6 +104,7 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
             >
               <span className="planner-day-head">
                 <span className="planner-date">{d.getUTCDate()}</span>
+                <span className="planner-wd">{DAYS[(d.getUTCDay() + 6) % 7]}</span>
                 {list.length > 0 && <span className="planner-count" title={`${list.length} card${list.length === 1 ? "" : "s"} due`}>{list.length}</span>}
               </span>
               {shown.map((c) => (

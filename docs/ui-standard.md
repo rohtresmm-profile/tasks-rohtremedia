@@ -89,3 +89,13 @@ tags, counts and avatars.
 4. Cards/panels: white, 12px, light edge, even padding and gaps.
 5. Light mode only; no glow, lift or press animation.
 6. Looks like the rest of Rohtrello next to an existing page.
+
+## Phone layout
+
+- Phone styles live only in `src/app/theme-mobile.css`, inside `@media (max-width: 760px)` (the app's single phone breakpoint). Desktop must never change.
+- Popups open as bottom sheets; the card opens full screen; side menus (settings, docs, automation, template categories) become one swipeable chip row.
+- Board: one list per screen, swipe sideways. Planner: a list of days that have cards.
+- Wide tables scroll sideways inside their card; nothing may push the page wider than the phone.
+- Touch targets at least `--ctl-md` (40px); inputs use 16px text so iOS does not zoom.
+- Phone-only elements use the `only-phone` class (hidden on desktop).
+- Check every new page at 360px and 390px wide.

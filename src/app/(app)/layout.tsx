@@ -74,6 +74,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <aside className="sidebar">
         <WorkspaceSwitcher current={ws.current} all={ws.all} isAdmin={me.isOwner} />
         <nav className="side-nav" aria-label="Main">
+          <SideLink href="/search" className="only-phone"><IconSearch size={18} /> Search</SideLink>
           <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
           <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>
           <SideLink href="/templates"><IconGridView size={18} /> Templates</SideLink>
