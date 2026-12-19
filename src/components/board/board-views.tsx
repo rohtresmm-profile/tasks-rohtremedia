@@ -5,7 +5,7 @@
 // address (?view=table) so it can be shared and survives a reload. Opening a
 // card keeps the view (?view=table&card=12).
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { IconBoards, IconCalendar, IconCheck, IconChevron, IconClock, IconAlert, IconListView, IconGridView } from "@/components/icons";
 import { Popover } from "@/components/ui/popover";
 import { istParts } from "@/lib/due";
@@ -55,13 +55,13 @@ export function ViewSwitch({ code, view }: { code: string; view: BoardView }) {
         {cur.icon}<span>{cur.name}</span><IconChevron size={14} />
       </button>
       {open && (
-        <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Views" width={300}>
+        <Popover anchor={btn.current} onClose={() => setOpen(false)} title="Views" width={240}>
           <div className="bv-menu">
             {VIEWS.map((v) => (
-              <Link key={v.id} href={v.id === "board" ? `/b/${code}` : `/b/${code}?view=${v.id}`} className={`bv-item${v.id === view ? " is-on" : ""}`}
+              <Link key={v.id} href={v.id === "board" ? `/b/${code}` : `/b/${code}?view=${v.id}`} className={`bv-item${v.id === view ? " is-on" : ""}`} title={v.note}
                 aria-current={v.id === view ? "page" : undefined} onClick={() => setOpen(false)}>
-                <span className="bv-ico">{v.icon}</span>
-                <span className="bv-text"><strong>{v.name}</strong><span>{v.note}</span></span>
+                {v.icon}
+                <span className="bv-name-only">{v.name}</span>
                 {v.id === view && <IconCheck size={16} />}
               </Link>
             ))}
@@ -123,8 +123,10 @@ export function TableView({ code, lists, cards, labels, people }: ViewProps) {
   if (cards.length === 0) return <Empty text="No cards on this board yet." />;
   return (
     <div className="bv-wrap">
-      <div className="bv-card table-wrap">
-        <table className="table bv-table">
+      <section className="bv-panel">
+      <header className="bv-head"><h3>All cards</h3><span className="bv-count">{cards.length}</span><span className="bv-head-end bv-none">Click a column name to sort</span></header>
+      <div className="bv-sheet table-wrap">
+        <table className="bv-table">
           <thead>
             <tr>
               <Th k="card">Card</Th><Th k="list">List</Th><th>Labels</th><th>Members</th>
@@ -159,14 +161,14 @@ export function TableView({ code, lists, cards, labels, people }: ViewProps) {
                   </td>
                   <td className="bv-date">{c.start ? fmtKey(dayKey(c.start)) : <span className="bv-none">-</span>}</td>
                   <td className="bv-date">{c.due ? <span className={`bv-due is-${st}`}>{fmtKey(dayKey(c.due))}</span> : <span className="bv-none">-</span>}</td>
-                  <td>{all ? <span className="bv-checks"><i style={{ width: `${Math.round((done / all) * 100)}%` }} /><span>{done}/{all}</span></span> : <span className="bv-none">-</span>}</td>
+                  <td>{all ? <span className={`bv-checks${done === all ? " is-full" : ""}`}><b><i style={{ width: `${Math.round((done / all) * 100)}%` }} /></b><span>{done}/{all}</span></span> : <span className="bv-none">-</span>}</td>
                 </tr>
               );
             })}
           </tbody>
         </table>
       </div>
-      <p className="bv-foot">{cards.length} card{cards.length === 1 ? "" : "s"}. Click a column name to sort.</p>
+      </section>
     </div>
   );
 }
@@ -178,7 +180,19 @@ export function TimelineView({ code, lists, cards, labels }: ViewProps) {
   const today = todayKey();
   const monday = (k: string) => { const ms = keyToMs(k); const wd = (new Date(ms).getUTCDay() + 6) % 7; return ms - wd * DAY; };
   const [span, setSpan] = useState(1);
-  const { days, w } = SPANS[span];
+  const { days, w: minW } = SPANS[span];
+  // days stretch to fill the panel; they never get narrower than the zoom's size
+  const scroller = useRef<HTMLDivElement>(null);
+  const [boxW, setBoxW] = useState(0);
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBoxW(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const nameW = boxW && boxW < 700 ? 150 : 240;
+  const w = Math.max(minW, boxW ? Math.floor((boxW - nameW - 2) / days) : minW);
   const [from, setFrom] = useState(() => monday(today) - 7 * DAY);
   const keys = useMemo(() => Array.from({ length: days }, (_, i) => msToKey(from + i * DAY)), [from, days]);
   const first = keys[0], last = keys[keys.length - 1];
@@ -192,7 +206,10 @@ export function TimelineView({ code, lists, cards, labels }: ViewProps) {
 
   return (
     <div className="bv-wrap">
-      <div className="bv-tools">
+      <section className="bv-panel">
+      <header className="bv-head">
+        <h3>Timeline</h3><span className="bv-count">{dated.length}</span>
+        <div className="bv-head-end">
         <div className="bv-nav">
           <button type="button" className="btn btn-light btn-sm" onClick={() => shift(-Math.max(7, days / 2))} aria-label="Earlier"><IconChevron size={14} className="bv-left" /></button>
           <button type="button" className="btn btn-light btn-sm" onClick={() => setFrom(monday(today) - 7 * DAY)}>Today</button>
@@ -202,11 +219,12 @@ export function TimelineView({ code, lists, cards, labels }: ViewProps) {
         <div className="bv-seg" role="group" aria-label="Zoom">
           {SPANS.map((s, i) => <button key={s.days} type="button" className={i === span ? "is-on" : ""} aria-pressed={i === span} onClick={() => setSpan(i)}>{s.name}</button>)}
         </div>
-      </div>
+        </div>
+      </header>
 
       {groups.length === 0 ? <Empty text="No card has a start or due date yet. Add dates on a card to see it here." /> : (
-        <div className="bv-card bv-tl-scroll">
-          <div className="bv-tl" style={{ "--days": days, "--dw": `${w}px` } as React.CSSProperties}>
+        <div className="bv-sheet bv-tl-scroll" ref={scroller}>
+          <div className="bv-tl" style={{ "--days": days, "--dw": `${w}px`, "--namew": `${nameW}px` } as React.CSSProperties}>
             <div className="bv-tl-corner">Card</div>
             <div className="bv-tl-head">
               {keys.map((k) => {
@@ -259,22 +277,23 @@ export function TimelineView({ code, lists, cards, labels }: ViewProps) {
         </div>
       )}
       {undated > 0 && <p className="bv-foot">{undated} card{undated === 1 ? " has" : "s have"} no dates and {undated === 1 ? "is" : "are"} not shown.</p>}
+      </section>
     </div>
   );
 }
 
 // ---------------------------------------------------------------- Dashboard
-function Bars({ title, rows, total }: { title: string; rows: { key: string; name: string; n: number; color?: string }[]; total: number }) {
+function Bars({ title, rows, total }: { title: string; rows: { key: string; name: string; n: number; color?: string; tone?: string }[]; total: number }) {
   const max = Math.max(1, ...rows.map((r) => r.n));
   return (
-    <section className="bv-card bv-chart" aria-label={title}>
-      <h3>{title}</h3>
-      {rows.length === 0 ? <p className="bv-none">Nothing to show yet.</p> : (
-        <ul className="bv-bars">
+    <section className="bv-panel" aria-label={title}>
+      <header className="bv-head"><h3>{title}</h3><span className="bv-count">{rows.length}</span></header>
+      {rows.length === 0 ? <p className="bv-sheet bv-none" style={{ padding: 14, margin: 0 }}>Nothing to show yet.</p> : (
+        <ul className="bv-sheet bv-bars">
           {rows.map((r) => (
             <li key={r.key} title={`${r.name}: ${r.n} card${r.n === 1 ? "" : "s"} (${total ? Math.round((r.n / total) * 100) : 0}%)`}>
               <span className="bv-bar-name">{r.color && <i style={{ background: r.color }} />}{r.name}</span>
-              <span className="bv-bar-track"><span className="bv-bar" style={{ width: `${(r.n / max) * 100}%` }} /></span>
+              <span className="bv-bar-track"><span className={`bv-bar${r.tone ? ` is-${r.tone}` : ""}`} style={{ width: `${(r.n / max) * 100}%` }} /></span>
               <span className="bv-bar-n">{r.n}</span>
             </li>
           ))}
@@ -298,7 +317,7 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
   ].filter((r) => r.n > 0);
   const byLabel = labels.map((l) => ({ key: l.id, name: l.name || "No name", n: cards.filter((c) => c.labelIds.includes(l.id)).length, color: hexOf(l.color) || undefined }))
     .filter((r) => r.n > 0).sort((a, b) => b.n - a.n);
-  const byDue = (["overdue", "soon", "later", "none", "done"] as Status[]).map((s) => ({ key: s, name: STATUS_NAME[s], n: count(s) })).filter((r) => r.n > 0);
+  const byDue = (["overdue", "soon", "later", "none", "done"] as Status[]).map((s) => ({ key: s, name: STATUS_NAME[s], n: count(s), tone: s })).filter((r) => r.n > 0);
 
   const tiles: { name: string; n: number; icon: React.ReactNode; tone: string }[] = [
     { name: "Cards", n: total, icon: <IconBoards size={18} />, tone: "" },
@@ -310,15 +329,17 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
   if (total === 0) return <Empty text="No cards on this board yet." />;
   return (
     <div className="bv-wrap">
-      <div className="bv-tiles">
-        {tiles.map((t) => (
-          <div key={t.name} className={`bv-card bv-tile ${t.tone}`}>
-            <span className="bv-tile-ico">{t.icon}</span>
-            <strong>{t.n}</strong>
-            <span>{t.name}</span>
-          </div>
-        ))}
-      </div>
+      <section className="bv-panel">
+        <header className="bv-head"><h3>Overview</h3></header>
+        <div className="bv-tiles">
+          {tiles.map((t) => (
+            <div key={t.name} className={`bv-sheet bv-tile ${t.tone}`}>
+              <div><strong>{t.n}</strong><span>{t.name}</span></div>
+              <span className="bv-tile-ico">{t.icon}</span>
+            </div>
+          ))}
+        </div>
+      </section>
       <div className="bv-charts">
         <Bars title="Cards per list" rows={byList} total={total} />
         <Bars title="Cards per due date" rows={byDue} total={total} />
