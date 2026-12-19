@@ -331,3 +331,36 @@
 .bv-pop .bv-item { height: var(--ctl-bar); padding: 0 10px; font-size: 14px; }
 .bv-pop .bv-item.is-on { background: none; color: var(--brand); font-weight: 600; }
 .bv-pop .bv-item:hover, .bv-pop .bv-item:focus-visible { background: var(--std-tint); color: var(--brand); }
+
+/* ---------- One hover and one "current" style for every popup row and
+   every sidebar except the home sidebar (owner, 2026-12-19) ----------
+   Hover / keyboard focus: light red row, red text and icon.
+   Current / selected: red text and icon, semibold, NO fill, so it never
+   looks like the row under the mouse. Hovering the current row tints it.
+   Rows: menus and popups (.pop rows, workspace, visibility, board menu,
+   views, apps, account menu, dropdown options) and the settings, API docs
+   and automation side menus. The home sidebar (.sidebar .side-link) and
+   red-filled danger buttons are not touched. */
+:is(.pop .pm-row, .ws-item, .vis-item, .dm-item:not(.is-danger), .apps-item, .bv-item, .menu-pop .menu-item, .rt-options li, .st-link, .docs-nav .docs-nav-link, .au-nav) {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+:is(.pop .pm-row, .ws-item, .vis-item, .dm-item:not(.is-danger), .apps-item, .bv-item, .menu-pop .menu-item, .st-link, .docs-nav .docs-nav-link, .au-nav):is(:hover, :focus-visible),
+.rt-options li.is-active {
+  background: var(--std-tint) !important; color: var(--brand) !important; outline: none; box-shadow: none !important;
+}
+:is(.pop .pm-row, .ws-item, .vis-item, .dm-item:not(.is-danger), .apps-item, .bv-item, .menu-pop .menu-item, .st-link, .docs-nav .docs-nav-link, .au-nav):is(:hover, :focus-visible) svg,
+.rt-options li.is-active svg { color: var(--brand) !important; }
+
+:is(.pop .pm-row.is-on, .ws-item.is-on, .vis-item.is-on, .bv-item.is-on, .st-link.is-on, .docs-nav .docs-nav-link.is-active, .docs-nav .docs-nav-link[aria-current="page"], .au-nav.is-on, .rt-options li.is-selected:not(.is-active)):not(:hover):not(:focus-visible) {
+  background: transparent !important; color: var(--brand) !important; font-weight: 600; box-shadow: none !important; border-color: transparent !important;
+}
+:is(.pop .pm-row.is-on, .ws-item.is-on, .vis-item.is-on, .bv-item.is-on, .st-link.is-on, .docs-nav .docs-nav-link.is-active, .docs-nav .docs-nav-link[aria-current="page"], .au-nav.is-on, .rt-options li.is-selected) :is(svg, .dn-ico, .au-ico) {
+  background: transparent !important; color: var(--brand) !important; box-shadow: none !important;
+}
+:is(.st-link.is-on, .docs-nav .docs-nav-link.is-active, .au-nav.is-on):hover { font-weight: 600; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.pop .pm-row, .ws-item, .vis-item, .dm-item, .apps-item, .bv-item, .menu-pop .menu-item, .rt-options li, .st-link, .docs-nav .docs-nav-link, .au-nav) { transition: none; }
+}
+/* automation menu rows are bordered cards: the current one keeps its white
+   card and gets a red border (no tint fill), so it still matches its siblings */
+.au .au-side .au-nav.is-on:not(:hover):not(:focus-visible) { background: var(--surface) !important; border-color: color-mix(in srgb, var(--brand) 45%, transparent) !important; }

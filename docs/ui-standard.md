@@ -99,3 +99,9 @@ tags, counts and avatars.
 - Touch targets at least `--ctl-md` (40px); inputs use 16px text so iOS does not zoom.
 - Phone-only elements use the `only-phone` class (hidden on desktop).
 - Check every new page at 360px and 390px wide.
+
+## Hover and current rows (menus, popups, side menus)
+
+- Hover or keyboard focus: light red row (`--std-tint`), red text and icon.
+- Current or selected: red text and icon, semibold, no fill (bordered card rows keep their white card and get a red border). Never the same look as hover.
+- Applies to every popup row and every side menu (settings, API docs, automation) but not the home sidebar. The shared rule lives at the end of `theme-standard.css`; add new row classes to its selector list.
