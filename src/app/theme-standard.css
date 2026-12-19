@@ -497,3 +497,12 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
   100% { scale: 1; opacity: 1; box-shadow: 0 0 0 0 transparent, var(--shadow-card); }
 }
 @media (prefers-reduced-motion: reduce) { .board-page .card-wrap.is-dragging .card { scale: 1; animation: none; } }
+
+/* notifications header (owner, 2026-12-19): no red bell (Filter and
+   Automation have none); Mark all as read and Clear read are standard small
+   white buttons with the usual grey hover and a plain greyed-out disabled look */
+.nb-head-icon { display: none; }
+.nb-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--surface); }
+.nb-tools .btn { height: var(--ctl-sm); padding: 0 12px; font-size: 13px; font-weight: 500; }
+.nb-tools .btn:disabled { background: var(--surface); color: var(--fg-3); border-color: var(--std-line); opacity: 0.7; cursor: default; box-shadow: none; }
+.nb-tools .nb-clear:hover:not(:disabled) { color: var(--brand); }

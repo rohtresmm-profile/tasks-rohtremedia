@@ -89,7 +89,6 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
         <Popover anchor={anchor} onClose={() => setAnchor(null)} width={400} align="end" className="nb-pop">
           <div className="nb">
             <header className="nb-head">
-              <span className="nb-head-icon" aria-hidden="true"><IconBell size={16} /></span>
               <b>Notifications</b>
               <div className="seg nb-seg" role="tablist">
                 <button type="button" role="tab" aria-selected={tab === "all"} className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>All</button>
@@ -101,12 +100,12 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
             </header>
             {/* both act instantly (the list updates at once), so no spinner: they only grey out because nothing is left to do */}
             <div className="nb-tools" data-no-loader>
-              <button type="button" className="btn-text" disabled={!unread} onClick={() => {
+              <button type="button" className="btn btn-light btn-sm" disabled={!unread} onClick={() => {
                 setItems((cur) => cur?.map((x) => ({ ...x, read: true })) ?? cur);
                 setUnread(0);
                 void markRead("all");
               }}>Mark all as read</button>
-              <button type="button" className="btn-text" disabled={!anyRead} onClick={() => {
+              <button type="button" className="btn btn-light btn-sm nb-clear" disabled={!anyRead} onClick={() => {
                 setItems((cur) => cur?.filter((x) => !x.read) ?? cur);
                 void deleteNotice("read");
               }}>Clear read</button>
