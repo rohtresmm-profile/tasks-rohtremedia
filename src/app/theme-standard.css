@@ -302,3 +302,11 @@
 @media (min-width: 761px) {
   .board-page .bv-page { grid-column: 2; grid-row: 3; min-height: 0; margin: 0 var(--split-m) var(--split-m); }
 }
+/* board bar: the client name and the view button keep their own space (owner, 2026-12-19) */
+.board-bar .board-client, .board-bar .board-code { flex: none; white-space: nowrap; }
+.board-bar .bv-switch { flex: none; position: relative; margin-left: 13px; padding: 0 10px; color: #fff; background: rgba(255, 255, 255, 0.14); border: 0; }
+.board-bar .bv-switch::before { content: ""; position: absolute; left: -9px; top: 9px; bottom: 9px; width: 1px; background: rgba(255, 255, 255, 0.3); }
+.board-bar .bv-switch:hover, .board-bar .bv-switch[aria-expanded="true"] { background: rgba(255, 255, 255, 0.24); }
+.board-page.is-light-bg .board-bar .bv-switch { color: var(--fg); background: rgba(0, 0, 0, 0.06); }
+.board-page.is-light-bg .board-bar .bv-switch::before { background: rgba(0, 0, 0, 0.18); }
+.board-page.is-light-bg .board-bar .bv-switch:hover { background: rgba(0, 0, 0, 0.1); }
