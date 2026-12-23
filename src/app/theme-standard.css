@@ -827,3 +827,8 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .dh-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
 .dh-form { display: grid; gap: 12px; }
 .dh-add { justify-self: start; gap: 6px; }
+
+/* Board menu drawer: only the body scrolls, never the whole drawer, so
+   folding Power-Ups open and shut at once cannot push the header away. */
+.drawer { overflow: clip; }
+.drawer-body { min-height: 0; overflow-anchor: none; overscroll-behavior: contain; }

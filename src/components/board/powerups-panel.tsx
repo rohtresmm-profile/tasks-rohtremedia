@@ -86,8 +86,8 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
                 <span className="au-switch-track" aria-hidden="true"><i /></span>
               </label>
             </header>
-            {open && (
-              <div className={`pu-fold${shown ? " is-shown" : ""}`} inert={!shown}>
+            {(open || p.kind !== "discord" || state.discord.length > 0) && (
+              <div className={`pu-fold${shown ? " is-shown" : ""}`} inert={!shown} aria-hidden={!shown}>
               <div className="pu-body">
                 {p.kind === "discord" && <DiscordBody boardId={boardId} hooks={state.discord} canManage={canManage} onMsg={onMsg}
                   onChanged={async () => { setSetup(false); await reload(); router.refresh(); }} onCancel={on ? undefined : () => setSetup(false)} />}
