@@ -34,33 +34,24 @@ export type CardFaceData = {
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
-/** Progress ring (2026-12-16): one separate, square-ended segment per card
- *  section with a clear gap between them (like a segmented loader). Filled
- *  segments fill in order from the top (3/7 = the first three), running
- *  from the theme's light to deep ring colour; empty ones stay dim. The count
- *  ("3/7") sits in the middle. All green when every section is ready. */
-// Colours come from the theme (--ring-from, --ring-to), so each theme tints the ring.
-function ringColor(i: number, n: number): string {
-  const t = n > 1 ? Math.round((i / (n - 1)) * 100) : 100;
-  return `color-mix(in srgb, var(--ring-to, #3b6f57) ${t}%, var(--ring-from, #8fbf9f))`;
-}
-
+/** Progress ring (2026-12-23): one smooth ring with rounded ends that fills
+ *  as the card's sections get done (3/7 = three sevenths of the ring), red
+ *  while filling and green at 7/7. The count sits centred inside. */
 export function SlotPips({ slots }: { slots: boolean[] }) {
   const done = slots.filter(Boolean).length;
   const n = slots.length || 1;
   const full = done === n;
-  const r = 11.5;
+  const r = 14.5;
   const c = 2 * Math.PI * r;
-  const gap = n > 1 ? 3.4 : 0;           // clear gap between segments
-  const seg = c / n - gap;
+  const len = (c * done) / n;
   return (
     <span className={`pring${full ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
-      <svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true">
-        {slots.map((_, i) => i < done).map((ok, i) => (
-          <circle key={SLOT_NAMES[i] ?? i} className={ok ? "on" : ""} cx="15" cy="15" r={r} fill="none" strokeWidth="3.4"
-            strokeLinecap="butt" strokeDasharray={`${seg} ${c - seg}`} strokeDashoffset={-((i * c) / n) - gap / 2}
-            style={ok ? { stroke: full ? "var(--ok)" : ringColor(i, n) } : undefined} />
-        ))}
+      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+        <circle className="pr-track" cx="18" cy="18" r={r} fill="none" strokeWidth="3" />
+        {done > 0 && (
+          <circle className="pr-fill" cx="18" cy="18" r={r} fill="none" strokeWidth="3" strokeLinecap="round"
+            strokeDasharray={`${full ? c : Math.max(len - 3, 0.01)} ${c}`} />
+        )}
       </svg>
       <b>{done}<small>/{n}</small></b>
     </span>

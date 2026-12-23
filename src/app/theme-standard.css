@@ -776,3 +776,16 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 @media (prefers-reduced-motion: reduce) {
   .fa-switch i, .fa-switch i::after, .au-switch-track, .au-switch-track i { transition: none; }
 }
+
+/* Card progress ring (2026-12-23): smooth ring, count centred inside. */
+.pring { position: relative; display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; }
+.pring svg { position: absolute; inset: 0; width: 36px; height: 36px; transform: rotate(-90deg); }
+.pring .pr-track { stroke: var(--std-line-strong); }
+.pring .pr-fill { stroke: var(--brand); transition: stroke-dasharray 420ms cubic-bezier(0.2, 0.8, 0.2, 1), stroke 220ms ease; }
+.pring.is-full .pr-track { stroke: color-mix(in srgb, var(--ok) 22%, transparent); }
+.pring.is-full .pr-fill { stroke: var(--ok); }
+.pring b, .pring b small { position: relative; display: inline-flex; align-items: baseline; justify-content: center;
+  font-size: 11px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--fg-2); }
+.pring b small { font-size: 9px; font-weight: 600; color: var(--fg-3); }
+.pring.is-full b, .pring.is-full b small { color: var(--ok); }
+@media (prefers-reduced-motion: reduce) { .pring .pr-fill { transition: none; } }
