@@ -15,7 +15,7 @@ declare
   u_client  uuid := gen_random_uuid();
   u_other   uuid := gen_random_uuid();   -- editor on board B only
   b_a uuid; b_b uuid; l_a uuid; l_b uuid; c_a uuid; l_done uuid; l_ready uuid; c_new public.cards; c_new2 public.cards; missing text[]; v_code text; lab_a uuid; lab_b uuid; c_copy public.cards; v_num int; cl_a uuid; f_drop uuid; f_opt uuid; f_txt uuid; cm_a uuid;
-  n int; ok boolean; w_t uuid;
+  n int; ok boolean; w_t uuid; v_hook uuid;
   names text[] := '{}'; oks boolean[] := '{}';
   report text := ''; passed int := 0; failed int := 0; i int;
 begin
@@ -507,8 +507,8 @@ begin
   execute 'set local role authenticated';
   begin perform public.set_powerup(b_a, 'calendar', true); ok := false; exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'an editor cannot switch Power-Ups on'); oks := array_append(oks, ok);
-  begin perform public.powerup_discord_remove(b_a); ok := false; exception when insufficient_privilege then ok := true; end;
-  names := array_append(names, 'an editor cannot disconnect Discord'); oks := array_append(oks, ok);
+  begin perform public.powerup_discord_add(b_a, 'x', 'https://discord.com/api/webhooks/1/abc', array['card.created'], ''); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'an editor cannot add Discord webhooks'); oks := array_append(oks, ok);
   begin perform public.set_card_repeat(c_a, 'day', '{}', null, 9, null); ok := false; exception when invalid_parameter_value then ok := true; end;
   names := array_append(names, 'a card cannot repeat while the Card repeater is off'); oks := array_append(oks, ok);
   begin insert into public.youtube_stats (card_id, video_id, views) values (c_a, 'abcdefghijk', 1); ok := false; exception when insufficient_privilege then ok := true; end;
@@ -520,8 +520,20 @@ begin
   perform public.set_powerup(b_a, 'repeater', true);
   select count(*) into n from public.board_powerups where board_id = b_a and enabled;
   names := array_append(names, format('a board manager switches Power-Ups on (got %s, want 2)', n)); oks := array_append(oks, n = 2);
-  begin perform public.powerup_discord(b_a, 'https://example.com/hook', array['card.created'], ''); ok := false; exception when invalid_parameter_value then ok := true; end;
+  begin perform public.powerup_discord_add(b_a, 'x', 'https://example.com/hook', array['card.created'], ''); ok := false; exception when invalid_parameter_value then ok := true; end;
   names := array_append(names, 'Discord only takes a Discord webhook link'); oks := array_append(oks, ok);
+  perform public.powerup_discord_add(b_a, 'one', 'https://discord.com/api/webhooks/1/aaa', array['card.created'], '');
+  perform public.powerup_discord_add(b_a, 'two', 'https://discord.com/api/webhooks/2/bbb', array['card.moved'], '');
+  execute 'reset role';
+  select count(*) into n from public.webhooks where powerup_board = b_a and format = 'discord' and active;
+  names := array_append(names, format('a board can have several Discord webhooks (got %s, want 2)', n)); oks := array_append(oks, n = 2);
+  select id into v_hook from public.webhooks where powerup_board = b_a and name = 'one';
+  execute 'set local role authenticated';
+  perform public.powerup_discord_remove_hook(v_hook);
+  execute 'reset role';
+  select count(*) into n from public.webhooks where powerup_board = b_a;
+  execute 'set local role authenticated';
+  names := array_append(names, format('deleting one Discord webhook keeps the others (got %s, want 1)', n)); oks := array_append(oks, n = 1);
   begin select count(secret) into n from public.board_powerups; ok := false; exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'nobody can read the calendar link secret through the API'); oks := array_append(oks, ok);
   execute 'reset role';
@@ -531,7 +543,7 @@ begin
   select count(*) into n from public.card_repeats where card_id = c_a and weekdays = array[1, 4];
   names := array_append(names, format('an editor makes a card repeat (got %s, want 1)', n)); oks := array_append(oks, n = 1);
   select count(*) into n from public.board_powerups where board_id = b_a;
-  names := array_append(names, format('board members see the board''s Power-Ups (got %s, want 2)', n)); oks := array_append(oks, n = 2);
+  names := array_append(names, format('board members see the board''s Power-Ups (got %s, want 3)', n)); oks := array_append(oks, n = 3);
   execute 'reset role';
   delete from public.board_members where board_id = b_a and user_id = u_other; -- joined by link above
   perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);

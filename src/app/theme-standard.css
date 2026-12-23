@@ -816,3 +816,14 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .pu-confirm { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent); }
 .pu-confirm p { font-size: 12.5px; line-height: 1.5; color: var(--fg-2); }
 .pu-confirm b { color: var(--fg); }
+
+/* Discord alerts: one small white card per webhook (2026-12-23). */
+.dh-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.dh-item { display: grid; gap: 6px; padding: 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong); }
+.dh-item .pu-confirm { padding: 0; box-shadow: none; }
+.dh-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.dh-name { flex: 1; min-width: 0; overflow: hidden; font-size: 13.5px; font-weight: 650; color: var(--fg); white-space: nowrap; text-overflow: ellipsis; }
+.dh-meta { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
+.dh-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.dh-form { display: grid; gap: 12px; }
+.dh-add { justify-self: start; gap: 6px; }

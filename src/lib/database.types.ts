@@ -1749,6 +1749,7 @@ export type Database = {
           last_status: string | null
           link_base: string | null
           name: string
+          powerup_board: string | null
           secret: string
           url: string
         }
@@ -1765,6 +1766,7 @@ export type Database = {
           last_status?: string | null
           link_base?: string | null
           name: string
+          powerup_board?: string | null
           secret: string
           url: string
         }
@@ -1780,6 +1782,7 @@ export type Database = {
           last_status?: string | null
           link_base?: string | null
           name?: string
+          powerup_board?: string | null
           secret?: string
           url?: string
         }
@@ -1789,6 +1792,13 @@ export type Database = {
             columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "webhooks_powerup_board_fkey"
+            columns: ["powerup_board"]
+            isOneToOne: false
+            referencedRelation: "boards"
             referencedColumns: ["id"]
           },
         ]
@@ -2045,17 +2055,34 @@ export type Database = {
       }
       powerup_calendar_reset: { Args: { p_board: string }; Returns: undefined }
       powerup_details: { Args: { p_board: string }; Returns: Json }
-      powerup_discord: {
+      powerup_discord_add: {
         Args: {
           p_base: string
           p_board: string
           p_events: string[]
+          p_name: string
+          p_url: string
+        }
+        Returns: string
+      }
+      powerup_discord_remove_hook: {
+        Args: { p_hook: string }
+        Returns: undefined
+      }
+      powerup_discord_test_hook: {
+        Args: { p_hook: string }
+        Returns: undefined
+      }
+      powerup_discord_update: {
+        Args: {
+          p_base: string
+          p_events: string[]
+          p_hook: string
+          p_name: string
           p_url: string
         }
         Returns: undefined
       }
-      powerup_discord_remove: { Args: { p_board: string }; Returns: undefined }
-      powerup_discord_test: { Args: { p_board: string }; Returns: undefined }
       press_board_button: { Args: { p_rule: string }; Returns: Json }
       press_card_button: {
         Args: { p_card: string; p_rule: string }

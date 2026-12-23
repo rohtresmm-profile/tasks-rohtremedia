@@ -26,10 +26,12 @@ async function refreshBoard(boardId: string) {
   if (data) revalidatePath(`/b/${data.code}`);
 }
 
+export type DiscordHook = { id: string; name: string; hint: string; events: string[]; lastStatus: string | null; lastAt: string | null };
+
 export type PowerupState = {
   on: Record<PowerupKind, boolean>;
   aging: AgingSpeed;
-  discord: { events: string[]; hint: string | null; lastStatus: string | null; lastAt: string | null };
+  discord: DiscordHook[]; // board admins only (empty for others)
   calendarUrl: string | null;
   youtubeKey: boolean; // YOUTUBE_API_KEY is set on the server
   repeats: { cardId: string; number: number; title: string; every: RepeatEvery; weekdays: number[]; monthDay: number | null; hour: number; nextAt: string }[];
@@ -47,16 +49,17 @@ export async function loadPowerups(boardId: string): Promise<{ ok: true; state: 
       .eq("board_id", boardId).order("next_at"),
   ]);
   if (error) return { ok: false, error: say(error, "Could not load the Power-Ups.") };
-  const d = (details ?? {}) as { calendar_token?: string | null; discord?: { last_status?: string | null; last_at?: string | null } | null };
+  const d = (details ?? {}) as {
+    calendar_token?: string | null;
+    discord_hooks?: { id: string; name: string; hint: string; events: string[]; last_status: string | null; last_at: string | null }[] | null;
+  };
   const on = Object.fromEntries(KINDS.map((k) => [k, false])) as Record<PowerupKind, boolean>;
   let aging: AgingSpeed = "normal";
-  let discordSet: { events?: string[]; hint?: string } = {};
   for (const r of rows ?? []) {
     if (!KINDS.includes(r.kind as PowerupKind)) continue;
     on[r.kind as PowerupKind] = r.enabled;
     const s = (r.settings ?? {}) as Record<string, unknown>;
     if (r.kind === "aging" && s.speed === "fast") aging = "fast";
-    if (r.kind === "discord") discordSet = s as typeof discordSet;
   }
   const base = await appUrl();
   return {
@@ -64,12 +67,10 @@ export async function loadPowerups(boardId: string): Promise<{ ok: true; state: 
     state: {
       on,
       aging,
-      discord: {
-        events: Array.isArray(discordSet.events) ? discordSet.events.filter((e) => DISCORD_EVENTS.some((x) => x.value === e)) : [],
-        hint: typeof discordSet.hint === "string" ? discordSet.hint : null,
-        lastStatus: d.discord?.last_status ?? null,
-        lastAt: d.discord?.last_at ?? null,
-      },
+      discord: (d.discord_hooks ?? []).map((h) => ({
+        id: h.id, name: h.name, hint: h.hint, lastStatus: h.last_status, lastAt: h.last_at,
+        events: (h.events ?? []).filter((e) => DISCORD_EVENTS.some((x) => x.value === e)),
+      })),
       calendarUrl: d.calendar_token ? `${base}/api/calendar/${d.calendar_token}.ics` : null,
       youtubeKey: youtubeReady(),
       repeats: (reps ?? []).map((r) => {
@@ -92,26 +93,50 @@ export async function setPowerup(boardId: string, kind: PowerupKind, enabled: bo
   return { ok: true };
 }
 
-export async function connectDiscord(boardId: string, url: string, events: string[]): Promise<Result> {
+const cleanEvents = (events: string[]) => events.filter((e) => DISCORD_EVENTS.some((x) => x.value === e));
+const baseUrl = async () => { const b = await appUrl(); return /^https?:\/\//.test(b) ? b : ""; };
+
+/** Adds a Discord webhook to the board (switches Discord alerts on). */
+export async function addDiscordHook(boardId: string, name: string, url: string, events: string[]): Promise<Result> {
   await requireMe();
   if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
   const supabase = await supabaseServer();
-  const base = await appUrl();
-  const { error } = await supabase.rpc("powerup_discord", {
-    p_board: boardId, p_url: url.trim(), p_events: events.filter((e) => DISCORD_EVENTS.some((x) => x.value === e)),
-    p_base: /^https?:\/\//.test(base) ? base : "",
+  const { error } = await supabase.rpc("powerup_discord_add", {
+    p_board: boardId, p_name: name.trim(), p_url: url.trim(), p_events: cleanEvents(events), p_base: await baseUrl(),
   });
-  if (error) return { ok: false, error: say(error, "Could not connect Discord.") };
+  if (error) return { ok: false, error: say(error, "Could not add the webhook.") };
   await refreshBoard(boardId);
   return { ok: true };
 }
 
-export async function testDiscord(boardId: string): Promise<Result> {
+/** Renames a webhook, changes its updates, or its link (empty keeps the link). Also points its card links at this site. */
+export async function updateDiscordHook(hookId: string, name: string, url: string, events: string[]): Promise<Result> {
   await requireMe();
-  if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
+  if (!isId(hookId)) return { ok: false, error: "That webhook no longer exists." };
   const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("powerup_discord_test", { p_board: boardId });
+  const { error } = await supabase.rpc("powerup_discord_update", {
+    p_hook: hookId, p_name: name.trim(), p_url: url.trim(), p_events: cleanEvents(events), p_base: await baseUrl(),
+  });
+  return error ? { ok: false, error: say(error, "Could not save the webhook.") } : { ok: true };
+}
+
+export async function testDiscordHook(hookId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(hookId)) return { ok: false, error: "That webhook no longer exists." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("powerup_discord_test_hook", { p_hook: hookId });
   return error ? { ok: false, error: say(error, "Could not send the test message.") } : { ok: true };
+}
+
+/** Deletes one Discord webhook from the board (Discord alerts switch off when none is left). */
+export async function removeDiscordHook(boardId: string, hookId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(boardId) || !isId(hookId)) return { ok: false, error: "That webhook no longer exists." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("powerup_discord_remove_hook", { p_hook: hookId });
+  if (error) return { ok: false, error: say(error, "Could not delete the webhook.") };
+  await refreshBoard(boardId);
+  return { ok: true };
 }
 
 export async function resetCalendarLink(boardId: string): Promise<Result> {
@@ -172,13 +197,3 @@ export async function clearCardRepeat(cardId: string): Promise<Result> {
   return { ok: true };
 }
 
-/** Deletes the board's Discord webhook and switches Discord alerts off. */
-export async function disconnectDiscord(boardId: string): Promise<Result> {
-  await requireMe();
-  if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
-  const supabase = await supabaseServer();
-  const { error } = await supabase.rpc("powerup_discord_remove", { p_board: boardId });
-  if (error) return { ok: false, error: say(error, "Could not disconnect Discord.") };
-  await refreshBoard(boardId);
-  return { ok: true };
-}
