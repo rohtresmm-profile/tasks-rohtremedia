@@ -24,6 +24,7 @@ import { BoardShare, type ShareMember, type SharePerson } from "@/components/boa
 import { BoardAvatars, type BoardPerson } from "@/components/board/board-avatars";
 import { AutomationButton } from "@/components/board/automation-center";
 import { NotificationBell } from "@/components/board/notification-bell";
+import { PowerupsButton } from "@/components/board/powerups-button";
 import { BoardFilterButton } from "@/components/board/board-filter";
 import { BoardButtons } from "@/components/board/automation-buttons";
 import { boardBg, boardBgIsLight } from "@/lib/board-bg";
@@ -449,6 +450,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           <span className="board-bar-gap" aria-hidden="true" />
           <BoardButtons buttons={boardButtons} canEdit={canEdit && !board.archived_at} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
+          <PowerupsButton />
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />

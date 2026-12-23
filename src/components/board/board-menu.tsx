@@ -72,6 +72,12 @@ export function BoardMenu(p: Props) {
 
   const close = useCallback(() => { setOpen(false); setView("menu"); setMsg(null); }, []);
   useEffect(() => setStarred(p.starred), [p.starred]);
+  // The Power-Ups button in the board bar opens the menu on its Power-Ups page.
+  useEffect(() => {
+    const onOpen = () => { setMsg(null); setView("powerups"); setOpen(true); };
+    window.addEventListener("rt:open-powerups", onOpen);
+    return () => window.removeEventListener("rt:open-powerups", onOpen);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
