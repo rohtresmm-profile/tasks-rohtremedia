@@ -2054,6 +2054,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      powerup_discord_remove: { Args: { p_board: string }; Returns: undefined }
       powerup_discord_test: { Args: { p_board: string }; Returns: undefined }
       press_board_button: { Args: { p_rule: string }; Returns: Json }
       press_card_button: {

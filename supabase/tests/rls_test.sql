@@ -507,6 +507,8 @@ begin
   execute 'set local role authenticated';
   begin perform public.set_powerup(b_a, 'calendar', true); ok := false; exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'an editor cannot switch Power-Ups on'); oks := array_append(oks, ok);
+  begin perform public.powerup_discord_remove(b_a); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'an editor cannot disconnect Discord'); oks := array_append(oks, ok);
   begin perform public.set_card_repeat(c_a, 'day', '{}', null, 9, null); ok := false; exception when invalid_parameter_value then ok := true; end;
   names := array_append(names, 'a card cannot repeat while the Card repeater is off'); oks := array_append(oks, ok);
   begin insert into public.youtube_stats (card_id, video_id, views) values (c_a, 'abcdefghijk', 1); ok := false; exception when insufficient_privilege then ok := true; end;

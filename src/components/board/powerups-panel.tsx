@@ -6,9 +6,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import {
-  connectDiscord, loadPowerups, refreshYoutube, resetCalendarLink, setPowerup, testDiscord, type PowerupState,
+  connectDiscord, disconnectDiscord, loadPowerups, refreshYoutube, resetCalendarLink, setPowerup, testDiscord, type PowerupState,
 } from "@/app/(app)/b/powerup-actions";
-import { IconCalendar, IconChat, IconChevron, IconCopy, IconHourglass, IconPlay, IconRepeat } from "@/components/icons";
+import { IconCalendar, IconChat, IconChevron, IconCopy, IconHourglass, IconPlay, IconRepeat, IconTrash } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { cardCode } from "@/lib/card-code";
 import {
@@ -68,7 +68,8 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
         const shown = open && (expanded.has(p.kind) || (p.kind === "discord" && setup));
         return (
           <section key={p.kind} className={`pu-card${on ? " is-on" : ""}`} aria-label={p.name}>
-            <header className="pu-head">
+            <header className={`pu-head${open ? " is-foldable" : ""}`}
+              onClick={open ? (e) => { if (!(e.target as Element).closest("label, button")) fold(p.kind, !shown); } : undefined}>
               <span className="pu-icon">{ICON[p.kind]}</span>
               <span className="pu-name"><b>{p.name}</b><small>{p.blurb}</small></span>
               {open && (
@@ -88,7 +89,8 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
               <div className={`pu-fold${shown ? " is-shown" : ""}`} inert={!shown}>
               <div className="pu-body">
                 {p.kind === "discord" && <DiscordBody boardId={boardId} state={state} canManage={canManage} onMsg={onMsg}
-                  onSaved={async () => { setSetup(false); await reload(); router.refresh(); }} onCancel={on ? undefined : () => setSetup(false)} />}
+                  onSaved={async () => { setSetup(false); await reload(); router.refresh(); }} onCancel={on ? undefined : () => setSetup(false)}
+                  onRemoved={async () => { fold("discord", false); setSetup(false); await reload(); router.refresh(); }} />}
                 {p.kind === "youtube" && <YoutubeBody boardId={boardId} ready={state.youtubeKey} onMsg={onMsg} />}
                 {p.kind === "calendar" && <CalendarBody boardId={boardId} url={state.calendarUrl} canManage={canManage} onMsg={onMsg} onReset={reload} />}
                 {p.kind === "repeater" && <RepeaterBody code={code} repeats={state.repeats} />}
@@ -110,9 +112,10 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
   );
 }
 
-function DiscordBody({ boardId, state, canManage, onMsg, onSaved, onCancel }: {
-  boardId: string; state: PowerupState; canManage: boolean; onMsg: Msg; onSaved: () => Promise<void>; onCancel?: () => void;
+function DiscordBody({ boardId, state, canManage, onMsg, onSaved, onCancel, onRemoved }: {
+  boardId: string; state: PowerupState; canManage: boolean; onMsg: Msg; onSaved: () => Promise<void>; onCancel?: () => void; onRemoved: () => Promise<void>;
 }) {
+  const [confirm, setConfirm] = useState(false);
   const d = state.discord;
   const [url, setUrl] = useState("");
   const [events, setEvents] = useState<string[]>(d.events.length ? d.events : DISCORD_DEFAULT_EVENTS);
@@ -148,7 +151,31 @@ function DiscordBody({ boardId, state, canManage, onMsg, onSaved, onCancel }: {
           </label>
         ))}
       </fieldset>
+      {confirm ? (
+        <div className="pu-confirm" role="alert">
+          <p><b>Delete this Discord webhook?</b> Rohtrello stops posting to that channel. To connect again you need a new webhook link.</p>
+          <div className="pu-actions">
+            <span className="pu-grow" />
+            <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => setConfirm(false)}>Cancel</button>
+            <button type="button" className="btn btn-danger btn-sm" disabled={pending}
+              onClick={() => start(async () => {
+                const r = await disconnectDiscord(boardId);
+                if (!r.ok) { onMsg(false, r.error); return; }
+                setConfirm(false);
+                onMsg(true, "Discord disconnected. The webhook was deleted.");
+                await onRemoved();
+              })}>
+              Delete webhook
+            </button>
+          </div>
+        </div>
+      ) : (
       <div className="pu-actions">
+        {d.hint && (
+          <button type="button" className="btn btn-light btn-sm pu-remove" disabled={pending} data-no-loader onClick={() => setConfirm(true)}>
+            <IconTrash size={14} /> Disconnect
+          </button>
+        )}
         {d.hint && (
           <button type="button" className="btn btn-light btn-sm" disabled={pending} data-no-loader
             onClick={() => start(async () => { const r = await testDiscord(boardId); onMsg(r.ok, r.ok ? "Test message sent. It shows in Discord within a few seconds." : r.error); })}>
@@ -161,6 +188,7 @@ function DiscordBody({ boardId, state, canManage, onMsg, onSaved, onCancel }: {
           {d.hint ? "Save" : "Connect"}
         </button>
       </div>
+      )}
     </>
   );
 }

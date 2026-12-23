@@ -171,3 +171,14 @@ export async function clearCardRepeat(cardId: string): Promise<Result> {
   if (c) await refreshBoard(c.board_id);
   return { ok: true };
 }
+
+/** Deletes the board's Discord webhook and switches Discord alerts off. */
+export async function disconnectDiscord(boardId: string): Promise<Result> {
+  await requireMe();
+  if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
+  const supabase = await supabaseServer();
+  const { error } = await supabase.rpc("powerup_discord_remove", { p_board: boardId });
+  if (error) return { ok: false, error: say(error, "Could not disconnect Discord.") };
+  await refreshBoard(boardId);
+  return { ok: true };
+}

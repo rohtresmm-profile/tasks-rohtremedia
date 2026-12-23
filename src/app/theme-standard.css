@@ -672,7 +672,6 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .pu-intro { padding: 6px 10px 8px; font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
 .pu-card { border-radius: var(--r-ctl); background: none; }
 .pu-card + .pu-card { box-shadow: 0 -1px 0 var(--std-line); border-top-left-radius: 0; border-top-right-radius: 0; }
-.pu-card.is-on { background: var(--std-tint-faint); }
 .pu-skel { height: 56px; margin: 2px 0; background: var(--std-hover); }
 .pu-head { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 10px; }
 .pu-icon { flex: none; display: grid; place-items: center; width: 20px; color: var(--fg-2); transition: color 160ms ease; }
@@ -803,3 +802,17 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .pu-fold:not(.is-shown) > .pu-body { padding-top: 0; padding-bottom: 0; }
 .pu-fold > .pu-body { transition: padding 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 @media (prefers-reduced-motion: reduce) { .pu-fold, .pu-fold > .pu-body, .pu-more svg { transition: none; } }
+
+/* Power-Ups list polish (2026-12-23): white rows; a row that is on has a red
+   icon; rows with settings are clickable (light red hover) to fold them. */
+.pu-head.is-foldable { cursor: pointer; border-radius: var(--r-ctl); transition: background-color 160ms ease; }
+.pu-head.is-foldable:hover { background: var(--std-tint-faint); }
+.pu-head.is-foldable:hover .pu-more { color: var(--brand); }
+.pu-more:focus:not(:focus-visible) { box-shadow: none; }
+.pu-body { padding-top: 4px; }
+.pu-actions { flex-wrap: wrap; }
+.pu-remove { gap: 6px; color: var(--brand); }
+.pu-remove:hover:not(:disabled) { background: var(--std-tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); }
+.pu-confirm { display: grid; gap: 10px; padding: 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 35%, transparent); }
+.pu-confirm p { font-size: 12.5px; line-height: 1.5; color: var(--fg-2); }
+.pu-confirm b { color: var(--fg); }
