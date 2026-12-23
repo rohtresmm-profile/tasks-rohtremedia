@@ -692,8 +692,8 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .pu-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
 .pu-actions { display: flex; align-items: center; gap: 8px; }
 .pu-grow { flex: 1; }
-.pu-row { display: flex; align-items: center; gap: 12px; }
-.pu-row .pu-note { flex: 1; }
+.pu-row { display: grid; justify-items: start; gap: 10px; }
+
 .pu-row .btn { flex: none; }
 .pu-copy { display: flex; gap: 8px; }
 .pu-copy input { flex: 1; min-width: 0; height: var(--ctl-sm); padding: 0 10px; border: 0; border-radius: var(--r-ctl);
