@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Select } from "@/components/ui/select";
+import { FeatureSwitch } from "./feature-switch";
 import { ROLE_OPTIONS } from "@/lib/roles";
 import { notFound } from "next/navigation";
 import { SecretBox } from "@/components/admin/secret-box";
@@ -9,7 +10,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
-  addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setFeatureAccess, setTempPassword, suspendPerson, updatePerson,
+  addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setTempPassword, suspendPerson, updatePerson,
 } from "../../actions";
 import { SubmitButton } from "@/components/ui/submit-button";
 
@@ -141,15 +142,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                 ] as const).map(([key, name, note, on]) => (
                   <li key={key} className="fa-row">
                     <span className="fa-text"><b>{name}</b><small>{note}</small></span>
-                    <form action={setFeatureAccess}>
-                      <input type="hidden" name="user_id" value={person.id} />
-                      <input type="hidden" name="feature" value={key} />
-                      <input type="hidden" name="on" value={on ? "0" : "1"} />
-                      <SubmitButton className={`fa-switch${on ? " is-on" : ""}`} aria-pressed={on} aria-label={`${name}: ${on ? "on, switch off" : "off, switch on"}`}
-                        disabled={Boolean(person.suspended_at)}>
-                        <i aria-hidden="true" /><span>{on ? "On" : "Off"}</span>
-                      </SubmitButton>
-                    </form>
+                    <FeatureSwitch userId={person.id} feature={key} name={name} on={on} disabled={Boolean(person.suspended_at)} />
                   </li>
                 ))}
               </ul>

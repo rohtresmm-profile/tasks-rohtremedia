@@ -755,3 +755,13 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .rp-stop { color: var(--brand); }
 .rp-stop:hover:not(:disabled) { background: var(--std-tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); }
 .due-chip.rp-chip:disabled { cursor: default; opacity: 1; }
+
+/* Switches (2026-12-23): one smooth on/off slide everywhere (Feature access,
+   Settings, Automation, Power-Ups). The knob glides with a soft settle and
+   the track colour fades; it moves the moment it is pressed. */
+.fa-switch i, .au-switch-track { transition: background-color 220ms ease, box-shadow 220ms ease; }
+.fa-switch i::after, .au-switch-track i { transition: transform 280ms cubic-bezier(0.34, 1.36, 0.5, 1); }
+.fa-switch span { transition: color 220ms ease; }
+@media (prefers-reduced-motion: reduce) {
+  .fa-switch i, .fa-switch i::after, .au-switch-track, .au-switch-track i { transition: none; }
+}
