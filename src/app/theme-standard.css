@@ -733,12 +733,14 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 /* Card front: views, likes and comments of the published video, each in its
    own colour so they stand apart from the grey due/checklist badges. */
 .card-yt { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
-.cy { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border-radius: var(--r-pill);
-  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+/* White pills (readable on white and on green complete cards); only the icon carries the colour. */
+.cy { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 8px 0 6px; border-radius: var(--r-pill);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong);
+  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--fg); }
 .cy svg { flex: none; }
-.cy-views { background: var(--bad-soft); color: var(--brand); }
-.cy-likes { background: var(--ok-soft); color: var(--ok); }
-.cy-comments { background: var(--warn-soft); color: var(--warn); }
+.cy-views svg { color: var(--brand); }
+.cy-likes svg { color: var(--ok); }
+.cy-comments svg { color: var(--warn); }
 .yt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: -4px; }
 .yt-stat { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line); }
 .yt-stat small { font-size: 12px; color: var(--fg-3); }
