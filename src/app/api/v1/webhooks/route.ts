@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export function GET(request: Request) {
   return handle(async () => {
     const key = await apiAuth(request, "read");
-    const { data } = await supabaseAdmin().from("webhooks").select(HOOK_FIELDS).order("created_at");
+    const { data } = await supabaseAdmin().from("webhooks").select(HOOK_FIELDS).eq("format", "rohtrello").order("created_at"); // board Discord hooks (Power-Ups) are not API webhooks
     // a key limited to some boards only sees webhooks limited to those boards
     const hooks = (data ?? []).filter((h) => !key.boardIds || (h.board_ids ?? []).length > 0 && (h.board_ids ?? []).every((b) => keyAllows(key, b)));
     return ok({ webhooks: hooks });

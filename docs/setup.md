@@ -215,3 +215,18 @@ limits on resend.com/pricing (not verified here).
 6. The real run by hand (sends to everyone with something to report, once a day;
    add `?force=1` to send again today):
    `curl -H "Authorization: Bearer <CRON_SECRET>" http://localhost:3000/api/cron/digest`
+
+## 8. Power-Ups (built 2026-12-23)
+
+Migration `20261223100000_power_ups.sql` (applied). Each board switches them on
+in Board menu → Power-Ups (board admins).
+
+| Power-Up | What you need |
+|---|---|
+| Discord alerts | In Discord: channel settings → Integrations → Webhooks → New Webhook → Copy Webhook URL. Paste it in the Power-Up. |
+| YouTube stats | A free YouTube Data API key: console.cloud.google.com → new project → APIs and services → enable "YouTube Data API v3" → Credentials → Create API key → restrict it to YouTube Data API v3. Add `YOUTUBE_API_KEY=...` to `.env.local` and to Vercel's server settings. The free quota (10,000 units a day) covers about 500,000 video look-ups a day. |
+| Calendar feed | Nothing. Copy the link from the Power-Up; in Google Calendar: Other calendars → + → From URL. |
+| Card repeater | Nothing. Open a card → Add to card → Repeat. Copies are made every 15 minutes by pg_cron (`rohtrello-card-repeater`). |
+| Card aging | Nothing. |
+
+Stats are refreshed at most every 3 hours, when someone opens the board.

@@ -577,6 +577,62 @@ export type Database = {
           },
         ]
       }
+      board_powerups: {
+        Row: {
+          board_id: string
+          enabled: boolean
+          kind: string
+          secret: string | null
+          settings: NonNullable<Json>
+          updated_at: string
+          updated_by: string | null
+          webhook_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          board_id: string
+          enabled?: boolean
+          kind: string
+          secret?: string | null
+          settings?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          webhook_id?: string | null
+        }
+        Update: {
+          board_id?: string
+          enabled?: boolean
+          kind?: string
+          secret?: string | null
+          settings?: NonNullable<Json>
+          updated_at?: string
+          updated_by?: string | null
+          webhook_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "board_powerups_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_powerups_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "board_powerups_webhook_id_fkey"
+            columns: ["webhook_id"]
+            isOneToOne: false
+            referencedRelation: "webhooks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       board_stars: {
         Row: {
           board_id: string
@@ -899,6 +955,74 @@ export type Database = {
           {
             foreignKeyName: "card_members_user_id_fkey"
             columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      card_repeats: {
+        Row: {
+          at_hour: number
+          board_id: string
+          card_id: string
+          created_at: string
+          created_by: string | null
+          due_days: number | null
+          every: string
+          last_at: string | null
+          month_day: number | null
+          next_at: string
+          tz: string
+          weekdays: number[]
+        }
+        ComputedFields: never
+        Insert: {
+          at_hour?: number
+          board_id: string
+          card_id: string
+          created_at?: string
+          created_by?: string | null
+          due_days?: number | null
+          every: string
+          last_at?: string | null
+          month_day?: number | null
+          next_at: string
+          tz?: string
+          weekdays?: number[]
+        }
+        Update: {
+          at_hour?: number
+          board_id?: string
+          card_id?: string
+          created_at?: string
+          created_by?: string | null
+          due_days?: number | null
+          every?: string
+          last_at?: string | null
+          month_day?: number | null
+          next_at?: string
+          tz?: string
+          weekdays?: number[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "card_repeats_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_repeats_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "card_repeats_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1619,9 +1743,11 @@ export type Database = {
           created_at: string
           created_by: string | null
           events: string[]
+          format: string
           id: string
           last_at: string | null
           last_status: string | null
+          link_base: string | null
           name: string
           secret: string
           url: string
@@ -1633,9 +1759,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           events: string[]
+          format?: string
           id?: string
           last_at?: string | null
           last_status?: string | null
+          link_base?: string | null
           name: string
           secret: string
           url: string
@@ -1646,9 +1774,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           events?: string[]
+          format?: string
           id?: string
           last_at?: string | null
           last_status?: string | null
+          link_base?: string | null
           name?: string
           secret?: string
           url?: string
@@ -1733,6 +1863,42 @@ export type Database = {
           },
         ]
       }
+      youtube_stats: {
+        Row: {
+          card_id: string
+          comments: number | null
+          fetched_at: string
+          likes: number | null
+          video_id: string
+          views: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          card_id: string
+          comments?: number | null
+          fetched_at?: string
+          likes?: number | null
+          video_id: string
+          views?: number | null
+        }
+        Update: {
+          card_id?: string
+          comments?: number | null
+          fetched_at?: string
+          likes?: number | null
+          video_id?: string
+          views?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "youtube_stats_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: true
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1765,6 +1931,7 @@ export type Database = {
         }[]
       }
       card_missing: { Args: { p_card: string }; Returns: string[] }
+      clear_card_repeat: { Args: { p_card: string }; Returns: undefined }
       copy_card: {
         Args: { p_card: string; p_list: string; p_title: string }
         Returns: {
@@ -1876,6 +2043,18 @@ export type Database = {
         Args: { p_card: string; p_list: string; p_position: number }
         Returns: number
       }
+      powerup_calendar_reset: { Args: { p_board: string }; Returns: undefined }
+      powerup_details: { Args: { p_board: string }; Returns: Json }
+      powerup_discord: {
+        Args: {
+          p_base: string
+          p_board: string
+          p_events: string[]
+          p_url: string
+        }
+        Returns: undefined
+      }
+      powerup_discord_test: { Args: { p_board: string }; Returns: undefined }
       press_board_button: { Args: { p_rule: string }; Returns: Json }
       press_card_button: {
         Args: { p_card: string; p_rule: string }
@@ -1890,6 +2069,27 @@ export type Database = {
       run_rule_now: { Args: { p_rule: string }; Returns: number }
       set_board_visibility: {
         Args: { p_board: string; p_visibility: string }
+        Returns: undefined
+      }
+      set_card_repeat: {
+        Args: {
+          p_card: string
+          p_due_days: number
+          p_every: string
+          p_hour: number
+          p_month_day: number
+          p_tz?: string
+          p_weekdays: number[]
+        }
+        Returns: string
+      }
+      set_powerup: {
+        Args: {
+          p_board: string
+          p_enabled: boolean
+          p_kind: string
+          p_settings?: Json
+        }
         Returns: undefined
       }
       webhook_retry: { Args: { p_delivery: string }; Returns: undefined }

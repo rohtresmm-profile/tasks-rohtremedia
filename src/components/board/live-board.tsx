@@ -35,6 +35,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
 import { CardSkeleton } from "@/components/ui/skeletons";
 import { daysLeft } from "@/lib/expiry";
+import { ageLevel, type AgingSpeed } from "@/lib/powerups";
 import { activeCount, cardMatches, useBoardFilter } from "@/lib/board-filter";
 
 export type LBList = { id: string; name: string; kind: "normal" | "ready" | "done"; position: number; color: string | null; pinned: boolean };
@@ -47,6 +48,8 @@ export type LBCard = {
   coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
   expiresAt: string | null; // the 15-day rule: when this card is deleted
   activeAt: string | null; // last change to the card (Filter: activity)
+  views?: number | null; // YouTube stats Power-Up
+  repeat?: string | null; // Card repeater Power-Up: "Every Mon at 9 am"
 };
 
 type Props = {
@@ -59,6 +62,7 @@ type Props = {
   labels: BoardLabel[];
   openNumber?: number | null; // the card open in ?card=N (speed pass: hides the loading outline)
   people: { id: string; name: string }[];
+  aging?: AgingSpeed | null; // Card aging Power-Up (null: off)
 };
 
 const STEP = 1024;
@@ -88,7 +92,7 @@ function dropStyle(style: DraggingStyle | NotDraggingStyle | undefined, snap: Dr
 
 // cardCode lives in src/lib/card-code.ts so server pages can use it too.
 
-export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people, openNumber = null }: Props) {
+export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCards, canEdit, canManage, labels, people, openNumber = null, aging = null }: Props) {
   const router = useRouter();
   // Speed pass: the card window's outline shows the instant a card is clicked;
   // the real card replaces it when its data arrives.
@@ -428,7 +432,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                     {...cardDrag.draggableProps}
                                     {...cardDrag.dragHandleProps}
                                     style={dropStyle(cardDrag.draggableProps.style, snap)}
-                                    className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}${landed === card.id ? " is-landed" : ""}`}
+                                    className={`card-wrap${snap.isDragging && !snap.isDropAnimating ? " is-dragging" : ""}${landed === card.id ? " is-landed" : ""}${aging && !card.complete && list.kind !== "done" ? ` age-${ageLevel(card.activeAt, aging)}` : ""}`}
                                     data-card-id={card.id}
                                     onMouseEnter={(e) => { hovered.current = { card, el: e.currentTarget }; }}
                                     onMouseLeave={() => { if (hovered.current?.card.id === card.id) hovered.current = null; }}
@@ -448,6 +452,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         fields: card.fields,
                                         coverImg: card.coverImg ?? undefined,
                                         daysLeft: card.expiresAt ? Math.max(0, daysLeft(card.expiresAt)) : undefined,
+                                        views: card.views ?? undefined,
+                                        repeat: card.repeat ?? undefined,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
                                       onToggleComplete={canEdit ? () => toggleComplete(card) : undefined}

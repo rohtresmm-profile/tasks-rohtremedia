@@ -33,8 +33,8 @@ export default async function Developers({ searchParams }: { searchParams: Searc
   const db = supabaseAdmin();
   const [{ data: keys }, { data: hooks }, { data: deliveries }, { data: boards }, { data: lists }, { data: people }] = await Promise.all([
     db.from("api_keys").select("id, name, prefix, scope, board_ids, owner_id, created_at, last_used_at, revoked_at").order("created_at", { ascending: false }),
-    db.from("webhooks").select("id, name, url, events, board_ids, active, created_at, last_status, last_at").order("created_at"),
-    db.from("webhook_deliveries").select("id, webhook_id, event, payload, status, attempts, response_code, last_error, created_at, next_try_at")
+    db.from("webhooks").select("id, name, url, events, board_ids, active, created_at, last_status, last_at").eq("format", "rohtrello").order("created_at"),
+    db.from("webhook_deliveries").select("id, webhook_id, event, payload, status, attempts, response_code, last_error, created_at, next_try_at, webhooks!inner(format)").eq("webhooks.format", "rohtrello")
       .order("created_at", { ascending: false }).limit(50),
     db.from("boards").select("id, code, name, archived_at").order("name"),
     db.from("lists").select("id, board_id, name, kind, position").is("archived_at", null).order("position"),

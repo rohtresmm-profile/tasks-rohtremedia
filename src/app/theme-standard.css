@@ -663,3 +663,95 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .dm-item.is-danger, .dm-item.is-danger svg, .dm-item.is-danger .dm-icon { color: var(--brand); }
 .dm-item.is-danger:is(:hover, :focus-visible) { background: var(--std-tint) !important; color: var(--brand) !important; outline: none; box-shadow: none !important; }
 .dm-item.is-danger:is(:hover, :focus-visible) :is(svg, .dm-icon) { color: var(--brand) !important; }
+
+/* ---------------------------------------------------------------- Power-Ups (2026-12-23)
+   Board menu → Power-Ups: one white card per Power-Up, switch on the right,
+   settings below a hairline when it is on. */
+.pu-list { display: grid; gap: 12px; align-content: start; }
+.pu-intro { font-size: 13px; line-height: 1.5; color: var(--fg-2); }
+.pu-card { background: var(--surface); border-radius: var(--r-box); box-shadow: 0 0 0 1px var(--std-line); overflow: hidden; }
+.pu-card.is-on { box-shadow: 0 0 0 1px var(--std-line-strong); }
+.pu-skel { height: 68px; background: var(--std-hover); box-shadow: none; }
+.pu-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.pu-icon { flex: none; display: grid; place-items: center; width: var(--ctl-bar); height: var(--ctl-bar); border-radius: var(--r-ctl);
+  background: var(--std-hover); color: var(--fg-2); transition: background-color 160ms ease, color 160ms ease; }
+.pu-card.is-on .pu-icon { background: var(--std-tint); color: var(--brand); }
+.pu-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pu-name b { font-size: 14px; font-weight: 650; color: var(--fg); }
+.pu-name small { font-size: 12.5px; line-height: 1.4; color: var(--fg-3); }
+.pu-switch { flex: none; }
+.pu-body { display: grid; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid var(--std-line); }
+.pu-note { font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
+.pu-warn { padding: 10px 12px; border-radius: var(--r-ctl); background: var(--std-tint-faint); box-shadow: 0 0 0 1px var(--std-line); color: var(--fg-2); }
+.pu-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
+.pu-body .field input { height: var(--ctl-bar); }
+.pu-events { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.pu-events legend { margin-bottom: 8px; padding: 0; font-size: 12.5px; font-weight: 600; color: var(--fg-2); }
+.pu-check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--fg); cursor: pointer; }
+.pu-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+.pu-actions { display: flex; align-items: center; gap: 8px; }
+.pu-grow { flex: 1; }
+.pu-row { display: flex; align-items: center; gap: 12px; }
+.pu-row .pu-note { flex: 1; }
+.pu-row .btn { flex: none; }
+.pu-copy { display: flex; gap: 8px; }
+.pu-copy input { flex: 1; min-width: 0; height: var(--ctl-sm); padding: 0 10px; border: 0; border-radius: var(--r-ctl);
+  box-shadow: 0 0 0 1px var(--std-line-strong); background: var(--std-hover); font: inherit; font-size: 12.5px; color: var(--fg-2); }
+.pu-copy input:focus { outline: none; box-shadow: 0 0 0 1px var(--brand), var(--std-ring); }
+.pu-copy .btn { flex: none; gap: 6px; }
+.pu-reset { font-size: 12.5px; font-weight: 600; color: var(--brand); }
+.pu-repeats { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.pu-repeats a { display: grid; gap: 2px; padding: 8px 10px; border-radius: var(--r-ctl); color: inherit; text-decoration: none; }
+.pu-repeats a:hover, .pu-repeats a:focus-visible { outline: none; background: var(--std-tint); }
+.pu-repeats a:hover b, .pu-repeats a:focus-visible b { color: var(--brand); }
+.pu-rep-title { overflow: hidden; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
+.pu-repeats small { font-size: 12px; color: var(--fg-3); }
+.pu-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pu-choice { display: grid; gap: 2px; padding: 10px 12px; border: 0; border-radius: var(--r-ctl); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--std-line-strong); font: inherit; text-align: left; color: var(--fg); cursor: pointer;
+  transition: background-color 160ms ease, box-shadow 160ms ease; }
+.pu-choice b { font-size: 13px; font-weight: 650; }
+.pu-choice small { font-size: 12px; color: var(--fg-3); }
+.pu-choice:hover:not(:disabled) { background: var(--std-tint-faint); }
+.pu-choice.is-on { box-shadow: 0 0 0 1.5px var(--brand); }
+.pu-choice.is-on b { color: var(--brand); }
+.pu-choice:disabled { cursor: default; }
+.pu-choice:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--brand), var(--std-ring); }
+
+/* Card aging: the longer nobody touches a card, the more it fades (back to
+   full on hover or keyboard focus, and while it is dragged). */
+.board-page .card-wrap.age-1 .card { opacity: 0.85; }
+.board-page .card-wrap.age-2 .card { opacity: 0.68; }
+.board-page .card-wrap.age-3 .card { opacity: 0.5; filter: grayscale(0.6); }
+.board-page .card-wrap[class*=" age-"] .card { transition: opacity 200ms ease, filter 200ms ease; }
+.board-page .card-wrap[class*=" age-"]:hover .card,
+.board-page .card-wrap[class*=" age-"]:focus-within .card,
+.board-page .card-wrap.is-dragging .card { opacity: 1; filter: none; }
+
+/* YouTube stats on the card front and in the card window. */
+.badge-views { font-variant-numeric: tabular-nums; }
+.yt-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: -4px; }
+.yt-stat { display: grid; gap: 2px; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line); }
+.yt-stat small { font-size: 12px; color: var(--fg-3); }
+.yt-stat b { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--fg); }
+.yt-when { grid-column: 1 / -1; font-size: 12px; color: var(--fg-3); }
+
+/* Repeat card popup (Card repeater). */
+.rp { gap: 12px; }
+.rp-field { display: grid; gap: 6px; min-width: 0; }
+.rp-label { font-size: 12px; font-weight: 600; color: var(--fg-2); }
+.rp-seg { width: 100%; }
+.rp-seg > button { flex: 1; }
+.rp-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.rp-day { height: var(--ctl-sm); padding: 0; border: 0; border-radius: var(--r-ctl); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--std-line-strong); font: inherit; font-size: 12px; font-weight: 600; color: var(--fg-2); cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease; }
+.rp-day:hover { background: var(--std-tint-faint); color: var(--brand); }
+.rp-day.is-on { background: var(--std-tint); color: var(--brand); box-shadow: 0 0 0 1.5px var(--brand); }
+.rp-day:focus-visible { outline: none; box-shadow: 0 0 0 1.5px var(--brand), var(--std-ring); }
+.rp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rp-actions { display: flex; align-items: center; gap: 8px; }
+.rp-grow { flex: 1; }
+.rp-stop { color: var(--brand); }
+.rp-stop:hover:not(:disabled) { background: var(--std-tint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); }
+.due-chip.rp-chip:disabled { cursor: default; opacity: 1; }

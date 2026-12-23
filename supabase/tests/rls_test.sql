@@ -502,6 +502,46 @@ begin
   begin perform public.api_hit(gen_random_uuid(), 1); ok := false; exception when insufficient_privilege then ok := true; end;
   names := array_append(names, 'visitors cannot touch API rate counters'); oks := array_append(oks, ok);
   execute 'reset role';
+  -- ------------------------------------------------------------ Power-Ups (2026-12-23)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.set_powerup(b_a, 'calendar', true); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'an editor cannot switch Power-Ups on'); oks := array_append(oks, ok);
+  begin perform public.set_card_repeat(c_a, 'day', '{}', null, 9, null); ok := false; exception when invalid_parameter_value then ok := true; end;
+  names := array_append(names, 'a card cannot repeat while the Card repeater is off'); oks := array_append(oks, ok);
+  begin insert into public.youtube_stats (card_id, video_id, views) values (c_a, 'abcdefghijk', 1); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can write YouTube stats through the API'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.set_powerup(b_a, 'calendar', true);
+  perform public.set_powerup(b_a, 'repeater', true);
+  select count(*) into n from public.board_powerups where board_id = b_a and enabled;
+  names := array_append(names, format('a board manager switches Power-Ups on (got %s, want 2)', n)); oks := array_append(oks, n = 2);
+  begin perform public.powerup_discord(b_a, 'https://example.com/hook', array['card.created'], ''); ok := false; exception when invalid_parameter_value then ok := true; end;
+  names := array_append(names, 'Discord only takes a Discord webhook link'); oks := array_append(oks, ok);
+  begin select count(secret) into n from public.board_powerups; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can read the calendar link secret through the API'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.set_card_repeat(c_a, 'week', array[1, 4], null, 9, 2);
+  select count(*) into n from public.card_repeats where card_id = c_a and weekdays = array[1, 4];
+  names := array_append(names, format('an editor makes a card repeat (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  select count(*) into n from public.board_powerups where board_id = b_a;
+  names := array_append(names, format('board members see the board''s Power-Ups (got %s, want 2)', n)); oks := array_append(oks, n = 2);
+  execute 'reset role';
+  delete from public.board_members where board_id = b_a and user_id = u_other; -- joined by link above
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select (select count(*) from public.board_powerups where board_id = b_a) + (select count(*) from public.card_repeats where board_id = b_a) into n;
+  names := array_append(names, format('outsiders see no Power-Ups or repeats (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  begin perform public.powerup_details(b_a); ok := false; exception when no_data_found then ok := true; end;
+  names := array_append(names, 'outsiders cannot get the calendar link'); oks := array_append(oks, ok);
+  execute 'reset role';
+  select count(*) into n from private.run_repeats() r where r >= 0;
+  names := array_append(names, 'the Card repeater job runs'); oks := array_append(oks, n = 1);
+
   -- a suspended editor loses access at once
   update public.profiles set suspended_at = now() where id = u_editor;
   perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);

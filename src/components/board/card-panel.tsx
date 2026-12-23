@@ -24,7 +24,9 @@ import { ExpiryCountdown } from "./expiry";
 import { keepCard } from "@/app/(app)/b/menu-actions";
 import type { CustomField, FieldValue } from "@/lib/custom-fields";
 import { Avatar } from "@/components/brand";
-import { IconBolt, IconCalendar, IconComment, IconPeople, IconSpark, IconTag } from "@/components/icons";
+import { IconBolt, IconCalendar, IconComment, IconPeople, IconRepeat, IconSpark, IconTag } from "@/components/icons";
+import { RepeatPicker } from "./card-repeat";
+import { compactCount } from "@/lib/powerups";
 
 /** A small "i" in a circle for the Details tab. */
 function IconInfoDot({ size = 16 }: { size?: number }) {
@@ -36,7 +38,7 @@ function IconInfoDot({ size = 16 }: { size?: number }) {
 }
 import { runAiRewrite } from "@/app/(app)/b/ai-actions";
 import { dueState, type Repeat } from "@/lib/due";
-import { fmtDateTime } from "@/lib/format";
+import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { colorName, type BoardLabel } from "@/lib/labels";
 import { LabelChip } from "./card-labels";
 import { LabelsPanel } from "./labels-panel";
@@ -96,6 +98,10 @@ export type PanelCard = {
   ai: { ready: boolean; allowed: boolean; latest: AiSuggestion | null };  // Phase 8; allowed = switched on for this person by an admin
   uploads: { thumbs: Partial<Record<"a" | "b" | "c", StoredFile>>; audio: StoredFile[]; copyright: StoredFile[]; files: StoredFile[] };
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
+  // Power-Ups (2026-12-23)
+  repeaterOn: boolean;           // Card repeater is switched on for the board
+  repeatText: string | null;     // "Every Mon at 9 am" when this card repeats
+  yt: { views: number | null; likes: number | null; comments: number | null; fetchedAt: string } | null; // YouTube stats
 };
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
@@ -157,14 +163,14 @@ export function CardPanel({
     return () => clearTimeout(t);
   }, [msg]);
   const [pending, start] = useTransition();
-  type PickKey = "labels" | "members" | "dates" | "cover" | "move" | "copy";
+  type PickKey = "labels" | "members" | "dates" | "cover" | "move" | "copy" | "repeat";
   const [pickState, setPickState] = useState<{ key: PickKey; el: HTMLElement } | null>(null);
   const pick = pickState?.key ?? null;
   // Toggle a picker anchored to the clicked button (like Trello's popovers).
   const openPick = (key: PickKey, el: HTMLElement | null) =>
     setPickState((cur) => (cur?.key === key || !el ? null : { key, el }));
   const setPick = (key: null) => { if (key === null) setPickState(null); };
-  const PICK_TITLE: Record<PickKey, string> = { labels: "Labels", members: "Members", dates: "Dates", cover: "Cover", move: "Move card", copy: "Copy card" };
+  const PICK_TITLE: Record<PickKey, string> = { labels: "Labels", members: "Members", dates: "Dates", cover: "Cover", move: "Move card", copy: "Copy card", repeat: "Repeat card" };
   const pickDone = (text: string) => { setMsg({ kind: "ok", text }); };
   const pickFail = (text: string) => { setMsg({ kind: "bad", text }); };
   const cardLabels = card.labelIds.map((id) => labels.find((l) => l.id === id)).filter((l): l is BoardLabel => Boolean(l));
@@ -306,6 +312,7 @@ export function CardPanel({
                 ["Custom fields", "Priority, Editor, Level and more", <IconFields key="i" size={18} />, () => {
                   document.getElementById("cf-title")?.scrollIntoView({ block: "start", behavior: "smooth" });
                 }],
+                ...(card.repeaterOn ? [["Repeat", "Make a copy on a schedule", <IconRepeat key="i" size={18} />, () => openPick("repeat", addMenu)] as const] : []),
               ] as const).map(([label, hint, icon, go]) => (
                 <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>
                   <span className="add-menu-icon">{icon}</span>
@@ -335,13 +342,14 @@ export function CardPanel({
           {tool?.key === "checklist" && <AddChecklistPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
           {pickState && (
             <Popover anchor={pickState.el} title={pickState.key === "labels" ? undefined : PICK_TITLE[pickState.key]} onClose={() => setPickState(null)}
-              tall={pickState.key === "labels" || pickState.key === "dates"} width={pickState.key === "labels" ? 330 : pickState.key === "dates" ? 320 : 304}
+              tall={pickState.key === "labels" || pickState.key === "dates"} width={pickState.key === "labels" ? 330 : pickState.key === "dates" || pickState.key === "repeat" ? 320 : 304}
               className={pickState.key === "labels" ? "lp-pop" : pickState.key === "dates" ? "dc-pop" : ""} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
               {pick === "labels" && <LabelsPanel cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} canEdit={editable} onClose={() => setPickState(null)} onDone={pickDone} onFail={pickFail} />}
               {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
               {pick === "dates" && <DuePicker cardId={card.id} due={card.due} more={{ start: card.start, repeat: card.repeat, reminder: card.reminder }} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
               {pick === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
+              {pick === "repeat" && <RepeatPicker cardId={card.id} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
               {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
             </Popover>
           )}
@@ -376,6 +384,13 @@ export function CardPanel({
                     </button>
                   </div>
                 )}
+              {card.repeatText && (
+                <div className="chip-group"><span className="chip-label">Repeats</span>
+                  <button type="button" className="due-chip rp-chip" disabled={!editable} onClick={(e) => openPick("repeat", e.currentTarget)}>
+                    <IconRepeat size={15} /> <span className="due-when">{card.repeatText}</span>
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </header>
@@ -445,6 +460,7 @@ export function CardPanel({
 
             <Published value={card.publishedUrl} editable={editable} busy={pending}
               onSave={(v, done) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.", done)} />
+            {card.yt && card.publishedUrl && <YoutubeStats yt={card.yt} />}
 
           </div>
 
@@ -848,4 +864,15 @@ function Published({ value, editable, busy, onSave }: { value: string; editable:
   );
 }
 
-
+/** YouTube stats Power-Up: the published video's numbers. */
+function YoutubeStats({ yt }: { yt: NonNullable<PanelCard["yt"]> }) {
+  const exact = (n: number | null) => (n == null ? "Hidden" : n.toLocaleString("en-IN"));
+  return (
+    <div className="yt-stats" aria-label="YouTube stats">
+      {([["Views", yt.views], ["Likes", yt.likes], ["Comments", yt.comments]] as const).map(([k, v]) => (
+        <div key={k} className="yt-stat" title={`${k}: ${exact(v)}`}><small>{k}</small><b>{v == null ? "–" : compactCount(v)}</b></div>
+      ))}
+      <p className="yt-when">From YouTube, <time dateTime={yt.fetchedAt} title={fmtDateTime(yt.fetchedAt)}>{fmtAgo(yt.fetchedAt)}</time></p>
+    </div>
+  );
+}

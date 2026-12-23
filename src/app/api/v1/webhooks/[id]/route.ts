@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 type Ctx = { params: Promise<{ id: string }> };
 
 async function find(id: string, key: ApiKey) {
-  const { data } = await supabaseAdmin().from("webhooks").select(HOOK_FIELDS).eq("id", pathId(id, "Webhook")).maybeSingle();
+  const { data } = await supabaseAdmin().from("webhooks").select(HOOK_FIELDS).eq("id", pathId(id, "Webhook")).eq("format", "rohtrello").maybeSingle();
   const allowed = data && (!key.boardIds || (data.board_ids ?? []).length > 0 && (data.board_ids ?? []).every((b) => keyAllows(key, b)));
   if (!data || !allowed) throw new ApiError(404, "not_found", "Webhook not found.");
   return data;

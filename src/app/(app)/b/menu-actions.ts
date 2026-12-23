@@ -5,6 +5,7 @@
 // manage labels; copying a board and templates are admin-only because only
 // admins create boards).
 import { revalidatePath } from "next/cache";
+import { powerupName } from "@/lib/powerups";
 import { audit } from "@/lib/admin-tools";
 import { requireAdmin, requireMe } from "@/lib/auth";
 import { activityParts, type Part } from "@/lib/activity";
@@ -100,6 +101,10 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "card.move_board": (d) => `moved a card here from ${d.from_board}`,
   "card.copy": (d) => `copied a card from ${d.from_board}-${String(d.from_number ?? "").padStart(3, "0")}`,
   "card.rename": () => "renamed a card",
+  "card.repeat": (d) => `the Card repeater made a copy of card ${String(d.from_number ?? "").padStart(3, "0")}`,
+  "card.repeat_set": (d) => `made a card repeat every ${d.every ?? "week"}`,
+  "card.repeat_off": () => "stopped a card from repeating",
+  "board.powerup": (d) => `switched ${d.on ? "on" : "off"} the ${powerupName(String(d.kind ?? ""))} Power-Up`,
   "card.edit": (d) => `edited the ${d.section ?? "card"} of a card`,
   "card.archive": () => "archived a card",
   "card.restore": () => "restored a card",

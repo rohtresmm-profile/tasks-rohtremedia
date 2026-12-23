@@ -28,6 +28,9 @@ import { BoardFilterButton } from "@/components/board/board-filter";
 import { BoardButtons } from "@/components/board/automation-buttons";
 import { boardBg, boardBgIsLight } from "@/lib/board-bg";
 import { requireMe } from "@/lib/auth";
+import { after } from "next/server";
+import { NO_POWERUPS, repeatText, type BoardPowerups, type RepeatEvery } from "@/lib/powerups";
+import { refreshYoutubeStats, youtubeReady } from "@/lib/youtube-stats";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
 import { BoardVisibility } from "@/components/board/board-visibility";
@@ -76,6 +79,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
     { data: files }, { data: cardLabelRows }, { data: cardMemberRows }, { data: linkRows }, { data: scriptRows },
     { data: itemRows }, { data: commentRows }, { data: frontValueRows },
     { data: myStar }, { data: myPrefs }, { data: openCard },
+    { data: powerupRows }, { data: ytRows }, { data: repeatRows },
   ] = await Promise.all([
     supabase.from("lists").select("id, name, kind, position, color, pinned").eq("board_id", board.id).is("archived_at", null).order("position"),
     supabase
@@ -130,7 +134,22 @@ export default async function BoardPage({ params, searchParams }: { params: Para
         .limit(1, { referencedTable: "ai_suggestions" })
         .maybeSingle()
       : Promise.resolve({ data: null }),
+    // Power-Ups (2026-12-23)
+    supabase.from("board_powerups").select("kind, enabled, settings").eq("board_id", board.id),
+    supabase.from("youtube_stats").select("card_id, views, likes, comments, fetched_at, cards!inner(board_id)").eq("cards.board_id", board.id),
+    supabase.from("card_repeats").select("card_id, every, weekdays, month_day, at_hour, due_days, next_at").eq("board_id", board.id),
   ]);
+
+  const powerups: BoardPowerups = { ...NO_POWERUPS };
+  for (const r of powerupRows ?? []) {
+    if (!r.enabled) continue;
+    if (r.kind === "aging") powerups.aging = (r.settings as { speed?: string } | null)?.speed === "fast" ? "fast" : "normal";
+    else if (r.kind === "discord" || r.kind === "youtube" || r.kind === "calendar" || r.kind === "repeater") powerups[r.kind] = true;
+  }
+  const ytByCard = new Map((powerups.youtube ? ytRows ?? [] : []).map((y) => [y.card_id, y]));
+  const repeatByCard = new Map((repeatRows ?? []).map((r) => [r.card_id, r]));
+  // Stats older than 3 hours are fetched after the page is sent; the next visit shows them.
+  if (powerups.youtube && youtubeReady()) after(() => refreshYoutubeStats(board.id).catch(() => 0));
 
   const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
   const canManage = me.isOwner || myRole === "manager";
@@ -257,6 +276,8 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
       expiresAt: c.expires_at, // the 15-day rule (phase 6)
       activeAt: c.updated_at,
+      views: ytByCard.get(c.id)?.views ?? null,
+      repeat: repeatByCard.has(c.id) && powerups.repeater ? (() => { const r = repeatByCard.get(c.id)!; return repeatText({ every: r.every as RepeatEvery, weekdays: r.weekdays, monthDay: r.month_day, hour: r.at_hour }); })() : null,
       coverImg: c.thumbnail_chosen ? uploadedCover(c.id, c.thumbnail_chosen) ?? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,
       position: c.position,
@@ -332,6 +353,9 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           renderUrl: card.final_render_url ?? "",
           renderLinks: [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u)),
           publishedUrl: card.published_url ?? "",
+          repeaterOn: powerups.repeater,
+          repeatText: powerups.repeater && repeatByCard.has(card.id) ? (() => { const r = repeatByCard.get(card.id)!; return repeatText({ every: r.every as RepeatEvery, weekdays: r.weekdays, monthDay: r.month_day, hour: r.at_hour }); })() : null,
+          yt: (() => { const y = ytByCard.get(card.id); return y ? { views: y.views, likes: y.likes, comments: y.comments, fetchedAt: y.fetched_at } : null; })(),
           files: {
             thumbChosen: Boolean(card.thumbnail_chosen && slotsHere.has(`thumb_${card.thumbnail_chosen}`)),
             audio: slotsHere.has("audio"),
@@ -478,6 +502,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           labels={boardLabels}
           people={cardPeople}
           openNumber={wantCard ? openNum : null}
+          aging={powerups.aging}
         />}
       </div>
 

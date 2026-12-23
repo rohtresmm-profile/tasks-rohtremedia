@@ -78,7 +78,7 @@ export async function createWebhook(formData: FormData) {
 async function hook(formData: FormData) {
   const id = text(formData, "id");
   if (!UUID_RE.test(id)) go("error", "Unknown webhook.", "webhooks");
-  const { data } = await supabaseAdmin().from("webhooks").select("id, name, active").eq("id", id).maybeSingle();
+  const { data } = await supabaseAdmin().from("webhooks").select("id, name, active").eq("id", id).eq("format", "rohtrello").maybeSingle();
   if (!data) go("error", "That webhook is gone.", "webhooks");
   return data;
 }

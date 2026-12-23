@@ -18,8 +18,9 @@ import { setCardArchived } from "@/app/(app)/b/actions";
 import { toggleStar } from "@/app/(app)/b/nav-actions";
 import {
   IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
-  IconStar, IconSwitch, IconTag, IconText, IconTrash,
+  IconPlug, IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
+import { PowerupsPanel } from "./powerups-panel";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBg, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
 import { LabelsPanel } from "./labels-panel";
@@ -49,9 +50,9 @@ type Props = {
   workspace: string;
 };
 
-type View = "menu" | "about" | "visibility" | "background" | "labels" | "activity" | "archived" | "export" | "copy" | "close" | "delete";
+type View = "menu" | "about" | "visibility" | "background" | "labels" | "powerups" | "activity" | "archived" | "export" | "copy" | "close" | "delete";
 const TITLES: Record<View, string> = {
-  menu: "Menu", about: "About this board", visibility: "Change visibility", background: "Change background", labels: "Labels", activity: "Activity",
+  menu: "Menu", about: "About this board", visibility: "Change visibility", background: "Change background", labels: "Labels", powerups: "Power-Ups", activity: "Activity",
   archived: "Archived items", export: "Print, export and share", copy: "Copy board", close: "Close board", delete: "Delete board",
 };
 
@@ -136,6 +137,7 @@ export function BoardMenu(p: Props) {
                   <div className="dm-sep" />
                   <Item icon={<span className="dm-swatch" style={{ background: boardBgThumb(p.background, p.code) }} />} label="Change background" onClick={() => go("background")} />
                   <Item icon={<IconTag size={18} />} label="Labels" hint={`${p.labels.length} on this board`} onClick={() => go("labels")} />
+                  <Item icon={<IconPlug size={18} />} label="Power-Ups" hint="Discord, YouTube stats, calendar and more" onClick={() => go("powerups")} />
                   <Item icon={<IconClock size={18} />} label="Activity" onClick={() => go("activity")} />
                   <Item icon={<IconArchive size={18} />} label="Archived items" onClick={() => go("archived")} />
                   <div className="dm-sep" />
@@ -166,6 +168,7 @@ export function BoardMenu(p: Props) {
                 });
               }} />}
               {view === "labels" && <div className="dm-panel dm-lp"><LabelsPanel boardId={p.boardId} labels={p.labels} canEdit={p.canEdit} onDone={ok} onFail={bad} /></div>}
+              {view === "powerups" && <PowerupsPanel boardId={p.boardId} code={p.code} canManage={p.canManage && !p.closed} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "activity" && <Activity boardId={p.boardId} code={p.code} />}
               {view === "archived" && <Archived boardId={p.boardId} code={p.code} canManage={p.canManage} canEdit={p.canEdit} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}
               {view === "export" && <Export code={p.code} boardId={p.canManage || p.isAdmin ? p.boardId : null} onMsg={(o, t) => (o ? ok(t) : bad(t))} />}

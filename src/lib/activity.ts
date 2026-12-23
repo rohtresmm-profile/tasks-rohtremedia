@@ -3,6 +3,7 @@
 // ABC-012"). Rows come from the database triggers (20261201140000) and the
 // older app and SQL logs (phase 3 to 4.6), which keep their wording.
 import { fmtDateTime } from "./format";
+import { powerupName } from "./powerups";
 
 export const COMMENT_MAX = 5000;
 
@@ -25,6 +26,9 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     // card itself
     case "card.create": return ["added ", card, d.list ? ` to ${s(d.list)}` : ""];
     case "card.copy": return ["copied ", card, " from ", cardLink(d.from_number, s(d.from_board) || boardCode)];
+    case "card.repeat": return ["the Card repeater made ", card, " from ", cardLink(d.from_number)];
+    case "card.repeat_set": return [`made `, card, ` repeat every ${s(d.every) || "week"}`];
+    case "card.repeat_off": return ["stopped ", card, " from repeating"];
     case "card.move": return ["moved ", card, ` from ${s(d.from)} to ${s(d.to)}`];
     case "card.automation": switch (s(d.do)) {
       case "copy": return ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card];
@@ -106,6 +110,7 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.comment": return ["commented on ", card];
     case "card.edit": return [`edited the ${s(d.section) || "content"} of `, card];
     case "board.background": return ["changed the board background"];
+    case "board.powerup": return [`switched ${d.on ? "on" : "off"} the ${powerupName(s(d.kind))} Power-Up`];
     case "board.about": return ["edited the board details"];
     case "board.update": return ["edited the board"];
     case "board.member_set": return [`changed a member's role${d.role ? ` to ${s(d.role)}` : ""}`];

@@ -230,3 +230,18 @@ export const IconBolt = (p: P) => (
 export const IconSettings = (p: P) => (
   <Svg {...p}><circle cx="10" cy="10" r="2.5" /><path d="M10 2.75v1.6M10 15.65v1.6M17.25 10h-1.6M4.35 10h-1.6M15.13 4.87l-1.13 1.13M6 14l-1.13 1.13M15.13 15.13 14 14M6 6 4.87 4.87" /><circle cx="10" cy="10" r="5.25" /></Svg>
 );
+
+// Power-Ups (2026-12-23)
+export const IconPlug = (p: P) => (
+  <Svg {...p}><path d="M7 2.75v3.5M13 2.75v3.5" /><path d="M4.75 6.25h10.5v2.5a5.25 5.25 0 0 1-10.5 0z" /><path d="M10 14v3.25" /></Svg>
+);
+export const IconRepeat = (p: P) => (
+  <Svg {...p}><path d="M3.25 9.25V8a3 3 0 0 1 3-3h10" /><path d="m13.75 2.5 2.5 2.5-2.5 2.5" /><path d="M16.75 10.75V12a3 3 0 0 1-3 3h-10" /><path d="m6.25 17.5-2.5-2.5 2.5-2.5" /></Svg>
+);
+export const IconHourglass = (p: P) => (
+  <Svg {...p}><path d="M5.25 2.75h9.5M5.25 17.25h9.5" /><path d="M6.25 2.75c0 3.5 3.75 4.5 3.75 7.25S6.25 13.75 6.25 17.25M13.75 2.75c0 3.5-3.75 4.5-3.75 7.25s3.75 3.75 3.75 7.25" /></Svg>
+);
+/** Speech bubble for chat-app alerts (our own drawing, not Discord's logo). */
+export const IconChat = (p: P) => (
+  <Svg {...p}><path d="M4.75 3.75h10.5a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H9.5l-3.75 2.5v-2.5h-1a2 2 0 0 1-2-2v-6.5a2 2 0 0 1 2-2z" /><circle cx="7.5" cy="9" r=".6" fill="currentColor" /><circle cx="12.5" cy="9" r=".6" fill="currentColor" /></Svg>
+);
