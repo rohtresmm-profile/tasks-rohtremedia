@@ -18,7 +18,7 @@ import { setCardArchived } from "@/app/(app)/b/actions";
 import { toggleStar } from "@/app/(app)/b/nav-actions";
 import {
   IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
-  IconPlug, IconStar, IconSwitch, IconTag, IconText, IconTrash,
+  IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
 import { PowerupsPanel } from "./powerups-panel";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBg, boardBgThumb, type BgPreset } from "@/lib/board-bg";
@@ -70,11 +70,13 @@ export function BoardMenu(p: Props) {
   const [starred, setStarred] = useState(p.starred);
   const drawer = useRef<HTMLElement>(null);
 
-  const close = useCallback(() => { setOpen(false); setView("menu"); setMsg(null); }, []);
+  // Power-Ups opens only from the board bar's plug button: no back arrow to the menu then.
+  const [direct, setDirect] = useState(false);
+  const close = useCallback(() => { setOpen(false); setView("menu"); setMsg(null); setDirect(false); }, []);
   useEffect(() => setStarred(p.starred), [p.starred]);
   // The Power-Ups button in the board bar opens the menu on its Power-Ups page.
   useEffect(() => {
-    const onOpen = () => { setMsg(null); setView("powerups"); setOpen(true); };
+    const onOpen = () => { setMsg(null); setView("powerups"); setDirect(true); setOpen(true); };
     window.addEventListener("rt:open-powerups", onOpen);
     return () => window.removeEventListener("rt:open-powerups", onOpen);
   }, []);
@@ -82,14 +84,14 @@ export function BoardMenu(p: Props) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape" || document.querySelector(".rt-options")) return;
-      if (view !== "menu") setView("menu");
+      if (view !== "menu" && !direct) setView("menu");
       else close();
     };
     window.addEventListener("keydown", onKey);
     // focus for the keyboard, without the focus ring a mouse user would see
     setTimeout(() => drawer.current?.querySelector<HTMLElement>("button, input, textarea")?.focus({ focusVisible: false } as FocusOptions), 0);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, view, close]);
+  }, [open, view, close, direct]);
 
   const ok = (text: string) => setMsg({ ok: true, text });
   const bad = (text: string) => setMsg({ ok: false, text });
@@ -118,7 +120,7 @@ export function BoardMenu(p: Props) {
           <button type="button" className="drawer-scrim" aria-label="Close menu" onClick={close} />
           <aside className="drawer" role="dialog" aria-label={TITLES[view]} ref={drawer}>
             <header className="drawer-head">
-              {view !== "menu"
+              {view !== "menu" && !direct
                 ? <button type="button" className="icon-btn" aria-label="Back to the menu" onClick={() => go("menu")}><IconBack size={18} /></button>
                 : <span className="drawer-head-space" />}
               <h2>{TITLES[view]}</h2>
@@ -144,7 +146,6 @@ export function BoardMenu(p: Props) {
                   <div className="dm-sep" />
                   <Item icon={<span className="dm-swatch" style={{ background: boardBgThumb(p.background, p.code) }} />} label="Change background" onClick={() => go("background")} />
                   <Item icon={<IconTag size={18} />} label="Labels" hint={`${p.labels.length} on this board`} onClick={() => go("labels")} />
-                  <Item icon={<IconPlug size={18} />} label="Power-Ups" hint="Discord, YouTube stats, calendar and more" onClick={() => go("powerups")} />
                   <Item icon={<IconClock size={18} />} label="Activity" onClick={() => go("activity")} />
                   <Item icon={<IconArchive size={18} />} label="Archived items" onClick={() => go("archived")} />
                   <div className="dm-sep" />
