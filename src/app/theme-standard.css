@@ -789,3 +789,17 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .pring b small { font-size: 9px; font-weight: 600; color: var(--fg-3); }
 .pring.is-full b, .pring.is-full b small { color: var(--ok); }
 @media (prefers-reduced-motion: reduce) { .pring .pr-fill { transition: none; } }
+
+/* Power-Ups: settings of a switched-on Power-Up fold open under a chevron. */
+.pu-more { flex: none; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); padding: 0; border: 0;
+  border-radius: var(--r-ctl); background: none; color: var(--fg-3); cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
+.pu-more svg { transform: rotate(90deg); transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pu-more.is-open svg { transform: rotate(-90deg); }
+.pu-more:hover { background: var(--std-tint); color: var(--brand); }
+.pu-more:focus-visible { outline: none; box-shadow: var(--std-ring); }
+.pu-fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pu-fold.is-shown { grid-template-rows: 1fr; }
+.pu-fold > .pu-body { min-height: 0; overflow: hidden; }
+.pu-fold:not(.is-shown) > .pu-body { padding-top: 0; padding-bottom: 0; }
+.pu-fold > .pu-body { transition: padding 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .pu-fold, .pu-fold > .pu-body, .pu-more svg { transition: none; } }

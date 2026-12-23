@@ -8,7 +8,7 @@ import { useCallback, useEffect, useState, useTransition } from "react";
 import {
   connectDiscord, loadPowerups, refreshYoutube, resetCalendarLink, setPowerup, testDiscord, type PowerupState,
 } from "@/app/(app)/b/powerup-actions";
-import { IconCalendar, IconChat, IconCopy, IconHourglass, IconPlay, IconRepeat } from "@/components/icons";
+import { IconCalendar, IconChat, IconChevron, IconCopy, IconHourglass, IconPlay, IconRepeat } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { cardCode } from "@/lib/card-code";
 import {
@@ -31,6 +31,10 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const [setup, setSetup] = useState(false); // Discord form open before it is connected
+  // Settings of a Power-Up that is on fold away; the chevron opens them.
+  const [expanded, setExpanded] = useState<Set<PowerupKind>>(new Set());
+  const fold = (kind: PowerupKind, show: boolean) =>
+    setExpanded((cur) => { const next = new Set(cur); if (show) next.add(kind); else next.delete(kind); return next; });
 
   const reload = useCallback(async () => {
     const r = await loadPowerups(boardId);
@@ -40,6 +44,7 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
 
   const toggle = (kind: PowerupKind, next: boolean) => {
     if (!state) return;
+    fold(kind, next);
     if (kind === "discord" && next && !state.discord.hint) { setSetup(true); return; }
     setState({ ...state, on: { ...state.on, [kind]: next } });
     if (kind === "discord" && !next) setSetup(false);
@@ -60,11 +65,19 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
       {POWERUPS.map((p) => {
         const on = state.on[p.kind];
         const open = on || (p.kind === "discord" && setup);
+        const shown = open && (expanded.has(p.kind) || (p.kind === "discord" && setup));
         return (
           <section key={p.kind} className={`pu-card${on ? " is-on" : ""}`} aria-label={p.name}>
             <header className="pu-head">
               <span className="pu-icon">{ICON[p.kind]}</span>
               <span className="pu-name"><b>{p.name}</b><small>{p.blurb}</small></span>
+              {open && (
+                <button type="button" className={`pu-more${shown ? " is-open" : ""}`} aria-expanded={shown} data-no-loader
+                  aria-label={`${shown ? "Hide" : "Show"} ${p.name} settings`} title={shown ? "Hide settings" : "Settings"}
+                  onClick={() => fold(p.kind, !shown)}>
+                  <IconChevron size={16} />
+                </button>
+              )}
               <label className={`au-switch pu-switch${canManage ? "" : " is-locked"}`}>
                 <input type="checkbox" role="switch" aria-label={`${p.name}: ${on ? "on" : "off"}`} checked={on}
                   disabled={!canManage || pending} onChange={(e) => toggle(p.kind, e.target.checked)} />
@@ -72,6 +85,7 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
               </label>
             </header>
             {open && (
+              <div className={`pu-fold${shown ? " is-shown" : ""}`} inert={!shown}>
               <div className="pu-body">
                 {p.kind === "discord" && <DiscordBody boardId={boardId} state={state} canManage={canManage} onMsg={onMsg}
                   onSaved={async () => { setSetup(false); await reload(); router.refresh(); }} onCancel={on ? undefined : () => setSetup(false)} />}
@@ -86,6 +100,7 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
                     router.refresh();
                   });
                 }} />}
+              </div>
               </div>
             )}
           </section>
