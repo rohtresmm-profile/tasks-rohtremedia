@@ -277,7 +277,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       // Temporary cover until uploads (Phase 5): the YouTube thumbnail of the card's own video.
       expiresAt: c.expires_at, // the 15-day rule (phase 6)
       activeAt: c.updated_at,
-      views: ytByCard.get(c.id)?.views ?? null,
+      yt: c.published_url && ytByCard.has(c.id) ? (() => { const y = ytByCard.get(c.id)!; return { views: y.views, likes: y.likes, comments: y.comments }; })() : null,
       repeat: repeatByCard.has(c.id) && powerups.repeater ? (() => { const r = repeatByCard.get(c.id)!; return repeatText({ every: r.every as RepeatEvery, weekdays: r.weekdays, monthDay: r.month_day, hour: r.at_hour }); })() : null,
       coverImg: c.thumbnail_chosen ? uploadedCover(c.id, c.thumbnail_chosen) ?? previewCover([c.published_url, ...(linksByCard.get(c.id) ?? [])]) : null,
       listId: c.list_id,

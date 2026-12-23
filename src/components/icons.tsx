@@ -245,3 +245,6 @@ export const IconHourglass = (p: P) => (
 export const IconChat = (p: P) => (
   <Svg {...p}><path d="M4.75 3.75h10.5a2 2 0 0 1 2 2v6.5a2 2 0 0 1-2 2H9.5l-3.75 2.5v-2.5h-1a2 2 0 0 1-2-2v-6.5a2 2 0 0 1 2-2z" /><circle cx="7.5" cy="9" r=".6" fill="currentColor" /><circle cx="12.5" cy="9" r=".6" fill="currentColor" /></Svg>
 );
+export const IconThumb = (p: P) => (
+  <Svg {...p}><path d="M6.25 8.75v8.5h-2.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1z" /><path d="M6.25 8.75 9.5 2.75c1.35 0 2.25 1 2 2.4l-.5 2.6h4.4a1.75 1.75 0 0 1 1.72 2.07l-1.1 5.9a1.75 1.75 0 0 1-1.72 1.43H6.25" /></Svg>
+);

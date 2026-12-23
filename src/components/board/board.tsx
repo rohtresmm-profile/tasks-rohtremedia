@@ -3,7 +3,7 @@
 // the board page feeds them rows from the database.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconCheck, IconCheckBox, IconClock, IconComment, IconEye, IconFilm, IconMore, IconPaperclip, IconPlus, IconRepeat } from "@/components/icons";
+import { IconCheck, IconCheckBox, IconClock, IconComment, IconEye, IconFilm, IconMore, IconPaperclip, IconPlus, IconRepeat, IconThumb } from "@/components/icons";
 import { compactCount } from "@/lib/powerups";
 import type { LabelColor } from "@/lib/labels";
 import { CardLabels } from "./card-labels";
@@ -29,7 +29,7 @@ export type CardFaceData = {
   counts?: { attachments: number; checks: [number, number]; comments?: number };
   fields?: { text: string; color: LabelColor; title: string }[]; // phase 4.7B: custom fields shown on the front
   coverImg?: string; // cover image: the uploaded chosen thumbnail, else a YouTube preview
-  views?: number; // YouTube stats Power-Up
+  yt?: { views: number | null; likes: number | null; comments: number | null }; // YouTube stats Power-Up (published cards)
   repeat?: string; // Card repeater Power-Up: "Every Mon at 9 am"
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
@@ -147,9 +147,22 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
             })}
           </div>
         )}
+        {card.yt && (
+          <div className="card-yt" aria-label="YouTube stats">
+            {([
+              ["views", "views", <IconEye key="i" size={13} />, card.yt.views],
+              ["likes", "likes", <IconThumb key="i" size={13} />, card.yt.likes],
+              ["comments", "comments", <IconComment key="i" size={13} />, card.yt.comments],
+            ] as const).map(([k, word, icon, n]) => (
+              <span key={k} className={`cy cy-${k}`} title={n == null ? `${word} hidden on YouTube` : `${n.toLocaleString("en-IN")} ${word} on YouTube`}>
+                {icon} {n == null ? "–" : compactCount(n)}
+              </span>
+            ))}
+          </div>
+        )}
         {(() => {
           const people = card.people ?? [];
-          const icons = card.due || card.hasRender || card.daysLeft !== undefined || card.views !== undefined || card.repeat || (card.counts && (card.counts.attachments > 0 || (card.counts.comments ?? 0) > 0 || card.counts.checks[1] > 0));
+          const icons = card.due || card.hasRender || card.daysLeft !== undefined || card.repeat || (card.counts && (card.counts.attachments > 0 || (card.counts.comments ?? 0) > 0 || card.counts.checks[1] > 0));
           if (!icons && people.length === 0 && !card.editingBy) return null;
           return (
             <div className="card-meta">
@@ -171,7 +184,6 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
               )}
               {card.hasRender && <span className="badge" title="Frame.io render link added"><IconFilm size={14} /></span>}
               {card.repeat && <span className="badge" title={`Repeats: ${card.repeat}`}><IconRepeat size={14} /></span>}
-              {card.views !== undefined && <span className="badge badge-views" title={`${card.views.toLocaleString("en-IN")} views on YouTube`}><IconEye size={14} /> {compactCount(card.views)}</span>}
               {card.daysLeft !== undefined && (
                 <span suppressHydrationWarning className={`badge badge-time${card.daysLeft <= 3 ? " is-warn" : ""}`} title={card.daysLeft === 0 ? "Deleted today by the 15-day rule, with its files, comments and activity" : `Deleted in ${card.daysLeft} day${card.daysLeft === 1 ? "" : "s"} by the 15-day rule, with its files, comments and activity`}>
                   <TrashLid size={14} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}

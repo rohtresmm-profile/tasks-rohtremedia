@@ -48,7 +48,7 @@ export type LBCard = {
   coverImg: string | null; // temporary cover (YouTube thumbnail) until uploads
   expiresAt: string | null; // the 15-day rule: when this card is deleted
   activeAt: string | null; // last change to the card (Filter: activity)
-  views?: number | null; // YouTube stats Power-Up
+  yt?: { views: number | null; likes: number | null; comments: number | null } | null; // YouTube stats Power-Up
   repeat?: string | null; // Card repeater Power-Up: "Every Mon at 9 am"
 };
 
@@ -452,7 +452,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         fields: card.fields,
                                         coverImg: card.coverImg ?? undefined,
                                         daysLeft: card.expiresAt ? Math.max(0, daysLeft(card.expiresAt)) : undefined,
-                                        views: card.views ?? undefined,
+                                        yt: card.yt ?? undefined,
                                         repeat: card.repeat ?? undefined,
                                       }}
                                       href={`/b/${code}?card=${card.number}`}
