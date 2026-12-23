@@ -667,22 +667,23 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 /* ---------------------------------------------------------------- Power-Ups (2026-12-23)
    Board menu → Power-Ups: one white card per Power-Up, switch on the right,
    settings below a hairline when it is on. */
-.pu-list { display: grid; gap: 12px; align-content: start; }
-.pu-intro { font-size: 13px; line-height: 1.5; color: var(--fg-2); }
-.pu-card { background: var(--surface); border-radius: var(--r-box); box-shadow: 0 0 0 1px var(--std-line); overflow: hidden; }
-.pu-card.is-on { box-shadow: 0 0 0 1px var(--std-line-strong); }
-.pu-skel { height: 68px; background: var(--std-hover); box-shadow: none; }
-.pu-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
-.pu-icon { flex: none; display: grid; place-items: center; width: var(--ctl-bar); height: var(--ctl-bar); border-radius: var(--r-ctl);
-  background: var(--std-hover); color: var(--fg-2); transition: background-color 160ms ease, color 160ms ease; }
-.pu-card.is-on .pu-icon { background: var(--std-tint); color: var(--brand); }
-.pu-name { flex: 1; min-width: 0; display: grid; gap: 2px; }
-.pu-name b { font-size: 14px; font-weight: 650; color: var(--fg); }
-.pu-name small { font-size: 12.5px; line-height: 1.4; color: var(--fg-3); }
+/* Flat rows like the rest of the board menu (no boxed cards). */
+.pu-list { display: grid; gap: 2px; align-content: start; padding: 2px 2px 8px; }
+.pu-intro { padding: 6px 10px 8px; font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
+.pu-card { border-radius: var(--r-ctl); background: none; }
+.pu-card + .pu-card { box-shadow: 0 -1px 0 var(--std-line); border-top-left-radius: 0; border-top-right-radius: 0; }
+.pu-card.is-on { background: var(--std-tint-faint); }
+.pu-skel { height: 56px; margin: 2px 0; background: var(--std-hover); }
+.pu-head { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 9px 10px; }
+.pu-icon { flex: none; display: grid; place-items: center; width: 20px; color: var(--fg-2); transition: color 160ms ease; }
+.pu-card.is-on .pu-icon { color: var(--brand); }
+.pu-name { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.pu-name b { font-size: 14px; font-weight: 600; color: var(--fg); }
+.pu-name small { font-size: 12px; line-height: 1.4; color: var(--fg-3); }
 .pu-switch { flex: none; }
-.pu-body { display: grid; gap: 12px; padding: 14px 16px 16px; border-top: 1px solid var(--std-line); }
+.pu-body { display: grid; gap: 12px; padding: 2px 10px 14px 42px; }
 .pu-note { font-size: 12.5px; line-height: 1.5; color: var(--fg-3); }
-.pu-warn { padding: 10px 12px; border-radius: var(--r-ctl); background: var(--std-tint-faint); box-shadow: 0 0 0 1px var(--std-line); color: var(--fg-2); }
+.pu-warn { padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line); color: var(--fg-2); }
 .pu-status { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--fg-2); }
 .pu-body .field input { height: var(--ctl-bar); }
 .pu-events { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }

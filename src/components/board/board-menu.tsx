@@ -86,7 +86,8 @@ export function BoardMenu(p: Props) {
       else close();
     };
     window.addEventListener("keydown", onKey);
-    setTimeout(() => drawer.current?.querySelector<HTMLElement>("button, input, textarea")?.focus(), 0);
+    // focus for the keyboard, without the focus ring a mouse user would see
+    setTimeout(() => drawer.current?.querySelector<HTMLElement>("button, input, textarea")?.focus({ focusVisible: false } as FocusOptions), 0);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, view, close]);
 
