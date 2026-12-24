@@ -4,6 +4,7 @@
 // labels, members, cover, due date, move and copy. Each saves straight away
 // (the database checks permissions again) and refreshes the board.
 import { useRouter } from "next/navigation";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useEffect, useState, useTransition } from "react";
 import {
   copyCardTo, loadTargets, moveCardTo, setCardDates, setCardMember, setCover, setDue, type MoveTarget,
@@ -46,7 +47,7 @@ export function MemberPicker({ cardId, people, selected, onDone, onFail }: {
 }) {
   // Trello-style: search, then "Card members" (on this card) and "Board members" (the rest).
   // Click a person to add or remove them; the list moves them between the two groups.
-  const { pending, act } = useAct(onDone, onFail);
+  const { act } = useAct(onDone, onFail);
   const [on, setOn] = useState(new Set(selected));
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
@@ -58,11 +59,16 @@ export function MemberPicker({ cardId, people, selected, onDone, onFail }: {
     const next = new Set(on);
     if (checked) next.delete(id); else next.add(id);
     setOn(next);
-    act(() => setCardMember(cardId, id, !checked), checked ? "Removed from the card." : "Added to the card.");
+    // Optimistic: the tick changes at once; if the server says no, it flips back.
+    act(async () => {
+      const r = await setCardMember(cardId, id, !checked);
+      if (!r.ok) setOn((cur) => { const back = new Set(cur); if (checked) back.add(id); else back.delete(id); return back; });
+      return r;
+    }, checked ? "Removed from the card." : "Added to the card.");
   };
   const row = (p: { id: string; name: string }) => (
     <li key={p.id}>
-      <button type="button" className={`pm-row${on.has(p.id) ? " is-on" : ""}`} aria-pressed={on.has(p.id)} disabled={pending}
+      <button type="button" className={`pm-row${on.has(p.id) ? " is-on" : ""}`} aria-pressed={on.has(p.id)} data-no-loader
         title={on.has(p.id) ? `Remove ${p.name} from this card` : `Add ${p.name} to this card`} onClick={() => toggle(p.id)}>
         <Avatar name={p.name} size={32} />
         <span className="pm-name">{p.name}</span>
@@ -177,7 +183,7 @@ export function MovePicker({ cardId, boardId: here, onDone, onFail }: {
   return (
     <div className="pk">
       <p className="pk-title">Move card</p>
-      {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
+      {!targets ? <SkeletonRows rows={2} lines={1} label="Loading boards" /> : (
         <>
           <Where targets={targets} boardId={boardId} setBoardId={setBoardId} listId={listId} setListId={setListId} />
           {boardId !== here && <p className="pk-note">On another board the card gets that board&apos;s next number, and drops labels and members that do not belong there.</p>}
@@ -208,7 +214,7 @@ export function CopyPicker({ cardId, boardId: here, title, onDone, onFail }: {
       <span className="pk-field-label">Title</span>
       <textarea className="pk-area" rows={2} maxLength={100} value={name} onChange={(e) => setName(e.target.value)} aria-label="Title of the copy" />
       <p className="pk-note">Copies the titles, description, script and due date. Never files, links or the publish state.</p>
-      {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
+      {!targets ? <SkeletonRows rows={2} lines={1} label="Loading boards" /> : (
         <>
           <Where targets={targets} boardId={boardId} setBoardId={setBoardId} listId={listId} setListId={setListId} normalOnly />
           <button type="button" className="btn btn-primary btn-sm pk-wide" disabled={pending || !listId || !name.trim()}

@@ -7,6 +7,7 @@
 // this board, their recent activity on this board, and (for admins) a link
 // to manage them in the Admin panel.
 import Link from "next/link";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useState } from "react";
 import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
 import { Avatar } from "@/components/brand";
@@ -128,7 +129,7 @@ function Profile({ person, isMe, boardId, code, isAdmin, others, onPick, onClose
             <b>{isMe ? "Your activity" : `${person.name.split(" ")[0]}'s activity`}</b>
             {rows && rows.length > 0 && <span className="pp-act-count">{rows.length}{rows.length === 60 ? "+" : ""}</span>}
           </div>
-          {!rows ? <p className="pp-act-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : rows.length === 0 ? (
+          {!rows ? <SkeletonRows rows={3} avatar label="Loading activity" /> : rows.length === 0 ? (
             <p className="pp-act-empty">{isMe ? "You have" : `${person.name} has`} not done anything on this board yet.</p>
           ) : (
             <ol className="pp-act-list">

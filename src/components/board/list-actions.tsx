@@ -6,6 +6,7 @@
 // Skipped on purpose: automation rules, "set list limit", Watch.
 // Rendered in <body> so the board's scrolling never cuts it off.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { createPortal } from "react-dom";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { copyList, moveListTo, setListColor, setListPinned, sortList } from "@/app/(app)/b/phase46-actions";
@@ -170,7 +171,7 @@ export function ListActions({
 
           {view === "move" && (
             <div className="la-body la-form">
-              {!targets ? <p className="pk-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : (
+              {!targets ? <SkeletonRows rows={2} lines={1} label="Loading boards" /> : (
                 <>
                   <span className="pk-field-label">Board</span>
                   <Select ariaLabel="Board" size="sm" className="rt-block" value={toBoard}

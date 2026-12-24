@@ -9,6 +9,7 @@
 //                     slightly toward the mouse and spring back when it leaves.
 //   06 Spotlight      board tiles, cards, template and dashboard tiles light up
 //                     softly under the mouse (CSS reads --mx / --my).
+//   Blur-up           images still loading start blurred and sharpen in.
 // All of it is interruptible: a new press or move starts from wherever the
 // element is right now. Mouse and pen only for 05 and 06; nothing moves with
 // "reduce motion" on.
@@ -18,6 +19,9 @@ const PRESS = ".btn, .bar-btn, .icon-btn, .qe-btn, .pn-btn, .pu-more, .rp-day, .
 const MAGNET = ".topbar-create, .btn-primary:not(.btn-sm), [data-magnetic]";
 const SPOT = ".bh-tile, .board-page .card, .tg-card, .bv-tile, .stat";
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
+// Blur-up: covers, thumbnails and file previews start blurred and sharpen as they arrive
+// (their frames already hold the space, so nothing jumps).
+const BLUR = ".card-cover img, .modal-cover-img img, .th-frame img, .fs-shot img, .att-thumb img, .abs-thumb img, .tg-card img, .ab-dialog img";
 
 function currentScale(el: HTMLElement): number {
   const s = getComputedStyle(el).scale;
@@ -82,6 +86,26 @@ export function Motion() {
     };
     const onLeaveDoc = () => { if (magnet) { letGo(magnet); magnet = null; } };
 
+    // ---- blur-up images
+    const mark = (img: HTMLImageElement) => {
+      if (img.dataset.blur) return;
+      img.dataset.blur = "1";
+      if (img.complete && img.naturalWidth > 0) return; // already here: show as is
+      img.classList.add("is-wait");
+      const done = () => img.classList.add("is-in");
+      img.addEventListener("load", done, { once: true });
+      img.addEventListener("error", done, { once: true });
+    };
+    const scan = (root: ParentNode) => root.querySelectorAll<HTMLImageElement>(BLUR).forEach(mark);
+    scan(document);
+    const watch = new MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) {
+        if (n instanceof HTMLImageElement) { if (n.matches(BLUR)) mark(n); }
+        else if (n instanceof HTMLElement) scan(n);
+      }
+    });
+    watch.observe(document.body, { childList: true, subtree: true });
+
     document.addEventListener("pointerdown", onDown, true);
     window.addEventListener("pointerup", onUp, true);
     window.addEventListener("pointercancel", onUp, true);
@@ -89,6 +113,7 @@ export function Motion() {
     document.addEventListener("pointermove", onMove, { passive: true });
     document.documentElement.addEventListener("pointerleave", onLeaveDoc);
     return () => {
+      watch.disconnect();
       document.removeEventListener("pointerdown", onDown, true);
       window.removeEventListener("pointerup", onUp, true);
       window.removeEventListener("pointercancel", onUp, true);

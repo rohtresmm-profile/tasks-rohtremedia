@@ -5,6 +5,7 @@
 // Only you can see your inbox (row-level security on inbox_items).
 // Opened and closed with the dock's Inbox button; remembered in this browser.
 import { useRouter } from "next/navigation";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { addInbox, deleteInbox, listInbox, moveInboxToList, setInboxArchived, type InboxItem } from "@/app/(app)/b/inbox-actions";
@@ -117,7 +118,7 @@ export function InboxPanel() {
       {msg && <p className={`inbox-msg ${msg.ok ? "is-ok" : "is-bad"}`} role="status">{msg.text}</p>}
 
       <div className="inbox-body">
-        {items === null ? <p className="inbox-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p> : sorted.length === 0 ? (
+        {items === null ? <SkeletonRows rows={3} lines={1} label="Loading your inbox" /> : sorted.length === 0 ? (
           archived ? <p className="inbox-empty">No archived items.</p> : (
             <div className="inbox-intro">
               {/* floating ideas: video, script, voice-over, link, idea */}

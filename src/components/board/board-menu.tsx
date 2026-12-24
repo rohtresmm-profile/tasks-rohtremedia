@@ -7,6 +7,7 @@
 // Each item opens its own view inside the drawer; a back arrow returns.
 // Rendered in <body> so the board bar's blur cannot trap it.
 import { useRouter } from "next/navigation";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { setBoardBackground } from "@/app/(app)/b/actions";
@@ -303,7 +304,7 @@ function DeleteBoard({ boardId, code, name }: { boardId: string; code: string; n
 function Activity({ boardId, code }: { boardId: string; code: string }) {
   const [rows, setRows] = useState<BoardActivity[] | null>(null);
   useEffect(() => { void loadActivity(boardId).then(setRows); }, [boardId]);
-  if (!rows) return <p className="muted-sm"><span className="rt-spin" aria-hidden="true" />Loading…</p>;
+  if (!rows) return <SkeletonRows rows={6} avatar label="Loading activity" />;
   if (!rows.length) return <p className="muted-sm">Nothing has happened on this board yet.</p>;
   return (
     <ol className="dm-activity">
@@ -332,7 +333,7 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
   useEffect(() => reload(), [reload]);
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, t: string) =>
     start(async () => { const r = await fn(); onMsg(r.ok, r.ok ? t : r.error ?? "Something went wrong."); reload(); router.refresh(); });
-  if (!items) return <p className="muted-sm"><span className="rt-spin" aria-hidden="true" />Loading…</p>;
+  if (!items) return <SkeletonRows rows={4} label="Loading archived items" />;
   return (
     <div className="dm-panel">
       <div className="seg seg-sm" role="tablist">

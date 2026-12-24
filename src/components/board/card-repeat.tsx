@@ -4,6 +4,7 @@
 // copy of this card is made (every day, some weekdays, or a day of the
 // month, at an hour, India time) and whether the copy gets a due date.
 import { useRouter } from "next/navigation";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useEffect, useState, useTransition } from "react";
 import { clearCardRepeat, loadCardRepeat, setCardRepeat } from "@/app/(app)/b/powerup-actions";
 import { Select } from "@/components/ui/select";
@@ -65,7 +66,7 @@ export function RepeatPicker({ cardId, onDone, onFail }: { cardId: string; onDon
     router.refresh();
   });
 
-  if (!loaded) return <div className="pk rp" aria-busy="true"><p className="pk-note">Loading…</p></div>;
+  if (!loaded) return <div className="pk rp"><SkeletonRows rows={4} lines={1} label="Loading the repeat" /></div>;
   const ready = every !== "week" || weekdays.length > 0;
   return (
     <div className="pk rp">

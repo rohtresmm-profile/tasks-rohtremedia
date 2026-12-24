@@ -5,6 +5,7 @@
 // cards, checklist items assigned to you, added to a board, cards due within
 // 24 hours, rules that could not run). New ones arrive live.
 import Link from "next/link";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { CountUp } from "@/components/ui/count-up";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteNotice, loadNotices, markRead, unreadCount, type Notice } from "@/app/(app)/notification-actions";
@@ -113,7 +114,7 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
               }}>Clear read</button>
             </div>
             {items === null ? (
-              <p className="nb-empty"><span className="rt-spin" aria-hidden="true" />Loading…</p>
+              <SkeletonRows rows={4} avatar label="Loading notifications" />
             ) : shown.length === 0 ? (
               <div className="nb-empty">
                 <span className="nb-empty-icon" aria-hidden="true"><IconBell size={22} /></span>
