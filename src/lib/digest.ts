@@ -18,6 +18,7 @@ import "server-only";
 //   APP_URL         the address people open Rohtrello at (links in the email);
 //                   without it the job uses the address it was called on
 import { cardCode } from "./card-code";
+import { integrationKey, integrationOption } from "@/lib/integrations";
 import { EMAIL_LOGO_CID, EMAIL_LOGO_PNG_BASE64 } from "./email-logo";
 import { istParts } from "./due";
 import { APP_TIME_ZONE, fmtDateTime } from "./format";
@@ -33,7 +34,8 @@ const HOUR = 3_600_000;
 const SHOW = 12; // lines per section; the rest are counted
 
 /** True when the email service settings are present. */
-export const emailReady = () => (process.env.RESEND_API_KEY ?? "").trim().length > 10 && /@/.test(process.env.DIGEST_FROM ?? "");
+// Key and sender: Admin > Integrations first, else RESEND_API_KEY / DIGEST_FROM.
+export const emailReady = async () => (await integrationKey("resend")).length > 10 && /@/.test(await integrationOption("resend", "from"));
 
 /** Today's date in India time, e.g. "2026-12-14". */
 export const istToday = (now = new Date()) => istParts(now.toISOString()).date;
@@ -210,13 +212,13 @@ function render(who: Person, sections: Section[], appUrl: string, now: Date): { 
 
 /** Sends one email through Resend. The key is never part of an error message. */
 export async function sendEmail(to: string, subject: string, html: string, text: string): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!emailReady()) return { ok: false, error: "Email is not connected yet (RESEND_API_KEY and DIGEST_FROM on the server)." };
+  if (!(await emailReady())) return { ok: false, error: "Email is not connected yet (Admin > Integrations > Resend, or RESEND_API_KEY and DIGEST_FROM on the server)." };
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY!.trim()}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Bearer ${await integrationKey("resend")}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: process.env.DIGEST_FROM!.trim(), to: [to], subject, html, text,
+        from: await integrationOption("resend", "from"), to: [to], subject, html, text,
         // The header logo travels inside the email (inline, cid:), so it shows without a public image URL.
         attachments: [{ filename: "rohtremedia.png", content: EMAIL_LOGO_PNG_BASE64, content_id: EMAIL_LOGO_CID }],
       }),

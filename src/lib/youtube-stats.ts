@@ -6,12 +6,14 @@ import "server-only";
 // Stored in public.youtube_stats; refreshed at most every 3 hours, after the
 // board page has been sent (next/server after()).
 import { youtubeId } from "@/lib/cover";
+import { integrationKey } from "@/lib/integrations";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 const STALE_MS = 3 * 60 * 60 * 1000;
 const API = "https://www.googleapis.com/youtube/v3/videos";
 
-export const youtubeReady = () => Boolean(process.env.YOUTUBE_API_KEY?.trim());
+// Key: Admin > Integrations first, else YOUTUBE_API_KEY.
+export const youtubeReady = async () => Boolean(await integrationKey("youtube"));
 
 type Stat = { views: number | null; likes: number | null; comments: number | null };
 
@@ -35,7 +37,7 @@ async function fetchStats(ids: string[], key: string): Promise<Map<string, Stat>
  * 3-hour wait (but not a 5-minute one). Returns how many cards were updated.
  */
 export async function refreshYoutubeStats(boardId: string, force = false): Promise<number> {
-  const key = process.env.YOUTUBE_API_KEY?.trim();
+  const key = await integrationKey("youtube");
   if (!key) return 0;
   const db = supabaseAdmin();
   const { data: on } = await db.from("board_powerups").select("enabled").eq("board_id", boardId).eq("kind", "youtube").maybeSingle();

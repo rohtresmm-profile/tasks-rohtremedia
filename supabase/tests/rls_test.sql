@@ -556,6 +556,27 @@ begin
   select count(*) into n from private.run_repeats() r where r >= 0;
   names := array_append(names, 'the Card repeater job runs'); oks := array_append(oks, n = 1);
 
+  -- ------------------------------------------------------------ Integrations (2026-12-24)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_manager, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  begin perform public.integration_list(); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a board manager cannot see integrations'); oks := array_append(oks, ok);
+  begin perform public.integration_save('openai', 'sk-test-0123456789abcdef', '{}'::jsonb); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a board manager cannot change API keys'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  perform public.integration_save('openai', 'sk-test-0123456789abcdef', '{"model":"gpt-test"}'::jsonb);
+  select count(*) into n from public.integration_list() l where l.provider = 'openai' and l.has_key and l.hint = 'cdef';
+  names := array_append(names, format('an admin saves a key and sees only its last 4 characters (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  begin perform public.integration_secrets(); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'even an admin cannot read API keys back'); oks := array_append(oks, ok);
+  begin select count(*) into n from public.integrations; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'the integrations table is server only'); oks := array_append(oks, ok);
+  execute 'reset role';
+  select count(*) into n from public.integration_secrets() x where x.provider = 'openai' and x.secret = 'sk-test-0123456789abcdef';
+  names := array_append(names, format('the server reads the key from the vault (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+
   -- a suspended editor loses access at once
   update public.profiles set suspended_at = now() where id = u_editor;
   perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);

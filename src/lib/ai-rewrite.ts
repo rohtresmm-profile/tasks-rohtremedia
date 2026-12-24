@@ -5,6 +5,7 @@
 // the same shape. Images are sent as data (read from R2 here), so OpenAI never
 // needs a link to the private bucket.
 import "server-only";
+import { integrationKey, integrationOption } from "@/lib/integrations";
 import { signR2 } from "@/lib/r2";
 import { byteLength, DESCRIPTION_MAX, TITLE_MAX } from "@/lib/card-rules";
 
@@ -14,8 +15,9 @@ export type AiResult = { titles: Partial<Record<Abc, string>>; description: stri
 
 const SCRIPT_LIMIT = 60_000; // characters of script sent (a long video script is about 15,000 to 25,000)
 
-export const aiModel = () => (process.env.OPENAI_MODEL || "gpt-5.4-mini").trim();
-export const aiReady = () => (process.env.OPENAI_API_KEY ?? "").trim().length > 20;
+// Key and model: Admin > Integrations first, else OPENAI_API_KEY / OPENAI_MODEL.
+export const aiModel = async () => (await integrationOption("openai", "model")) || "gpt-5.4-mini";
+export const aiReady = async () => (await integrationKey("openai")).length > 20;
 
 const INSTRUCTIONS = `You write YouTube packaging (titles and descriptions) for a YouTube production team.
 
@@ -108,7 +110,7 @@ type OpenAiResponse = {
 
 export async function runAiRewrite(input: { script: string; workingTitle: string; thumbs: AiThumb[] }):
   Promise<{ ok: true; result: AiResult } | { ok: false; error: string }> {
-  if (!aiReady()) return { ok: false, error: "AI rewrite is not connected yet. Add OPENAI_API_KEY to the server settings (.env.local), then restart." };
+  if (!(await aiReady())) return { ok: false, error: "AI rewrite is not connected yet. Add the OpenAI key in Admin > Integrations (or OPENAI_API_KEY on the server)." };
 
   const images = await Promise.all(input.thumbs.map(async (t) => ({ t, data: await imageData(t) })));
   const usable = images.filter((x): x is { t: AiThumb; data: string } => Boolean(x.data));
@@ -123,12 +125,13 @@ export async function runAiRewrite(input: { script: string; workingTitle: string
     content.push({ type: "input_image", image_url: x.data, detail: "low" });
   }
 
-  const model = aiModel();
+  const model = await aiModel();
+  const openaiKey = await integrationKey("openai");
   let res: Response;
   try {
     res = await fetch("https://api.openai.com/v1/responses", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.OPENAI_API_KEY!.trim()}` },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
       body: JSON.stringify({
         model,
         instructions: INSTRUCTIONS,

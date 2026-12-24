@@ -153,7 +153,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   const ytByCard = new Map((powerups.youtube ? ytRows ?? [] : []).map((y) => [y.card_id, y]));
   const repeatByCard = new Map((repeatRows ?? []).map((r) => [r.card_id, r]));
   // Stats older than 3 hours are fetched after the page is sent; the next visit shows them.
-  if (powerups.youtube && youtubeReady()) after(() => refreshYoutubeStats(board.id).catch(() => 0));
+  if (powerups.youtube && (await youtubeReady())) after(() => refreshYoutubeStats(board.id).catch(() => 0));
 
   const myRole = (members ?? []).find((m) => m.user_id === me.id)?.role;
   const canManage = me.isOwner || myRole === "manager";
@@ -409,7 +409,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           },
           coverIsUpload: Boolean(chosenThumb && storage),
           ai: {
-            ready: aiReady() && storage,
+            ready: (await aiReady()) && storage,
             allowed: me.aiAccess, // switched on per person by an admin
             latest: (() => {
               const s = (card.ai_suggestions ?? [])[0];

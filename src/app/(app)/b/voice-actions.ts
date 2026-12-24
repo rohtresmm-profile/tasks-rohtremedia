@@ -16,7 +16,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
 const VOICE_ID = /^[A-Za-z0-9]{8,40}$/;
 const MAX_CHARS = 60_000;
-const NOT_READY = "Voice-overs are not connected yet: add ELEVENLABS_API_KEY to the server settings (docs/setup.md, section 9).";
+const NOT_READY = "Voice-overs are not connected yet: add the ElevenLabs key in Admin > Integrations.";
 
 export type VoiceSetup = {
   ready: boolean;
@@ -42,7 +42,7 @@ export async function loadVoiceSetup(boardId: string): Promise<{ ok: true; setup
   if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
   const { defaults } = await boardDefaults(boardId);
   const models = VOICE_MODELS.map(({ id, name, note }) => ({ id, name, note }));
-  if (!elevenReady()) return { ok: true, setup: { ready: false, voices: [], models, defaults, credits: null } };
+  if (!(await elevenReady())) return { ok: true, setup: { ready: false, voices: [], models, defaults, credits: null } };
   try {
     const [voices, credits] = await Promise.all([listVoices(), creditsLeft()]);
     return { ok: true, setup: { ready: true, voices, models, defaults, credits } };
@@ -56,7 +56,7 @@ export async function generateVoiceover(cardId: string, voiceId: string, voiceNa
   const me = await requireMe();
   if (!isId(cardId) || !VOICE_ID.test(voiceId) || !isVoiceModel(model)) return { ok: false, error: "Pick a voice and a model." };
   if (!me.aiAccess) return { ok: false, error: "AI features are not switched on for you. Ask an admin (Admin > People > Feature access)." };
-  if (!elevenReady()) return { ok: false, error: NOT_READY };
+  if (!(await elevenReady())) return { ok: false, error: NOT_READY };
   if (!r2Ready()) return { ok: false, error: "File storage is not connected yet." };
   const supabase = await supabaseServer();
   const { data: card } = await supabase.from("cards").select("id, board_id, script, archived_at, boards(code)").eq("id", cardId).maybeSingle();

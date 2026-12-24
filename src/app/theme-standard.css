@@ -985,3 +985,23 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .vo-bar i { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--brand); animation: vo-bar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
 @keyframes vo-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @media (prefers-reduced-motion: reduce) { .vo-bar i { animation: none; width: 100%; opacity: 0.5; } }
+
+/* Admin → Integrations (2026-12-24) */
+.ig-head { margin-bottom: 18px; }
+.ig-head p { max-width: 760px; }
+.ig-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; align-items: start; }
+.ig-card { display: grid; gap: 16px; margin: 0; }
+.ig-card-head { display: flex; align-items: flex-start; gap: 12px; }
+.ig-icon { flex: none; display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--r-ctl); background: var(--std-tint); color: var(--brand); }
+.ig-title { flex: 1; min-width: 0; }
+.ig-title h3 { font-size: 16px; font-weight: 700; }
+.ig-title p { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--fg-3); }
+.ig-card-head .status { flex: none; max-width: 48%; white-space: normal; text-align: right; }
+.ig-body { display: grid; gap: 14px; }
+.ig-key { display: flex; gap: 8px; }
+.ig-key input { flex: 1; min-width: 0; }
+.ig-key .icon-btn { flex: none; width: var(--ctl-md); height: var(--ctl-md); }
+.ig-where { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
+.ig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ig-meta { font-size: 12px; color: var(--fg-3); }
+@media (max-width: 760px) { .ig-list { grid-template-columns: 1fr; } .ig-card-head { flex-wrap: wrap; } .ig-card-head .status { max-width: none; } }

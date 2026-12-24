@@ -42,7 +42,7 @@ const NO_AI = "AI features are not switched on for you. Ask an admin to turn the
 export async function runAiRewrite(cardId: string): Promise<{ ok: true; titles: Partial<Record<Abc, string>>; description: string } | Fail> {
   if (!isId(cardId)) return { ok: false, error: "Unknown card." };
   if (!(await requireMe()).aiAccess) return { ok: false, error: NO_AI };
-  if (!aiReady()) return { ok: false, error: "AI rewrite is not connected yet. Add OPENAI_API_KEY to the server settings (.env.local), then restart." };
+  if (!(await aiReady())) return { ok: false, error: "AI rewrite is not connected yet. Add the OpenAI key in Admin > Integrations (or OPENAI_API_KEY on the server)." };
   if (!r2Ready()) return { ok: false, error: "File storage is not connected, so the thumbnails cannot be read." };
   const c = await editableCard(cardId);
   if (!c) return { ok: false, error: "You cannot run AI rewrite on this card." };

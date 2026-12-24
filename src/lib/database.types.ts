@@ -1387,6 +1387,42 @@ export type Database = {
           },
         ]
       }
+      integrations: {
+        Row: {
+          hint: string | null
+          options: NonNullable<Json>
+          provider: string
+          secret_id: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          hint?: string | null
+          options?: NonNullable<Json>
+          provider: string
+          secret_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          hint?: string | null
+          options?: NonNullable<Json>
+          provider?: string
+          secret_id?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "integrations_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lists: {
         Row: {
           archived_at: string | null
@@ -2042,6 +2078,30 @@ export type Database = {
       delete_workspace: {
         Args: { p_name: string; p_ws: string }
         Returns: number
+      }
+      integration_list: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          has_key: boolean
+          hint: string
+          options: Json
+          provider: string
+          updated_at: string
+          updated_by: string
+        }[]
+      }
+      integration_remove: { Args: { p_provider: string }; Returns: undefined }
+      integration_save: {
+        Args: { p_key: string; p_options: Json; p_provider: string }
+        Returns: undefined
+      }
+      integration_secrets: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          options: Json
+          provider: string
+          secret: string
+        }[]
       }
       join_board_by_link: { Args: { p_token: string }; Returns: string }
       keep_card: { Args: { p_card: string }; Returns: string }

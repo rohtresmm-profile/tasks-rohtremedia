@@ -247,3 +247,19 @@ turns a card's script into an MP3 in its Voice-over section.
 Who can: people with AI access (Admin → People → Feature access) who can edit the card.
 Long scripts are split at paragraphs and joined into one MP3 (up to 60,000 characters).
 
+## 10. Admin → Integrations: change API keys after go-live (built 2026-12-24)
+
+Migration `20261224120000_integrations.sql` (applied). Admins paste, test,
+replace or remove the keys of OpenAI (and its model), ElevenLabs, YouTube Data
+API and Resend (and the sender) in **Admin → Integrations**. A saved key is used
+within a minute, with no redeploy.
+
+- Keys are stored encrypted in Supabase Vault. Nobody can read a key back (not
+  even admins); the page shows only its last 4 characters.
+- Order: the key saved in the admin panel, else the server setting
+  (`OPENAI_API_KEY`, `OPENAI_MODEL`, `ELEVENLABS_API_KEY`, `YOUTUBE_API_KEY`,
+  `RESEND_API_KEY`, `DIGEST_FROM`). The server settings can stay as a backup.
+- Every save or removal is in Admin → Audit log.
+- Stay in the server settings (Rohtrello needs them to start): Supabase keys,
+  Cloudflare R2 keys, `CRON_SECRET`, `APP_URL`.
+

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { dirTo } from "@/components/page-transition";
 import { usePathname } from "next/navigation";
 
-const ADMIN_TABS = ["/admin", "/admin/users", "/admin/invites", "/admin/boards", "/admin/audit", "/admin/developers"];
+const ADMIN_TABS = ["/admin", "/admin/users", "/admin/invites", "/admin/boards", "/admin/audit", "/admin/developers", "/admin/integrations"];
 const tabOf = (path: string) => ADMIN_TABS.reduce((best, t, i) => (path === t || path.startsWith(`${t}/`) ? i : best), 0);
 
 export function TabLink({ href, children, exact = false }: { href: string; children: React.ReactNode; exact?: boolean }) {

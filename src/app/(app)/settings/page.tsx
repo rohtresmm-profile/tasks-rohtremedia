@@ -25,6 +25,7 @@ import { changePassword, clearReadNotices, readAllNotices, updateName } from "./
 import { PatternsToggle } from "./display-toggle";
 import { DigestToggle } from "./digest-toggle";
 import { emailReady } from "@/lib/digest";
+import { aiReady } from "@/lib/ai-rewrite";
 import { SubmitButton } from "@/components/ui/submit-button";
 
 export const metadata = { title: "Settings" };
@@ -225,7 +226,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
         </section>
         <section className="st-card">
           <h3>Email</h3>
-          <DigestToggle on={prefs?.digest_email ?? true} connected={emailReady()} canTest={me.isOwner} />
+          <DigestToggle on={prefs?.digest_email ?? true} connected={await emailReady()} canTest={me.isOwner} />
         </section>
         <section className="st-card">
           <h3>You are notified when</h3>
@@ -267,8 +268,8 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   if (tab === "applications") {
     const services: [string, string, boolean][] = [
       ["Cloudflare R2", "File storage for thumbnails, voice-over, copyright checks and attachments", Boolean(process.env.R2_BUCKET)],
-      ["OpenAI", "Writes A/B titles and description drafts", Boolean(process.env.OPENAI_API_KEY)],
-      ["Resend", "Sends the daily email digest", emailReady()],
+      ["OpenAI", "Writes A/B titles and description drafts", await aiReady()],
+      ["Resend", "Sends the daily email digest", await emailReady()],
     ];
     body = (
       <>

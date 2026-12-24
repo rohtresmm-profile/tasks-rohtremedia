@@ -11,7 +11,7 @@ export const maxDuration = 300;
 
 export async function GET(request: Request) {
   if (!cronAllowed(request)) return new Response("Unauthorized", { status: 401 });
-  if (!emailReady()) return Response.json({ sent: 0, error: "Email is not connected yet: set RESEND_API_KEY and DIGEST_FROM." }, { status: 503 });
+  if (!(await emailReady())) return Response.json({ sent: 0, error: "Email is not connected yet: set RESEND_API_KEY and DIGEST_FROM." }, { status: 503 });
   if (!process.env.SUPABASE_SECRET_KEY) return Response.json({ sent: 0, error: "SUPABASE_SECRET_KEY is not set." }, { status: 503 });
   const url = new URL(request.url);
   const result = await runDigest({ appUrl: appUrlFrom(request), force: url.searchParams.get("force") === "1" });

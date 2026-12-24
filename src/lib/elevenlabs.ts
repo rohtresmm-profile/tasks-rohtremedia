@@ -1,4 +1,5 @@
 import "server-only";
+import { integrationKey } from "@/lib/integrations";
 
 // Voice-over Power-Up (2026-12-24): text to speech with ElevenLabs.
 // Server only: the key (ELEVENLABS_API_KEY) never reaches the browser.
@@ -20,8 +21,9 @@ export const VOICE_MODELS: { id: VoiceModel; name: string; note: string; limit: 
 ];
 export const isVoiceModel = (v: unknown): v is VoiceModel => VOICE_MODELS.some((m) => m.id === v);
 
-export const elevenReady = () => Boolean(process.env.ELEVENLABS_API_KEY?.trim());
-const key = () => process.env.ELEVENLABS_API_KEY?.trim() ?? "";
+// Key: Admin > Integrations first, else ELEVENLABS_API_KEY.
+export const elevenReady = async () => Boolean(await integrationKey("elevenlabs"));
+const key = () => integrationKey("elevenlabs");
 
 export type Voice = { id: string; name: string; category: string; accent: string; gender: string; preview: string | null };
 
@@ -34,7 +36,7 @@ export async function listVoices(): Promise<Voice[]> {
   let token: string | null = null;
   for (let page = 0; page < 5; page++) {
     const url = `${API}/v2/voices?page_size=100&sort=name&sort_direction=asc${token ? `&next_page_token=${encodeURIComponent(token)}` : ""}`;
-    const res = await fetch(url, { headers: { "xi-api-key": key() }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(url, { headers: { "xi-api-key": await key() }, cache: "no-store", signal: AbortSignal.timeout(10_000) });
     if (!res.ok) throw new Error(await explain(res));
     const body = (await res.json()) as {
       voices?: { voice_id: string; name?: string; category?: string; labels?: Record<string, string>; preview_url?: string | null }[];
@@ -56,7 +58,7 @@ export async function listVoices(): Promise<Voice[]> {
 /** Credits used and left this month, when the account allows reading it (else null). */
 export async function creditsLeft(): Promise<{ used: number; limit: number } | null> {
   try {
-    const res = await fetch(`${API}/v1/user/subscription`, { headers: { "xi-api-key": key() }, cache: "no-store", signal: AbortSignal.timeout(8000) });
+    const res = await fetch(`${API}/v1/user/subscription`, { headers: { "xi-api-key": await key() }, cache: "no-store", signal: AbortSignal.timeout(8000) });
     if (!res.ok) return null;
     const b = (await res.json()) as { character_count?: number; character_limit?: number };
     return typeof b.character_count === "number" && typeof b.character_limit === "number" ? { used: b.character_count, limit: b.character_limit } : null;
@@ -119,7 +121,7 @@ export async function synthesize(text: string, voiceId: string, model: VoiceMode
     }
     const res = await fetch(`${API}/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=mp3_44100_128`, {
       method: "POST",
-      headers: { "xi-api-key": key(), "Content-Type": "application/json", Accept: "audio/mpeg" },
+      headers: { "xi-api-key": await key(), "Content-Type": "application/json", Accept: "audio/mpeg" },
       body: JSON.stringify(body),
       cache: "no-store",
       signal: AbortSignal.timeout(240_000),

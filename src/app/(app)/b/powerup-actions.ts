@@ -72,7 +72,7 @@ export async function loadPowerups(boardId: string): Promise<{ ok: true; state: 
         events: (h.events ?? []).filter((e) => DISCORD_EVENTS.some((x) => x.value === e)),
       })),
       calendarUrl: d.calendar_token ? `${base}/api/calendar/${d.calendar_token}.ics` : null,
-      youtubeKey: youtubeReady(),
+      youtubeKey: await youtubeReady(),
       repeats: (reps ?? []).map((r) => {
         const c = r.cards as { number: number; title_a: string | null; title_b: string | null; title_c: string | null; title_chosen: string | null } | null;
         const t = c ? (c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a) || c.title_a || "Untitled" : "Untitled";
@@ -151,7 +151,7 @@ export async function resetCalendarLink(boardId: string): Promise<Result> {
 export async function refreshYoutube(boardId: string): Promise<{ ok: true; count: number } | { ok: false; error: string }> {
   await requireMe();
   if (!isId(boardId)) return { ok: false, error: "That board no longer exists." };
-  if (!youtubeReady()) return { ok: false, error: "The YouTube API key is not set on the server yet." };
+  if (!(await youtubeReady())) return { ok: false, error: "The YouTube API key is not set on the server yet." };
   const supabase = await supabaseServer();
   const { data: rows } = await supabase.from("board_powerups").select("enabled").eq("board_id", boardId).eq("kind", "youtube").maybeSingle();
   if (!rows?.enabled) return { ok: false, error: "Switch on YouTube stats first." };
