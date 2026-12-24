@@ -967,3 +967,8 @@ button[data-loading="true"] > * { transition: visibility 0s linear 320ms; }
 button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt-spin-in 140ms ease 320ms both; }
 @keyframes rt-spin-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { img.is-wait { transition: none; } }
+
+/* Home board tiles: the star button is icon only (no slide-out label), centred in its square. */
+.bh-star .bar-btn { gap: 0; padding: 0; display: grid; place-items: center; }
+.bh-star .xb { display: none; }
+.bh-star .morph { width: 16px; height: 16px; }
