@@ -1103,9 +1103,17 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .board-page .card-yt { gap: 4px; margin-top: 6px; }
 .board-page .cy { height: 22px; padding: 0 7px 0 5px; font-size: 11.5px; }
 
-/* Bottom row of a card: avatar and progress ring share one size (28px) and line up. */
-.board-page .card-track .pring, .board-page .card-track .pring svg { width: 28px; height: 28px; }
-.board-page .card-track .pring b, .board-page .card-track .pring b small { font-size: 9.5px; letter-spacing: -0.04em; }
-.board-page .card-track .pring b small { font-size: 8px; }
-.card-track-people .avatar { width: 28px !important; height: 28px !important; font-size: 10.5px !important; }
-.card-track { min-height: 28px; }
+/* Card progress capsule (2026-12-24): chip height, a short bar and the count; green with a tick at 7/7. */
+.pbar { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: var(--r-pill);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong); flex: none; }
+.pbar-track { position: relative; width: 34px; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: var(--std-line-strong); }
+.pbar-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--brand); transition: width 420ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.pbar b { font-size: 11.5px; font-weight: 700; line-height: 1; color: var(--fg); font-variant-numeric: tabular-nums; }
+.pbar b small { font-size: 10px; font-weight: 600; color: var(--fg-3); }
+.pbar.is-full { background: var(--ok); box-shadow: none; color: #fff; }
+.pbar.is-full .pbar-track { display: none; }
+.pbar.is-full b, .pbar.is-full b small { color: #fff; }
+.pbar.is-full svg { color: #fff; }
+.card-track { min-height: 24px; }
+.card-track-people .avatar { width: 24px !important; height: 24px !important; font-size: 10px !important; }
+@media (prefers-reduced-motion: reduce) { .pbar-track i { transition: none; } }

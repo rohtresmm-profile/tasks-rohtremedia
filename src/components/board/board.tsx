@@ -34,25 +34,17 @@ export type CardFaceData = {
 };
 export type ListData = { id: string; name: string; kind: "normal" | "ready" | "done"; cards: CardFaceData[] };
 
-/** Progress ring (2026-12-23): one smooth ring with rounded ends that fills
- *  as the card's sections get done (3/7 = three sevenths of the ring), red
- *  while filling and green at 7/7. The count sits centred inside. */
+/** Card progress (2026-12-24): a small capsule, the same height as the
+ *  other chips, with a short bar that fills as the card's sections get done
+ *  and the count ("5/7"). Green with a tick when every section is ready. */
 export function SlotPips({ slots }: { slots: boolean[] }) {
   const done = slots.filter(Boolean).length;
   const n = slots.length || 1;
   const full = done === n;
-  const r = 14.5;
-  const c = 2 * Math.PI * r;
-  const len = (c * done) / n;
   return (
-    <span className={`pring${full ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
-      <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
-        <circle className="pr-track" cx="18" cy="18" r={r} fill="none" strokeWidth="3" />
-        {done > 0 && (
-          <circle className="pr-fill" cx="18" cy="18" r={r} fill="none" strokeWidth="3" strokeLinecap="round"
-            strokeDasharray={`${full ? c : Math.max(len - 3, 0.01)} ${c}`} />
-        )}
-      </svg>
+    <span className={`pbar${full ? " is-full" : ""}`} title={`${done} of ${n} sections ready`} role="img" aria-label={`${done} of ${n} sections ready`}>
+      {full && <IconCheck size={12} />}
+      <span className="pbar-track" aria-hidden="true"><i style={{ width: `${(done / n) * 100}%` }} /></span>
       <b>{done}<small>/{n}</small></b>
     </span>
   );
