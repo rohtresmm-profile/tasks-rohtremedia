@@ -1,7 +1,7 @@
 // Power-Ups (2026-12-23): built-in add-ons a board switches on in
 // Board menu → Power-Ups. Safe for the browser and the server.
 
-export type PowerupKind = "discord" | "youtube" | "calendar" | "repeater" | "aging";
+export type PowerupKind = "discord" | "youtube" | "calendar" | "repeater" | "aging" | "voice";
 export type AgingSpeed = "normal" | "fast";
 
 /** What the board page knows about its Power-Ups. */
@@ -11,12 +11,14 @@ export type BoardPowerups = {
   calendar: boolean;
   repeater: boolean;
   aging: AgingSpeed | null; // null: off
+  voice: boolean; // Voice-over (ElevenLabs)
 };
-export const NO_POWERUPS: BoardPowerups = { discord: false, youtube: false, calendar: false, repeater: false, aging: null };
+export const NO_POWERUPS: BoardPowerups = { discord: false, youtube: false, calendar: false, repeater: false, aging: null, voice: false };
 
 export const POWERUPS: { kind: PowerupKind; name: string; blurb: string }[] = [
   { kind: "discord", name: "Discord alerts", blurb: "Post card updates to a Discord channel." },
   { kind: "youtube", name: "YouTube stats", blurb: "Views, likes and comments on published cards." },
+  { kind: "voice", name: "Voice-over (ElevenLabs)", blurb: "Turn a card's script into a voice-over." },
   { kind: "calendar", name: "Calendar feed", blurb: "Due dates in Google Calendar or Outlook." },
   { kind: "repeater", name: "Card repeater", blurb: "Cards that copy themselves on a schedule." },
   { kind: "aging", name: "Card aging", blurb: "Cards nobody touches slowly fade." },

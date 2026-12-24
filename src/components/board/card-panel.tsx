@@ -5,6 +5,7 @@
 // database. File slots (thumbnails, voice-over, copyright screenshot) upload
 // to the private R2 bucket (phase 5, card-files.tsx).
 import Link from "next/link";
+import { VoiceButton } from "./card-voice";
 import { CountUp } from "@/components/ui/count-up";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
@@ -102,6 +103,7 @@ export type PanelCard = {
   expiry: { at: string; reason: string; keeps: number } | null; // the 15-day rule
   // Power-Ups (2026-12-23)
   repeaterOn: boolean;           // Card repeater is switched on for the board
+  voiceOn: boolean;              // Voice-over (ElevenLabs) is switched on for the board
   repeatText: string | null;     // "Every Mon at 9 am" when this card repeats
   yt: { views: number | null; likes: number | null; comments: number | null; fetchedAt: string } | null; // YouTube stats
 };
@@ -453,7 +455,8 @@ export function CardPanel({
             <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
               coverImg={card.cover && !card.coverIsUpload ? card.coverImg : null} uploads={card.uploads.files} />
 
-            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV, M4A, OGG · many files · up to 30 MB each">
+            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV, M4A, OGG · many files · up to 30 MB each"
+              action={card.voiceOn && editable ? <VoiceButton cardId={card.id} boardId={boardId} script={card.script} allowed={card.ai.allowed} notify={notify} /> : undefined}>
               <MultiFileSlot cardId={card.id} slot="audio" files={card.uploads.audio} editable={editable} notify={notify}
                 empty="Upload the voice-over" more="Add more voice-over files" />
             </Bay>

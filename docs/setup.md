@@ -230,3 +230,20 @@ in Board menu → Power-Ups (board admins).
 | Card aging | Nothing. |
 
 Stats are refreshed at most every 3 hours, when someone opens the board.
+
+## 9. Voice-over with ElevenLabs (Phase 8b, built 2026-12-24)
+
+Migration `20261224100000_powerup_voice.sql` (applied). The Voice-over Power-Up
+turns a card's script into an MP3 in its Voice-over section.
+
+1. Make an ElevenLabs account (elevenlabs.io). Pick a plan with enough
+   characters a month: a 10-minute voice-over is about 9,000 characters.
+2. Developers → API keys → Create API key, name `rohtrello-server`. Allow at
+   least Text to Speech and Voices (read); User (read) shows credits left.
+3. Add `ELEVENLABS_API_KEY=...` to `.env.local` (and to Vercel at go-live), restart `npm run dev`.
+4. On a board: plug button → Voice-over (ElevenLabs) → switch on, pick the default voice and model, Save.
+5. On a card with a script: Voice-over → Generate voice-over → Generate.
+
+Who can: people with AI access (Admin → People → Feature access) who can edit the card.
+Long scripts are split at paragraphs and joined into one MP3 (up to 60,000 characters).
+

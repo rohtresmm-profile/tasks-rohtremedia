@@ -972,3 +972,16 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .bh-star .bar-btn { gap: 0; padding: 0; display: grid; place-items: center; }
 .bh-star .xb { display: none; }
 .bh-star .morph { width: 16px; height: 16px; }
+
+/* Voice-over (ElevenLabs) popup on a card (2026-12-24). */
+.vo { display: grid; gap: 12px; }
+.vo-facts { display: grid; gap: 4px; margin: 0; padding: 10px 12px; border-radius: var(--r-ctl); background: var(--surface); box-shadow: 0 0 0 1px var(--std-line); }
+.vo-facts div { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; }
+.vo-facts dt { color: var(--fg-3); }
+.vo-facts dd { margin: 0; font-weight: 600; color: var(--fg); font-variant-numeric: tabular-nums; }
+.vo-facts dd.is-short { color: var(--brand); }
+.vo-busy { display: grid; gap: 8px; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); }
+.vo-bar { position: relative; display: block; height: 4px; overflow: hidden; border-radius: var(--r-pill); background: var(--std-tint); }
+.vo-bar i { position: absolute; inset: 0 auto 0 0; width: 40%; border-radius: inherit; background: var(--brand); animation: vo-bar 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+@keyframes vo-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+@media (prefers-reduced-motion: reduce) { .vo-bar i { animation: none; width: 100%; opacity: 0.5; } }

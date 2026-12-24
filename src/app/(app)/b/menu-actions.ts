@@ -104,6 +104,7 @@ const WORDS: Record<string, (d: Record<string, unknown>) => string> = {
   "card.repeat": (d) => `the Card repeater made a copy of card ${String(d.from_number ?? "").padStart(3, "0")}`,
   "card.repeat_set": (d) => `made a card repeat every ${d.every ?? "week"}`,
   "card.repeat_off": () => "stopped a card from repeating",
+  "card.voiceover": (d) => `made a voice-over${d.voice ? ` with the voice ${d.voice}` : ""}`,
   "board.powerup": (d) => `switched ${d.on ? "on" : "off"} the ${powerupName(String(d.kind ?? ""))} Power-Up`,
   "card.edit": (d) => `edited the ${d.section ?? "card"} of a card`,
   "card.archive": () => "archived a card",

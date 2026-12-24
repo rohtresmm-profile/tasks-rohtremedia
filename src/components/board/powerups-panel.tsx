@@ -3,14 +3,17 @@
 // Power-Ups (2026-12-23): Board menu → Power-Ups. One card per Power-Up with
 // an on/off switch (board admins) and its settings underneath when it is on.
 import Link from "next/link";
+import { loadVoiceSetup, type VoiceSetup } from "@/app/(app)/b/voice-actions";
+import { Select } from "@/components/ui/select";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { MorphIcon } from "@/components/ui/morph-icon";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import {
   addDiscordHook, loadPowerups, refreshYoutube, removeDiscordHook, resetCalendarLink, setPowerup, testDiscordHook, updateDiscordHook,
   type DiscordHook, type PowerupState,
 } from "@/app/(app)/b/powerup-actions";
-import { IconCalendar, IconChat, IconCheck, IconChevron, IconCopy, IconHourglass, IconPlay, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
+import { IconAudio, IconCalendar, IconChat, IconPause, IconCheck, IconChevron, IconCopy, IconHourglass, IconPlay, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { cardCode } from "@/lib/card-code";
 import {
@@ -23,6 +26,7 @@ const ICON: Record<PowerupKind, React.ReactNode> = {
   calendar: <IconCalendar size={18} />,
   repeater: <IconRepeat size={18} />,
   aging: <IconHourglass size={18} />,
+  voice: <IconAudio size={18} />,
 };
 
 type Msg = (ok: boolean, text: string) => void;
@@ -92,6 +96,7 @@ export function PowerupsPanel({ boardId, code, canManage, onMsg }: { boardId: st
               <div className="pu-body">
                 {p.kind === "discord" && <DiscordBody boardId={boardId} hooks={state.discord} canManage={canManage} onMsg={onMsg}
                   onChanged={async () => { setSetup(false); await reload(); router.refresh(); }} onCancel={on ? undefined : () => setSetup(false)} />}
+                {p.kind === "voice" && <VoiceBody boardId={boardId} canManage={canManage} onMsg={onMsg} />}
                 {p.kind === "youtube" && <YoutubeBody boardId={boardId} ready={state.youtubeKey} onMsg={onMsg} />}
                 {p.kind === "calendar" && <CalendarBody boardId={boardId} url={state.calendarUrl} canManage={canManage} onMsg={onMsg} onReset={reload} />}
                 {p.kind === "repeater" && <RepeaterBody code={code} repeats={state.repeats} />}
@@ -230,6 +235,86 @@ function HookForm({ boardId, hook, onMsg, onDone, onCancel }: {
         </button>
       </div>
     </div>
+  );
+}
+
+/** Voice-over (ElevenLabs): the board's default voice and model. */
+function VoiceBody({ boardId, canManage, onMsg }: { boardId: string; canManage: boolean; onMsg: Msg }) {
+  const router = useRouter();
+  const [setup, setSetup] = useState<VoiceSetup | null>(null);
+  const [error, setError] = useState("");
+  const [voice, setVoice] = useState("");
+  const [model, setModel] = useState("eleven_multilingual_v2");
+  const [pending, start] = useTransition();
+  useEffect(() => {
+    let live = true;
+    void loadVoiceSetup(boardId).then((r) => {
+      if (!live) return;
+      if (!r.ok) { setError(r.error); return; }
+      setSetup(r.setup);
+      setVoice(r.setup.defaults?.voiceId ?? r.setup.voices[0]?.id ?? "");
+      if (r.setup.defaults) setModel(r.setup.defaults.modelId);
+    });
+    return () => { live = false; };
+  }, [boardId]);
+  if (error) return <p className="pu-note pu-warn">{error}</p>;
+  if (!setup) return <SkeletonRows rows={2} lines={1} label="Loading voices" />;
+  if (!setup.ready) {
+    return <p className="pu-note pu-warn">Waiting for an ElevenLabs API key on the server (ELEVENLABS_API_KEY). The steps are in docs/setup.md, section 9.</p>;
+  }
+  const picked = setup.voices.find((v) => v.id === voice);
+  return (
+    <>
+      <p className="pu-note">Cards get a Generate voice-over button in their Voice-over section. It reads the card's script and saves the MP3 there. Uses ElevenLabs credits (about 1 per character).</p>
+      {setup.credits && (
+        <p className="pu-status"><span className="status status-ok">Connected</span>
+          <span>{(setup.credits.limit - setup.credits.used).toLocaleString("en-IN")} of {setup.credits.limit.toLocaleString("en-IN")} credits left this month</span></p>
+      )}
+      <div className="rp-field">
+        <span className="rp-label">Default voice</span>
+        <Select ariaLabel="Default voice" size="sm" value={voice} onChange={setVoice} disabled={!canManage}
+          options={setup.voices.map((v) => ({ value: v.id, label: v.name, hint: [v.gender, v.accent, v.category].filter(Boolean).join(" · ") }))} />
+      </div>
+      <div className="rp-field">
+        <span className="rp-label">Voice model</span>
+        <Select ariaLabel="Voice model" size="sm" value={model} onChange={setModel} disabled={!canManage}
+          options={setup.models.map((m) => ({ value: m.id, label: m.name, hint: m.note }))} />
+      </div>
+      <div className="pu-actions">
+        {picked?.preview && <VoiceSample url={picked.preview} />}
+        <span className="pu-grow" />
+        {canManage && (
+          <button type="button" className="btn btn-primary btn-sm" disabled={pending || !voice}
+            onClick={() => start(async () => {
+              const r = await setPowerup(boardId, "voice", true, { voice_id: voice, voice_name: picked?.name ?? "", model_id: model });
+              onMsg(r.ok, r.ok ? `Default voice saved: ${picked?.name ?? "voice"}.` : r.error);
+              router.refresh();
+            })}>
+            Save
+          </button>
+        )}
+      </div>
+    </>
+  );
+}
+
+/** Plays ElevenLabs' short sample of a voice. */
+export function VoiceSample({ url }: { url: string }) {
+  const [playing, setPlaying] = useState(false);
+  const audio = useRef<HTMLAudioElement | null>(null);
+  useEffect(() => () => { audio.current?.pause(); }, []);
+  useEffect(() => { audio.current?.pause(); setPlaying(false); audio.current = null; }, [url]);
+  return (
+    <button type="button" className="btn btn-light btn-sm" data-no-loader onClick={() => {
+      if (playing) { audio.current?.pause(); setPlaying(false); return; }
+      const a = audio.current ?? new Audio(url);
+      audio.current = a;
+      a.onended = () => setPlaying(false);
+      a.currentTime = 0;
+      void a.play().then(() => setPlaying(true), () => setPlaying(false));
+    }}>
+      {playing ? <IconPause size={14} /> : <IconPlay size={14} />} {playing ? "Stop" : "Play sample"}
+    </button>
   );
 }
 

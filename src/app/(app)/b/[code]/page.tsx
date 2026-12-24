@@ -42,6 +42,9 @@ type ValueRow = {
   value_bool: boolean | null; option_id: string | null; member_id: string | null;
 };
 
+// Voice-overs (ElevenLabs) for long scripts can take a few minutes.
+export const maxDuration = 300;
+
 type Params = Promise<{ code: string }>;
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
@@ -145,7 +148,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
   for (const r of powerupRows ?? []) {
     if (!r.enabled) continue;
     if (r.kind === "aging") powerups.aging = (r.settings as { speed?: string } | null)?.speed === "fast" ? "fast" : "normal";
-    else if (r.kind === "discord" || r.kind === "youtube" || r.kind === "calendar" || r.kind === "repeater") powerups[r.kind] = true;
+    else if (r.kind === "discord" || r.kind === "youtube" || r.kind === "calendar" || r.kind === "repeater" || r.kind === "voice") powerups[r.kind] = true;
   }
   const ytByCard = new Map((powerups.youtube ? ytRows ?? [] : []).map((y) => [y.card_id, y]));
   const repeatByCard = new Map((repeatRows ?? []).map((r) => [r.card_id, r]));
@@ -355,6 +358,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           renderLinks: [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u)),
           publishedUrl: card.published_url ?? "",
           repeaterOn: powerups.repeater,
+          voiceOn: powerups.voice,
           repeatText: powerups.repeater && repeatByCard.has(card.id) ? (() => { const r = repeatByCard.get(card.id)!; return repeatText({ every: r.every as RepeatEvery, weekdays: r.weekdays, monthDay: r.month_day, hour: r.at_hour }); })() : null,
           yt: (() => { const y = ytByCard.get(card.id); return y ? { views: y.views, likes: y.likes, comments: y.comments, fetchedAt: y.fetched_at } : null; })(),
           files: {

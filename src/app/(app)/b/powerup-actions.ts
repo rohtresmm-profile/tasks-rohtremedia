@@ -13,7 +13,7 @@ import { DISCORD_EVENTS, type AgingSpeed, type CardRepeat, type PowerupKind, typ
 type Result = { ok: true } | { ok: false; error: string };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isId = (v: unknown): v is string => typeof v === "string" && UUID.test(v);
-const KINDS: PowerupKind[] = ["discord", "youtube", "calendar", "repeater", "aging"];
+const KINDS: PowerupKind[] = ["discord", "youtube", "calendar", "repeater", "aging", "voice"];
 
 function say(e: { code?: string; message?: string } | null, fallback: string) {
   if (e && ["42501", "P0002", "22023", "P0001"].includes(e.code ?? "")) return e.message ?? fallback;
@@ -82,7 +82,8 @@ export async function loadPowerups(boardId: string): Promise<{ ok: true; state: 
   };
 }
 
-export async function setPowerup(boardId: string, kind: PowerupKind, enabled: boolean, settings?: { speed?: AgingSpeed }): Promise<Result> {
+export async function setPowerup(boardId: string, kind: PowerupKind, enabled: boolean,
+  settings?: { speed?: AgingSpeed } | { voice_id: string; voice_name: string; model_id: string }): Promise<Result> {
   await requireMe();
   if (!isId(boardId) || !KINDS.includes(kind)) return { ok: false, error: "Unknown Power-Up." };
   const supabase = await supabaseServer();

@@ -29,6 +29,7 @@ export function activityParts(action: string, raw: unknown, card: Part, boardCod
     case "card.repeat": return ["the Card repeater made ", card, " from ", cardLink(d.from_number)];
     case "card.repeat_set": return [`made `, card, ` repeat every ${s(d.every) || "week"}`];
     case "card.repeat_off": return ["stopped ", card, " from repeating"];
+    case "card.voiceover": return ["made a voice-over for ", card, d.voice ? ` with the voice ${s(d.voice)}` : ""];
     case "card.move": return ["moved ", card, ` from ${s(d.from)} to ${s(d.to)}`];
     case "card.automation": switch (s(d.do)) {
       case "copy": return ["a board rule copied ", cardLink(d.from_number, s(d.from_board) || boardCode), ` to ${s(d.to)} as `, card];
