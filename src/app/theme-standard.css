@@ -1073,3 +1073,10 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .mp-row.is-on { color: var(--brand); font-weight: 600; }
 .mp-row.is-on svg { color: var(--brand); flex: none; }
 .mp-empty { padding: 14px 10px; font-size: 13px; color: var(--fg-3); }
+
+/* Boards home (2026-12-24): a section header and its button sit on one line
+   (the heading's own bottom margin no longer pushes it up), and every section
+   after the first gets the same room above it (the empty-state card too). */
+.tg-sec-row .bh-head { margin: 0; line-height: var(--lh-head, 1.25); }
+.bh-page > * + .bh-section { margin-top: 34px; }
+.bh-page > .bh-section:first-child { margin-top: 6px; }
