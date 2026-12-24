@@ -50,6 +50,11 @@ export function TopbarSearch() {
     <div className="topbar-search ts" ref={box} role="search">
       <IconSearch size={16} />
       <input
+        type="search"
+        name="rohtrello-card-search"
+        autoComplete="off"
+        data-1p-ignore
+        data-lpignore="true"
         value={q}
         placeholder="Search cards"
         aria-label="Search cards"

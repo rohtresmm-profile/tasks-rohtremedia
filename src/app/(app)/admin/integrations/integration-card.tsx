@@ -38,16 +38,18 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
         <div className="ig-title">
           <h3>{info.name}</h3>
           <p>{info.what}</p>
+          <div className="ig-status">{status}</div>
         </div>
-        {status}
       </header>
 
       <div className="ig-body">
         <label className="field">
           <span>{info.source === "panel" ? "Replace the key (leave empty to keep it)" : "API key"}</span>
           <span className="ig-key">
-            <input type={show ? "text" : "password"} value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" spellCheck={false}
-              data-1p-ignore data-lpignore="true" placeholder={info.source === "panel" ? `Saved key ends in …${info.hint}` : "Paste the key"} />
+            {/* Not a password field: browsers would fill in the saved login here. Masked with CSS instead. */}
+            <input type="text" name={`api-key-${info.provider}`} className={show ? "" : "ig-masked"} value={key} onChange={(e) => setKey(e.target.value)}
+              autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"
+              placeholder={info.source === "panel" ? `Saved key ends in …${info.hint}` : "Paste the key"} />
             <button type="button" className="icon-btn" data-no-loader aria-label={show ? "Hide the key" : "Show the key"} onClick={() => setShow((v) => !v)}>
               {show ? <IconEyeOff size={16} /> : <IconEye size={16} />}
             </button>
