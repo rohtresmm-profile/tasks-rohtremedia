@@ -14,7 +14,7 @@
 // "reduce motion" on.
 import { useEffect } from "react";
 
-const PRESS = ".btn, .bar-btn, .icon-btn, .qe-btn, .pn-btn, .card-quick, .pu-more, .rp-day, .card-toolbar > button, .topbar-create, .bv-switch, .dh-add";
+const PRESS = ".btn, .bar-btn, .icon-btn, .qe-btn, .pn-btn, .pu-more, .rp-day, .card-toolbar > button, .topbar-create, .bv-switch, .dh-add";
 const MAGNET = ".topbar-create, .btn-primary:not(.btn-sm), [data-magnetic]";
 const SPOT = ".bh-tile, .board-page .card, .tg-card, .bv-tile, .stat";
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";

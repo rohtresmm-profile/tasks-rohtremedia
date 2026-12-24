@@ -21,7 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "rea
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
-import { IconArchive, IconClose, IconCollapse, IconPencil, IconPlus, IconAlert, IconCheck } from "@/components/icons";
+import { IconArchive, IconClose, IconCollapse, IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from "@/components/icons";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
@@ -30,7 +30,6 @@ import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
 import { useCardSway } from "./card-sway";
 import { DeleteCardConfirm } from "./delete-card";
-import { TrashLid } from "./expiry";
 import { Popover } from "@/components/ui/popover";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -514,7 +513,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         setQuick({ card, rect: el.getBoundingClientRect() });
                                       }}
                                     >
-                                      <IconPencil size={14} />
+                                      <IconPencil size={15} />
                                     </button>
                                     {canManage ? (
                                       <button
@@ -525,7 +524,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                                         data-no-loader
                                         onClick={(e) => { e.preventDefault(); e.stopPropagation(); setToDelete({ card, anchor: e.currentTarget }); }}
                                       >
-                                        <TrashLid size={14} />
+                                        <IconTrash size={15} />
                                       </button>
                                     ) : canEdit && (
                                       <button
