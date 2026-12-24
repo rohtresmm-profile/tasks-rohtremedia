@@ -1910,13 +1910,13 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
 :is(.add-menu button, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item, a.apps-item,
   .pop .pm-row, .pk-people button, .pp-row, .ws-item, .ws-action, .vis-item, .dm-item, .sw-list .sw-open,
   .fm-opt .fm-opt-name, .la-item, .cl-menu button, .share-suggest li, .share-members li, .share-members > div,
-  .mini-list a, .ap-recent button, .rt-options li.is-active, .rt-options li.is-selected.is-active):is(:hover, :focus-visible, .is-active):not(:disabled):not(.is-disabled):not(.is-danger) {
+  .ap-recent button, .rt-options li.is-active, .rt-options li.is-selected.is-active):is(:hover, :focus-visible, .is-active):not(:disabled):not(.is-disabled):not(.is-danger) {
   background: var(--dd-hover) !important; color: var(--brand) !important; box-shadow: none !important; outline: none;
 }
 :is(.add-menu button, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item,
   .pop .pm-row, .pk-people button, .pp-row, .ws-item, .ws-action, .vis-item, .dm-item, .sw-list .sw-open,
   .fm-opt .fm-opt-name, .la-item, .cl-menu button, .share-suggest li, .share-members li,
-  .mini-list a, .ap-recent button):is(:hover, :focus-visible):not(:disabled):not(.is-danger) :is(svg, b, strong, .pm-name, .dm-icon, .pp-ico, .apps-ext) {
+  .ap-recent button):is(:hover, :focus-visible):not(:disabled):not(.is-danger) :is(svg, b, strong, .pm-name, .dm-icon, .pp-ico, .apps-ext) {
   color: var(--brand) !important;
 }
 /* small text under a row stays readable grey */

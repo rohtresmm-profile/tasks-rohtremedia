@@ -1023,3 +1023,53 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 /* Top search: a search field (no browser autofill) without the browser's own clear cross. */
 .topbar-search input[type="search"] { -webkit-appearance: none; appearance: none; }
 .topbar-search input[type="search"]::-webkit-search-cancel-button, .topbar-search input[type="search"]::-webkit-search-decoration { -webkit-appearance: none; display: none; }
+
+/* ================================================================ One colour family (2026-12-24)
+   The old yellow/amber "warning" colour is retired: warnings, "due soon",
+   needs-attention and unsaved now use the theme's light red; overdue and
+   errors stay solid red; done and connected stay green. Changing the two
+   tokens updates every place that used them. */
+:root {
+  --warn: color-mix(in srgb, var(--brand) 88%, #000);
+  --warn-soft: color-mix(in srgb, var(--brand) 8%, #fff);
+}
+/* places that hard-coded the old dark amber text */
+.todo a, .expiry-bar, .gate-open, .dm-warn, .status-wait, .card-template, .modal-cover-band { color: var(--warn); }
+.status-wait { background: var(--warn-soft); }
+.invite-code { border-color: color-mix(in srgb, var(--brand) 35%, transparent); background: var(--warn-soft); }
+.cy-comments svg { color: var(--fg-2); }
+
+/* Page rows (admin "Needs attention" and "Boards", search results): white rows
+   with a light edge; hover = faint red tint, red edge, red arrow (UI standard:
+   clickable rows on a page, not the stronger popup-menu fill). */
+.todo { gap: 8px; }
+.todo a { position: relative; padding: 11px 14px 11px 30px; border-radius: var(--r-ctl); background: var(--surface);
+  box-shadow: 0 0 0 1px var(--std-line-strong); color: var(--fg); font-weight: 600; transition: background-color 140ms ease, box-shadow 140ms ease, color 140ms ease; }
+.todo a::before { content: ""; position: absolute; left: 13px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: var(--r-pill); background: var(--brand); }
+.todo a svg { color: var(--fg-3); transition: color 140ms ease; }
+.todo a:is(:hover, :focus-visible) { background: var(--std-tint-faint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); color: var(--brand); outline: none; }
+.todo a:is(:hover, :focus-visible) svg { color: var(--brand); }
+.mini-list { gap: 6px; }
+.mini-list a { box-shadow: 0 0 0 1px var(--std-line); transition: background-color 140ms ease, box-shadow 140ms ease; }
+.mini-list a:is(:hover, :focus-visible) { background: var(--std-tint-faint); box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 40%, transparent); outline: none; }
+.mini-list a:is(:hover, :focus-visible) :is(.mini-name, .mini-name b, strong) { color: var(--brand); }
+.mini-list a:is(:hover, :focus-visible) > svg:last-child { color: var(--brand); }
+
+/* OpenAI model picker (Admin → Integrations) */
+.mp { display: grid; gap: 8px; }
+.mp-search { display: flex; align-items: center; gap: 8px; height: var(--ctl-bar); padding: 0 10px; border-radius: var(--r-ctl);
+  box-shadow: 0 0 0 1px var(--std-line-strong); color: var(--fg-3); }
+.mp-search:focus-within { box-shadow: 0 0 0 1px var(--brand), var(--std-ring); color: var(--brand); }
+.mp-search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: none; font: inherit; font-size: 13.5px; color: var(--fg); }
+.mp-list { display: grid; gap: 2px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; margin: 0 -4px; padding: 0 4px; }
+.mp-group { display: grid; gap: 2px; }
+.mp-fam { margin: 10px 8px 4px; font-size: 11px; font-weight: 700; letter-spacing: var(--ls-label, 0.06em); text-transform: uppercase; color: var(--fg-3); }
+.mp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--ctl-bar); padding: 6px 10px; border: 0;
+  border-radius: var(--r-ctl); background: none; font: inherit; font-size: 13.5px; text-align: left; color: var(--fg); cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease; }
+.mp-row span { display: grid; gap: 1px; min-width: 0; }
+.mp-row small { font-size: 12px; color: var(--fg-3); }
+.mp-row:is(:hover, .is-active) { background: var(--std-tint); color: var(--brand); }
+.mp-row.is-on { color: var(--brand); font-weight: 600; }
+.mp-row.is-on svg { color: var(--brand); flex: none; }
+.mp-empty { padding: 14px 10px; font-size: 13px; color: var(--fg-3); }

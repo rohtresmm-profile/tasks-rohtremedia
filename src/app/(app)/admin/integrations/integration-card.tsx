@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { MorphIcon } from "@/components/ui/morph-icon";
 import { useEffect, useState, useTransition } from "react";
 import { listOpenAIModels, removeIntegration, saveIntegration, testIntegration } from "./actions";
-import { Select } from "@/components/ui/select";
+import { ModelPicker } from "./model-picker";
 import { IconEye, IconEyeOff, IconKey, IconTrash } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
@@ -75,11 +75,7 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
         {info.options.map((o) => (info.provider === "openai" && o.name === "model" && models ? (
           <div key={o.name} className="field">
             <span>{o.label}</span>
-            <Select ariaLabel="OpenAI model" value={opts.model ?? ""} onChange={(v) => setOpts((all) => ({ ...all, model: v }))}
-              options={[
-                { value: "", label: `Default (${o.placeholder})`, hint: o.env ? `or the server setting ${o.env}` : undefined },
-                ...[...new Set([...(opts.model && !models.includes(opts.model) ? [opts.model] : []), ...models])].map((m) => ({ value: m, label: m })),
-              ]} />
+            <ModelPicker value={opts.model ?? ""} models={models} fallback={o.placeholder} onChange={(v) => setOpts((all) => ({ ...all, model: v }))} />
             <small className="ig-where">{models.length} text models available to this key. The chosen one writes the A/B titles and descriptions.</small>
           </div>
         ) : (
