@@ -1173,3 +1173,12 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .board-page .card .cy-views svg { color: var(--brand); }
 .board-page .card .cy-likes svg { color: var(--ok); }
 .board-page .card .cy-comments svg { color: var(--fg); }
+
+/* Admin → Integrations → Dubbing test */
+.ig-sub { margin: 28px 0 12px; font-size: 16px; font-weight: 700; }
+.dt { max-width: 860px; }
+.dt-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.dt-status { display: grid; gap: 10px; padding: 14px; border-radius: var(--r-ctl); background: var(--std-tint-faint); box-shadow: 0 0 0 1px var(--std-line); }
+.dt-done { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.dt-audio { width: 100%; }
+@media (max-width: 760px) { .dt-row { grid-template-columns: 1fr; } }

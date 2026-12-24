@@ -4,6 +4,7 @@
 import { keySource, envName, envOptionName, type Provider } from "@/lib/integrations";
 import { supabaseServer } from "@/lib/supabase/server";
 import { IntegrationCard, type IntegrationInfo } from "./integration-card";
+import { DubTest } from "./dub-test";
 
 export const metadata = { title: "Integrations · Admin" };
 
@@ -56,6 +57,8 @@ export default async function IntegrationsPage() {
       <div className="ig-list">
         {cards.map((c) => <IntegrationCard key={c.provider} info={c} />)}
       </div>
+      <h3 className="ig-sub">Tests</h3>
+      <DubTest ready={cards.find((c) => c.provider === "elevenlabs")?.source !== "none"} />
     </section>
   );
 }
