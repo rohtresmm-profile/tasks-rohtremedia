@@ -152,9 +152,8 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
           </div>
         )}
         {(() => {
-          const people = card.people ?? [];
           const icons = card.due || card.hasRender || card.daysLeft !== undefined || card.repeat || (card.counts && (card.counts.attachments > 0 || (card.counts.comments ?? 0) > 0 || card.counts.checks[1] > 0));
-          if (!icons && people.length === 0 && !card.editingBy) return null;
+          if (!icons) return null;
           return (
             <div className="card-meta">
               {card.due && (
@@ -180,16 +179,22 @@ export function CardFace({ card, href, onToggleComplete }: { card: CardFaceData;
                   <TrashLid size={14} /> {card.daysLeft === 0 ? "today" : `${card.daysLeft}d`}
                 </span>
               )}
-              <span className="card-meta-end" title={people.length ? `On this card: ${people.join(", ")}` : undefined}>
-                {card.editingBy && <span className="rec" title={`${card.editingBy} is editing`} />}
-                {people.slice(0, people.length > 3 ? 2 : 3).map((p) => <Avatar key={p} name={p} size={26} />)}
-                {people.length > 3 && <span className="card-more">+{people.length - 2}</span>}
-              </span>
             </div>
           );
         })()}
+        {/* Bottom row: card code, the people on the card, then the progress ring. */}
         <div className="card-track">
           <span className="card-code">{card.code}</span>
+          {((card.people ?? []).length > 0 || card.editingBy) && (() => {
+            const people = card.people ?? [];
+            return (
+              <span className="card-track-people" title={people.length ? `On this card: ${people.join(", ")}` : undefined}>
+                {card.editingBy && <span className="rec" title={`${card.editingBy} is editing`} />}
+                {people.slice(0, people.length > 3 ? 2 : 3).map((p) => <Avatar key={p} name={p} size={24} />)}
+                {people.length > 3 && <span className="card-more">+{people.length - 2}</span>}
+              </span>
+            );
+          })()}
           <SlotPips slots={card.slots} />
         </div>
       </div>
