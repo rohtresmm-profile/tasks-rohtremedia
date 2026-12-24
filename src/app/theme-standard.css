@@ -1165,3 +1165,11 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .drawer .drawer-head { flex: none; display: grid; grid-template-columns: var(--ctl-sm) 1fr var(--ctl-sm); align-items: center; gap: 8px; height: 52px; min-height: 52px; padding: 0 12px; }
 .drawer .drawer-head .icon-btn, .drawer .drawer-head .drawer-head-space { width: var(--ctl-sm); height: var(--ctl-sm); margin: 0; }
 .drawer .drawer-head h2 { margin: 0; text-align: center; }
+
+/* YouTube pills on any card (white, green complete, coloured covers): white with a
+   light edge like the field chips; icons keep their meaning (views red, likes
+   green, comments dark) and never look switched off. */
+.board-page .card .cy { background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong); color: var(--fg); }
+.board-page .card .cy-views svg { color: var(--brand); }
+.board-page .card .cy-likes svg { color: var(--ok); }
+.board-page .card .cy-comments svg { color: var(--fg); }
