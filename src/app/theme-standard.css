@@ -847,7 +847,7 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 .morph.is-on .morph-b { opacity: 1; transform: none; filter: none; }
 
 /* 08 Expanding buttons: board bar icons show their name while you need it (hover, keyboard focus, open). */
-.board-page .board-bar .bar-btn.bar-btn-x { width: auto; min-width: var(--ctl-bar); padding: 0 9px; gap: 0; }
+.board-page .board-bar .bar-btn.bar-btn-x.bar-btn-x.bar-btn-x { width: auto; min-width: var(--ctl-bar); padding: 0 9px; gap: 0; }
 .bar-btn-x .xb { max-width: 0; overflow: hidden; opacity: 0; white-space: nowrap; font-size: 13px; font-weight: 600;
   transition: max-width 260ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 160ms ease, margin-left 260ms cubic-bezier(0.2, 0.8, 0.2, 1); }
 .bar-btn-x:is(:hover, :focus-visible, .is-open) .xb { max-width: 120px; margin-left: 7px; opacity: 1; }
@@ -872,6 +872,8 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
 ::view-transition-old(.nav-back) { animation: 160ms ease-in both vt-out-right; }
 ::view-transition-new(.nav-back) { animation: 280ms cubic-bezier(0.2, 0.8, 0.2, 1) 60ms both vt-in-left; }
 .slide-swap { min-width: 0; }
+/* The slide wrapper must not break the layout it sits in: it keeps its parent's gap. */
+.st-col > .slide-swap { display: grid; gap: 14px; }
 
 @media (prefers-reduced-motion: reduce) {
   .morph > span, .bar-btn-x .xb { transition: none; }
