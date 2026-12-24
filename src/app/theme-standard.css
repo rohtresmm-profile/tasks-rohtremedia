@@ -989,14 +989,17 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 /* Admin → Integrations (2026-12-24) */
 .ig-head { margin-bottom: 18px; }
 .ig-head p { max-width: 760px; }
-.ig-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; align-items: start; }
-.ig-card { display: grid; gap: 16px; margin: 0; }
+/* Equal-height cards in each row; actions sit at the bottom so buttons line up. */
+.ig-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 16px; align-items: stretch; }
+.ig-card { display: flex; flex-direction: column; gap: 18px; margin: 0; }
+.ig-card .ig-body { flex: 1; display: flex; flex-direction: column; gap: 14px; }
+.ig-card .ig-actions, .ig-card .pu-confirm { margin-top: auto; }
+.ig-link { font-size: 12px; font-weight: 600; color: var(--brand); }
 .ig-card-head { display: flex; align-items: flex-start; gap: 12px; }
 .ig-icon { flex: none; display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--r-ctl); background: var(--std-tint); color: var(--brand); }
 .ig-title { flex: 1; min-width: 0; }
 .ig-title h3 { font-size: 16px; font-weight: 700; }
 .ig-title p { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--fg-3); }
-.ig-body { display: grid; gap: 14px; }
 /* The show/hide eye sits inside the key box, on the right. */
 .ig-key { position: relative; display: block; }
 .ig-key input { width: 100%; padding-right: 46px; }

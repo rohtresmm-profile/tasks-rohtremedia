@@ -3,8 +3,9 @@
 // One integration on Admin → Integrations: status, key, options, Test, Save, Remove.
 import { useRouter } from "next/navigation";
 import { MorphIcon } from "@/components/ui/morph-icon";
-import { useState, useTransition } from "react";
-import { removeIntegration, saveIntegration, testIntegration } from "./actions";
+import { useEffect, useState, useTransition } from "react";
+import { listOpenAIModels, removeIntegration, saveIntegration, testIntegration } from "./actions";
+import { Select } from "@/components/ui/select";
 import { IconEye, IconEyeOff, IconKey, IconTrash } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 
@@ -25,6 +26,17 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [pending, start] = useTransition();
+  // OpenAI: the Model dropdown lists the models the key can use
+  const [models, setModels] = useState<string[] | null>(null);
+  const [modelsNote, setModelsNote] = useState("");
+  const loadModels = (typed = "") => {
+    setModelsNote("Loading models…");
+    void listOpenAIModels(typed).then((r) => {
+      if (r.ok) { setModels(r.models); setModelsNote(r.models.length ? "" : "No text models found for this key."); }
+      else { setModels(null); setModelsNote(r.error); }
+    });
+  };
+  useEffect(() => { if (info.provider === "openai" && info.source !== "none") loadModels(); }, [info.provider, info.source]);
   const changedOpts = info.options.some((o) => (opts[o.name] ?? "") !== o.value);
   const dirty = Boolean(key.trim()) || changedOpts;
 
@@ -60,13 +72,25 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
           </span>
           <small className="ig-where">Get one: {info.where}</small>
         </label>
-        {info.options.map((o) => (
+        {info.options.map((o) => (info.provider === "openai" && o.name === "model" && models ? (
+          <div key={o.name} className="field">
+            <span>{o.label}</span>
+            <Select ariaLabel="OpenAI model" value={opts.model ?? ""} onChange={(v) => setOpts((all) => ({ ...all, model: v }))}
+              options={[
+                { value: "", label: `Default (${o.placeholder})`, hint: o.env ? `or the server setting ${o.env}` : undefined },
+                ...[...new Set([...(opts.model && !models.includes(opts.model) ? [opts.model] : []), ...models])].map((m) => ({ value: m, label: m })),
+              ]} />
+            <small className="ig-where">{models.length} text models available to this key. The chosen one writes the A/B titles and descriptions.</small>
+          </div>
+        ) : (
           <label key={o.name} className="field">
             <span>{o.label}</span>
             <input value={opts[o.name] ?? ""} onChange={(e) => setOpts((all) => ({ ...all, [o.name]: e.target.value }))} placeholder={o.placeholder} />
-            {o.env && <small className="ig-where">Empty: uses the server setting {o.env}, else the default.</small>}
+            {info.provider === "openai" && o.name === "model"
+              ? <small className="ig-where">{modelsNote || "Save or test a key to pick from the models it can use."}{key.trim() && <> · <button type="button" className="btn-text btn-text-plain ig-link" onClick={() => loadModels(key)}>List models for this key</button></>}</small>
+              : o.env && <small className="ig-where">Empty: uses the server setting {o.env}, else the default.</small>}
           </label>
-        ))}
+        )))}
         {msg && <p className={msg.ok ? "flash flash-ok" : "field-error"} role="status">{msg.text}</p>}
         {confirm ? (
           <div className="pu-confirm" role="alert">

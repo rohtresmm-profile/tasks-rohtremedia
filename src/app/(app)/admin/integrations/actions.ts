@@ -78,3 +78,24 @@ export async function testIntegration(provider: string, typedKey = ""): Promise<
     return { ok: false, error: "The service did not answer within 10 seconds. Try again." };
   }
 }
+
+/** The OpenAI text models this key can use (newest first), for the Model dropdown. */
+export async function listOpenAIModels(typedKey = ""): Promise<{ ok: true; models: string[] } | { ok: false; error: string }> {
+  await requireAdmin();
+  const key = typedKey.trim() || (await integrationKey("openai"));
+  if (!key) return { ok: false, error: "Add the OpenAI key first." };
+  try {
+    const r = await fetch("https://api.openai.com/v1/models", { cache: "no-store", signal: AbortSignal.timeout(10_000), headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) return { ok: false, error: r.status === 401 ? "OpenAI refused this key." : `OpenAI answered ${r.status}.` };
+    const data = ((await r.json()) as { data?: { id: string; created?: number }[] }).data ?? [];
+    // text models only: GPT and o-series; no audio, image, speech, embedding, moderation or search-only models
+    const skip = /(embed|whisper|tts|dall|image|audio|realtime|live|healthcare|moderation|transcribe|search|computer-use|babbage|davinci|instruct)/i;
+    const models = data
+      .filter((m) => /^(gpt-|o\d|chatgpt-)/i.test(m.id) && !skip.test(m.id))
+      .sort((a, b) => (b.created ?? 0) - (a.created ?? 0) || a.id.localeCompare(b.id))
+      .map((m) => m.id);
+    return { ok: true, models };
+  } catch {
+    return { ok: false, error: "OpenAI did not answer within 10 seconds." };
+  }
+}
