@@ -1129,3 +1129,9 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .board-page .cy { box-shadow: none; background: var(--std-hover); }
 .board-page .card-meta { padding-top: 0; border-top: 0; min-height: 0; }
 .board-page .card-track { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--std-line); }
+
+/* A/B test popup (2026-12-24): a title box keeps the same padding whether or
+   not it is being edited, so the text never jumps; focus only shows the edge. */
+.abd .ab-title, .abd .ab-title:focus-within { padding: 10px 12px 8px; }
+.abd .ab-title { box-shadow: 0 0 0 1px transparent; transition: box-shadow 140ms ease, background-color 140ms ease; }
+.abd .ab-title:hover:not(:focus-within) { background: var(--std-tint-faint); }
