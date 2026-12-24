@@ -1102,3 +1102,10 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 /* YouTube pills: same compact height as the other chips */
 .board-page .card-yt { gap: 4px; margin-top: 6px; }
 .board-page .cy { height: 22px; padding: 0 7px 0 5px; font-size: 11.5px; }
+
+/* Bottom row of a card: avatar and progress ring share one size (28px) and line up. */
+.board-page .card-track .pring, .board-page .card-track .pring svg { width: 28px; height: 28px; }
+.board-page .card-track .pring b, .board-page .card-track .pring b small { font-size: 9.5px; letter-spacing: -0.04em; }
+.board-page .card-track .pring b small { font-size: 8px; }
+.card-track-people .avatar { width: 28px !important; height: 28px !important; font-size: 10.5px !important; }
+.card-track { min-height: 28px; }
