@@ -1135,3 +1135,26 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .abd .ab-title, .abd .ab-title:focus-within { padding: 10px 12px 8px; }
 .abd .ab-title { box-shadow: 0 0 0 1px transparent; transition: box-shadow 140ms ease, background-color 140ms ease; }
 .abd .ab-title:hover:not(:focus-within) { background: var(--std-tint-faint); }
+
+/* Drawer header buttons (back ‹ and close ✕): theme hover, not a grey square. */
+.drawer-head .icon-btn { border: 0; background: none; color: var(--fg-2); transition: background-color 140ms ease, color 140ms ease; }
+.drawer-head .icon-btn:hover { background: var(--std-tint); color: var(--brand); }
+.drawer-head .icon-btn:focus-visible { outline: none; box-shadow: var(--std-ring); }
+
+/* Change background → Custom (2026-12-24) */
+.custom-bg { grid-template-columns: 120px 1fr; gap: 14px; align-items: stretch; margin-top: 10px; }
+.custom-preview { min-height: 88px; border-radius: var(--r-box); box-shadow: inset 0 0 0 1px rgba(17, 17, 20, 0.08); }
+.custom-controls { display: grid; gap: 10px; align-content: start; }
+.color-pick { gap: 10px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--fg-2); text-transform: lowercase; }
+.color-pick input { width: var(--ctl-sm); height: var(--ctl-sm); padding: 3px; border: 0; border-radius: var(--r-ctl);
+  background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong); cursor: pointer; }
+.color-pick input::-webkit-color-swatch-wrapper { padding: 0; }
+.color-pick input::-webkit-color-swatch { border: 0; border-radius: 6px; }
+.color-pick input::-moz-color-swatch { border: 0; border-radius: 6px; }
+.color-pick input:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent); }
+.color-pick input:focus-visible { outline: none; box-shadow: 0 0 0 1px var(--brand), var(--std-ring); }
+.angle-pick { gap: 6px; font-weight: 600; }
+.angle-pick input { width: 100%; height: 18px; margin: 0; accent-color: var(--brand); cursor: pointer; }
+.drawer-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.drawer-actions .btn-text-plain { font-size: 13px; font-weight: 600; color: var(--fg-2); }
+.drawer-actions .btn-text-plain:hover { color: var(--brand); }

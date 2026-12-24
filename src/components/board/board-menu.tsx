@@ -266,7 +266,7 @@ function Background({ background, canManage, pending, onPick, code }: Props & { 
         </div>
       </div>
       <div className="drawer-actions">
-        <button type="button" className="btn btn-dark btn-sm" disabled={!canManage || pending} onClick={() => onPick(custom)}>Use this background</button>
+        <button type="button" className="btn btn-primary btn-sm" disabled={!canManage || pending} onClick={() => onPick(custom)}>Use this background</button>
         <button type="button" className="btn-text btn-text-plain" disabled={!canManage || pending} onClick={() => onPick(null)}>Reset to default</button>
       </div>
     </div>
