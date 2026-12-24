@@ -1117,3 +1117,15 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .card-track { min-height: 24px; }
 .card-track-people .avatar { width: 24px !important; height: 24px !important; font-size: 10px !important; }
 @media (prefers-reduced-motion: reduce) { .pbar-track i { transition: none; } }
+
+/* Card on the board, read at a glance (2026-12-24): compact labels, the title
+   as the clear focus, quiet data chips, even 8px spacing. */
+.board-page .card-body { gap: 8px; padding: 12px 14px; }
+.board-page .card-labels { gap: 4px; }
+.board-page .card-label-hit .lbl { height: 20px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.01em; }
+.board-page .card-title { margin: 0; font-size: 15px; font-weight: 650; line-height: var(--lh-snug, 1.35); letter-spacing: -0.005em; color: var(--fg); }
+.board-page .cf-badges { gap: 4px; }
+.board-page .card-yt { margin-top: 0; }
+.board-page .cy { box-shadow: none; background: var(--std-hover); }
+.board-page .card-meta { padding-top: 0; border-top: 0; min-height: 0; }
+.board-page .card-track { margin-top: 2px; padding-top: 8px; border-top: 1px solid var(--std-line); }
