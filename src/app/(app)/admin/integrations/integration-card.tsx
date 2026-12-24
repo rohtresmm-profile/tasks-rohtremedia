@@ -2,6 +2,7 @@
 
 // One integration on Admin → Integrations: status, key, options, Test, Save, Remove.
 import { useRouter } from "next/navigation";
+import { MorphIcon } from "@/components/ui/morph-icon";
 import { useState, useTransition } from "react";
 import { removeIntegration, saveIntegration, testIntegration } from "./actions";
 import { IconEye, IconEyeOff, IconKey, IconTrash } from "@/components/icons";
@@ -18,6 +19,8 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
   const router = useRouter();
   const [key, setKey] = useState("");
   const [show, setShow] = useState(false);
+  // read-only until clicked: browsers never auto-fill a read-only box
+  const [armed, setArmed] = useState(false);
   const [opts, setOpts] = useState<Record<string, string>>(Object.fromEntries(info.options.map((o) => [o.name, o.value])));
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [confirm, setConfirm] = useState(false);
@@ -48,10 +51,11 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
           <span className="ig-key">
             {/* Not a password field: browsers would fill in the saved login here. Masked with CSS instead. */}
             <input type="text" name={`api-key-${info.provider}`} className={show ? "" : "ig-masked"} value={key} onChange={(e) => setKey(e.target.value)}
+              readOnly={!armed} onFocus={() => setArmed(true)} onPointerDown={() => setArmed(true)}
               autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"
               placeholder={info.source === "panel" ? `Saved key ends in …${info.hint}` : "Paste the key"} />
-            <button type="button" className="icon-btn" data-no-loader aria-label={show ? "Hide the key" : "Show the key"} onClick={() => setShow((v) => !v)}>
-              {show ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+            <button type="button" className="ig-eye" data-no-loader aria-label={show ? "Hide the key" : "Show the key"} title={show ? "Hide" : "Show"} onClick={() => setShow((v) => !v)}>
+              <MorphIcon on={show} off={<IconEye size={16} />} onIcon={<IconEyeOff size={16} />} />
             </button>
           </span>
           <small className="ig-where">Get one: {info.where}</small>
@@ -89,7 +93,7 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
               </button>
             )}
             <span className="pu-grow" />
-            <button type="button" className="btn btn-light btn-sm" disabled={pending || (info.source === "none" && !key.trim())}
+            <button type="button" className="btn btn-light btn-sm" data-magnetic disabled={pending || (info.source === "none" && !key.trim())}
               onClick={() => start(async () => {
                 setMsg(null);
                 const r = await testIntegration(info.provider, key);
@@ -97,7 +101,7 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
               })}>
               Test connection
             </button>
-            <button type="button" className="btn btn-primary btn-sm" disabled={pending || !dirty}
+            <button type="button" className="btn btn-primary btn-sm" data-magnetic disabled={pending || !dirty}
               onClick={() => start(async () => {
                 setMsg(null);
                 const r = await saveIntegration(info.provider, key, opts);

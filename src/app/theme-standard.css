@@ -997,9 +997,15 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .ig-title h3 { font-size: 16px; font-weight: 700; }
 .ig-title p { margin-top: 2px; font-size: 13px; line-height: 1.45; color: var(--fg-3); }
 .ig-body { display: grid; gap: 14px; }
-.ig-key { display: flex; gap: 8px; }
-.ig-key input { flex: 1; min-width: 0; }
-.ig-key .icon-btn { flex: none; width: var(--ctl-md); height: var(--ctl-md); }
+/* The show/hide eye sits inside the key box, on the right. */
+.ig-key { position: relative; display: block; }
+.ig-key input { width: 100%; padding-right: 46px; }
+.ig-key input[readonly] { cursor: text; }
+.ig-eye { position: absolute; top: 50%; right: 6px; display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm);
+  margin-top: calc(var(--ctl-sm) / -2); padding: 0; border: 0; border-radius: var(--r-ctl); background: none; color: var(--fg-3); cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease; }
+.ig-eye:hover { background: var(--std-tint); color: var(--brand); }
+.ig-eye:focus-visible { outline: none; box-shadow: var(--std-ring); }
 .ig-where { font-size: 12px; line-height: 1.45; color: var(--fg-3); }
 .ig-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .ig-meta { font-size: 12px; color: var(--fg-3); }
