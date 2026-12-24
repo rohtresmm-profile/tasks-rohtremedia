@@ -39,8 +39,9 @@ export function AutomationButton(props: { boardId: string; boardName: string; me
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={`bar-btn bar-btn-icon${open ? " is-open" : ""}`} aria-label="Automation" title="Automation" onClick={() => setOpen(true)}>
+      <button type="button" className={`bar-btn bar-btn-icon bar-btn-x${open ? " is-open" : ""}`} aria-label="Automation" onClick={() => setOpen(true)}>
         <IconBolt size={17} />
+        <span className="xb" aria-hidden="true">Automation</span>
       </button>
       {open && createPortal(<AutomationCenter {...props} onClose={() => setOpen(false)} />, document.body)}
     </>

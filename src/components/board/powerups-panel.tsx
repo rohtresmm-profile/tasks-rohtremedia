@@ -3,13 +3,14 @@
 // Power-Ups (2026-12-23): Board menu → Power-Ups. One card per Power-Up with
 // an on/off switch (board admins) and its settings underneath when it is on.
 import Link from "next/link";
+import { MorphIcon } from "@/components/ui/morph-icon";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
 import {
   addDiscordHook, loadPowerups, refreshYoutube, removeDiscordHook, resetCalendarLink, setPowerup, testDiscordHook, updateDiscordHook,
   type DiscordHook, type PowerupState,
 } from "@/app/(app)/b/powerup-actions";
-import { IconCalendar, IconChat, IconChevron, IconCopy, IconHourglass, IconPlay, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
+import { IconCalendar, IconChat, IconCheck, IconChevron, IconCopy, IconHourglass, IconPlay, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { cardCode } from "@/lib/card-code";
 import {
@@ -255,14 +256,15 @@ function YoutubeBody({ boardId, ready, onMsg }: { boardId: string; ready: boolea
 
 function CalendarBody({ boardId, url, canManage, onMsg, onReset }: { boardId: string; url: string | null; canManage: boolean; onMsg: Msg; onReset: () => Promise<void> }) {
   const [pending, start] = useTransition();
+  const [copied, setCopied] = useState(false);
   if (!url) return null;
   return (
     <>
       <div className="pu-copy">
         <input readOnly value={url} aria-label="Calendar link" onFocus={(e) => e.currentTarget.select()} />
         <button type="button" className="btn btn-light btn-sm" data-no-loader
-          onClick={() => { void navigator.clipboard.writeText(url).then(() => onMsg(true, "Calendar link copied."), () => onMsg(false, "Could not copy. Select the link and copy it.")); }}>
-          <IconCopy size={14} /> Copy
+          onClick={() => { void navigator.clipboard.writeText(url).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); onMsg(true, "Calendar link copied."); }, () => onMsg(false, "Could not copy. Select the link and copy it.")); }}>
+          <MorphIcon on={copied} size={14} off={<IconCopy size={14} />} onIcon={<IconCheck size={14} />} /> {copied ? "Copied" : "Copy"}
         </button>
       </div>
       <p className="pu-note">

@@ -16,6 +16,7 @@ import "./theme-creator-red.css";
 import "./theme-or.css";
 import { PressLoader } from "@/components/press-loader";
 import { TabSlider } from "@/components/tab-slider";
+import { Motion } from "@/components/motion";
 import "./theme-unify.css";
 // The UI standard (docs/ui-standard.md): tokens and shared rules, loaded last.
 import "./theme-standard.css";
@@ -50,7 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const sidebarClosed = jar.get("rt-sidebar")?.value === "closed";
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${dmSans.variable} ${bricolage.variable}`} data-sidebar={sidebarClosed ? "closed" : undefined} suppressHydrationWarning>
-      <body>{children}<PressLoader /><TabSlider /></body>
+      <body>{children}<PressLoader /><TabSlider /><Motion /></body>
     </html>
   );
 }

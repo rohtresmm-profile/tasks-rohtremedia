@@ -5,6 +5,7 @@
 // click it to open the card. People who cannot edit a card see the server
 // refuse the change, and the card jumps back.
 import Link from "next/link";
+import { SlideSwap } from "@/components/page-transition";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { setDue } from "@/app/(app)/b/card-actions";
@@ -74,15 +75,16 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
           <p className="planner-sub">Due dates on every board you can open. Drag a card to another day to move its due date.</p>
         </div>
         <nav className="planner-nav" aria-label="Month">
-          <Link href={`/planner?m=${prev}`} className="pn-btn" aria-label="Previous month" title="Previous month"><IconBack size={16} /></Link>
-          <Link href="/planner" className="pn-btn pn-today">Today</Link>
-          <Link href={`/planner?m=${next}`} className="pn-btn planner-next" aria-label="Next month" title="Next month"><IconBack size={16} /></Link>
+          <Link href={`/planner?m=${prev}`} className="pn-btn" aria-label="Previous month" title="Previous month" transitionTypes={["nav-back"]}><IconBack size={16} /></Link>
+          <Link href="/planner" className="pn-btn pn-today" transitionTypes={[today.slice(0, 7) >= ymd(first).slice(0, 7) ? "nav-forward" : "nav-back"]}>Today</Link>
+          <Link href={`/planner?m=${next}`} className="pn-btn planner-next" aria-label="Next month" title="Next month" transitionTypes={["nav-forward"]}><IconBack size={16} /></Link>
         </nav>
         <ul className="planner-legend" aria-label="Colours">
           {(["overdue", "soon", "later", "done"] as const).map((k) => <li key={k} className={`is-${k}`}><i aria-hidden="true" />{STATE_NAME[k]}</li>)}
         </ul>
       </header>
       {msg && <p className="field-error planner-msg" role="alert">{msg}</p>}
+      <SlideSwap k={ymd(first)}>
       <div className="planner-grid" role="grid" aria-label={MONTH.format(first)}>
         {DAYS.map((d) => <div key={d} className="planner-dow" role="columnheader">{d}</div>)}
         {days.map((d) => {
@@ -137,6 +139,7 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
           );
         })}
       </div>
+      </SlideSwap>
       {cards.length === 0 && <p className="planner-empty">No due dates this month. Set one on a card: hover it, press e, then Edit dates.</p>}
     </section>
   );

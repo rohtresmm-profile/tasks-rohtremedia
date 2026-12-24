@@ -15,7 +15,9 @@ import {
   DragDropContext, Draggable, Droppable, type DraggableStateSnapshot, type DraggingStyle, type DropResult, type NotDraggingStyle,
 } from "@hello-pangea/dnd";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { CountUp } from "@/components/ui/count-up";
+import { foldIn, foldOut, setCardOrigin } from "@/lib/card-motion";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
@@ -108,7 +110,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
     const a = (e.target as Element).closest?.("a[href*='?card=']") as HTMLAnchorElement | null;
     if (!a) return;
     const n = Number(new URL(a.href, window.location.href).searchParams.get("card"));
-    if (Number.isInteger(n) && n > 0 && n !== openNumber) setOpening(n);
+    if (Number.isInteger(n) && n > 0 && n !== openNumber) { setCardOrigin(n, a.getBoundingClientRect()); setOpening(n); }
   };
   const [lists, setLists] = useState(serverLists);
   const [cards, setCards] = useState(serverCards);
@@ -133,22 +135,64 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
 
   // Archive a card (hover button or "c"), with Undo, like Trello. An archived
   // card keeps its place in the 15-day clean-up.
+  // 13 Animated undo: the card folds out of its list; Undo puts it back in the
+  // same spot at once (unfolding) while the server catches up.
   function archiveCard(card: LBCard) {
     const before = cards;
-    setCards(cards.filter((c) => c.id !== card.id));
+    const el = document.querySelector<HTMLElement>(`.card-wrap[data-card-id="${card.id}"]`);
+    foldOut(el, () => setCards((all) => all.filter((c) => c.id !== card.id)));
     startTransition(async () => {
       const r = await setCardArchived(card.id, true);
       if (!r.ok) { setCards(before); setError(r.error); return; }
       setNotice({
         text: `${cardCode(code, card.number)} archived.`,
-        undo: () => startTransition(async () => {
+        undo: () => {
           setNotice(null);
-          const u = await setCardArchived(card.id, false);
-          if (!u.ok) setError(u.error);
-        }),
+          setCards((all) => (all.some((c) => c.id === card.id) ? all : [...all, card].sort((x, y) => x.position - y.position)));
+          setReturning(card.id);
+          startTransition(async () => {
+            const u = await setCardArchived(card.id, false);
+            if (!u.ok) { setCards((all) => all.filter((c) => c.id !== card.id)); setError(u.error); }
+          });
+        },
       });
     });
   }
+  const [returning, setReturning] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (!returning) return;
+    foldIn(document.querySelector<HTMLElement>(`.card-wrap[data-card-id="${returning}"]`));
+    setReturning(null);
+  }, [returning]);
+
+  // 10 Animated sorting on the board: when cards change place without a drag
+  // (list sorted, filter, a rule or someone else moved them), each card glides
+  // from where it was. Drags animate on their own, so they are left alone.
+  const flipAt = useRef(new Map<string, { x: number; y: number }>());
+  const dragQuietUntil = useRef(0);
+  useLayoutEffect(() => {
+    const canvas = document.querySelector<HTMLElement>(".board-page .board-canvas");
+    if (!canvas) return;
+    const cv = canvas.getBoundingClientRect();
+    const animate = Date.now() > dragQuietUntil.current && !document.documentElement.classList.contains("rt-card-drag")
+      && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const next = new Map<string, { x: number; y: number }>();
+    for (const el of canvas.querySelectorAll<HTMLElement>(".card-wrap[data-card-id]")) {
+      const lc = el.parentElement;
+      const r = el.getBoundingClientRect();
+      const pos = { x: r.left - cv.left + canvas.scrollLeft, y: r.top - cv.top + (lc?.scrollTop ?? 0) };
+      const id = el.dataset.cardId!;
+      next.set(id, pos);
+      const old = flipAt.current.get(id);
+      if (!animate || !old || el.classList.contains("is-dragging")) continue;
+      const dx = old.x - pos.x;
+      const dy = old.y - pos.y;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      el.getAnimations().forEach((a) => { if (a.id === "board-flip") a.cancel(); });
+      el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], { id: "board-flip", duration: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
+    }
+    flipAt.current = next;
+  });
   useEffect(() => {
     if (!notice) return;
     const t = setTimeout(() => setNotice(null), 7000);
@@ -362,8 +406,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
         // card drag the lists' own scrolling is clipped (position kept) and the
         // board is the scroll box it moves and keeps measured. See theme-standard.css.
         onBeforeCapture={(b) => { if (cards.some((c) => c.id === b.draggableId)) document.documentElement.classList.add("rt-card-drag"); }}
-        onDragStart={() => sway.start()}
-        onDragEnd={(r) => { document.documentElement.classList.remove("rt-card-drag"); onDragEnd(r); }}>
+        onDragStart={() => { dragQuietUntil.current = Date.now() + 60_000; sway.start(); }}
+        onDragEnd={(r) => { dragQuietUntil.current = Date.now() + 900; document.documentElement.classList.remove("rt-card-drag"); onDragEnd(r); }}>
         <Droppable droppableId="board" direction="horizontal" type="LIST">
           {(boardDrop) => (
             <div className="board-canvas" data-board-id={boardId} ref={boardDrop.innerRef} {...boardDrop.droppableProps}>
@@ -382,7 +426,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
                       <button type="button" className="list-expand" onClick={() => toggleCollapsed(list.id)} aria-label={`Expand ${list.name}`} title="Expand list">
                         <IconCollapse size={16} />
                         <span className="list-vname">{list.name}</span>
-                        {cardsIn(list.id).length > 0 && <span className="list-count">{cardsIn(list.id).length}</span>}
+                        {cardsIn(list.id).length > 0 && <span className="list-count"><CountUp value={cardsIn(list.id).length} duration={400} /></span>}
                       </button>
                     </section>
                     ) : (

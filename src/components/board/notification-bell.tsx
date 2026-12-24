@@ -5,6 +5,7 @@
 // cards, checklist items assigned to you, added to a board, cards due within
 // 24 hours, rules that could not run). New ones arrive live.
 import Link from "next/link";
+import { CountUp } from "@/components/ui/count-up";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteNotice, loadNotices, markRead, unreadCount, type Notice } from "@/app/(app)/notification-actions";
 import { Avatar } from "@/components/brand";
@@ -79,11 +80,12 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
 
   return (
     <>
-      <button type="button" className={`bar-btn bar-btn-icon nb-btn${anchor ? " is-open" : ""}${bump ? " is-bump" : ""}`}
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} title="Notifications" aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
+      <button type="button" className={`bar-btn bar-btn-icon bar-btn-x nb-btn${anchor ? " is-open" : ""}${bump ? " is-bump" : ""}`}
+        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
         onClick={(e) => open(e.currentTarget)}>
         <IconBell size={17} />
-        {unread > 0 && <span className="nb-badge">{unread > 99 ? "99+" : unread}</span>}
+        <span className="xb" aria-hidden="true">Notifications</span>
+        {unread > 0 && <span className="nb-badge"><CountUp value={Math.min(unread, 100)} duration={400} format={(n) => (n > 99 ? "99+" : String(n))} /></span>}
       </button>
       {anchor && (
         <Popover anchor={anchor} onClose={() => setAnchor(null)} width={400} align="end" className="nb-pop">

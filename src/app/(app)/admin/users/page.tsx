@@ -82,7 +82,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
             {rows.map((p) => (
               <tr key={p.id} className="row-link">
                 <td>
-                  <Link href={`/admin/users/${p.id}`} className="person-cell">
+                  <Link href={`/admin/users/${p.id}`} className="person-cell" transitionTypes={["nav-forward"]}>
                     <Avatar name={p.name || p.email} size={32} />
                     <span>
                       <strong>{p.name || "No name yet"}</strong>

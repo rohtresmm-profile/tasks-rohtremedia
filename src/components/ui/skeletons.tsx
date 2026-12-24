@@ -1,15 +1,22 @@
+"use client";
+
+import { useLayoutEffect, useRef } from "react";
+import { growFromCard } from "@/lib/card-motion";
+
 // Placeholder for the card window, shown the instant a card is clicked while
 // its data loads. (Page and board skeletons were removed 2026-12-17: page
 // changes now keep the current page on screen until the next one is ready,
 // with a thin progress line under the top bar; see nav-progress.tsx.)
 // Shimmer is off with reduced motion.
 
-/** The card window's shape, shown the instant a card is clicked. */
+/** The card window's shape, shown the instant a card is clicked. It grows out of the clicked card. */
 export function CardSkeleton({ onClose }: { onClose?: () => void }) {
+  const box = useRef<HTMLElement>(null);
+  useLayoutEffect(() => { if (box.current) growFromCard(box.current); }, []);
   return (
     <div className="modal-wrap" aria-busy="true">
       <button type="button" className="modal-scrim" aria-label="Close card" onClick={onClose} />
-      <article className="modal modal-card sk-modal" role="dialog" aria-modal="true" aria-label="Loading the card">
+      <article ref={box} className="modal modal-card sk-modal" role="dialog" aria-modal="true" aria-label="Loading the card">
         <div className="modal-top"><span className="sk" style={{ width: 140, height: 28 }} /></div>
         <div className="modal-body">
           <div className="modal-left">

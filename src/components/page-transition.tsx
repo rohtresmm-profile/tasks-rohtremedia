@@ -46,11 +46,29 @@ if (typeof document !== "undefined") {
   }
 }
 
+// 09 Slide direction (2026-12-24): links tagged "nav-forward" (next tab,
+// opening a detail page) slide the new page in from the right; "nav-back"
+// (previous tab, back links) from the left. Untagged changes keep the fade.
+const DIR = { "nav-forward": "nav-forward", "nav-back": "nav-back" } as const;
+
 export function PageTransition({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   return (
-    <ViewTransition key={path} name="page" share="page-swap" enter="page-swap" default="none">
+    <ViewTransition key={path} name="page" share="page-swap"
+      enter={{ ...DIR, default: "page-swap" }} exit={{ ...DIR, default: "none" }} default="none">
       {children}
     </ViewTransition>
   );
 }
+
+/** Same slide for changes inside one page (settings tabs, planner months): keyed by what changed. */
+export function SlideSwap({ k, children }: { k: string; children: React.ReactNode }) {
+  return (
+    <ViewTransition key={k} enter={{ ...DIR, default: "none" }} exit={{ ...DIR, default: "none" }} default="none">
+      <div className="slide-swap">{children}</div>
+    </ViewTransition>
+  );
+}
+
+/** "nav-forward" when going to a later item of a row, else "nav-back". */
+export const dirTo = (from: number, to: number): ["nav-forward" | "nav-back"] => [to >= from ? "nav-forward" : "nav-back"];

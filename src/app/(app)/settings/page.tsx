@@ -4,6 +4,7 @@
 // Members, Automations), and the chosen section in a centred column. Everything shown here is real data from Rohtrello; row-level
 // security decides what each person sees.
 import Link from "next/link";
+import { SlideSwap } from "@/components/page-transition";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { Sentence } from "@/components/board/comments-panel";
 import {
@@ -489,24 +490,27 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     );
   }
 
+  // 09 Slide direction: a tab further down slides in from the right, one higher up from the left
+  const order = [...PERSONAL.map((t) => t[0]), ...WORKSPACE.filter((t) => !t[3] || me.isOwner).map((t) => t[0])] as string[];
+  const dir = (id: string): ("nav-forward" | "nav-back")[] => [order.indexOf(id) >= order.indexOf(tab) ? "nav-forward" : "nav-back"];
   return (
     <div className="st">
       <aside className="st-nav" aria-label="Settings">
         <p className="st-nav-label">Personal settings</p>
         {PERSONAL.map(([id, name, icon]) => (
-          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
+          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
         ))}
         <p className="st-nav-label">Workspace</p>
         <p className="st-ws">{!ws || ws.kind === "company" ? <LogoMark size={22} /> : <Avatar name={wsName} size={22} />} {wsName}</p>
         {WORKSPACE.filter((t) => !t[3] || me.isOwner).map(([id, name, icon]) => (
-          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined}>{icon} {name}</Link>
+          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
         ))}
       </aside>
       <main className="st-main">
         <div className="st-col">
         <Link href="/boards" className="icon-btn st-close" aria-label="Close settings" title="Close"><IconClose size={17} /></Link>
         <Flash ok={ok} error={error} />
-        {body}
+        <SlideSwap k={tab}>{body}</SlideSwap>
         </div>
       </main>
     </div>

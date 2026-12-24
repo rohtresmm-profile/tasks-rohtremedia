@@ -43,7 +43,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <Link href="/admin/users" className="back-link">← All people</Link>
+      <Link href="/admin/users" className="back-link" transitionTypes={["nav-back"]}>← All people</Link>
 
       <section className="panel person-head">
         <Avatar name={person.name || person.email} size={56} />

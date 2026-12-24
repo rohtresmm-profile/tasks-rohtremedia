@@ -5,6 +5,8 @@
 // address (?view=table) so it can be shared and survives a reload. Opening a
 // card keeps the view (?view=table&card=12).
 import Link from "next/link";
+import { useFlip } from "@/lib/use-drag-sort";
+import { CountUp } from "@/components/ui/count-up";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconBoards, IconCalendar, IconCheck, IconChevron, IconClock, IconAlert, IconListView, IconGridView } from "@/components/icons";
 import { Popover } from "@/components/ui/popover";
@@ -110,6 +112,8 @@ export function TableView({ code, lists, cards, labels, people }: ViewProps) {
       return (x < y ? -1 : 1) * (sort.up ? 1 : -1);
     });
   }, [cards, sort, look]);
+  // 10 Animated sorting: rows glide to their new place when the order changes
+  const body = useFlip<HTMLTableSectionElement>(rows.map((c) => c.id).join("|"));
 
   const Th = ({ k, children }: { k: SortKey; children: React.ReactNode }) => (
     <th aria-sort={sort.key === k ? (sort.up ? "ascending" : "descending") : "none"}>
@@ -133,13 +137,13 @@ export function TableView({ code, lists, cards, labels, people }: ViewProps) {
               <Th k="start">Start</Th><Th k="due">Due</Th><Th k="checks">Checklist</Th>
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={body}>
             {rows.map((c) => {
               const list = look.list.get(c.listId);
               const st = statusOf(c, list?.kind === "done");
               const [done, all] = c.counts.checks;
               return (
-                <tr key={c.id}>
+                <tr key={c.id} data-sort-id={c.id}>
                   <td className="bv-title">
                     <Link href={cardHref(code, "table", c.number)} scroll={false}>
                       <span className="bv-code">{cardCode(code, c.number)}</span>
@@ -338,7 +342,7 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
               <span className="bv-tile-ico" aria-hidden="true">{t.icon}</span>
               <div className="bv-tile-text">
                 <span className="bv-tile-name">{t.name}</span>
-                <strong>{t.n}</strong>
+                <strong><CountUp value={t.n} /></strong>
                 <span className="bv-tile-note">{t.note}</span>
               </div>
               {t.tone !== "is-all" && <span className="bv-tile-meter" aria-hidden="true"><i style={{ width: `${pct(t.n)}%` }} /></span>}

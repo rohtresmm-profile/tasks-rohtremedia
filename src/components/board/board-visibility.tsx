@@ -61,9 +61,10 @@ export function BoardVisibility(p: { boardId: string; value: Visibility; workspa
   const icon = VIS.find((o) => o.value === p.value)?.icon;
   return (
     <>
-      <button type="button" className="bar-btn bar-btn-icon vis-btn" aria-label={`Change visibility (now ${p.value})`} title="Change visibility"
+      <button type="button" className="bar-btn bar-btn-icon bar-btn-x vis-btn" aria-label={`Change visibility (now ${p.value})`}
         aria-expanded={Boolean(el)} onClick={(e) => setEl(el ? null : e.currentTarget)}>
         {icon}
+        <span className="xb" aria-hidden="true">Visibility</span>
       </button>
       {el && (
         <Popover anchor={el} onClose={() => setEl(null)} title="Change visibility" width={340} align="end" className="vis-pop">

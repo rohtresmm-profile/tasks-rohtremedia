@@ -5,6 +5,7 @@
 // database. File slots (thumbnails, voice-over, copyright screenshot) upload
 // to the private R2 bucket (phase 5, card-files.tsx).
 import Link from "next/link";
+import { CountUp } from "@/components/ui/count-up";
 import { Select } from "@/components/ui/select";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, downloadCardZip, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
@@ -44,7 +45,8 @@ import { LabelChip } from "./card-labels";
 import { LabelsPanel } from "./labels-panel";
 import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./card-pickers";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { growFromCard, justGrew } from "@/lib/card-motion";
 import {
   addRenderLink, moveCard, removeRenderLink, saveDescription, savePublished, setCardArchived,
 } from "@/app/(app)/b/actions";
@@ -154,6 +156,13 @@ export function CardPanel({
   const [complete, setComplete] = useState(card.complete);
   // Speed pass: closing hides the card at once; the board URL loads behind it.
   const [closing, setClosing] = useState(false);
+  // 04 Expanding cards: the window grows out of the clicked card (or, when the
+  // loading outline already grew, appears in place without a second animation).
+  const modalBox = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = modalBox.current;
+    if (el && !growFromCard(el, card.number) && justGrew()) el.style.animation = "none";
+  }, [card.number]);
   const close = () => { setClosing(true); router.push(closeHref, { scroll: false }); };
   useEffect(() => setComplete(card.complete), [card.complete]);
 
@@ -225,7 +234,7 @@ export function CardPanel({
   return (
     <div className="modal-wrap">
       <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} onClick={() => setClosing(true)} />
-      <article className="modal modal-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
+      <article ref={modalBox} className="modal modal-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
         <div className="modal-top">
           {editable ? (
             <Select
@@ -870,7 +879,7 @@ function YoutubeStats({ yt }: { yt: NonNullable<PanelCard["yt"]> }) {
   return (
     <div className="yt-stats" aria-label="YouTube stats">
       {([["Views", yt.views], ["Likes", yt.likes], ["Comments", yt.comments]] as const).map(([k, v]) => (
-        <div key={k} className="yt-stat" title={`${k}: ${exact(v)}`}><small>{k}</small><b>{v == null ? "–" : compactCount(v)}</b></div>
+        <div key={k} className="yt-stat" title={`${k}: ${exact(v)}`}><small>{k}</small><b>{v == null ? "–" : <CountUp value={v} format={compactCount} />}</b></div>
       ))}
       <p className="yt-when">From YouTube, <time dateTime={yt.fetchedAt} title={fmtDateTime(yt.fetchedAt)}>{fmtAgo(yt.fetchedAt)}</time></p>
     </div>

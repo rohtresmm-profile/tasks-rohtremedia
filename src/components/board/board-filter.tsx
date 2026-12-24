@@ -60,9 +60,10 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
   return (
     <>
       <span className={`bf-btn-wrap${n ? " is-on" : ""}`}>
-        <button ref={btn} type="button" className={`bar-btn bf-btn${open ? " is-open" : ""}`} aria-label={n ? `Filter, ${n} on` : "Filter cards (F)"} title="Filter cards (F)"
+        <button ref={btn} type="button" className={`bar-btn bar-btn-x bf-btn${open ? " is-open" : ""}`} aria-label={n ? `Filter, ${n} on` : "Filter cards (F)"} title="Filter cards (F)"
           aria-expanded={open} onClick={() => setFilterOpen(boardId, !open)}>
           <IconFilter size={16} />
+          <span className="xb" aria-hidden="true">Filter</span>
           {n > 0 && <span className="bf-count">{n}</span>}
         </button>
         {n > 0 && (

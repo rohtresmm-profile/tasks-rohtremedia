@@ -36,7 +36,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <Link href="/admin/boards" className="back-link">← All boards</Link>
+      <Link href="/admin/boards" className="back-link" transitionTypes={["nav-back"]}>← All boards</Link>
 
       <section className="panel person-head">
         <span className="board-chip board-chip-xl" style={{ background: tint(board.code) }}>{board.code.slice(0, 3)}</span>

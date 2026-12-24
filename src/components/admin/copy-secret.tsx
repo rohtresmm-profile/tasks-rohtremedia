@@ -2,6 +2,7 @@
 
 // Copy button beside a temporary password or invite code in the admin secret box.
 import { useState } from "react";
+import { MorphIcon } from "@/components/ui/morph-icon";
 import { IconCheck, IconCopy } from "@/components/icons";
 
 export function CopySecret({ value, what }: { value: string; what: string }) {
@@ -14,7 +15,7 @@ export function CopySecret({ value, what }: { value: string; what: string }) {
         catch { setState("bad"); }
         setTimeout(() => setState("idle"), 1800);
       }}>
-      {state === "ok" ? <IconCheck size={15} /> : <IconCopy size={15} />}
+      <MorphIcon on={state === "ok"} size={15} off={<IconCopy size={15} />} onIcon={<IconCheck size={15} />} />
       {state === "ok" ? "Copied" : state === "bad" ? "Could not copy" : "Copy"}
     </button>
   );

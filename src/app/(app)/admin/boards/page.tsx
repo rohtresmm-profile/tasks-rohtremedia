@@ -33,7 +33,7 @@ export default async function AdminBoards({ searchParams }: { searchParams: Sear
           {rows.map((b) => (
             <tr key={b.id} className="row-link">
               <td>
-                <Link href={`/admin/boards/${b.id}`} className="person-cell">
+                <Link href={`/admin/boards/${b.id}`} className="person-cell" transitionTypes={["nav-forward"]}>
                   <span className="board-chip board-chip-lg" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
                   <span><strong>{b.name}</strong><em>{b.code}</em></span>
                 </Link>

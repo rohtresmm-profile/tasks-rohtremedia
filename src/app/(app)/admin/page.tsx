@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
+import { CountUp } from "@/components/ui/count-up";
 import { Flash, tint } from "@/components/brand";
 import { IconArrowRight, IconBoards, IconInbox, IconLock, IconPeople, IconShield } from "@/components/icons";
 import { authInfo } from "@/lib/admin-tools";
@@ -63,7 +64,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className={`stat stat-${s.tone}`}>
             <span className="stat-icon" aria-hidden="true">{s.icon}</span>
-            <span className="stat-value">{s.value}</span>
+            <span className="stat-value"><CountUp value={s.value} /></span>
             <span className="stat-label">{s.label}</span>
           </Link>
         ))}

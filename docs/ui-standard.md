@@ -9,8 +9,8 @@ tokens, never raw pixel sizes.
 
 - Light mode only. Brand red `--brand` on white surfaces, grey page background.
 - Fonts: Bricolage Grotesque for headings, DM Sans for everything else.
-- No glow, lift, scale or press animation on buttons or cards. Motion is
-  limited to colour/background fades (120–160 ms) and sliding tab markers.
+- No glow or lift on buttons or cards. Motion follows the Motion section below
+  (owner's 13 motions, 2026-12-24); colour fades stay 120–160 ms.
 
 ## Sizes
 
@@ -87,7 +87,7 @@ tags, counts and avatars.
 2. Buttons: right kind, right size, same height as their neighbours.
 3. Hover, focus and disabled states match this page.
 4. Cards/panels: white, 12px, light edge, even padding and gaps.
-5. Light mode only; no glow, lift or press animation.
+5. Light mode only; no glow or lift; motion only as in the Motion section.
 6. Looks like the rest of Rohtrello next to an existing page.
 
 ## Phone layout
@@ -105,3 +105,25 @@ tags, counts and avatars.
 - Hover or keyboard focus: light red row (`--std-tint`), red text and icon.
 - Current or selected: red text and icon, semibold, no fill (bordered card rows keep their white card and get a red border). Never the same look as hover.
 - Applies to every popup row and every side menu (settings, API docs, automation) but not the home sidebar. The shared rule lives at the end of `theme-standard.css`; add new row classes to its selector list.
+
+## Motion (2026-12-24)
+
+Same design, it just feels better. Everything respects "reduce motion" and is
+interruptible (a new action starts from where the old one is).
+
+| # | Motion | Where it lives |
+|---|---|---|
+| 01 | Button press: shrink to 96 %, spring back | Automatic for every `.btn`, `.bar-btn`, `.icon-btn`… (`src/components/motion.tsx`) |
+| 02 | Tab indicator slides to the new tab | `src/components/tab-slider.tsx` (add new tab bars to its BARS list) |
+| 03 | Numbers count to their new value | `<CountUp value>` (`src/components/ui/count-up.tsx`) |
+| 04 | Card window grows out of the clicked card | `src/lib/card-motion.ts` |
+| 05 | Magnetic: main red buttons lean toward the mouse | `.btn-primary` (not `.btn-sm`), Create, or `data-magnetic` |
+| 06 | Spotlight under the mouse | Board tiles, board cards, template and dashboard tiles, admin stats (`motion.tsx` + CSS) |
+| 07 | Icon morphing | `<MorphIcon on off onIcon>` (copy → tick, star) |
+| 08 | Expanding buttons: label shows on hover/focus | `.bar-btn-x` + `<span class="xb">Label</span>` |
+| 09 | Slide direction: forward from the right, back from the left | `transitionTypes={["nav-forward"]}` / `["nav-back"]` on links; `<SlideSwap k>` for in-page tabs |
+| 10 | Animated sorting: rows glide to their new place | `useFlip` (`src/lib/use-drag-sort.ts`); board cards in `live-board.tsx` |
+| 11 | Drag and drop: others make room while dragging | Board (hello-pangea/dnd), `useDragSort` for short lists |
+| 12 | Interruptible animations | Use transitions or Web Animations that start from the current state; no fixed-length keyframes for toggles |
+| 13 | Animated undo: leaves, comes back to the same spot | `foldOut` / `foldIn` (`src/lib/card-motion.ts`) |
+

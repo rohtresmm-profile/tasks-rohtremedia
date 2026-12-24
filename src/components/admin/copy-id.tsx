@@ -2,6 +2,7 @@
 
 // Small "Copy ID" button (admin Developers page, board and card menus).
 import { useState } from "react";
+import { MorphIcon } from "@/components/ui/morph-icon";
 import { IconCheck, IconCopy } from "@/components/icons";
 
 export function CopyId({ value, label = "Copy ID" }: { value: string; label?: string }) {
@@ -9,7 +10,7 @@ export function CopyId({ value, label = "Copy ID" }: { value: string; label?: st
   return (
     <button type="button" className={`btn btn-light btn-sm copy-id${done ? " is-done" : ""}`} title={value} aria-label={`${label}: ${value}`}
       onClick={() => { void navigator.clipboard?.writeText(value).then(() => { setDone(true); setTimeout(() => setDone(false), 1500); }); }}>
-      {done ? <IconCheck size={14} /> : <IconCopy size={14} />} {done ? "Copied" : label}
+      <MorphIcon on={done} size={14} off={<IconCopy size={14} />} onIcon={<IconCheck size={14} />} /> {done ? "Copied" : label}
     </button>
   );
 }
