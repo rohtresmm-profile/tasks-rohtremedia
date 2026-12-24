@@ -1081,22 +1081,24 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .bh-page > * + .bh-section { margin-top: 34px; }
 .bh-page > .bh-section:first-child { margin-top: 6px; }
 
-/* Card front readability (2026-12-24): clearer icons and numbers, dark field
-   values, people beside the code at the bottom, solid hover buttons on covers. */
-.board-page .card-meta { gap: 6px; row-gap: 6px; }
-.board-page .card-meta .badge { height: 24px; gap: 5px; padding: 0 7px; font-size: 12.5px; font-weight: 600; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-.board-page .card-meta .badge svg { width: 15px; height: 15px; }
-.board-page .card-meta .badge:not(.badge-due):not(.badge-check):not(.badge-time) { padding: 0 4px; }
-.board-page .cf-badge { height: 24px; font-size: 12px; }
+/* Card front readability (2026-12-24, compact): the icon row stays on one
+   line; field values are dark on the light grey chip; people sit beside the
+   code at the bottom; hover buttons are solid white so they read on covers. */
+.board-page .card-meta { gap: 2px 4px; }
+.board-page .card-meta .badge { height: 22px; gap: 4px; padding: 0 6px; font-size: 12px; font-weight: 600; color: var(--fg-2); font-variant-numeric: tabular-nums; }
+.board-page .card-meta .badge svg { width: 14px; height: 14px; }
+.board-page .card-meta .badge:not(.badge-due):not(.badge-check):not(.badge-time) { padding: 0 3px; }
+.board-page .cf-badge { height: 22px; font-size: 11.5px; }
 .board-page .cf-badge .cf-v { color: var(--fg); font-weight: 700; }
-.board-page .cf-badge.cf-plain { background: var(--surface); box-shadow: 0 0 0 1px var(--std-line-strong); }
 .board-page .cf-badge.cf-plain .cf-k { color: var(--fg-2); }
 .card-track { gap: 8px; }
 .card-track .card-code { flex: 1; min-width: 0; }
 .card-track-people { display: flex; align-items: center; gap: 4px; }
-.card-track-people .avatar { width: 24px !important; height: 24px !important; font-size: 10px !important; box-shadow: 0 0 0 2px var(--surface); }
+.card-track-people .avatar { width: 22px !important; height: 22px !important; font-size: 9.5px !important; box-shadow: 0 0 0 2px var(--surface); }
 .card-track-people .avatar + .avatar { margin-left: -6px; }
 .card-track-people .card-more { font-size: 11px; font-weight: 700; color: var(--fg-2); }
-/* hover buttons sit on covers: solid white with a soft shadow so they read on any image */
 .board-page .card-quick { background: var(--surface); color: var(--fg-2); box-shadow: 0 0 0 1px var(--std-line-strong), 0 2px 6px -1px rgba(17, 17, 20, 0.25); }
 .board-page .card-quick:hover { background: var(--surface); color: var(--fg); }
+/* YouTube pills: same compact height as the other chips */
+.board-page .card-yt { gap: 4px; margin-top: 6px; }
+.board-page .cy { height: 22px; padding: 0 7px 0 5px; font-size: 11.5px; }
