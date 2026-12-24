@@ -89,6 +89,9 @@ tags, counts and avatars.
 4. Cards/panels: white, 12px, light edge, even padding and gaps.
 5. Light mode only; no glow or lift; motion only as in the Motion section.
 6. Looks like the rest of Rohtrello next to an existing page.
+7. Motion: the 13 motions where they fit (see Motion below), all interruptible.
+8. Typography: the 5 rules (see Typography below).
+9. Speed: skeletons not spinners, image space held, blur-up, optimistic toggles (see Perceived speed below).
 
 ## Phone layout
 

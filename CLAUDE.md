@@ -10,5 +10,14 @@
 - Light mode only. No glow or lift on buttons. Motion follows the "Motion"
   section of `docs/ui-standard.md` (shared press, magnetic and spotlight from
   `src/components/motion.tsx`; never invent a one-off animation).
+- **Motion, typography and speed on everything new** (owner, 2026-12-24):
+  every new screen, popup, button, list or card must use the 13 motions
+  (press, tab indicator, counters, expanding cards, magnetic, spotlight, icon
+  morphing, expanding buttons, slide direction, animated sorting, drag and
+  drop, interruptible, animated undo) where they fit, the 5 typography rules
+  (hierarchy, line height, letter spacing, contrast, proximity) and the
+  perceived-speed rules (skeletons not spinners, held image space, blur-up,
+  optimistic updates). How each is done: the Motion, Typography and Perceived
+  speed sections of `docs/ui-standard.md`.
 - New UI rules go into `theme-standard.css` (or use its tokens in
   `theme-unify.css`); never add raw sizes, radii or colours.
