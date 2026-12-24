@@ -127,3 +127,13 @@ interruptible (a new action starts from where the old one is).
 | 12 | Interruptible animations | Use transitions or Web Animations that start from the current state; no fixed-length keyframes for toggles |
 | 13 | Animated undo: leaves, comes back to the same spot | `foldOut` / `foldIn` (`src/lib/card-motion.ts`) |
 
+## Typography (2026-12-24)
+
+Same font everywhere; five rules (tokens at the end of `theme-standard.css`):
+
+1. Hierarchy: page title > section title > body > supporting text > small labels, by size and weight.
+2. Line height: `--lh-tight` 1.15 page titles, `--lh-head` 1.25 section titles, `--lh-snug` 1.35 small headings and card titles, body 1.55, `--lh-read` 1.65 long text (descriptions, comments, docs).
+3. Letter spacing: `--ls-display` -0.03em big titles, `--ls-head` -0.02em section titles, natural for small headings and body, `--ls-label` 0.06em for every small uppercase label.
+4. Contrast: `--fg` for what matters, `--fg-2` for supporting text, `--fg-3` for hints and meta; nothing lighter for text.
+5. Proximity: a heading sits 4px above its own help text; groups are separated by space, not extra borders.
+

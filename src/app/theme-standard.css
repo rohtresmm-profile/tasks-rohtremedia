@@ -878,3 +878,54 @@ html.rt-card-drag .board-page .board-canvas { scroll-behavior: auto; }
   ::view-transition-old(.nav-forward), ::view-transition-new(.nav-forward),
   ::view-transition-old(.nav-back), ::view-transition-new(.nav-back) { animation: none; }
 }
+
+/* ================================================================ Typography (2026-12-24)
+   Five rules, same font everywhere (owner's brief):
+   1 Hierarchy   size and weight lead the eye: page title > section title >
+                 body > supporting text > small labels.
+   2 Line height large headings tight, small headings snug, paragraphs airy.
+   3 Spacing     large headings slightly tighter, body natural, small
+                 uppercase labels a little wider (one value everywhere).
+   4 Contrast    three text levels: --fg (what matters), --fg-2 (supporting),
+                 --fg-3 (meta: times, codes, hints). Never lighter than --fg-3.
+   5 Proximity   a heading sits close to its own help text; groups are
+                 separated by space, not extra borders. */
+:root {
+  --lh-tight: 1.15;   /* page titles */
+  --lh-head: 1.25;    /* section titles */
+  --lh-snug: 1.35;    /* small headings, card titles */
+  --lh-body: 1.55;    /* paragraphs */
+  --lh-read: 1.65;    /* long text: descriptions, comments, docs */
+  --ls-display: -0.03em;
+  --ls-head: -0.02em;
+  --ls-small-head: -0.005em;
+  --ls-label: 0.06em;
+}
+
+/* 1 + 2 + 3: headings by level */
+h1 { line-height: var(--lh-tight); letter-spacing: var(--ls-display); }
+h2 { line-height: var(--lh-head); letter-spacing: var(--ls-head); }
+h3, h4 { line-height: var(--lh-snug); letter-spacing: var(--ls-small-head); }
+/* Small headings (popups, panels, drawers) read better with natural spacing. */
+:is(.pop, .drawer, .modal, .pu-card, .dh-item) :is(h2, h3, h4):not([class*="label"]) { letter-spacing: var(--ls-small-head); }
+.panel-head h2 { line-height: var(--lh-head); }
+.card-title, .modal-card .modal-title-row h2 { line-height: var(--lh-snug); }
+
+/* 2: paragraphs breathe (body is 1.55); long text a little more */
+.lede, .panel-head p, .page-head p { line-height: var(--lh-body); }
+.desc-view, .feed-body, .docs-main p, .docs-main li, .as-snip { line-height: var(--lh-read); }
+
+/* 3: every small uppercase label gets the same, slightly wider spacing */
+:is(.eyebrow, .kicker, .bs-eyebrow, .bh-eyebrow, .au-eyebrow, .docs-eyebrow, .fm-sub, .au-side-label, .bf-label, .au-form-label,
+    .side-label, .drawer-label, .dm-label, .cm-label, .chip-label, .st-nav-label, .ai-sec, .docs-base-label, .docs-nav-title,
+    .tg-side-label, .tg-modal-cat, .la-label, .ws-pop-label, .apps-label, .planner-dow, .table th, .docs-table th, .docs-facts dt,
+    .pop .pm-head, .pop .lp-sub, .pop .ap-recent-head, .pop-head h4, .la-head h3, .as-group h2, .docs-opr h4) {
+  letter-spacing: var(--ls-label); }
+
+/* 4: three levels already: --fg titles and values, --fg-2 supporting text,
+   --fg-3 hints and meta (5:1 on white, still readable). Numbers line up. */
+.stat-value, .bv-tile strong, .yt-stat b, .list-count, .count-up { font-variant-numeric: tabular-nums; }
+
+/* 5: a title and its own help text stay together; the next group gets room */
+.panel-head h2 + p, .page-head h1 + p, .page-head h1 + .lede, .bv-head h3 + p { margin-top: 4px; }
+.panel-head { margin-bottom: 18px; }
