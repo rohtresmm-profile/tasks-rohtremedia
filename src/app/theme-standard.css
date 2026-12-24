@@ -931,3 +931,13 @@ h3, h4 { line-height: var(--lh-snug); letter-spacing: var(--ls-small-head); }
 /* 5: a title and its own help text stay together; the next group gets room */
 .panel-head h2 + p, .page-head h1 + p, .page-head h1 + .lede, .bv-head h3 + p { margin-top: 4px; }
 .panel-head { margin-bottom: 18px; }
+
+/* Settings (2026-12-24): only the content scrolls; the settings menu and the
+   app sidebar stay where they are. Phones keep one page scroll. */
+@media (min-width: 761px) {
+  .page:has(> .st) { overflow: hidden; }
+  .st { height: 100%; min-height: 0; }
+  .st-nav { position: static; height: 100%; max-height: none; overflow-y: auto; }
+  .st-main { height: 100%; max-width: none; overflow-y: auto; overscroll-behavior: contain; }
+}
+.st-more { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--std-line); }
