@@ -34,7 +34,7 @@ async function explain(r: Response): Promise<string> {
   return `ElevenLabs answered ${r.status}: ${msg}`;
 }
 
-export async function startDubTest(url: string, lang: string, seconds: number): Promise<{ ok: true; id: string; expected: number; creditsBefore: number | null } | Fail> {
+export async function startDubTest(url: string, lang: string, seconds: number): Promise<{ ok: true; id: string; expected: number; creditsBefore: number | null; watermark: boolean } | Fail> {
   await requireAdmin();
   const key = await integrationKey("elevenlabs");
   if (!key) return { ok: false, error: "Save the ElevenLabs key above first." };
@@ -52,11 +52,18 @@ export async function startDubTest(url: string, lang: string, seconds: number): 
   form.set("num_speakers", "0");
   form.set("name", `Rohtrello test ${lang} ${new Date().toISOString().slice(0, 16)}`);
   try {
-    const r = await fetch(`${API}/v1/dubbing`, { method: "POST", headers: { "xi-api-key": key }, body: form, cache: "no-store", signal: AbortSignal.timeout(60_000) });
+    const send = () => fetch(`${API}/v1/dubbing`, { method: "POST", headers: { "xi-api-key": key }, body: form, cache: "no-store", signal: AbortSignal.timeout(60_000) });
+    let r = await send();
+    // Free plans may only dub with ElevenLabs' watermark: try again with it.
+    let watermark = false;
+    if (r.status === 400) {
+      const why = await r.clone().text();
+      if (/watermark/i.test(why)) { form.set("watermark", "true"); watermark = true; r = await send(); }
+    }
     if (!r.ok) return { ok: false, error: await explain(r) };
     const b = (await r.json()) as { dubbing_id?: string; expected_duration_sec?: number };
     if (!b.dubbing_id) return { ok: false, error: "ElevenLabs did not return a dubbing id." };
-    return { ok: true, id: b.dubbing_id, expected: b.expected_duration_sec ?? 0, creditsBefore: before };
+    return { ok: true, id: b.dubbing_id, expected: b.expected_duration_sec ?? 0, creditsBefore: before, watermark };
   } catch {
     return { ok: false, error: "ElevenLabs did not answer within a minute. Try again." };
   }

@@ -16,7 +16,7 @@ const LANGS = [
 const LENGTHS = [["30", "First 30 seconds"], ["60", "First 1 minute"], ["120", "First 2 minutes"]] as const;
 const STORE = "rt-dub-test";
 
-type Job = { id: string; lang: string; creditsBefore: number | null; startedAt: number };
+type Job = { id: string; lang: string; creditsBefore: number | null; startedAt: number; watermark?: boolean };
 type State = { status: string; error: string | null; creditsUsed: number | null; duration: number | null };
 
 export function DubTest({ ready }: { ready: boolean }) {
@@ -90,6 +90,7 @@ export function DubTest({ ready }: { ready: boolean }) {
                 <>
                   <p className="dt-done"><span className="status status-ok">Ready</span> {langName} dub{state.duration ? ` · ${Math.round(state.duration)} s` : ""}{state.creditsUsed !== null ? ` · used ${state.creditsUsed.toLocaleString("en-IN")} credits` : ""}</p>
                   <audio controls preload="metadata" src={`/api/admin/dub-test/${job.id}/${job.lang}`} className="dt-audio" />
+                  {job.watermark && <p className="pu-note">Made with ElevenLabs&rsquo; watermark because the account is on the free plan. Paid plans (Starter and up) dub without it.</p>}
                   <a className="ig-link" href={`/api/admin/dub-test/${job.id}/${job.lang}`} target="_blank" rel="noreferrer">Open or download the file</a>
                 </>
               ) : state?.status === "failed" ? (
@@ -111,7 +112,7 @@ export function DubTest({ ready }: { ready: boolean }) {
                 setError(""); setState(null);
                 const r = await startDubTest(url, lang, Number(secs));
                 if (!r.ok) { setError(r.error); return; }
-                const j: Job = { id: r.id, lang, creditsBefore: r.creditsBefore, startedAt: Date.now() };
+                const j: Job = { id: r.id, lang, creditsBefore: r.creditsBefore, startedAt: Date.now(), watermark: r.watermark };
                 sessionStorage.setItem(STORE, JSON.stringify(j));
                 setJob(j);
               })}>
