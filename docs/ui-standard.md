@@ -137,3 +137,11 @@ Same font everywhere; five rules (tokens at the end of `theme-standard.css`):
 4. Contrast: `--fg` for what matters, `--fg-2` for supporting text, `--fg-3` for hints and meta; nothing lighter for text.
 5. Proximity: a heading sits 4px above its own help text; groups are separated by space, not extra borders.
 
+## Perceived speed (2026-12-24)
+
+- Loading lists show `<SkeletonRows>` (grey rows shaped like the content), never a spinner with "Loading…".
+- Images sit in frames that already hold their size (aspect-ratio or fixed size); new image spots must too. Loading images blur in (add the frame to BLUR in `motion.tsx`).
+- Buttons press at once; a button spinner appears only if the action takes longer than 320 ms.
+- Toggles (labels, members, ticks, star, complete) change on screen first and flip back if the server says no.
+- After an action, refresh the data (router.refresh / realtime), never reload the whole page.
+
