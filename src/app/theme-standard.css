@@ -1158,3 +1158,8 @@ button[data-loading="true"]::after { animation: rt-spin 0.7s linear infinite, rt
 .drawer-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
 .drawer-actions .btn-text-plain { font-size: 13px; font-weight: 600; color: var(--fg-2); }
 .drawer-actions .btn-text-plain:hover { color: var(--brand); }
+
+/* Drawer header: equal room on both sides; back ‹ and close ✕ are the same size and inset. */
+.drawer .drawer-head { display: grid; grid-template-columns: var(--ctl-sm) 1fr var(--ctl-sm); align-items: center; gap: 8px; height: 52px; padding: 0 12px; }
+.drawer .drawer-head .icon-btn, .drawer .drawer-head .drawer-head-space { width: var(--ctl-sm); height: var(--ctl-sm); margin: 0; }
+.drawer .drawer-head h2 { margin: 0; text-align: center; }
