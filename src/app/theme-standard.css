@@ -1328,3 +1328,30 @@ a.igt-row:hover .igt-go { color: var(--fg); transform: translateX(2px); }
   .ps-map { grid-template-columns: minmax(0, 1fr); }
   .ps-months, .ps-grid { grid-column: 1; }
 }
+
+/* ---------- OpenRouter-style layout and popups (owner 2026-12-25) ---------- */
+/* Settings: content starts right next to the left menu and uses the width,
+   instead of a narrow centred column. */
+.st-main { padding: 28px 32px 80px; }
+.st-col { max-width: 1120px; margin: 0; }
+.st-head { padding-right: 56px; }
+/* The open section in the left menu: a soft pill, like OpenRouter's. */
+html:root .st-nav .st-link.is-on.is-on.is-on, html:root .st-nav .st-link.is-on.is-on.is-on:hover { background: var(--std-tint) !important; color: var(--brand) !important; font-weight: 600; }
+html:root .st-nav .st-link.is-on > svg { color: var(--brand) !important; }
+
+/* Popups and dropdowns: white, thin light edge, soft shadow, 6px inside,
+   rows 40px with the icon, the name and an optional hint on the right. */
+:root { --std-pop-shadow: 0 12px 32px -12px rgba(17, 17, 20, 0.18), 0 2px 6px -2px rgba(17, 17, 20, 0.06); }
+.pop, .menu-pop, .list-menu-pop, .rt-options, .apps-pop {
+  border: 1px solid var(--std-line); border-radius: var(--r-box); background: #fff; box-shadow: var(--std-pop-shadow);
+}
+.pop-head { min-height: 44px; padding: 6px 6px 2px 14px; border-bottom: 0; }
+.pop-head h4 { font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--fg-2); }
+.pop-body { padding: 6px; }
+:is(.add-menu button, .dm-item, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item, .bv-item, .ws-item, .vis-item, .la-item) {
+  min-height: 40px; gap: 12px; padding-inline: 10px; border-radius: var(--r-ctl); font-size: 14px; font-weight: 500; color: var(--fg);
+}
+:is(.add-menu button, .dm-item, .mm-list button, .cm-list button, .menu-item, .list-menu-pop button, .apps-item, .bv-item, .ws-item, .vis-item, .la-item) > svg,
+.add-menu-icon { flex: none; color: var(--fg-2); }
+.add-menu-text b { font-size: 14px; font-weight: 500; color: var(--fg); }
+:is(.add-menu-text small, .list-menu-pop button small, .dm-item small) { font-size: 13px; color: var(--fg-3); }
