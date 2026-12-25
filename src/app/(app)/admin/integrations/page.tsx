@@ -1,64 +1,47 @@
-// Admin → Integrations (2026-12-24): the third-party API keys Rohtrello uses.
-// Change them here any time (no redeploy); the server settings are the
-// fallback. Keys are kept encrypted (Supabase Vault) and never shown again.
-import { keySource, envName, envOptionName, type Provider } from "@/lib/integrations";
-import { supabaseServer } from "@/lib/supabase/server";
-import { IntegrationCard, type IntegrationInfo } from "./integration-card";
+// Admin → Integrations (2026-12-24; list + detail like OpenRouter's Keys,
+// 2026-12-25): the third-party API keys Rohtrello uses. Change them any time
+// (no redeploy); the server settings are the fallback. Keys are kept
+// encrypted (Supabase Vault) and never shown again.
+import Link from "next/link";
+import { IconChevron } from "@/components/icons";
+import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { loadIntegrations } from "./info";
+import { IntegrationStatus } from "./integration-card";
 import { DubTest } from "./dub-test";
 
 export const metadata = { title: "Integrations · Admin" };
 
-const INFO: { provider: Provider; name: string; what: string; where: string; options: { name: string; label: string; placeholder: string }[] }[] = [
-  {
-    provider: "openai", name: "OpenAI", what: "AI writing: A/B titles and description drafts.",
-    where: "platform.openai.com → API keys → Create new secret key",
-    options: [{ name: "model", label: "Model", placeholder: "gpt-5.4-mini" }],
-  },
-  {
-    provider: "elevenlabs", name: "ElevenLabs", what: "Voice-overs from a card's script (Voice-over Power-Up).",
-    where: "elevenlabs.io → Developers → API keys → Create key (Text to Speech, Voices: read, User: read)",
-    options: [],
-  },
-  {
-    provider: "youtube", name: "YouTube Data API", what: "Views, likes and comments on published cards (YouTube stats Power-Up).",
-    where: "console.cloud.google.com → APIs and services → Credentials → API key (restricted to YouTube Data API v3)",
-    options: [],
-  },
-  {
-    provider: "resend", name: "Resend email", what: "The daily email digest.",
-    where: "resend.com → API Keys → Create (Sending access); the sender must use a verified domain",
-    options: [{ name: "from", label: "Sender", placeholder: "Rohtrello <digest@mail.your-domain.com>" }],
-  },
-];
-
 export default async function IntegrationsPage() {
-  const supabase = await supabaseServer();
-  const { data } = await supabase.rpc("integration_list");
-  const saved = new Map((data ?? []).map((r) => [r.provider, r]));
-  const cards: IntegrationInfo[] = await Promise.all(INFO.map(async (i) => {
-    const row = saved.get(i.provider);
-    const opts = (row?.options ?? {}) as Record<string, string>;
-    return {
-      provider: i.provider, name: i.name, what: i.what, where: i.where,
-      source: await keySource(i.provider),
-      hint: row?.has_key ? row.hint : null,
-      envKey: envName(i.provider),
-      updatedAt: row?.updated_at ?? null,
-      updatedBy: row?.updated_by ?? null,
-      options: i.options.map((o) => ({ ...o, value: opts[o.name] ?? "", env: envOptionName(i.provider, o.name) })),
-    };
-  }));
+  const list = await loadIntegrations();
   return (
     <section className="ig">
-      <header className="panel-head ig-head">
+      <header className="ig-top">
         <h2>Integrations</h2>
-        <p>API keys of the services Rohtrello uses. Paste a new key any time (for example the company account after go-live); it is used within a minute, no redeploy. Keys are stored encrypted and never shown again. If a key is not set here, the server setting is used.</p>
+        <p>The API keys of the services Rohtrello uses. Open one to paste a new key, pick options or test it. A new key is used within a minute, with no redeploy.</p>
       </header>
-      <div className="ig-list">
-        {cards.map((c) => <IntegrationCard key={c.provider} info={c} />)}
+
+      <div className="igt" role="table" aria-label="Integrations">
+        <div className="igt-row igt-headrow" role="row">
+          <span role="columnheader">Service</span>
+          <span role="columnheader">Status</span>
+          <span role="columnheader">Key</span>
+          <span role="columnheader">Last changed</span>
+          <span aria-hidden="true" />
+        </div>
+        {list.map((i) => (
+          <Link key={i.provider} href={`/admin/integrations/${i.provider}`} className="igt-row" role="row" transitionTypes={["nav-forward"]}>
+            <span className="igt-name" role="cell"><b>{i.name}</b><small>{i.what}</small></span>
+            <span role="cell"><IntegrationStatus info={i} short /></span>
+            <span className="igt-key" role="cell">{i.source === "panel" ? `…${i.hint}` : i.source === "server" ? i.envKey : "—"}</span>
+            <span className="igt-when" role="cell">{i.updatedAt ? <time dateTime={i.updatedAt} title={fmtDateTime(i.updatedAt)}>{fmtAgo(i.updatedAt)}</time> : "Never"}</span>
+            <span className="igt-go" aria-hidden="true"><IconChevron size={16} /></span>
+          </Link>
+        ))}
+        <div className="igt-foot">{list.length} services · {list.filter((i) => i.source !== "none").length} connected</div>
       </div>
+
       <h3 className="ig-sub">Tests</h3>
-      <DubTest ready={cards.find((c) => c.provider === "elevenlabs")?.source !== "none"} />
+      <DubTest ready={list.find((c) => c.provider === "elevenlabs")?.source !== "none"} />
     </section>
   );
 }

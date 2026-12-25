@@ -1,13 +1,13 @@
 "use client";
 
-// One integration on Admin → Integrations: status, key, options, Test, Save, Remove.
+// One integration (Admin → Integrations → service): key, options, Test, Save,
+// Remove, as settings rows (text left, control right).
 import { useRouter } from "next/navigation";
 import { MorphIcon } from "@/components/ui/morph-icon";
 import { useEffect, useState, useTransition } from "react";
 import { listOpenAIModels, removeIntegration, saveIntegration, testIntegration } from "./actions";
 import { ModelPicker } from "./model-picker";
-import { IconEye, IconEyeOff, IconKey, IconTrash } from "@/components/icons";
-import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { IconEye, IconEyeOff, IconTrash } from "@/components/icons";
 
 export type IntegrationInfo = {
   provider: string; name: string; what: string; where: string;
@@ -40,80 +40,67 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
   const changedOpts = info.options.some((o) => (opts[o.name] ?? "") !== o.value);
   const dirty = Boolean(key.trim()) || changedOpts;
 
-  const status = info.source === "panel"
-    ? <span className="status status-ok">Connected · key …{info.hint}</span>
-    : info.source === "server"
-      ? <span className="status status-wait">Using the server setting ({info.envKey})</span>
-      : <span className="status status-bad">Not set</span>;
-
   return (
-    <article className="panel ig-card">
-      <header className="ig-card-head">
-        <span className="ig-icon" aria-hidden="true"><IconKey size={18} /></span>
-        <div className="ig-title">
-          <h3>{info.name}</h3>
-          <p>{info.what}</p>
-          <div className="ig-status">{status}</div>
-        </div>
-      </header>
-
-      <div className="ig-body">
-        <label className="field">
-          <span>{info.source === "panel" ? "Replace the key (leave empty to keep it)" : "API key"}</span>
-          <span className="ig-key">
+    <div className="prs">
+      <div className="prs-box">
+        <label className="prs-row">
+          <span className="prs-text">
+            <b>API key</b>
+            <small>{info.source === "panel" ? `Saved key ends in …${info.hint}. Paste a new one to replace it.` : info.source === "server" ? `Now using the server setting ${info.envKey}. Paste a key to manage it here.` : "Paste the key to switch this service on."}</small>
+            <small className="ig-where">Get one: {info.where}</small>
+          </span>
+          <span className="ig-key prs-field">
             {/* Not a password field: browsers would fill in the saved login here. Masked with CSS instead. */}
-            <input type="text" name={`api-key-${info.provider}`} className={show ? "" : "ig-masked"} value={key} onChange={(e) => setKey(e.target.value)}
+            <input type="text" name={`api-key-${info.provider}`} className={`prs-input${show ? "" : " ig-masked"}`} value={key} onChange={(e) => setKey(e.target.value)}
               readOnly={!armed} onFocus={() => setArmed(true)} onPointerDown={() => setArmed(true)}
               autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false} data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other"
-              placeholder={info.source === "panel" ? `Saved key ends in …${info.hint}` : "Paste the key"} />
+              placeholder={info.source === "panel" ? `…${info.hint}` : "Paste the key"} />
             <button type="button" className="ig-eye" data-no-loader aria-label={show ? "Hide the key" : "Show the key"} title={show ? "Hide" : "Show"} onClick={() => setShow((v) => !v)}>
               <MorphIcon on={show} off={<IconEye size={16} />} onIcon={<IconEyeOff size={16} />} />
             </button>
           </span>
-          <small className="ig-where">Get one: {info.where}</small>
         </label>
-        {info.options.map((o) => (info.provider === "openai" && o.name === "model" && models ? (
-          <div key={o.name} className="field">
-            <span>{o.label}</span>
-            <ModelPicker value={opts.model ?? ""} models={models} fallback={o.placeholder} onChange={(v) => setOpts((all) => ({ ...all, model: v }))} />
-            <small className="ig-where">{models.length} text models available to this key. The chosen one writes the A/B titles and descriptions.</small>
+        {info.options.map((o) => (
+          <div key={o.name} className="prs-row">
+            <span className="prs-text">
+              <b>{o.label}</b>
+              <small>{info.provider === "openai" && o.name === "model"
+                ? (models ? `${models.length} text models available to this key. The chosen one writes the A/B titles and descriptions.` : modelsNote || "Save or test a key to pick from the models it can use.")
+                : o.env ? `Empty: uses the server setting ${o.env}, else the default.` : ""}
+                {info.provider === "openai" && o.name === "model" && !models && key.trim() && <> · <button type="button" className="btn-text btn-text-plain ig-link" onClick={() => loadModels(key)}>List models for this key</button></>}
+              </small>
+            </span>
+            <span className="prs-field">
+              {info.provider === "openai" && o.name === "model" && models
+                ? <ModelPicker value={opts.model ?? ""} models={models} fallback={o.placeholder} onChange={(v) => setOpts((all) => ({ ...all, model: v }))} />
+                : <input className="prs-input" aria-label={o.label} value={opts[o.name] ?? ""} onChange={(e) => setOpts((all) => ({ ...all, [o.name]: e.target.value }))} placeholder={o.placeholder} />}
+            </span>
           </div>
-        ) : (
-          <label key={o.name} className="field">
-            <span>{o.label}</span>
-            <input value={opts[o.name] ?? ""} onChange={(e) => setOpts((all) => ({ ...all, [o.name]: e.target.value }))} placeholder={o.placeholder} />
-            {info.provider === "openai" && o.name === "model"
-              ? <small className="ig-where">{modelsNote || "Save or test a key to pick from the models it can use."}{key.trim() && <> · <button type="button" className="btn-text btn-text-plain ig-link" onClick={() => loadModels(key)}>List models for this key</button></>}</small>
-              : o.env && <small className="ig-where">Empty: uses the server setting {o.env}, else the default.</small>}
-          </label>
-        )))}
-        {msg && <p className={msg.ok ? "flash flash-ok" : "field-error"} role="status">{msg.text}</p>}
+        ))}
+        {msg && <div className="prs-row prs-msg"><p className={msg.ok ? "flash flash-ok" : "field-error"} role="status">{msg.text}</p></div>}
         {confirm ? (
-          <div className="pu-confirm" role="alert">
-            <p><b>Remove the saved {info.name} key?</b> Rohtrello then uses the server setting ({info.envKey}) if there is one; otherwise {info.name} features stop working.</p>
-            <div className="pu-actions">
-              <span className="pu-grow" />
-              <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={() => setConfirm(false)}>Cancel</button>
-              <button type="button" className="btn btn-danger btn-sm" disabled={pending}
-                onClick={() => start(async () => {
-                  const r = await removeIntegration(info.provider);
-                  setConfirm(false);
-                  setMsg(r.ok ? { ok: true, text: "Removed." } : { ok: false, text: r.error });
-                  router.refresh();
-                })}>
-                Remove key
-              </button>
-            </div>
+          <div className="prs-row prs-foot" role="alert">
+            <span className="prs-text"><b>Remove the saved {info.name} key?</b><small>Rohtrello then uses the server setting ({info.envKey}) if there is one; otherwise {info.name} features stop working.</small></span>
+            <button type="button" className="btn btn-light" disabled={pending} onClick={() => setConfirm(false)}>Cancel</button>
+            <button type="button" className="btn btn-danger" data-magnetic disabled={pending}
+              onClick={() => start(async () => {
+                const r = await removeIntegration(info.provider);
+                setConfirm(false);
+                setMsg(r.ok ? { ok: true, text: "Removed." } : { ok: false, text: r.error });
+                router.refresh();
+              })}>
+              Remove key
+            </button>
           </div>
         ) : (
-          <div className="ig-actions">
+          <div className="prs-row prs-foot">
             {info.source === "panel" && (
-              <button type="button" className="btn btn-light btn-sm pu-remove" data-no-loader disabled={pending} onClick={() => { setMsg(null); setConfirm(true); }}>
-                <IconTrash size={14} /> Remove
+              <button type="button" className="btn btn-light adm-remove" data-no-loader data-magnetic disabled={pending} onClick={() => { setMsg(null); setConfirm(true); }}>
+                <IconTrash size={14} /> Remove key
               </button>
             )}
             <span className="pu-grow" />
-            <button type="button" className="btn btn-light btn-sm" data-magnetic disabled={pending || (info.source === "none" && !key.trim())}
+            <button type="button" className="btn btn-light" data-magnetic disabled={pending || (info.source === "none" && !key.trim())}
               onClick={() => start(async () => {
                 setMsg(null);
                 const r = await testIntegration(info.provider, key);
@@ -121,7 +108,7 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
               })}>
               Test connection
             </button>
-            <button type="button" className="btn btn-primary btn-sm" data-magnetic disabled={pending || !dirty}
+            <button type="button" className="btn btn-primary" data-magnetic disabled={pending || !dirty}
               onClick={() => start(async () => {
                 setMsg(null);
                 const r = await saveIntegration(info.provider, key, opts);
@@ -134,10 +121,14 @@ export function IntegrationCard({ info }: { info: IntegrationInfo }) {
             </button>
           </div>
         )}
-        {info.updatedAt && (
-          <p className="ig-meta">Last changed by {info.updatedBy ?? "an admin"} · <time dateTime={info.updatedAt} title={fmtDateTime(info.updatedAt)}>{fmtAgo(info.updatedAt)}</time></p>
-        )}
       </div>
-    </article>
+    </div>
   );
+}
+
+/** Status pill for an integration (list and detail pages). */
+export function IntegrationStatus({ info, short }: { info: IntegrationInfo; short?: boolean }) {
+  if (info.source === "panel") return <span className="status status-ok">{short ? "Connected" : `Connected · key …${info.hint}`}</span>;
+  if (info.source === "server") return <span className="status status-wait">{short ? "Server setting" : `Using the server setting (${info.envKey})`}</span>;
+  return <span className="status status-bad">Not set</span>;
 }
