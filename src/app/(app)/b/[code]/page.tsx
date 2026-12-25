@@ -359,7 +359,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           renderLinks: [card.final_render_url, ...(card.render_extra ?? [])].filter((u): u is string => Boolean(u)),
           publishedUrl: card.published_url ?? "",
           repeaterOn: powerups.repeater,
-          voiceOn: powerups.voice,
+          voiceOn: true, // voice-over is on every card (no Power-Up switch since 2026-12-25)
           repeatText: powerups.repeater && repeatByCard.has(card.id) ? (() => { const r = repeatByCard.get(card.id)!; return repeatText({ every: r.every as RepeatEvery, weekdays: r.weekdays, monthDay: r.month_day, hour: r.at_hour }); })() : null,
           yt: (() => { const y = ytByCard.get(card.id); return y ? { views: y.views, likes: y.likes, comments: y.comments, fetchedAt: y.fetched_at } : null; })(),
           files: {

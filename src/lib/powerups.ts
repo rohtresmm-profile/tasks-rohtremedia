@@ -18,7 +18,6 @@ export const NO_POWERUPS: BoardPowerups = { discord: false, youtube: false, cale
 export const POWERUPS: { kind: PowerupKind; name: string; blurb: string }[] = [
   { kind: "discord", name: "Discord alerts", blurb: "Post card updates to a Discord channel." },
   { kind: "youtube", name: "YouTube stats", blurb: "Views, likes and comments on published cards." },
-  { kind: "voice", name: "Voice-over (ElevenLabs)", blurb: "Turn a card's script into a voice-over." },
   { kind: "calendar", name: "Calendar feed", blurb: "Due dates in Google Calendar or Outlook." },
   { kind: "repeater", name: "Card repeater", blurb: "Cards that copy themselves on a schedule." },
   { kind: "aging", name: "Card aging", blurb: "Cards nobody touches slowly fade." },

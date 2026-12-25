@@ -67,8 +67,6 @@ export async function generateVoiceover(cardId: string, voiceId: string, voiceNa
     can = m?.role === "manager" || m?.role === "editor";
   }
   if (!can) return { ok: false, error: "You cannot add files to this card." };
-  const { on } = await boardDefaults(card.board_id);
-  if (!on) return { ok: false, error: "Switch on the Voice-over Power-Up for this board first." };
   const script = (card.script ?? "").trim();
   if (!script) return { ok: false, error: "This card has no script yet. Add the script first." };
   if (script.length > MAX_CHARS) return { ok: false, error: `The script is too long for one voice-over (${script.length.toLocaleString("en-IN")} characters; up to ${MAX_CHARS.toLocaleString("en-IN")}).` };
