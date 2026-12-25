@@ -1511,3 +1511,12 @@ html:root .pop.mp-pop .mp-search { flex: none; }
    the width equally, so the white pill is half (or a third) of the box. */
 html:root :is(.drawer, .pop) .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
 html:root :is(.drawer, .pop) .seg > :is(button, a) { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; text-align: center; white-space: nowrap; }
+
+/* Board bar icons on the board background (owner 2026-12-25): no grey or
+   dark square on hover or while their popup is open. The icon just turns
+   fully white; the label under it still names it. Share (white button) and
+   the Board view switcher keep their look. */
+html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):not(.ab-board-btn):is(:hover, .is-open, [aria-expanded="true"]) { background: transparent !important; box-shadow: none !important; }
+html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):not(.ab-board-btn) { color: rgba(255, 255, 255, 0.82); transition: color 140ms ease; }
+html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):not(.ab-board-btn):is(:hover, .is-open, [aria-expanded="true"]) { color: #fff; }
+html:root .board-page .board-bar .bar-star .bar-btn:hover { background: transparent !important; }
