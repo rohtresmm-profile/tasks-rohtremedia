@@ -44,6 +44,7 @@
   --ui-z-page: 0; --ui-z-sticky: 10; --ui-z-dock: 20; --ui-z-drag: 30;
   --ui-z-scrim: 40; --ui-z-dialog: 50; --ui-z-popover: 60; --ui-z-popover-2: 70;
   --ui-z-toast: 80; --ui-z-tooltip: 90;
+  --ui-z-root: 1300; /* the box all overlays live in: above the old layers (up to 1200) until those are gone */
 }
 /* 5.10 breakpoints (for reference; CSS cannot use variables in @media):
    640 small phone · 768 phone/tablet · 1024 small laptop · 1280 desktop */

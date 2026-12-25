@@ -1,8 +1,8 @@
 # Rohtrello: Production UI
 
-Status: **approved, setup done, P0 next** (2026-12-25). Branch: `production-ui` (made from
-`dev` at commit `6da2c7b`; local only, not pushed). Nothing is built yet.
-The rebuild starts only after the owner says "go".
+Status: **P0 built, waiting for the owner's manual test; P1 next** (2026-12-25). Branch: `production-ui` (made from
+`dev` at commit `6da2c7b`; local only, not pushed). No existing screen has changed yet.
+Each phase starts only after the owner has tested the one before and says go.
 
 What this document is: the research, the inventory of every part of today's
 UI, the problems found (with numbers measured from the code), the new design
@@ -29,8 +29,23 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | This document | done (3a4add4) |
 | Floating UI installed | done |
 | `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
-| Folder `src/components/ui/core/` for the new primitives | created, empty |
-| **Next: P0** | Build in `src/components/ui/core/`: button, icon-button, floating (shared middleware: offset 6, flip/shift padding 8, size → max-height/width, useTransitionStyles 160/110 ms), popover (in-place steps with back arrow), menu (useListNavigation), select (same props as `src/components/ui/select.tsx`), dialog (focus trap, Esc, return focus), drawer (bottom sheet < 768px), tooltip (250 ms delay), tabs (pill style kept), switch. Styles in `src/styles/core.css` using only --ui-* tokens and classes prefixed `ui-`. Component sheet page at `/design/components`. Do not change existing screens in P0. Then report + manual test checklist and stop. |
+| **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, **not yet looked at in a browser**; owner tests by hand |
+| **Next: P1** | Starts when the owner says P0 passed. Scope in section 7. Model: Opus 5.6, high |
+
+How the P0 parts work (needed in P1 to P4):
+- Opening and closing times come from the tokens through `data-status` in `core.css`, not from
+  Floating UI's own style helper, so there is one place to change them.
+- Everything that floats is drawn in `#ui-overlays` at the end of the page (`--ui-z-root` 1300, above
+  the old layers up to 1200). When the old files are gone it can drop to a small number.
+- Popups open below. They go above only when less than 200px (or their own height) is free below.
+  If the page can scroll, it scrolls up a little once to make room, as today.
+- Esc or one click outside closes only the top one: dropdown list, then popup, then dialog.
+- `Popover` takes `trigger`, or today's `anchor` + `onClose`, so a screen can switch by changing its
+  import. `Select` has the same props as `src/components/ui/select.tsx`.
+- Second screens: `steps={{ copy: { title, content } }}` and `usePopup().go("copy")`.
+- Do not mix old and new inside one screen: an old popup treats a click in a new one as "outside" and
+  closes, and an old popup opened from a new dialog would sit under it. Move all popups of a screen
+  in the same step.
 
 Rules while building: no push/merge/delete without the owner's OK; `dev`
 untouched; no feature, database or API change; card face design unchanged;
