@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar } from "@/components/brand";
 import { IconCalendar, IconClock, IconClose, IconFilter, IconSearch, IconTag, IconUser } from "@/components/icons";
+import { IconButton } from "@/components/ui/core/icon-button";
 import { Select } from "@/components/ui/select";
 import { activeCount, EMPTY_FILTER, setFilter, setFilterOpen, useBoardFilter, type ActivityFilter, type BoardFilter, type DueFilter } from "@/lib/board-filter";
 import { hueOf, type BoardLabel } from "@/lib/labels";
@@ -60,18 +61,11 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
 
   return (
     <>
-      <span className={`bf-btn-wrap${n ? " is-on" : ""}`}>
-        <button ref={btn} type="button" className={`bar-btn bar-btn-x bf-btn${open ? " is-open" : ""}`} aria-label={n ? `Filter, ${n} on` : "Filter cards (F)"} title="Filter cards (F)"
-          aria-expanded={open} onClick={() => setFilterOpen(boardId, !open)}>
-          <IconFilter size={16} />
-          <span className="xb" aria-hidden="true">Filter</span>
-          {n > 0 && <span className="bf-count">{n}</span>}
-        </button>
-        {n > 0 && (
-          <button type="button" className="bar-btn bf-clear" aria-label="Clear filter" title="Clear filter" onClick={() => setFilter(boardId, EMPTY_FILTER)}>
-            <IconClose size={13} />
-          </button>
-        )}
+      <span className="bd-filter" data-on={n > 0 || undefined}>
+        <IconButton ref={btn} size="md" className="bd-filter-btn" label={n ? `Filter, ${n} on` : "Filter cards"} hint="F" aria-haspopup="dialog" aria-expanded={open}
+          onClick={() => setFilterOpen(boardId, !open)}
+          icon={<><IconFilter size={18} />{n > 0 && <span className="bd-filter-n">{n}</span>}</>} />
+        {n > 0 && <IconButton label="Clear filter" icon={<IconClose size={16} />} onClick={() => setFilter(boardId, EMPTY_FILTER)} />}
       </span>
 
       {open && createPortal(

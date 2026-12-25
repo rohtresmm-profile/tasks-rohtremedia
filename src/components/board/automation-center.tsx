@@ -17,6 +17,7 @@ import {
   IconAlert, IconArrowRight, IconBack, IconBolt, IconCalendar, IconCheck, IconCheckBox, IconChevron, IconClock, IconClose, IconComment, IconCopy,
   IconBoards, IconBulb, IconFields, IconMove, IconPencil, IconPeople, IconPlus, IconSearch, IconSlate, IconTag, IconTrash,
 } from "@/components/icons";
+import { IconButton } from "@/components/ui/core/icon-button";
 import { Select, type Option } from "@/components/ui/select";
 import {
   ACTION_GROUPS, actionPieces, BUTTON_NAME_MAX, hourText, kindOf, MAX_ACTIONS, piecesText, ruleProblem, SCHEDULE_ACTION_GROUPS, TRIGGER_GROUPS, TRIGGERS, triggerPieces, WEEKDAYS,
@@ -39,10 +40,7 @@ export function AutomationButton(props: { boardId: string; boardName: string; me
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button type="button" className={`bar-btn bar-btn-icon bar-btn-x${open ? " is-open" : ""}`} aria-label="Automation" onClick={() => setOpen(true)}>
-        <IconBolt size={17} />
-        <span className="xb" aria-hidden="true">Automation</span>
-      </button>
+      <IconButton size="md" label="Automation" icon={<IconBolt size={18} />} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} />
       {open && createPortal(<AutomationCenter {...props} onClose={() => setOpen(false)} />, document.body)}
     </>
   );

@@ -17,7 +17,7 @@ import { useEffect } from "react";
 
 const PRESS = ".btn, .bar-btn, .icon-btn, .ig-eye, .qe-btn, .pn-btn, .pu-more, .rp-day, .card-toolbar > button, .topbar-create, .bv-switch, .dh-add";
 const MAGNET = ".topbar-create, .btn-primary:not(.btn-sm), [data-magnetic]";
-const SPOT = ".bh-tile, .board-page .card, .tg-card, .bv-tile, .stat";
+const SPOT = ".bh-tile, .board-page .card, .tg-card, .bd-tile, .stat";
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 // Blur-up: covers, thumbnails and file previews start blurred and sharpen as they arrive
 // (their frames already hold the space, so nothing jumps).

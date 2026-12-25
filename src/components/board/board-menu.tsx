@@ -21,6 +21,7 @@ import {
   IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
   IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
+import { IconButton } from "@/components/ui/core/icon-button";
 import { PowerupsPanel } from "./powerups-panel";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBg, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
@@ -113,9 +114,7 @@ export function BoardMenu(p: Props) {
 
   return (
     <>
-      <button type="button" className="bar-btn bar-btn-icon" aria-label="Board menu" aria-expanded={open} onClick={() => setOpen(true)}>
-        <IconMore size={16} />
-      </button>
+      <IconButton size="md" label="Board menu" icon={<IconMore size={18} />} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} />
       {open && createPortal(
         <>
           <button type="button" className="drawer-scrim" aria-label="Close menu" onClick={close} />

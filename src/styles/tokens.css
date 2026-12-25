@@ -33,6 +33,9 @@
   --ui-e3: 0 24px 64px -20px rgba(17, 17, 20, 0.28), 0 4px 12px -4px rgba(17, 17, 20, 0.08);
   --ui-scrim: rgba(17, 17, 20, 0.32);
 
+  /* "due soon" amber, as today (done uses --ok, late uses --brand) */
+  --ui-soon: #d97706; --ui-soon-ink: #92400e; --ui-soon-soft: #fef3c7;
+
   /* 5.7 motion */
   --ui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);

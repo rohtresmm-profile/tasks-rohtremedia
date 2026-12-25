@@ -10,6 +10,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { pressBoardButton, pressCardButton } from "@/app/(app)/b/automation-actions";
 import { IconBolt } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { Toast } from "@/components/ui/core/toast";
 
 export type AutoButton = { id: string; name: string };
 
@@ -30,9 +32,9 @@ export function BoardButtons({ buttons, canEdit }: { buttons: AutoButton[]; canE
   const [, start] = useTransition();
   if (!buttons.length) return null;
   return (
-    <span className="ab-board">
+    <span className="bd-runs">
       {buttons.map((b) => (
-        <button key={b.id} type="button" className={`bar-btn ab-board-btn${busy === b.id ? " is-busy" : ""}`} disabled={!canEdit || busy !== null}
+        <Button key={b.id} size="md" className="bd-run" icon={<IconBolt size={16} />} loading={busy === b.id} disabled={!canEdit || busy !== null}
           title={canEdit ? `Run: ${b.name}` : "Only editors and managers can press board buttons"}
           onClick={() => {
             setBusy(b.id);
@@ -43,10 +45,10 @@ export function BoardButtons({ buttons, canEdit }: { buttons: AutoButton[]; canE
               router.refresh();
             });
           }}>
-          <IconBolt size={14} /> {b.name}
-        </button>
+          {b.name}
+        </Button>
       ))}
-      {msg && <span className={`ab-toast${msg.ok ? "" : " is-bad"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</span>}
+      <Toast kind={msg?.ok === false ? "bad" : "ok"} text={msg?.text ?? null} onClose={() => setMsg(null)} />
     </span>
   );
 }

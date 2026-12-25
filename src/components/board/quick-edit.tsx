@@ -1,20 +1,23 @@
 "use client";
 
 // Card quick-edit (phase 4.5C), like Trello's: the card's title becomes
-// editable in place with a Save button, and a column of actions opens next to
-// it: Open card, Edit labels, Change members, Change cover, Edit dates, Move,
-// Copy card, Copy link, Archive. Esc closes a sub-menu first, then the menu.
-import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import { createPortal } from "react-dom";
+// editable in place with a Save button, and a menu of actions opens next to
+// it. Labels, members, cover, dates, move, copy and delete each open in one
+// popup, always in the same place: beside the menu, level with its top.
+// Esc or one click outside closes that popup first, then quick edit.
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { renameCard, setCardArchived } from "@/app/(app)/b/actions";
-import { DeleteCardConfirm } from "./delete-card";
-import { Popover } from "@/components/ui/popover";
 import {
-  IconArchive, IconCalendar, IconImage, IconLink, IconMove, IconPeople, IconSwitch, IconTag, IconTrash,
+  IconArchive, IconCalendar, IconCopy, IconImage, IconLink, IconMove, IconPeople, IconSlate, IconTag, IconTrash,
 } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { EDGE, OverlayPortal, POP_OUT } from "@/components/ui/core/floating";
+import { Popover } from "@/components/ui/core/popover";
+import { Row } from "@/components/ui/core/row";
+import { Toast } from "@/components/ui/core/toast";
 import type { BoardLabel } from "@/lib/labels";
 import { CopyPicker, CoverPicker, DuePicker, LabelPicker, MemberPicker, MovePicker } from "./card-pickers";
+import { DeleteCardConfirm } from "./delete-card";
 
 export type QuickCard = {
   id: string;
@@ -27,10 +30,20 @@ export type QuickCard = {
   cover: "a" | "b" | "c" | null;
 };
 
-type Sub = null | "labels" | "members" | "cover" | "dates" | "move" | "copy";
-const SUB_TITLE: Record<Exclude<Sub, null>, string> = { labels: "Labels", members: "Members", cover: "Cover", dates: "Dates", move: "Move card", copy: "Copy card" };
+type Sub = "labels" | "members" | "cover" | "dates" | "move" | "copy" | "delete";
+// Labels and the delete question bring their own heading.
+const SUB_TITLE: Partial<Record<Sub, string>> = { members: "Members", cover: "Cover", dates: "Dates", move: "Move card", copy: "Copy card" };
+const SUB_ROWS: { key: Sub; label: string; icon: React.ReactNode }[] = [
+  { key: "labels", label: "Edit labels", icon: <IconTag size={18} /> },
+  { key: "members", label: "Change members", icon: <IconPeople size={18} /> },
+  { key: "cover", label: "Change cover", icon: <IconImage size={18} /> },
+  { key: "dates", label: "Edit dates", icon: <IconCalendar size={18} /> },
+  { key: "move", label: "Move", icon: <IconMove size={18} /> },
+  { key: "copy", label: "Copy card", icon: <IconCopy size={18} /> },
+];
+const GAP = 8;
 
-export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canEdit, canManage = false, onClose }: {
+type Props = {
   canManage?: boolean; // managers and admins may delete cards for good
   card: QuickCard;
   rect: DOMRect;
@@ -40,125 +53,158 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
   people: { id: string; name: string }[];
   canEdit: boolean;
   onClose: () => void;
-}) {
+};
+
+export function QuickEdit(props: Props) {
+  return <OverlayPortal><QuickBody {...props} /></OverlayPortal>;
+}
+
+function QuickBody({ card, rect, boardId, boardCode, labels, people, canEdit, canManage = false, onClose }: Props) {
   const [title, setTitle] = useState(card.title);
-  const [sub, setSub] = useState<Sub>(null);
+  const [sub, setSub] = useState<{ key: Sub; el: HTMLElement } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, start] = useTransition();
+  const [saving, setSaving] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
-  const [side, setSide] = useState<"right" | "left">("right");
+  const box = useRef<HTMLDivElement>(null);
+  const [menu, setMenu] = useState<HTMLDivElement | null>(null);
+  const [spot, setSpot] = useState<{ side: "right" | "left"; left: number; top: number; cardTop: number } | null>(null);
 
-  useLayoutEffect(() => {
-    setSide(rect.right + 260 > window.innerWidth ? "left" : "right");
-  }, [rect]);
+  // Closing: fade out first, then tell the board.
+  const [closing, setClosing] = useState(false);
+  const done = useRef(onClose);
+  useEffect(() => { done.current = onClose; });
+  const close = useCallback(() => setClosing(true), []);
   useEffect(() => {
-    area.current?.focus();
+    if (!closing) return;
+    const t = window.setTimeout(() => done.current(), POP_OUT);
+    return () => window.clearTimeout(t);
+  }, [closing]);
+
+  // The menu sits right of the card, or left when there is no room, and both stay inside the window.
+  useLayoutEffect(() => {
+    if (!menu) return;
+    const place = () => {
+      const fit = (height: number) => Math.max(EDGE, Math.min(rect.top, window.innerHeight - EDGE - height));
+      const right = rect.right + GAP + menu.offsetWidth <= window.innerWidth - EDGE;
+      setSpot({
+        side: right ? "right" : "left",
+        left: right ? rect.right + GAP : Math.max(EDGE, rect.left - GAP - menu.offsetWidth),
+        top: fit(menu.offsetHeight),
+        cardTop: fit(box.current?.offsetHeight ?? 0),
+      });
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [menu, rect]);
+
+  useEffect(() => {
+    area.current?.focus({ preventScroll: true });
     area.current?.select();
   }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || document.querySelector(".rt-options")) return;
+      if (e.key !== "Escape" || sub) return; // an open popup closes itself first
       e.preventDefault();
-      if (sub) setSub(null);
-      else onClose();
+      close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [sub, onClose]);
+  }, [sub, close]);
+  useEffect(() => {
+    if (!msg?.ok) return;
+    const t = window.setTimeout(() => setMsg(null), 2600);
+    return () => window.clearTimeout(t);
+  }, [msg]);
 
   const ok = (text: string) => setMsg({ ok: true, text });
   const bad = (text: string) => setMsg({ ok: false, text });
+  const okAndShut = (text: string) => { ok(text); setSub(null); };
 
   function save() {
     const t = title.replace(/\s+/g, " ").trim();
-    if (!t || t === card.title) return onClose();
+    if (!t || t === card.title) return close();
+    setSaving(true);
     start(async () => {
       const r = await renameCard(card.id, t);
+      setSaving(false);
       if (!r.ok) return bad(r.error);
-      onClose();
+      close();
     });
   }
+  async function copyLink() {
+    try { await navigator.clipboard.writeText(`${window.location.origin}/b/${boardCode}?card=${card.number}`); ok("Card link copied."); }
+    catch { bad("Could not copy the link."); }
+  }
+  function archive() {
+    start(async () => {
+      const r = await setCardArchived(card.id, true);
+      if (!r.ok) return bad(r.error);
+      close();
+    });
+  }
+  // Up and down move through the menu, as in every other menu.
+  function onMenuKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const rows = [...e.currentTarget.querySelectorAll<HTMLElement>(".ui-row:not(:disabled)")];
+    const at = rows.indexOf(document.activeElement as HTMLElement);
+    if (at < 0) return;
+    e.preventDefault();
+    rows[(at + (e.key === "ArrowDown" ? 1 : -1) + rows.length) % rows.length].focus();
+  }
 
-  const link = typeof window !== "undefined" ? `${window.location.origin}/b/${boardCode}?card=${card.number}` : "";
-  const top = Math.min(rect.top, window.innerHeight - 420);
-  const [confirmDelete, setConfirmDelete] = useState(false);
-  // The button that opened a sub-panel: the panel floats next to it and always stays inside the window.
-  const [subAnchor, setSubAnchor] = useState<HTMLElement | null>(null);
-  const actions: { key: Sub | "open" | "link" | "archive" | "delete"; label: string; icon: React.ReactNode; edit?: boolean; danger?: boolean }[] = [
-    { key: "open", label: "Open card", icon: <IconSwitch size={16} /> },
-    { key: "labels", label: "Edit labels", icon: <IconTag size={16} />, edit: true },
-    { key: "members", label: "Change members", icon: <IconPeople size={16} />, edit: true },
-    { key: "cover", label: "Change cover", icon: <IconImage size={16} />, edit: true },
-    { key: "dates", label: "Edit dates", icon: <IconCalendar size={16} />, edit: true },
-    { key: "move", label: "Move", icon: <IconMove size={16} />, edit: true },
-    { key: "copy", label: "Copy card", icon: <IconSwitch size={16} />, edit: true },
-    { key: "link", label: "Copy link", icon: <IconLink size={16} /> },
-    { key: "archive", label: "Archive", icon: <IconArchive size={16} />, edit: true },
-    ...(canManage ? [{ key: "delete" as const, label: "Delete", icon: <IconTrash size={16} />, edit: true, danger: true }] : []),
-  ];
+  // One click outside closes one thing: remember if a popup was open when the mouse went down.
+  const hadSub = useRef(false);
+  const open = (key: Sub) => (e: React.MouseEvent<HTMLElement>) => setSub({ key, el: e.currentTarget });
+  const place = spot && ({
+    "--x": `${rect.left}px`, "--y": `${spot.cardTop}px`, "--w": `${rect.width}px`, "--menu-x": `${spot.left}px`, "--menu-y": `${spot.top}px`,
+  } as React.CSSProperties);
 
-  return createPortal(
-    <div className="qe-wrap" role="dialog" aria-modal="true" aria-label={`Quick edit ${card.code}`}>
-      <button type="button" className="qe-scrim" aria-label="Close quick edit" tabIndex={-1} onClick={onClose} />
-      <div className="qe-card" style={{ left: rect.left, top, width: rect.width }}>
-        <textarea
-          ref={area}
-          className="qe-title"
-          value={title}
-          maxLength={100}
-          readOnly={!canEdit}
-          onChange={(e) => setTitle(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } }}
-          aria-label="Card title"
-        />
-        <span className="qe-code">{card.code}</span>
-        {canEdit && <button type="button" className="btn btn-primary btn-sm qe-save" disabled={pending} onClick={save}>Save</button>}
-        {msg && <p className={`qe-msg ${msg.ok ? "is-ok" : "is-bad"}`} role="status">{msg.text}</p>}
+  return (
+    <div className="bd-qe" role="dialog" aria-label={`Quick edit ${card.code}`} data-ui-box="" data-status={closing ? "close" : spot ? "open" : "initial"} style={place ?? undefined}>
+      <div className="bd-qe-scrim" onPointerDown={() => { hadSub.current = Boolean(sub); }} onClick={() => { if (!hadSub.current) close(); }} />
+      <div ref={box} className="bd-qe-card">
+        <div className="bd-qe-title">
+          <textarea
+            ref={area}
+            value={title}
+            maxLength={100}
+            readOnly={!canEdit}
+            onChange={(e) => setTitle(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } }}
+            aria-label="Card title"
+          />
+          <span>{card.code}</span>
+        </div>
+        {canEdit && <Button kind="primary" size="sm" loading={saving} disabled={pending} onClick={save}>Save</Button>}
       </div>
 
-      <div className={`qe-actions qe-${side}`} style={side === "right" ? { left: rect.right + 8, top } : { left: rect.left - 8, top }}>
-        {actions.filter((a) => !a.edit || canEdit).map((a) => (
-          a.key === "open" ? (
-            <Link key="open" href={`/b/${boardCode}?card=${card.number}`} scroll={false} className="qe-btn" onClick={onClose}>{a.icon} {a.label}</Link>
-          ) : (
-            <button key={a.key} type="button" className={`qe-btn${sub === a.key || (a.key === "delete" && confirmDelete) ? " is-on" : ""}${a.danger ? " is-danger" : ""}`} disabled={pending}
-              onClick={async (e) => {
-                setSubAnchor(e.currentTarget);
-                if (a.key === "link") {
-                  try { await navigator.clipboard.writeText(link); ok("Card link copied."); } catch { bad("Could not copy the link."); }
-                } else if (a.key === "delete") {
-                  setSub(null);
-                  setConfirmDelete(!confirmDelete);
-                } else if (a.key === "archive") {
-                  start(async () => {
-                    const r = await setCardArchived(card.id, true);
-                    if (!r.ok) return bad(r.error);
-                    onClose();
-                  });
-                } else { setConfirmDelete(false); setSub(sub === a.key ? null : (a.key as Sub)); }
-              }}>
-              {a.icon} {a.label}
-            </button>
-          )
-        ))}
-        {confirmDelete && subAnchor && (
-          <Popover anchor={subAnchor} beside={side} width={320} onClose={() => setConfirmDelete(false)}>
-            <DeleteCardConfirm cardId={card.id} code={card.code} onDeleted={onClose} onCancel={() => setConfirmDelete(false)} onError={bad} />
-          </Popover>
-        )}
-        {sub && subAnchor && (
-          <Popover anchor={subAnchor} beside={side} width={sub === "labels" ? 330 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}
-            tall={sub === "labels"} className={sub === "labels" ? "lp-pop" : ""}>
-            {sub === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}
-            {sub === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />}
-            {sub === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={ok} onFail={bad} />}
-            {sub === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={(t) => { ok(t); setSub(null); }} onFail={bad} />}
-            {sub === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { ok(t); onClose(); }} onFail={bad} />}
-            {sub === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.title} onDone={(t) => { ok(t); setSub(null); }} onFail={bad} />}
-          </Popover>
+      <div ref={setMenu} className="bd-qe-menu" data-side={spot?.side} role="group" aria-label="Card actions" onKeyDown={onMenuKey}>
+        <Row icon={<IconSlate size={18} />} href={`/b/${boardCode}?card=${card.number}`} onClick={close}>Open card</Row>
+        {canEdit && SUB_ROWS.map((r) => <Row key={r.key} icon={r.icon} open={sub?.key === r.key} disabled={pending} onClick={open(r.key)}>{r.label}</Row>)}
+        <Row icon={<IconLink size={18} />} disabled={pending} onClick={() => void copyLink()}>Copy link</Row>
+        {canEdit && <Row icon={<IconArchive size={18} />} disabled={pending} onClick={archive}>Archive</Row>}
+        {canEdit && canManage && (
+          <>
+            <div className="ui-row-line" role="separator" />
+            <Row icon={<IconTrash size={18} />} danger open={sub?.key === "delete"} disabled={pending} onClick={open("delete")}>Delete</Row>
+          </>
         )}
       </div>
-    </div>,
-    document.body,
+
+      {sub && menu && (
+        <Popover key={sub.key} anchor={sub.el} alignTo={menu} side={spot?.side} title={SUB_TITLE[sub.key]} label={sub.key === "labels" ? "Labels" : "Delete card"} onClose={() => setSub(null)}>
+          {sub.key === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}
+          {sub.key === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />}
+          {sub.key === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={ok} onFail={bad} />}
+          {sub.key === "dates" && <DuePicker cardId={card.id} due={card.due} onDone={okAndShut} onFail={bad} />}
+          {sub.key === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { ok(t); close(); }} onFail={bad} />}
+          {sub.key === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.title} onDone={okAndShut} onFail={bad} />}
+          {sub.key === "delete" && <DeleteCardConfirm cardId={card.id} code={card.code} onDeleted={close} onError={bad} />}
+        </Popover>
+      )}
+      <Toast kind={msg?.ok === false ? "bad" : "ok"} text={msg?.text ?? null} onClose={() => setMsg(null)} />
+    </div>
   );
 }

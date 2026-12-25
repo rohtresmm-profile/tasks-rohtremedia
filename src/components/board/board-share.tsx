@@ -12,6 +12,7 @@ import {
 } from "@/app/(app)/b/share-actions";
 import { Avatar } from "@/components/brand";
 import { IconCheck, IconClose, IconLink, IconPeople } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
 import { Select, type Option } from "@/components/ui/select";
 
 type Role = "manager" | "editor" | "client";
@@ -128,9 +129,7 @@ export function BoardShare({ boardId, boardName, members, people, link, isAdmin,
 
   return (
     <>
-      <button type="button" className="bar-btn bar-btn-solid" onClick={() => setOpen(true)}>
-        <IconPeople size={16} /> Share
-      </button>
+      <Button size="md" className="bd-share" icon={<IconPeople size={16} />} aria-label="Share" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Share</Button>
       {open && createPortal(
         <div className="share-wrap">
           <button type="button" className="share-scrim" aria-label="Close" onClick={() => setOpen(false)} />

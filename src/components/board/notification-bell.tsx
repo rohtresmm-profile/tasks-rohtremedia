@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteNotice, loadNotices, markRead, unreadCount, type Notice } from "@/app/(app)/notification-actions";
 import { Avatar } from "@/components/brand";
 import { IconAlert, IconBell, IconBolt, IconCheck, IconClock, IconClose } from "@/components/icons";
+import { IconButton } from "@/components/ui/core/icon-button";
 import { Popover } from "@/components/ui/popover";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -83,13 +84,13 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
 
   return (
     <>
-      <button type="button" className={`bar-btn bar-btn-icon bar-btn-x nb-btn${anchor ? " is-open" : ""}${bump ? " is-bump" : ""}`}
-        aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
-        onClick={(e) => open(e.currentTarget)}>
-        <IconBell size={17} />
-        <span className="xb" aria-hidden="true">Notifications</span>
-        {unread > 0 && <span className="nb-badge"><CountUp value={Math.min(unread, 100)} duration={400} format={(n) => (n > 99 ? "99+" : String(n))} /></span>}
-      </button>
+      <IconButton size="md" className="bd-bell" data-bump={bump || undefined}
+        label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
+        onClick={(e) => open(e.currentTarget)}
+        icon={<>
+          <IconBell size={18} />
+          {unread > 0 && <span className="bd-badge"><CountUp value={Math.min(unread, 100)} duration={400} format={(n) => (n > 99 ? "99+" : String(n))} /></span>}
+        </>} />
       {anchor && (
         <Popover anchor={anchor} onClose={() => setAnchor(null)} width={400} align="end" className="nb-pop">
           <div className="nb">

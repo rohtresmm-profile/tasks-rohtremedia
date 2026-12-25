@@ -16,6 +16,7 @@ import type { Repeat } from "@/lib/due";
 import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 
 import { BoardStar } from "@/components/board/board-star";
+import { TooltipGroup } from "@/components/ui/core/tooltip";
 import { BoardVisit } from "@/components/board/board-visit";
 import { BottomDock } from "@/components/shell/bottom-dock";
 import { InboxPanel } from "@/components/shell/inbox-panel";
@@ -444,12 +445,12 @@ export default async function BoardPage({ params, searchParams }: { params: Para
       <LabelPrefs patterns={Boolean(myPrefs?.label_patterns)} />
       {board.archived_at && <div className="preview-note">This board is closed: nobody can change it. A manager can reopen it from the board menu.</div>}
       <header className="board-bar">
-        <h1>{board.name}</h1>
+        <h1 className="bd-name" title={board.name}>{board.name}</h1>
         <span className="board-code">{board.code}</span>
         {board.client_name && <span className="board-client">{board.client_name}</span>}
         <ViewSwitch code={board.code} view={view} />
         {/* Trello order (2026-12-17): people, board buttons, notifications, automation, filter, star, visibility, Share, menu */}
-        <div className="board-bar-end">
+        <TooltipGroup><div className="board-bar-end">
           <BoardAvatars people={boardPeople} meId={me.id} boardId={board.id} code={board.code} isAdmin={me.isOwner} />
           <span className="board-role">{me.isOwner ? "Admin" : myRole ? myRole[0].toUpperCase() + myRole.slice(1) : ""}</span>
           <span className="board-bar-gap" aria-hidden="true" />
@@ -460,7 +461,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
-          <span className="bar-star"><BoardStar boardId={board.id} starred={Boolean(myStar)} /></span>
+          <span className="bar-star"><BoardStar bar boardId={board.id} starred={Boolean(myStar)} /></span>
           <BoardVisibility boardId={board.id} value={board.visibility as Visibility} workspace={board.workspaces?.name ?? "RohTre Media"}
             canManage={canManage && !board.archived_at} />
           <BoardShare
@@ -489,13 +490,13 @@ export default async function BoardPage({ params, searchParams }: { params: Para
             visibility={board.visibility as Visibility}
             workspace={board.workspaces?.name ?? "RohTre Media"}
           />
-        </div>
+        </div></TooltipGroup>
       </header>
 
       <div className="board-main">
         <InboxPanel />
         {view !== "board" ? (
-          <div className="bv-page">
+          <div className="bd-page">
             {view === "table" && <TableView {...viewProps} />}
             {view === "timeline" && <TimelineView {...viewProps} />}
             {view === "dashboard" && <DashboardView {...viewProps} />}

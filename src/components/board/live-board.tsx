@@ -30,7 +30,7 @@ import { LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { QuickEdit } from "./quick-edit";
 import { useCardSway } from "./card-sway";
 import { DeleteCardConfirm } from "./delete-card";
-import { Popover } from "@/components/ui/popover";
+import { Popover } from "@/components/ui/core/popover";
 import { Button } from "@/components/ui/core/button";
 import { OVERLAY_OPEN } from "@/components/ui/core/overlay-open";
 import { Toast } from "@/components/ui/core/toast";
@@ -370,14 +370,12 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   if (sortedLists.length === 0) {
     return (
       <div className="board-canvas">
-        <div className="board-empty">
+        <div className="bd-empty">
           <h2>This board has no lists yet</h2>
           {canManage ? (
             <>
               <p>Start with the usual video pipeline: Ideas, Scripting, Voice-over, Editing, Review, Ready to publish, Published.</p>
-              <button type="button" className="btn btn-primary" onClick={() => run(() => addDefaultLists(boardId))}>
-                <IconPlus size={16} /> Add the usual lists
-              </button>
+              <Button kind="primary" icon={<IconPlus size={16} />} onClick={() => run(() => addDefaultLists(boardId))}>Add the usual lists</Button>
             </>
           ) : (
             <p>A manager has to add the lists first.</p>
@@ -565,9 +563,8 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
         </Droppable>
       </DragDropContext>
       {toDelete && (
-        <Popover anchor={toDelete.anchor} onClose={() => setToDelete(null)} width={360} align="end" className="cdel-pop">
+        <Popover anchor={toDelete.anchor} onClose={() => setToDelete(null)} label="Delete card" align="end">
           <DeleteCardConfirm cardId={toDelete.card.id} code={cardCode(code, toDelete.card.number)}
-            onCancel={() => setToDelete(null)}
             onError={(t) => { setToDelete(null); setError(t); }}
             onDeleted={() => {
               const gone = toDelete.card.id;

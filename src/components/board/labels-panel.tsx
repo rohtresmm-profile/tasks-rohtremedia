@@ -12,7 +12,10 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { setCardLabel } from "@/app/(app)/b/card-actions";
 import { deleteLabelWithUndo, labelUsage, restoreLabel, saveLabel, setLabelPatterns, type DeletedLabel } from "@/app/(app)/b/label-actions";
-import { IconBack, IconCheck, IconClose, IconPencil } from "@/components/icons";
+import { IconBack, IconCheck, IconClose, IconPencil, IconPlus } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { IconButton } from "@/components/ui/core/icon-button";
+import { Switch } from "@/components/ui/core/switch";
 import { colorName, hueOf, LABEL_COLORS, type BoardLabel, type LabelColor } from "@/lib/labels";
 import { LabelChip, patternsOn } from "./card-labels";
 
@@ -149,19 +152,21 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
     back = () => setView({ kind: "edit", label: view.label });
     const n = view.uses;
     body = (
-      <div className="lp-confirm">
-        <div className="lp-preview"><LabelChip name={view.label.name} color={view.label.color} className="lbl-lg" /></div>
-        <p>
+      <div className="bd-form">
+        <div className="bd-lp-preview"><LabelChip name={view.label.name} color={view.label.color} className="lbl-lg" /></div>
+        <p className="ui-help">
           {n === null ? "Counting the cards that use this label…"
             : n === 0 ? "No card uses this label."
             : `This label is on ${n} card${n === 1 ? "" : "s"}. Deleting it removes it from ${n === 1 ? "that card" : "all of them"}.`}
+          {" "}You can undo for a few seconds.
         </p>
-        <p className="muted-sm">You can undo for a few seconds.</p>
-        <button
-          type="button"
-          className="btn btn-danger lp-wide"
-          data-autofocus
-          disabled={pending || n === null}
+        <Button
+          kind="danger"
+          size="md"
+          full
+          data-autofocus=""
+          loading={pending}
+          disabled={n === null}
           onClick={() => start(async () => {
             const r = await deleteLabelWithUndo(view.label.id);
             if (!r.ok) return onFail(r.error);
@@ -171,8 +176,8 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
             setView({ kind: "list" });
           })}
         >
-          Delete
-        </button>
+          Delete label
+        </Button>
       </div>
     );
   } else {
@@ -197,17 +202,20 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
   }
 
   return (
-    <div className="lp" ref={root} onKeyDown={trap}>
-      <div className="lp-head">
-        {back ? <button type="button" className="icon-btn" aria-label="Back" onClick={back}><IconBack size={16} /></button> : <span />}
-        <h4>{title}</h4>
-        {onClose ? <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}><IconClose size={16} /></button> : <span />}
-      </div>
+    <div className="bd-lp" ref={root} onKeyDown={trap}>
+      {/* the board menu shows its own "Labels" heading, so the list needs none there */}
+      {(back || onClose) && (
+        <div className="bd-lp-head">
+          {back && <IconButton label="Back" tooltip={false} icon={<IconBack size={16} />} onClick={back} />}
+          <h2 className="ui-pop-title">{title}</h2>
+          {onClose && <IconButton label="Close" tooltip={false} icon={<IconClose size={16} />} onClick={onClose} />}
+        </div>
+      )}
       {body}
       {undo && view.kind === "list" && (
-        <p className="lp-undo" role="status">
+        <p className="bd-lp-undo" role="status">
           Label deleted.
-          <button type="button" className="btn btn-light btn-sm" disabled={pending} onClick={doUndo}>Undo</button>
+          <Button size="sm" disabled={pending} onClick={doUndo}>Undo</Button>
         </p>
       )}
     </div>
@@ -227,23 +235,22 @@ function LabelList({ items, on, q, setQ, more, setMore, withTicks, canEdit, busy
   );
   const shown = needle || more ? found : found.slice(0, FIRST);
   return (
-    <div className="lp-list">
-      <input className="pk-search" value={q} data-autofocus placeholder="Search labels…" aria-label="Search labels" onChange={(e) => setQ(e.target.value)} />
-      <p className="lp-sub">Labels</p>
-      {items.length === 0 && <p className="pk-empty">This board has no labels yet.</p>}
-      {items.length > 0 && found.length === 0 && <p className="pk-empty">No label matches.</p>}
-      <ul className="lp-rows">
+    <div className="bd-form">
+      <input className="ui-input" value={q} data-autofocus placeholder="Search labels" aria-label="Search labels" onChange={(e) => setQ(e.target.value)} />
+      {items.length === 0 && <p className="ui-help">This board has no labels yet.</p>}
+      {items.length > 0 && found.length === 0 && <p className="ui-help">No label matches.</p>}
+      {shown.length > 0 && <ul className="bd-lp-rows">
         {shown.map((l) => {
           const checked = on.has(l.id);
           const name = l.name || colorName(l.color);
           return (
-            <li key={l.id} className="lp-row">
+            <li key={l.id}>
               {withTicks && (
-                <input type="checkbox" className="lp-check" checked={checked} disabled={!canEdit || busy} aria-label={`${name} label on this card`} onChange={() => onToggle(l)} />
+                <input type="checkbox" className="bd-check" checked={checked} disabled={!canEdit || busy} aria-label={`${name} label on this card`} onChange={() => onToggle(l)} />
               )}
               <button
                 type="button"
-                className={`lp-bar lbl lc-${l.color} lh-${hueOf(l.color)}${l.name ? "" : " lbl-empty"}`}
+                className={`bd-lp-bar lbl lc-${l.color} lh-${hueOf(l.color)}${l.name ? "" : " lbl-empty"}`}
                 disabled={withTicks ? !canEdit : !canEdit}
                 aria-pressed={withTicks ? checked : undefined}
                 aria-label={withTicks ? `${name}: ${checked ? "remove from" : "add to"} this card` : `Edit ${name}`}
@@ -253,20 +260,17 @@ function LabelList({ items, on, q, setQ, more, setMore, withTicks, canEdit, busy
                 {l.name}
               </button>
               {canEdit && (
-                <button type="button" className="icon-btn lp-pencil" aria-label={`Edit ${name} label`} onClick={() => onEdit(l)}><IconPencil size={15} /></button>
+                <IconButton label={`Edit ${name} label`} tooltip={false} icon={<IconPencil size={16} />} onClick={() => onEdit(l)} />
               )}
             </li>
           );
         })}
-      </ul>
-      {canEdit && <button type="button" className="btn btn-light lp-wide" onClick={onCreate}>Create a new label</button>}
+      </ul>}
       {!needle && found.length > FIRST && (
-        <button type="button" className="btn btn-light lp-wide" onClick={() => setMore(!more)}>{more ? "Show fewer labels" : "Show more labels"}</button>
+        <Button size="sm" kind="quiet" full onClick={() => setMore(!more)}>{more ? "Show fewer labels" : `Show ${found.length - FIRST} more`}</Button>
       )}
-      <hr className="lp-rule" />
-      <button type="button" className="btn btn-light lp-wide" aria-pressed={patterns} disabled={busy} onClick={onPatterns}>
-        {patterns ? "Turn off colourblind friendly mode" : "Turn on colourblind friendly mode"}
-      </button>
+      {canEdit && <Button size="md" full icon={<IconPlus size={16} />} onClick={onCreate}>Create a new label</Button>}
+      <div className="bd-lp-mode"><Switch checked={patterns} disabled={busy} onChange={onPatterns} label="Colourblind friendly patterns" /></div>
     </div>
   );
 }
@@ -290,16 +294,17 @@ function LabelEditor({ label, busy, onSave, onDelete }: {
   };
 
   return (
-    <form className="lp-edit" onSubmit={(e) => { e.preventDefault(); if (!empty) onSave(name, color); }}>
-      <div className="lp-preview" aria-hidden="true">
+    <form className="bd-form" onSubmit={(e) => { e.preventDefault(); if (!empty) onSave(name, color); }}>
+      <div className="bd-lp-preview" aria-hidden="true">
         <LabelChip name={name.trim()} color={color} className="lbl-lg" />
       </div>
-      <label className="lp-field">
+      <label className="ui-field">
         <span>Title</span>
-        <input className="pk-search" value={name} maxLength={40} data-autofocus onChange={(e) => setName(e.target.value)} />
+        <input className="ui-input" value={name} maxLength={40} data-autofocus onChange={(e) => setName(e.target.value)} />
       </label>
-      <p className="lp-sub">Select a colour</p>
-      <div className="lp-grid" ref={grid} role="radiogroup" aria-label="Label colour">
+      <div className="ui-field">
+      <span>Colour</span>
+      <div className="bd-swatches" ref={grid} role="radiogroup" aria-label="Label colour">
         {LABEL_COLORS.map((c, i) => (
           <button
             key={c.id}
@@ -309,22 +314,20 @@ function LabelEditor({ label, busy, onSave, onDelete }: {
             aria-label={c.name}
             title={c.name}
             tabIndex={color === c.id || (color === "none" && i === 0) ? 0 : -1}
-            className={`lp-swatch lbl lc-${c.id} lh-${hueOf(c.id)}${color === c.id ? " is-on" : ""}`}
+            className={`bd-swatch lbl lc-${c.id} lh-${hueOf(c.id)}`}
             onClick={() => setColor(c.id)}
             onKeyDown={(e) => onGridKey(e, i)}
           >
-            {color === c.id && <IconCheck size={14} />}
+            {color === c.id && <IconCheck size={16} />}
           </button>
         ))}
       </div>
-      <button type="button" className="btn btn-light lp-wide" disabled={color === "none"} onClick={() => setColor("none")}>
-        <IconClose size={14} /> Remove colour
-      </button>
-      {empty && <p className="field-msg">Give the label a title or a colour.</p>}
-      <hr className="lp-rule" />
-      <div className="lp-foot">
-        <button type="submit" className="btn btn-dark" disabled={busy || empty}>{label ? "Save" : "Create"}</button>
-        {onDelete && <button type="button" className="btn btn-danger" disabled={busy} onClick={onDelete}>Delete</button>}
+      </div>
+      <Button size="md" full disabled={color === "none"} onClick={() => setColor("none")}>Remove colour</Button>
+      {empty && <p className="ui-error">Give the label a title or a colour.</p>}
+      <div className="bd-lp-foot">
+        {onDelete && <Button size="md" risky disabled={busy} onClick={onDelete}>Delete</Button>}
+        <Button type="submit" kind="primary" size="md" loading={busy} disabled={empty}>{label ? "Save" : "Create label"}</Button>
       </div>
     </form>
   );

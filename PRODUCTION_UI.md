@@ -1,7 +1,7 @@
 # Rohtrello: Production UI
 
-Status: **P0 and P1 approved by the owner; P2 next** (2026-12-25). Branch: `production-ui` (made from
-`dev` at commit `6da2c7b`; local only, not pushed). No existing screen has changed yet.
+Status: **P0 and P1 approved by the owner; P2 built, waiting for the owner's test** (2026-12-25). Branch: `production-ui` (made from
+`dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
 What this document is: the research, the inventory of every part of today's
@@ -30,7 +30,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | Floating UI installed | done |
 | `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
 | **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, tested and approved by the owner 2026-12-25 |
-| **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`). Next: P2, Opus 5.6, high |
+| **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`) |
+| **P2** | built 2026-12-25, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P3, Opus 5.6, xhigh |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -41,6 +42,21 @@ P1 notes (the app frame):
 - No longer used, **kept until the owner OKs removal**: `src/components/menu-closer.tsx`, and the old rules for `.sw-*`, `.dk-*`,
   `.side-link`, `.side-board`, `.topbar-search`, `.topbar-create`, `.topbar-menu`, `.ts-*`, `.apps-*`, `.ws-*`, `.cb-pop`,
   `.inbox-head/item/foot`, `.board-toast`, `.menu-pop`. Check each name again before removing it.
+
+P2 notes (the board page):
+- Styles: `src/styles/board.css`, classes start with `bd-`. Lists, card faces, "Add a card" / "Add another list" forms, background and
+  dragging were not touched (board rule). `.board-bar`, `.board-bar-end`, `.board-code`, `.board-client`, `.board-role` keep their names.
+- New shared part: `Row` (`core/row.tsx`), a menu row for use inside popovers and steps. New tokens: `--ui-soon*` (due-soon amber).
+- List menu: colour, sort and workflow are now second screens inside the menu, so it stays short. Same choices as before.
+- Quick edit draws itself in `#ui-overlays`; its popups use `side` + `alignTo` so they all open level with the top of the menu.
+- Only the **bar buttons** of Share, Filter, Notifications, Visibility, Automation, Power-Ups and the board menu changed; what they open is P4.
+- The card pickers, labels panel, calendar and delete question are shared with the card window, so those already look new there.
+  Bridge until P3/P4: `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc), and the last rule of
+  `board.css` gives old popups their padding. Remove both when the old popover is gone.
+- `BoardStar` has `bar` for the board bar; without it the home tiles keep today's look until P5.
+- No longer used, **kept until the owner OKs removal**: old rules for `.bv-*`, `.la-*`, `.qe-*`, `.pp-*`, `.bp-*`, `.lp-*`, `.dc-*` (not
+  `.dc-confirm*`, still used by delete board), `.pm-row/.pm-head`, `.pk-title/.pk-wide/.pk-covers`, `.nb-btn/.nb-badge`, `.bf-btn*/.bf-clear/.bf-count`,
+  `.ab-board*/.ab-toast`, `.cdel-pop`, `.board-empty`. Check each name again before removing it.
 
 How the P0 parts work (needed in P1 to P4):
 - Opening and closing times come from the tokens through `data-status` in `core.css`, not from

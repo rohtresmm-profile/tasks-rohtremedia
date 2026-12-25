@@ -6,6 +6,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Popover } from "@/components/ui/popover";
+import { IconButton } from "@/components/ui/core/icon-button";
 import { IconCheck, IconLock, IconPeople } from "@/components/icons";
 import { setBoardVisibility, type Visibility } from "@/app/(app)/b/visibility-actions";
 
@@ -58,14 +59,10 @@ export function VisibilityList({ boardId, value, workspace, canManage, onDone }:
 /** The board bar button + popup. */
 export function BoardVisibility(p: { boardId: string; value: Visibility; workspace: string; canManage: boolean }) {
   const [el, setEl] = useState<HTMLElement | null>(null);
-  const icon = VIS.find((o) => o.value === p.value)?.icon;
+  const now = VIS.find((o) => o.value === p.value);
   return (
     <>
-      <button type="button" className="bar-btn bar-btn-icon bar-btn-x vis-btn" aria-label={`Change visibility (now ${p.value})`}
-        aria-expanded={Boolean(el)} onClick={(e) => setEl(el ? null : e.currentTarget)}>
-        {icon}
-        <span className="xb" aria-hidden="true">Visibility</span>
-      </button>
+      <IconButton size="md" label={`Visibility: ${now?.label ?? p.value}`} icon={now?.icon} aria-haspopup="dialog" aria-expanded={Boolean(el)} onClick={(e) => setEl(el ? null : e.currentTarget)} />
       {el && (
         <Popover anchor={el} onClose={() => setEl(null)} title="Change visibility" width={340} align="end" className="vis-pop">
           <VisibilityList {...p} onDone={(_, ok) => { if (ok) setEl(null); }} />
