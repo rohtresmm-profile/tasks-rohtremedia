@@ -1495,3 +1495,31 @@ html:root .share-tabs { margin-top: 20px; }
   html:root .share-link { grid-template-columns: var(--ctl-md) minmax(0, 1fr); }
   html:root .share-link .rt-select { grid-column: 2; justify-self: start; }
 }
+
+/* Tabs inside popups, panels and pages (owner 2026-12-25, OpenRouter style):
+   plain words on a thin line, the open one dark with a short red underline,
+   instead of a grey box with a white pill. Choice switches that are not
+   tabs (card repeat: daily/weekly) keep the segmented look. */
+html:root :is(.seg[role="tablist"], nav.seg) {
+  display: flex; gap: 4px; height: auto; padding: 0; background: none; border: 0; border-bottom: 1px solid var(--std-line); border-radius: 0; box-shadow: none;
+}
+html:root :is(.seg[role="tablist"], nav.seg) > :is(button, a) {
+  position: relative; flex: none; height: 38px; padding: 0 10px; border: 0; border-radius: 0; background: none; box-shadow: none;
+  font-size: 14px; font-weight: 500; color: var(--fg-2); text-decoration: none; transition: color 140ms ease;
+}
+html:root :is(.seg[role="tablist"], nav.seg) > :is(button, a):hover { background: none !important; color: var(--fg) !important; }
+html:root :is(.seg[role="tablist"], nav.seg) > :is(.is-on, [aria-selected="true"], [aria-current="page"]) { background: none; color: var(--fg); box-shadow: none; }
+html:root :is(.seg[role="tablist"], nav.seg) > :is(.is-on, [aria-selected="true"], [aria-current="page"])::after {
+  content: ""; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; border-radius: 2px; background: var(--brand);
+}
+
+/* Contents of the board menu pages and label popups: compact search box,
+   small plain section labels, light full-width buttons. */
+html:root :is(.drawer, .pop) .pk-search { height: var(--ctl-bar); padding: 0 12px; border: 1px solid var(--std-line-strong); border-radius: var(--r-ctl); font-size: 14px; }
+html:root :is(.drawer, .pop) :is(.lp-sub, .pm-head, .dm-label) { margin: 12px 2px 6px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+html:root :is(.drawer, .pop) .btn.lp-wide { width: 100%; height: var(--ctl-bar); border: 1px solid var(--std-line); border-radius: var(--r-ctl); background: #fff; font-size: 14px; font-weight: 500; color: var(--fg); }
+html:root :is(.drawer, .pop) .lp-rows { gap: 4px; }
+html:root .drawer .dm-panel { gap: 12px; padding: 4px 8px; }
+html:root .drawer .dm-panel > p { font-size: 13px; line-height: var(--lh-read); color: var(--fg-2); }
+/* Model picker: search box keeps its height in the popup. */
+html:root .pop.mp-pop .mp-search { flex: none; }

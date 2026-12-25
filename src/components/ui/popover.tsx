@@ -105,7 +105,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     // Below if it fits; also below (scrolling inside) when there is fair room
     // there, so long lists do not jump over the field; else above if it fits,
     // else the roomier side. Never taller than 70% of the window.
-    const fair = Math.min(natural, 280);
+    const fair = Math.min(natural, 200);
     const up = natural > below && below < fair && (natural <= above || above > below);
     const cap = Math.max(320, Math.round(vh * 0.7));
     const room = Math.min(cap, Math.max(120, up ? above : below));
