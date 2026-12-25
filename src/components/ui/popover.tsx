@@ -34,9 +34,11 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
   const [up, setUp] = useState(false); // opened above the button (it then grows upward)
   const [side, setSide] = useState<"" | "right" | "left">(""); // opened beside a menu
 
+  const nudged = useRef(false); // scrolled the page once to make room below
+
   const place = useCallback(() => {
     if (!anchor || !anchor.isConnected) return;
-    const r = anchor.getBoundingClientRect();
+    let r = anchor.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // Dropdown fields: the list is at least as wide as the field.
@@ -64,6 +66,22 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
       }
     }
     setSide("");
+    // Little room under a button low on the page: scroll its page (or card)
+    // up once, just enough, so the popup opens below it instead of over the
+    // content above (owner 2026-12-25). Only when that page can scroll.
+    if (!nudged.current && !tall && el && natural) {
+      nudged.current = true;
+      const want = Math.min(natural, 320) - (vh - EDGE - (r.bottom + GAP));
+      if (want > 0) {
+        let sp: HTMLElement | null = anchor.parentElement;
+        while (sp && !(/(auto|scroll)/.test(getComputedStyle(sp).overflowY) && sp.scrollHeight > sp.clientHeight)) sp = sp.parentElement;
+        const spare = sp ? sp.scrollHeight - sp.clientHeight - sp.scrollTop : 0;
+        if (sp && spare > 0 && !sp.closest(".pop")) {
+          sp.scrollTop += Math.min(want, spare);
+          r = anchor.getBoundingClientRect();
+        }
+      }
+    }
     const below = vh - EDGE - (r.bottom + GAP);   // room under the button
     const above = r.top - GAP - EDGE;             // room over the button
     if (tall && natural > below) {

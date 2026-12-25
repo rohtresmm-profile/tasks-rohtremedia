@@ -1458,3 +1458,9 @@ html:root .drawer .drawer-head > .icon-btn:last-child { grid-column: 3; }
 html:root .drawer .drawer-body { padding: 6px 6px 10px; animation: rt-menu-in-right 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 html:root .drawer .dm-sep, html:root .drawer .dm hr { margin: 4px 8px; }
 @media (prefers-reduced-motion: reduce) { html:root .drawer, html:root .drawer .drawer-body { animation: none; } }
+/* Model picker: one scrollbar only. The search stays on top and just the
+   list scrolls, filling the popup's height. */
+html:root .pop.mp-pop { display: flex; flex-direction: column; }
+html:root .pop.mp-pop .pop-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+html:root .pop.mp-pop .mp { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+html:root .pop.mp-pop .mp-list { flex: 1; min-height: 0; max-height: none; }
