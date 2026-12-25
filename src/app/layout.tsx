@@ -22,6 +22,7 @@ import "./theme-unify.css";
 import "./theme-standard.css";
 // Phone layout (max-width 760px only); desktop is untouched.
 import "./theme-mobile.css";
+import "./theme-hover.css";
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)

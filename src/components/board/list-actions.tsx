@@ -113,7 +113,7 @@ export function ListActions({
               {canManage && <button type="button" className="la-item" onClick={() => setView("move")}><IconMove size={16} /> Move list</button>}
               {canManage && (
                 <button type="button" className="la-item" onClick={() => done(() => run(() => setListPinned(list.id, !list.pinned), list.pinned ? "List unpinned." : "List pinned to the left."))}>
-                  <IconKeep size={16} /> {list.pinned ? "Unpin list" : "Pin list"} <small>{list.pinned ? "" : "stays at the left while you scroll"}</small>
+                  <IconKeep size={16} /> {list.pinned ? "Unpin list" : "Pin list"} <small>{list.pinned ? "" : "Keeps it on the left"}</small>
                 </button>
               )}
               {canManage && <button type="button" className="la-item" onClick={() => done(onRename)}><IconPencil size={16} /> Rename list</button>}

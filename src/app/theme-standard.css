@@ -20,6 +20,7 @@
   --std-tint: var(--dd-hover);                                     /* red hover / picked */
   --std-tint-faint: color-mix(in srgb, var(--brand) 3%, var(--surface)); /* row hover */
   --std-row-hover: color-mix(in srgb, var(--fg) 2.5%, #fff);       /* neutral row/tile hover (OpenRouter-like) */
+  --std-row-hover-2: color-mix(in srgb, var(--fg) 5%, #fff);       /* neutral menu-item / button hover */
   --std-ring: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); /* focus */
   --std-primary-off: color-mix(in srgb, var(--brand) 32%, #fff);  /* disabled primary */
 }

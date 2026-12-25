@@ -307,23 +307,23 @@ export function CardPanel({
           </div>
         </div>
         {addMenu && (
-          <Popover anchor={addMenu} title="Add to card" width={300} align="start" onClose={() => setAddMenu(null)}>
+          <Popover anchor={addMenu} title="Add to card" width={320} align="start" onClose={() => setAddMenu(null)}>
             <div className="add-menu" role="menu">
               {([
-                ["Labels", "Organise, sort and prioritise", <IconTag key="i" size={18} />, () => openPick("labels", addMenu)],
+                ["Labels", "Sort and prioritise", <IconTag key="i" size={18} />, () => openPick("labels", addMenu)],
                 ["Dates", "Due date and time", <IconCalendar key="i" size={18} />, () => openPick("dates", addMenu)],
                 ["Checklist", "Add subtasks", <IconCheckBox key="i" size={18} />, () => openTool("checklist", addMenu)],
                 ["Members", "Assign people", <IconPeople key="i" size={18} />, () => openPick("members", addMenu)],
-                ["Attachment", "Links, files and scripts", <IconPaperclip key="i" size={18} />, () => openTool("attach", addMenu)],
-                ["Reference video", "A YouTube link to follow", <IconFilm key="i" size={18} />, () => {
+                ["Attachment", "Files and links", <IconPaperclip key="i" size={18} />, () => openTool("attach", addMenu)],
+                ["Reference video", "YouTube link", <IconFilm key="i" size={18} />, () => {
                   const input = document.getElementById(`ref-add-${card.id}`);
                   input?.scrollIntoView({ block: "center", behavior: "smooth" });
                   input?.focus({ preventScroll: true });
                 }],
-                ["Custom fields", "Priority, Editor, Level and more", <IconFields key="i" size={18} />, () => {
+                ["Custom fields", "Priority, editor, level", <IconFields key="i" size={18} />, () => {
                   document.getElementById("cf-title")?.scrollIntoView({ block: "start", behavior: "smooth" });
                 }],
-                ...(card.repeaterOn ? [["Repeat", "Make a copy on a schedule", <IconRepeat key="i" size={18} />, () => openPick("repeat", addMenu)] as const] : []),
+                ...(card.repeaterOn ? [["Repeat", "Copy on a schedule", <IconRepeat key="i" size={18} />, () => openPick("repeat", addMenu)] as const] : []),
               ] as const).map(([label, hint, icon, go]) => (
                 <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>
                   <span className="add-menu-icon">{icon}</span>
