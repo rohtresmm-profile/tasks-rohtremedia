@@ -93,7 +93,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               <li className="prs-row"><span className="prs-text"><b>Every feature</b><small>Admins always have every feature.</small></span></li>
             ) : ([
               ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
-              ["dub", "AI dubbing", "Dub published videos into other languages (coming soon).", person.dub_access],
+              ["dub", "AI dubbing", "Dub published videos into other languages on each board's Dubbing page.", person.dub_access],
             ] as const).map(([key, name, note, on]) => (
               <li key={key} className="prs-row">
                 <span className="prs-text"><b>{name}</b><small>{note}</small></span>

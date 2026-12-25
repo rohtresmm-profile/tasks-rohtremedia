@@ -248,3 +248,7 @@ export const IconChat = (p: P) => (
 export const IconThumb = (p: P) => (
   <Svg {...p}><path d="M6.25 8.75v8.5h-2.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1z" /><path d="M6.25 8.75 9.5 2.75c1.35 0 2.25 1 2 2.4l-.5 2.6h4.4a1.75 1.75 0 0 1 1.72 2.07l-1.1 5.9a1.75 1.75 0 0 1-1.72 1.43H6.25" /></Svg>
 );
+/** Dubbing / languages (2026-12-25): a letter and a glyph with a swap. */
+export const IconLanguage = (p: P) => (
+  <Svg {...p}><g transform="scale(0.8333)"><path d="m5 8 6 6" /><path d="m4 14 6-6 2-3" /><path d="M2 5h12" /><path d="M7 2h1" /><path d="m22 22-5-10-5 10" /><path d="M14 18h6" /></g></Svg>
+);

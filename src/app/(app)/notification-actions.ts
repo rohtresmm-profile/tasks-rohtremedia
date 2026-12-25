@@ -7,7 +7,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 
 export type Notice = {
   id: number;
-  kind: "card_member" | "comment" | "checklist_assign" | "board_member" | "due_soon" | "automation_failed";
+  kind: "card_member" | "comment" | "checklist_assign" | "board_member" | "due_soon" | "automation_failed" | "dub_ready" | "dub_failed";
+  lang: string; // dubs: the language
   actor: string | null;
   code: string | null; // board code
   number: number | null; // card number
@@ -19,7 +20,7 @@ export type Notice = {
   read: boolean;
 };
 
-type Data = { code?: string; number?: number; title?: string; board?: string; excerpt?: string; item?: string; role?: string; error?: string; due?: string };
+type Data = { lang?: string; code?: string; number?: number; title?: string; board?: string; excerpt?: string; item?: string; role?: string; error?: string; due?: string };
 
 export async function loadNotices(limit = 40): Promise<{ items: Notice[]; unread: number }> {
   const me = await requireMe();
@@ -44,6 +45,7 @@ export async function loadNotices(limit = 40): Promise<{ items: Notice[]; unread
       board: d.board ?? "",
       extra: d.excerpt ?? d.item ?? d.role ?? d.error ?? "",
       due: d.due ?? null,
+      lang: d.lang ?? "",
       at: n.created_at,
       read: Boolean(n.read_at),
     };

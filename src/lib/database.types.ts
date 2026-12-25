@@ -1354,6 +1354,89 @@ export type Database = {
           },
         ]
       }
+      dubs: {
+        Row: {
+          board_id: string
+          bytes: number | null
+          card_id: string | null
+          created_at: string
+          created_by: string | null
+          duration_s: number | null
+          el_id: string | null
+          error: string | null
+          expires_at: string | null
+          id: string
+          ready_at: string | null
+          source_url: string
+          status: string
+          storage_key: string | null
+          target_lang: string
+          title: string
+          watermark: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          board_id: string
+          bytes?: number | null
+          card_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_s?: number | null
+          el_id?: string | null
+          error?: string | null
+          expires_at?: string | null
+          id?: string
+          ready_at?: string | null
+          source_url: string
+          status?: string
+          storage_key?: string | null
+          target_lang: string
+          title: string
+          watermark?: boolean
+        }
+        Update: {
+          board_id?: string
+          bytes?: number | null
+          card_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          duration_s?: number | null
+          el_id?: string | null
+          error?: string | null
+          expires_at?: string | null
+          id?: string
+          ready_at?: string | null
+          source_url?: string
+          status?: string
+          storage_key?: string | null
+          target_lang?: string
+          title?: string
+          watermark?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dubs_board_id_fkey"
+            columns: ["board_id"]
+            isOneToOne: false
+            referencedRelation: "boards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dubs_card_id_fkey"
+            columns: ["card_id"]
+            isOneToOne: false
+            referencedRelation: "cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "dubs_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       inbox_items: {
         Row: {
           archived_at: string | null

@@ -26,6 +26,8 @@ function sentence(n: Notice): string {
     case "board_member": return `${who} added you to the board ${n.board}${n.extra ? ` as ${n.extra}` : ""}`;
     case "due_soon": return "A card you are on is due within 24 hours";
     case "automation_failed": return "One of your board rules could not run";
+    case "dub_ready": return `Your ${n.lang || ""} dub is ready`.replace("  ", " ");
+    case "dub_failed": return `Your ${n.lang || ""} dub could not be made`.replace("  ", " ");
   }
 }
 
@@ -123,12 +125,12 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
             ) : (
               <ul className="nb-list">
                 {shown.map((n) => {
-                  const cardHref = n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
+                  const cardHref = (n.kind === "dub_ready" || n.kind === "dub_failed") && n.code ? `/b/${n.code}/dubbing` : n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
                   return (
                     <li key={n.id} className={`nb-item${n.read ? "" : " is-unread"}`}>
                       <span className="nb-who" aria-hidden="true">
                         {n.kind === "due_soon" ? <span className="nb-sys nb-sys-due"><IconClock size={16} /></span>
-                          : n.kind === "automation_failed" ? <span className="nb-sys nb-sys-bad"><IconBolt size={16} /></span>
+                          : n.kind === "automation_failed" || n.kind === "dub_failed" ? <span className="nb-sys nb-sys-bad"><IconBolt size={16} /></span>
                           : <Avatar name={n.actor ?? "?"} size={34} />}
                       </span>
                       <div className="nb-body">
@@ -141,7 +143,7 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
                         )}
                         {n.kind === "comment" && n.extra && <p className="nb-quote">{n.extra}</p>}
                         {n.kind === "checklist_assign" && n.extra && <p className="nb-quote"><IconCheck size={12} /> {n.extra}</p>}
-                        {n.kind === "automation_failed" && n.extra && <p className="nb-quote nb-quote-bad"><IconAlert size={12} /> {n.extra}</p>}
+                        {(n.kind === "automation_failed" || n.kind === "dub_failed") && n.extra && <p className="nb-quote nb-quote-bad"><IconAlert size={12} /> {n.extra}</p>}
                         {n.kind === "due_soon" && n.due && <p className="nb-meta">Due {fmtDateTime(n.due)}</p>}
                         <time className="nb-meta" dateTime={n.at} title={fmtDateTime(n.at)}>{fmtAgo(n.at)}</time>
                       </div>
