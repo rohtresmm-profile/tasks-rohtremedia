@@ -19,6 +19,7 @@
   --std-hover: var(--surface-2);                                   /* neutral hover */
   --std-tint: var(--dd-hover);                                     /* red hover / picked */
   --std-tint-faint: color-mix(in srgb, var(--brand) 3%, var(--surface)); /* row hover */
+  --std-row-hover: color-mix(in srgb, var(--fg) 2.5%, #fff);       /* neutral row/tile hover (OpenRouter-like) */
   --std-ring: 0 0 0 3px color-mix(in srgb, var(--brand) 14%, transparent); /* focus */
   --std-primary-off: color-mix(in srgb, var(--brand) 32%, #fff);  /* disabled primary */
 }
@@ -1266,3 +1267,17 @@ a.igt-row:hover .igt-go { color: var(--fg); transform: translateX(2px); }
 /* Pages never shift sideways when moving between tabs or pages: the
    scrollbar's room is always kept, whether the page scrolls or not. */
 .page, .drawer-body, .sidebar { scrollbar-gutter: stable; }
+
+/* Hover on rows and tiles, all of Rohtrello (owner 2026-12-25, OpenRouter
+   style): the edge stays the same light line and the fill turns a faint
+   grey. No dark outline, no lift, no drop shadow. Applies to A/B title and
+   thumbnail tiles, files, references, notifications, automation rules
+   and admin stat tiles (the dark Inbox panel keeps its own hover). */
+:root :is(.abs-pair, .att-row, .fs-row, .ref-row, .nb-card, .nb-item, .au-row, .au-help li, .abd .ab-row, .stat):hover {
+  background-color: var(--std-row-hover);
+  box-shadow: 0 0 0 1px var(--std-line);
+  border-color: var(--std-line);
+  transform: none;
+}
+:root .desc-view.is-editable:hover { box-shadow: 0 0 0 1px var(--std-line); background-color: var(--std-row-hover); }
+:root :is(.abs-pair, .att-row, .fs-row, .ref-row, .nb-card, .nb-item, .au-row, .stat) { transition: background-color 160ms ease, box-shadow 160ms ease; }
