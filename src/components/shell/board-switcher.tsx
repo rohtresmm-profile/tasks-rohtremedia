@@ -6,10 +6,14 @@
 // sidebar link, or with the "b" key anywhere outside a text field (the same
 // key Trello uses, per trello.com/shortcuts). Enter opens the first match.
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { createPortal } from "react-dom";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { loadSwitcher, toggleStar, type SwitcherBoard } from "@/app/(app)/b/nav-actions";
-import { IconClose, IconGridView, IconListView, IconSearch, IconStar } from "@/components/icons";
+import { IconGridView, IconListView, IconSearch, IconStar } from "@/components/icons";
+import { Dialog } from "@/components/ui/core/dialog";
+import { IconButton } from "@/components/ui/core/icon-button";
+import { OVERLAY_OPEN } from "@/components/ui/core/overlay-open";
+import { Tabs } from "@/components/ui/core/tabs";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { boardBgThumb } from "@/lib/board-bg";
 import { OPEN_SWITCHER } from "./events";
 
@@ -24,20 +28,13 @@ export function BoardSwitcher() {
   const [filter, setFilter] = useState<Filter>("all");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [, start] = useTransition();
-  const panel = useRef<HTMLDivElement>(null);
-  const search = useRef<HTMLInputElement>(null);
-  const opener = useRef<HTMLElement | null>(null);
 
   const show = useCallback(() => {
-    opener.current = document.activeElement as HTMLElement | null;
     setOpen(true);
     setQ("");
     start(async () => setBoards(await loadSwitcher()));
   }, []);
-  const hide = useCallback(() => {
-    setOpen(false);
-    opener.current?.focus?.();
-  }, []);
+  const hide = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
     try {
@@ -47,7 +44,7 @@ export function BoardSwitcher() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
-      if (e.key === "b" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector(".modal-wrap, .share-wrap, .drawer")) {
+      if (e.key === "b" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector(`.modal-wrap, .share-wrap, .drawer, ${OVERLAY_OPEN}`)) {
         e.preventDefault();
         show();
       }
@@ -59,10 +56,6 @@ export function BoardSwitcher() {
       window.removeEventListener("keydown", onKey);
     };
   }, [show]);
-
-  useEffect(() => {
-    if (open) setTimeout(() => search.current?.focus(), 0);
-  }, [open]);
 
   const matches = useMemo(() => {
     const term = q.trim().toLowerCase();
@@ -87,90 +80,58 @@ export function BoardSwitcher() {
     });
   }
 
-  // Esc closes; Tab stays inside the overlay.
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "Escape") { e.preventDefault(); hide(); return; }
-    if (e.key !== "Tab" || !panel.current) return;
-    const items = panel.current.querySelectorAll<HTMLElement>("button, input, a[href]");
-    if (!items.length) return;
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-  }
-
-  if (!open) return null;
-
-  const Section = ({ title, icon, items }: { title: string; icon?: React.ReactNode; items: SwitcherBoard[] }) =>
+  const section = (title: string, items: SwitcherBoard[], icon?: React.ReactNode) =>
     items.length === 0 ? null : (
-      <section className="sw-section">
-        <h3 className="sw-title">{icon}{title}</h3>
-        <ul className={view === "grid" ? "sw-grid" : "sw-list"}>
+      <section className="sh-sw-section" key={title}>
+        <h3>{icon}{title}</h3>
+        <ul data-view={view}>
           {items.map((b) => (
-            <li key={`${title}-${b.id}`} className="sw-item">
-              <button type="button" className="sw-open" onClick={() => go(b)} aria-label={`Open ${b.name}`}>
-                <span className="sw-thumb" style={{ background: boardBgThumb(b.background, b.code) }} />
-                <span className="sw-name"><b>{b.name}</b><small>{b.code}{b.client ? ` · ${b.client}` : ""}</small></span>
+            <li key={b.id}>
+              <button type="button" className="sh-sw-open" onClick={() => go(b)} aria-label={`Open ${b.name}`}>
+                <span className="sh-sw-thumb" style={{ background: boardBgThumb(b.background, b.code) }} />
+                <span className="sh-sw-name"><b>{b.name}</b><small>{b.code}{b.client ? ` · ${b.client}` : ""}</small></span>
               </button>
-              <button type="button" className={`sw-star${b.starred ? " is-on" : ""}`} aria-pressed={b.starred}
-                aria-label={b.starred ? `Unstar ${b.name}` : `Star ${b.name}`} onClick={() => star(b)}>
-                <IconStar size={15} filled={b.starred} />
-              </button>
+              <IconButton label={b.starred ? `Unstar ${b.name}` : `Star ${b.name}`} tooltip={false} selected={b.starred} aria-pressed={b.starred}
+                className="sh-sw-star" icon={<IconStar size={16} filled={b.starred} />} onClick={() => star(b)} />
             </li>
           ))}
         </ul>
       </section>
     );
 
-  return createPortal(
-    <div className="sw-wrap" onKeyDown={onKeyDown}>
-      <button type="button" className="sw-scrim" aria-label="Close" tabIndex={-1} onClick={hide} />
-      <div className="sw" role="dialog" aria-modal="true" aria-label="Switch boards" ref={panel}>
-        <div className="sw-top">
-          <label className="sw-search">
-            <IconSearch size={16} />
-            <input
-              ref={search}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) go(matches[0]); }}
-              placeholder="Search your boards"
-              aria-label="Search your boards"
-            />
-          </label>
-          <button type="button" className="sw-tool" aria-label={view === "grid" ? "Show as list" : "Show as tiles"}
-            title={view === "grid" ? "Show as list" : "Show as tiles"}
-            onClick={() => {
-              const v = view === "grid" ? "list" : "grid";
-              setView(v);
-              try { localStorage.setItem(VIEW_KEY, v); } catch {}
-            }}>
-            {view === "grid" ? <IconListView size={18} /> : <IconGridView size={18} />}
-          </button>
-          <button type="button" className="sw-tool" aria-label="Close" onClick={hide}><IconClose size={18} /></button>
-        </div>
-        <div className="sw-chips" role="tablist" aria-label="Filter boards">
-          <button type="button" role="tab" aria-selected={filter === "all"} className={filter === "all" ? "is-on" : ""} onClick={() => setFilter("all")}>All</button>
-          <button type="button" role="tab" aria-selected={filter === "starred"} className={filter === "starred" ? "is-on" : ""} onClick={() => setFilter("starred")}>Starred</button>
-        </div>
-        <div className="sw-body">
-          {boards === null ? (
-            <p className="sw-empty">Loading your boards…</p>
-          ) : matches.length === 0 ? (
-            <p className="sw-empty">{q ? `No boards match “${q}”.` : filter === "starred" ? "No starred boards yet. Use the star on a board." : "You are not on any board yet."}</p>
-          ) : q ? (
-            <Section title="Results" items={matches} />
-          ) : (
-            <>
-              <Section title="Starred" icon={<IconStar size={15} />} items={starred} />
-              {filter === "all" && <Section title="Recent" items={recent} />}
-              {filter === "all" && <Section title="All boards" items={matches} />}
-            </>
-          )}
-        </div>
-        <p className="sw-hint"><kbd>b</kbd> opens this anywhere · <kbd>Enter</kbd> opens the first match · <kbd>Esc</kbd> closes</p>
+  return (
+    <Dialog open={open} onClose={hide} title="Switch boards" size="lg" className="sh-sw"
+      footer={<p className="sh-sw-hint"><kbd className="ui-kbd">B</kbd> opens this anywhere <span>·</span> <kbd className="ui-kbd">Enter</kbd> opens the first match <span>·</span> <kbd className="ui-kbd">Esc</kbd> closes</p>}>
+      <div className="sh-sw-top">
+        <label className="ui-input sh-sw-search">
+          <IconSearch size={16} />
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && matches[0]) go(matches[0]); }}
+            placeholder="Search your boards"
+            aria-label="Search your boards"
+          />
+        </label>
+        <Tabs label="Filter boards" value={filter} onChange={(v) => setFilter(v as Filter)} items={[{ value: "all", label: "All" }, { value: "starred", label: "Starred" }]} />
+        <IconButton size="md" label={view === "grid" ? "Show as list" : "Show as tiles"} icon={view === "grid" ? <IconListView size={18} /> : <IconGridView size={18} />}
+          onClick={() => {
+            const v = view === "grid" ? "list" : "grid";
+            setView(v);
+            try { localStorage.setItem(VIEW_KEY, v); } catch {}
+          }} />
       </div>
-    </div>,
-    document.body,
+      {boards === null ? (
+        <SkeletonRows rows={6} avatar label="Loading your boards" />
+      ) : matches.length === 0 ? (
+        <p className="sh-none">{q ? `No boards match “${q}”.` : filter === "starred" ? "No starred boards yet. Use the star on a board." : "You are not on any board yet."}</p>
+      ) : q ? section("Results", matches) : (
+        <>
+          {section("Starred", starred, <IconStar size={16} />)}
+          {filter === "all" && section("Recent", recent)}
+          {filter === "all" && section("All boards", matches)}
+        </>
+      )}
+    </Dialog>
   );
 }

@@ -11,6 +11,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect } from "react";
 import { IconMenu } from "@/components/icons";
+import { IconButton } from "@/components/ui/core/icon-button";
 
 const MOBILE = 760;
 
@@ -43,9 +44,7 @@ export function SidebarToggle() {
 
   return (
     <>
-      <button type="button" className="topbar-menu" onClick={toggle} aria-label="Show or hide the sidebar" title="Show or hide the sidebar">
-        <IconMenu size={20} />
-      </button>
+      <IconButton size="md" label="Show or hide the sidebar" icon={<IconMenu size={18} />} onClick={toggle} />
       {/* phones: tapping outside the open menu closes it */}
       <button type="button" className="mnav-scrim" aria-label="Close menu" tabIndex={-1}
         onClick={() => delete document.documentElement.dataset.mnav} />

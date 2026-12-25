@@ -10,7 +10,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import { loadTargets, type MoveTarget } from "@/app/(app)/b/card-actions";
 import { addInbox, deleteInbox, listInbox, moveInboxToList, setInboxArchived, type InboxItem } from "@/app/(app)/b/inbox-actions";
 import { IconArchive, IconAudio, IconBulb, IconClose, IconFilm, IconInbox, IconLink, IconLock, IconMove, IconScript, IconTrash } from "@/components/icons";
-import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/core/button";
+import { IconButton } from "@/components/ui/core/icon-button";
+import { Popover } from "@/components/ui/core/popover";
+import { Select } from "@/components/ui/core/select";
+import { usePopup } from "@/components/ui/core/steps";
 import { fmtAgo } from "@/lib/format";
 import { INBOX_STATE, TOGGLE_INBOX } from "./events";
 
@@ -25,7 +29,6 @@ export function InboxPanel() {
   const [items, setItems] = useState<InboxItem[] | null>(null);
   const [sort, setSort] = useState<Sort>("new");
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const [moving, setMoving] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
@@ -99,28 +102,28 @@ export function InboxPanel() {
     });
 
   return (
-    <aside className={`inbox${closing ? " is-closing" : ""}`} aria-label="Your inbox">
-      <header className="inbox-head">
-        <span className="inbox-badge"><IconInbox size={17} /></span>
+    <aside className={`inbox sh-inbox${closing ? " is-closing" : ""}`} aria-label="Your inbox">
+      <header className="sh-in-head">
+        <IconInbox size={18} />
         <h2>{archived ? "Archived inbox" : "Inbox"}</h2>
-        <Select ariaLabel="Sort the inbox" size="sm" value={sort} className="inbox-sort"
+        <Select ariaLabel="Sort the inbox" size="sm" value={sort}
           options={[{ value: "new", label: "Newest first" }, { value: "old", label: "Oldest first" }, { value: "az", label: "A to Z" }]}
           onChange={(v) => { setSort(v as Sort); try { localStorage.setItem(SORT_KEY, v); } catch {} }} />
-        <button type="button" className="icon-btn inbox-x" aria-label="Close the inbox" onClick={() => setOpenSaved(false)}><IconClose size={16} /></button>
+        <IconButton label="Close the inbox" icon={<IconClose size={16} />} onClick={() => setOpenSaved(false)} />
       </header>
 
       {!archived && (
-        <div className="inbox-add">
-          <input ref={input} maxLength={200} placeholder="Add a card" aria-label="Add to your inbox"
+        <div className="sh-in-add">
+          <input ref={input} className="ui-input" maxLength={200} placeholder="Add a card" aria-label="Add to your inbox"
             onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} disabled={pending} />
         </div>
       )}
-      {msg && <p className={`inbox-msg ${msg.ok ? "is-ok" : "is-bad"}`} role="status">{msg.text}</p>}
+      {msg && <p className="sh-in-msg" data-ok={msg.ok || undefined} role="status">{msg.text}</p>}
 
-      <div className="inbox-body">
+      <div className="sh-in-body">
         {items === null ? <SkeletonRows rows={3} lines={1} label="Loading your inbox" /> : sorted.length === 0 ? (
-          archived ? <p className="inbox-empty">No archived items.</p> : (
-            <div className="inbox-intro">
+          archived ? <p className="sh-none">No archived items.</p> : (
+            <div className="sh-in-intro">
               {/* floating ideas: video, script, voice-over, link, idea */}
               <div className="inbox-art" aria-hidden="true">
                 <span className="ia ia-1"><IconFilm size={22} /></span>
@@ -134,67 +137,73 @@ export function InboxPanel() {
             </div>
           )
         ) : (
-          <ul className="inbox-list">
-            {sorted.map((it, i) => (
-              <li key={it.id} className="inbox-item" style={{ animationDelay: `${Math.min(i, 8) * 30}ms` }}>
+          <ul className="sh-in-list">
+            {sorted.map((it) => (
+              <li key={it.id}>
                 <p>{it.title}</p>
                 <small>{fmtAgo(it.createdAt)}</small>
-                <div className="inbox-actions">
+                <div className="sh-in-actions">
                   {!archived && (
-                    <button type="button" className="btn-text btn-text-plain" onClick={() => setMoving(moving === it.id ? null : it.id)}><IconMove size={14} /> Move to board</button>
+                    <Popover title="Move to board" size="sm" trigger={<Button kind="quiet" size="sm" icon={<IconMove size={16} />}>Move to board</Button>}>
+                      <InboxMove onPick={async (listId) => {
+                        const r = await moveInboxToList(it.id, listId);
+                        if (!r.ok) return r.error;
+                        setMsg({ ok: true, text: `Added as ${r.code}-${String(r.number).padStart(3, "0")}.` });
+                        reload();
+                        router.refresh();
+                        return null;
+                      }} />
+                    </Popover>
                   )}
-                  <button type="button" className="btn-text btn-text-plain" disabled={pending}
+                  <Button kind="quiet" size="sm" disabled={pending} icon={<IconArchive size={16} />}
                     onClick={() => run(() => setInboxArchived(it.id, !archived), archived ? "Back in your inbox." : "Archived.")}>
-                    <IconArchive size={14} /> {archived ? "Restore" : "Archive"}
-                  </button>
+                    {archived ? "Restore" : "Archive"}
+                  </Button>
                   {confirmDel === it.id ? (
-                    <button type="button" className="btn btn-danger btn-sm inbox-del" disabled={pending}
-                      onClick={() => { setConfirmDel(null); run(() => deleteInbox(it.id), "Deleted for good."); }}>Delete for good</button>
+                    <Button kind="danger" size="sm" disabled={pending} onClick={() => { setConfirmDel(null); run(() => deleteInbox(it.id), "Deleted for good."); }}>Delete for good</Button>
                   ) : (
-                    <button type="button" className="btn-text btn-text-plain" disabled={pending} onClick={() => setConfirmDel(it.id)}><IconTrash size={14} /> Delete</button>
+                    <Button kind="quiet" size="sm" disabled={pending} icon={<IconTrash size={16} />} onClick={() => setConfirmDel(it.id)}>Delete</Button>
                   )}
                 </div>
-                {moving === it.id && (
-                  <InboxMove onPick={(listId) => start(async () => {
-                    const r = await moveInboxToList(it.id, listId);
-                    if (!r.ok) return setMsg({ ok: false, text: r.error });
-                    setMoving(null);
-                    setMsg({ ok: true, text: `Added as ${r.code}-${String(r.number).padStart(3, "0")}.` });
-                    reload();
-                    router.refresh();
-                  })} />
-                )}
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <footer className="inbox-foot">
-        <button type="button" className="btn-text btn-text-plain" onClick={() => { setArchived(!archived); setItems(null); }}>
-          {archived ? "Back to the inbox" : "View archived items"}
-        </button>
-        <p><IconLock size={13} /> Your inbox is only visible to you</p>
+      <footer className="sh-in-foot">
+        <Button kind="quiet" size="sm" onClick={() => { setArchived(!archived); setItems(null); }}>{archived ? "Back to the inbox" : "View archived items"}</Button>
+        <p><IconLock size={16} /> Your inbox is only visible to you</p>
       </footer>
     </aside>
   );
 }
 
-function InboxMove({ onPick }: { onPick: (listId: string) => void }) {
+/** Pick a board and a list. `onPick` gives back what went wrong, or null when the card was added. */
+function InboxMove({ onPick }: { onPick: (listId: string) => Promise<string | null> }) {
+  const popup = usePopup();
   const [targets, setTargets] = useState<MoveTarget[] | null>(null);
   const [boardId, setBoardId] = useState("");
   const [listId, setListId] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, start] = useTransition();
   useEffect(() => { void loadTargets().then((t) => { setTargets(t); if (t[0]) setBoardId(t[0].id); }); }, []);
-  if (!targets) return <p className="inbox-empty">Loading boards…</p>;
+  if (!targets) return <SkeletonRows rows={2} lines={1} label="Loading boards" />;
   const board = targets.find((t) => t.id === boardId);
   return (
-    <div className="inbox-move">
-      <Select ariaLabel="Board" size="sm" value={boardId} className="rt-block" options={targets.map((t) => ({ value: t.id, label: t.name, hint: t.code }))}
-        onChange={(v) => { setBoardId(v); setListId(""); }} />
-      <Select ariaLabel="List" size="sm" value={listId} placeholder="Pick a list…" className="rt-block"
-        options={(board?.lists ?? []).map((l) => ({ value: l.id, label: l.name, disabled: l.kind !== "normal", hint: l.kind !== "normal" ? "Cards start in a normal list" : undefined }))}
-        onChange={setListId} />
-      <button type="button" className="btn btn-primary btn-sm" disabled={!listId} onClick={() => onPick(listId)}>Add to board</button>
-    </div>
+    <>
+      <div className="ui-field"><span>Board</span>
+        <Select ariaLabel="Board" value={boardId} options={targets.map((t) => ({ value: t.id, label: t.name, hint: t.code }))} onChange={(v) => { setBoardId(v); setListId(""); }} />
+      </div>
+      <div className="ui-field"><span>List</span>
+        <Select ariaLabel="List" value={listId} placeholder="Pick a list…" onChange={setListId}
+          options={(board?.lists ?? []).map((l) => ({ value: l.id, label: l.name, disabled: l.kind !== "normal", hint: l.kind !== "normal" ? "Cards start in a normal list" : undefined }))} />
+      </div>
+      {err && <p className="ui-error" role="alert">{err}</p>}
+      <Button kind="primary" full disabled={!listId} loading={busy} onClick={() => start(async () => {
+        const problem = await onPick(listId);
+        if (problem) setErr(problem); else popup.close();
+      })}>Add to board</Button>
+    </>
   );
 }

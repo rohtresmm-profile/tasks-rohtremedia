@@ -3,6 +3,7 @@
 // The Filter button in the board bar and its panel (shortcut: F).
 // Filters the cards on the board as you choose; nothing is saved. While a
 // filter is on, cards cannot be dragged (their order would be unclear).
+import { OVERLAY_OPEN } from "@/components/ui/core/overlay-open";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Avatar } from "@/components/brand";
@@ -38,7 +39,7 @@ export function BoardFilterButton({ boardId, labels, people, meId }: {
     const onKey = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if ((e.key === "f" || e.key === "F") && !typing(e.target)
-          && !document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap, .la, .au-scrim, .pop")) {
+          && !document.querySelector(`.modal-wrap, .qe-wrap, .share-wrap, .drawer, .la, .au-scrim, .pop, ${OVERLAY_OPEN}`)) {
         e.preventDefault();
         setFilterOpen(boardId, !open);
       } else if (e.key === "Escape" && open && !document.querySelector(".rt-options")) {

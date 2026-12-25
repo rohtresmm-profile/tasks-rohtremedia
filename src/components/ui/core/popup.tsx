@@ -119,7 +119,7 @@ export function PopupTrigger({ engine, trigger, getProps }: {
   return cloneElement(el, { ...props, role: el.props.role });
 }
 
-export function PopupBox({ engine, getProps, title, label, width, size, headless, flush, steps, className, children }: {
+export function PopupBox({ engine, getProps, title, label, width, size, headless, flush, footer, steps, className, children }: {
   engine: PopupEngine;
   getProps: (own?: React.HTMLProps<HTMLElement>) => Record<string, unknown>;
   title?: string;
@@ -129,6 +129,7 @@ export function PopupBox({ engine, getProps, title, label, width, size, headless
   size: "sm" | "md" | "lg";
   headless?: boolean;
   flush?: boolean;
+  footer?: React.ReactNode;
   steps?: Steps;
   className?: string;
   children: React.ReactNode;
@@ -161,7 +162,7 @@ export function PopupBox({ engine, getProps, title, label, width, size, headless
         data-sheet={phone || undefined}
         style={width ? ({ "--ui-pop-w": `${width}px` } as React.CSSProperties) : undefined}
       >
-        <PopupFrame nav={nav} steps={steps} title={title} titleId={titleId} headless={headless} flush={flush} onClose={close}>{children}</PopupFrame>
+        <PopupFrame nav={nav} steps={steps} title={title} titleId={titleId} headless={headless} flush={flush} footer={footer} onClose={close}>{children}</PopupFrame>
       </div>
     </div>
   );

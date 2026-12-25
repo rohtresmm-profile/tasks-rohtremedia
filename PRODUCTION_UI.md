@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 built, waiting for the owner's manual test; P1 next** (2026-12-25). Branch: `production-ui` (made from
+Status: **P0 approved by the owner; P1 built, waiting for the owner's test** (2026-12-25). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed). No existing screen has changed yet.
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -29,8 +29,18 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | This document | done (3a4add4) |
 | Floating UI installed | done |
 | `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
-| **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, **not yet looked at in a browser**; owner tests by hand |
-| **Next: P1** | Starts when the owner says P0 passed. Scope in section 7. Model: Opus 5.6, high |
+| **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, tested and approved by the owner 2026-12-25 |
+| **P1** | built 2026-12-25, type check clean, not yet seen in a browser; **waiting for the owner's test**. Next: P2, Opus 5.6, high |
+
+P1 notes (the app frame):
+- Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
+  boxes because the old files still set their place in the page (grid, sliding the board aside, printing).
+- New shared parts: `Toast`, `OVERLAY_OPEN` (keyboard shortcuts b, c, e, f stay quiet while a new popup is open), `footer` on
+  popups, and `media`, `end`, `radio`, `newTab` on `MenuItem`.
+- Dock and inbox stay graphite: they re-set the colour names, so shared parts inside turn light by themselves.
+- No longer used, **kept until the owner OKs removal**: `src/components/menu-closer.tsx`, and the old rules for `.sw-*`, `.dk-*`,
+  `.side-link`, `.side-board`, `.topbar-search`, `.topbar-create`, `.topbar-menu`, `.ts-*`, `.apps-*`, `.ws-*`, `.cb-pop`,
+  `.inbox-head/item/foot`, `.board-toast`, `.menu-pop`. Check each name again before removing it.
 
 How the P0 parts work (needed in P1 to P4):
 - Opening and closing times come from the tokens through `data-status` in `core.css`, not from
@@ -50,6 +60,14 @@ How the P0 parts work (needed in P1 to P4):
 Rules while building: no push/merge/delete without the owner's OK; `dev`
 untouched; no feature, database or API change; card face design unchanged;
 nothing removed from the UI.
+
+**Board rule (owner, 2026-12-25, applies in every phase):** the board itself keeps today's
+design. Do not change the cards on the lists (cover, labels, title, icons, progress, avatar,
+colours, sizes), the lists (column shape, width, colour, spacing, header look), the board
+background, how the lists sit side by side, or drag and drop. The small buttons that sit on a
+list or card (⋯, pencil, "Add a card") keep their look too; only what opens from them changes.
+Everything else on the board page changes: the board bar, all popups, menus, panels and the
+buttons, dropdowns, tabs and switches inside them. The opened card window changes as well (P3).
 
 ## 0c. Original open questions (now answered above)
 
@@ -337,7 +355,7 @@ them (Q8).
 |---|---|
 | P0 Foundation | Tokens, base, primitives (Button, IconButton, Popover, Menu, Select, Dialog, Drawer, Tooltip, Tabs, Switch), z-index layers, motion, reduced-motion. A new component sheet page (replaces nothing; `/design` stays). |
 | P1 Shell | Top bar, left sidebar (dock style on home kept), bottom dock, inbox panel, avatar/apps/workspace menus, create board, board switcher, toasts. |
-| P2 Board page | Board bar (icons: no squares, tooltips), view switcher, lists, list ⋯ menu, composers, quick edit, table/timeline/dashboard views. Card face untouched. |
+| P2 Board page | Board bar (icons: no squares, tooltips), view switcher, the popups that open from lists and cards (list ⋯ menu, quick edit), table/timeline/dashboard views. Lists and card faces untouched (board rule, section 0b). |
 | P3 Card window | Modal, toolbar, every card popover (Add, labels, members, dates, attach, cover, move, copy, A/B, voice-over, delete), sections, comments, dock. Nested popups → in-place steps. |
 | P4 Board panels | Board menu and all its pages, Share, Filter, Visibility, Notifications, Power-Ups, Automation center, Dubbing page. |
 | P5 App pages | Home (boards), Planner, Templates, Archived, Search, Account. |

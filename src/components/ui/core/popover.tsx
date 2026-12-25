@@ -22,6 +22,8 @@ export type PopoverProps = PopupOpening & {
   steps?: Steps;
   /** Content brings its own padding (lists of rows). */
   flush?: boolean;
+  /** Stays at the bottom while the content scrolls. */
+  footer?: React.ReactNode;
   className?: string;
   children: React.ReactNode;
 };
@@ -31,14 +33,14 @@ export function Popover(props: PopoverProps) {
   return <OverlayTree><PopoverBody {...props} /></OverlayTree>;
 }
 
-function PopoverBody({ title, label, size = "md", width, steps, flush, className, children, ...opening }: PopoverProps) {
+function PopoverBody({ title, label, size = "md", width, steps, flush, footer, className, children, ...opening }: PopoverProps) {
   const engine = usePopupEngine(opening);
   const role = useRole(engine.context, { role: "dialog" });
   const { getReferenceProps, getFloatingProps } = useInteractions([engine.click, engine.dismiss, role]);
   return (
     <>
       <PopupTrigger engine={engine} trigger={opening.trigger} getProps={getReferenceProps} />
-      <PopupBox engine={engine} getProps={getFloatingProps} title={title} label={label} size={size} width={width} steps={steps} flush={flush} className={className}>
+      <PopupBox engine={engine} getProps={getFloatingProps} title={title} label={label} size={size} width={width} steps={steps} flush={flush} footer={footer} className={className}>
         {children}
       </PopupBox>
     </>

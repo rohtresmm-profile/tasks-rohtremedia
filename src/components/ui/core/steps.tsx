@@ -83,7 +83,7 @@ export function useSteps() {
 export type StepsState = ReturnType<typeof useSteps>;
 
 /** Header (title left, × right) and the scrolling body with its steps. */
-export function PopupFrame({ nav, steps, title, titleId, headless = false, flush = false, onClose, children }: {
+export function PopupFrame({ nav, steps, title, titleId, headless = false, flush = false, footer, onClose, children }: {
   nav: StepsState;
   steps?: Steps;
   title?: string;
@@ -92,6 +92,8 @@ export function PopupFrame({ nav, steps, title, titleId, headless = false, flush
   headless?: boolean;
   /** No padding around the content (menus and lists bring their own). */
   flush?: boolean;
+  /** Stays at the bottom of the first screen while the content scrolls (main button of a form). */
+  footer?: React.ReactNode;
   onClose: () => void;
   children: React.ReactNode;
 }) {
@@ -113,6 +115,7 @@ export function PopupFrame({ nav, steps, title, titleId, headless = false, flush
           <div key={`${i}-${id}`} className="ui-view" data-direction={nav.direction ?? undefined} hidden={i !== nav.trail.length - 1}>{steps?.[id]?.content}</div>
         ))}
       </div>
+      {footer && !now && <footer className="ui-pop-foot">{footer}</footer>}
     </PopupProvider>
   );
 }

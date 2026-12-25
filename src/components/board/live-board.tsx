@@ -21,7 +21,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "rea
 import {
   addDefaultLists, archiveList, createCard, createList, moveCard, moveList, renameList, setListKind,
 } from "@/app/(app)/b/actions";
-import { IconArchive, IconClose, IconCollapse, IconPencil, IconTrash, IconPlus, IconAlert, IconCheck } from "@/components/icons";
+import { IconArchive, IconClose, IconCollapse, IconPencil, IconTrash, IconPlus } from "@/components/icons";
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
 import { ListActions } from "./list-actions";
@@ -31,6 +31,9 @@ import { QuickEdit } from "./quick-edit";
 import { useCardSway } from "./card-sway";
 import { DeleteCardConfirm } from "./delete-card";
 import { Popover } from "@/components/ui/popover";
+import { Button } from "@/components/ui/core/button";
+import { OVERLAY_OPEN } from "@/components/ui/core/overlay-open";
+import { Toast } from "@/components/ui/core/toast";
 import { cardCode } from "@/lib/card-code";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CardFace } from "./board";
@@ -233,7 +236,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "c" && canEdit && hovered.current && !document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap, .la")
+      if (e.key === "c" && canEdit && hovered.current && !document.querySelector(`.modal-wrap, .qe-wrap, .share-wrap, .drawer, .la, ${OVERLAY_OPEN}`)
           && !(t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)))) {
         e.preventDefault();
         const card = hovered.current.card;
@@ -243,7 +246,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       }
       if (e.key !== "e") return;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-      if (!hovered.current || document.querySelector(".modal-wrap, .qe-wrap, .share-wrap, .drawer, .sw-wrap, .la")) return;
+      if (!hovered.current || document.querySelector(`.modal-wrap, .qe-wrap, .share-wrap, .drawer, .la, ${OVERLAY_OPEN}`)) return;
       e.preventDefault();
       setQuick({ card: hovered.current.card, rect: hovered.current.el.getBoundingClientRect() });
     };
@@ -387,13 +390,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
   return (
     <div className="board-live" onClick={onBoardClick}>
       {opening !== null && <CardSkeleton onClose={() => setOpening(null)} />}
-      {error && (
-        <div className="board-toast board-toast-bad" role="alert">
-          <span className="bt-ico" aria-hidden="true"><IconAlert size={16} /></span>
-          <span className="bt-text">{error}</span>
-          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setError("")}><IconClose size={14} /></button>
-        </div>
-      )}
+      <Toast kind="bad" text={error || null} onClose={() => setError("")} />
       {filtering && (
         <div className="bf-banner" role="status">
           <b>{matchCount}</b> card{matchCount === 1 ? "" : "s"} match the filter. Cards cannot be dragged while it is on.
@@ -579,14 +576,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
             }} />
         </Popover>
       )}
-      {notice && (
-        <div className="board-toast board-toast-ok" role="status">
-          <span className="bt-ico" aria-hidden="true"><IconCheck size={16} /></span>
-          <span className="bt-text">{notice.text}</span>
-          {notice.undo && <button type="button" className="btn btn-light btn-sm" onClick={notice.undo}>Undo</button>}
-          <button type="button" className="icon-btn" aria-label="Dismiss" onClick={() => setNotice(null)}><IconClose size={14} /></button>
-        </div>
-      )}
+      <Toast text={notice?.text ?? null} onClose={() => setNotice(null)} action={notice?.undo && <Button size="sm" onClick={notice.undo}>Undo</Button>} />
       {quick && (
         <QuickEdit
           card={{

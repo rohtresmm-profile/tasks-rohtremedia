@@ -9,7 +9,7 @@ export function SearchShortcut() {
       const t = e.target as HTMLElement | null;
       if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-      const box = document.querySelector<HTMLInputElement>(".topbar-search input");
+      const box = document.querySelector<HTMLInputElement>("[data-card-search]");
       if (box) {
         e.preventDefault();
         box.focus();

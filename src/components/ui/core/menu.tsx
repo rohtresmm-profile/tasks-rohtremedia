@@ -60,21 +60,29 @@ function MenuBody({ label, size = "sm", width, steps, className, children, ...op
   );
 }
 
-export function MenuItem({ icon, children, text, note, shortcut, checked, danger = false, disabled = false, href, step, keepOpen = false, onSelect, ref: own }: {
+export function MenuItem({ icon, media, children, text, note, shortcut, end, checked, radio = false, danger = false, disabled = false, href, newTab = false, step, keepOpen = false, onSelect, ref: own }: {
   icon?: React.ReactNode;
+  /** A picture instead of an icon, 28px (logo, workspace mark). */
+  media?: React.ReactNode;
   children: React.ReactNode;
   /** Words to find it by when typing, if the label is not plain text. */
   text?: string;
   /** One grey line under the label. */
   note?: string;
   shortcut?: string;
+  /** Small icon at the end of the row. */
+  end?: React.ReactNode;
   /** A row that can be on or off: shows a tick. */
   checked?: boolean;
+  /** With `checked`: one of a group, only one can be on. */
+  radio?: boolean;
   /** Red text: Delete, Remove. */
   danger?: boolean;
   disabled?: boolean;
   /** Opens a page. */
   href?: string;
+  /** Opens `href` in a new browser tab (other sites). */
+  newTab?: boolean;
   /** Opens this step inside the same popup. */
   step?: string;
   /** Leave the menu open after choosing (rows with a tick). */
@@ -99,7 +107,7 @@ export function MenuItem({ icon, children, text, note, shortcut, checked, danger
   } as React.HTMLProps<HTMLElement>);
   const look = {
     className: "ui-row",
-    role: checked === undefined ? "menuitem" : "menuitemcheckbox",
+    role: checked === undefined ? "menuitem" : radio ? "menuitemradio" : "menuitemcheckbox",
     "aria-checked": checked,
     "aria-disabled": disabled || undefined,
     "data-active": (isActive && !disabled) || undefined,
@@ -108,12 +116,17 @@ export function MenuItem({ icon, children, text, note, shortcut, checked, danger
   const inside = (
     <>
       {icon && <span className="ui-row-icon">{icon}</span>}
+      {media && <span className="ui-row-media">{media}</span>}
       <span className="ui-row-text"><span>{children}</span>{note && <small>{note}</small>}</span>
       {shortcut && <kbd className="ui-row-end">{shortcut}</kbd>}
+      {end && <span className="ui-row-end">{end}</span>}
       {step && <span className="ui-row-end"><IconChevron size={16} /></span>}
       {checked !== undefined && <span className="ui-row-tick" data-on={checked || undefined}><IconCheck size={16} /></span>}
     </>
   );
+  if (href && newTab && !disabled) {
+    return <a {...props} {...look} href={href} target="_blank" rel="noopener noreferrer" ref={mergedRef as React.Ref<HTMLAnchorElement>}>{inside}</a>;
+  }
   return href && !disabled
     ? <Link {...props} {...look} href={href} ref={mergedRef as React.Ref<HTMLAnchorElement>}>{inside}</Link>
     : <button type="button" {...props} {...look} ref={mergedRef as React.Ref<HTMLButtonElement>}>{inside}</button>;

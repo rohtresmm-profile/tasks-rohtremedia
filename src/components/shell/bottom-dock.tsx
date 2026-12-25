@@ -1,16 +1,16 @@
 "use client";
 
 // Bottom dock: Inbox, Planner, Board, Switch boards, in Rohtrello's own look.
-// An ink pill with three parts:
-//  - Inbox, a toggle: a yellow dot lights up while your inbox is open.
+// A graphite bar with three parts:
+//  - Inbox, a toggle: a red dot lights up while your inbox is open.
 //  - Planner and Board, the two pages: a red highlight slides to the one you
 //    are on (it moves as soon as you tap, before the page has loaded, and a
-//    thin yellow bar runs under it while it loads).
+//    thin bar runs under it while it loads).
 //  - Switch boards, with its keyboard key (B).
-// Reduced motion turns the movement off.
 import Link, { useLinkStatus } from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconBoards, IconCalendar, IconInbox, IconSwitch } from "@/components/icons";
+import { Tooltip } from "@/components/ui/core/tooltip";
 import { INBOX_STATE, openSwitcher, toggleInbox } from "./events";
 
 function Pending() {
@@ -45,30 +45,33 @@ export function BottomDock({ active, boardHref }: { active: Page; boardHref: str
     return () => window.removeEventListener("resize", place);
   }, [place]);
 
-  return (
-    <nav className="dock dk" aria-label="Board navigation">
-      <button type="button" className={`dk-btn dk-inbox${inbox ? " is-on" : ""}`} aria-pressed={inbox} onClick={toggleInbox} title="Your private inbox">
-        <span className="dk-ico"><IconInbox size={17} /></span>
-        <span>Inbox</span>
-        <i className="dk-dot" aria-hidden="true" />
-      </button>
+  const tab = (page: Page, href: string, label: string, icon: React.ReactNode) => (
+    <Link ref={(el) => { tabs.current[page] = el; }} href={href} className="sh-dock-btn" data-on={current === page || undefined}
+      aria-label={label} aria-current={active === page ? "page" : undefined} onClick={() => { if (active !== page) setTapped(page); }}>
+      <span className="sh-dock-icon">{icon}</span><span className="sh-dock-text">{label}</span><Pending />
+    </Link>
+  );
 
-      <div className="dk-seg">
-        {thumb && <span className="dk-thumb" style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }} aria-hidden="true" />}
-        <Link ref={(el) => { tabs.current.planner = el; }} href="/planner" className={`dk-btn dk-tab${current === "planner" ? " is-on" : ""}`}
-          aria-current={active === "planner" ? "page" : undefined} onClick={() => { if (active !== "planner") setTapped("planner"); }}>
-          <span className="dk-ico"><IconCalendar size={17} /></span><span>Planner</span><Pending />
-        </Link>
-        <Link ref={(el) => { tabs.current.board = el; }} href={boardHref} className={`dk-btn dk-tab${current === "board" ? " is-on" : ""}`}
-          aria-current={active === "board" ? "page" : undefined} onClick={() => { if (active !== "board") setTapped("board"); }}>
-          <span className="dk-ico"><IconBoards size={17} /></span><span>Board</span><Pending />
-        </Link>
+  return (
+    <nav className="dock sh-dock" aria-label="Board navigation">
+      <Tooltip label="Your private inbox" side="top">
+        <button type="button" className="sh-dock-btn sh-dock-inbox" aria-label="Inbox" data-on={inbox || undefined} aria-pressed={inbox} onClick={toggleInbox}>
+          <span className="sh-dock-icon"><IconInbox size={18} /></span>
+          <span className="sh-dock-text">Inbox</span>
+          <i className="sh-dock-dot" aria-hidden="true" />
+        </button>
+      </Tooltip>
+
+      <div className="sh-dock-pages">
+        {thumb && <span className="sh-dock-thumb" style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }} aria-hidden="true" />}
+        {tab("planner", "/planner", "Planner", <IconCalendar size={18} />)}
+        {tab("board", boardHref, "Board", <IconBoards size={18} />)}
       </div>
 
-      <button type="button" className="dk-btn dk-switch" onClick={openSwitcher} title="Switch boards (b)">
-        <span className="dk-ico"><IconSwitch size={17} /></span>
-        <span>Switch boards</span>
-        <kbd aria-hidden="true">B</kbd>
+      <button type="button" className="sh-dock-btn" aria-label="Switch boards" aria-keyshortcuts="b" onClick={openSwitcher}>
+        <span className="sh-dock-icon"><IconSwitch size={18} /></span>
+        <span className="sh-dock-text">Switch boards</span>
+        <kbd className="ui-kbd" aria-hidden="true">B</kbd>
       </button>
     </nav>
   );

@@ -25,6 +25,7 @@ import "./theme-mobile.css";
 import "./theme-hover.css";
 import "../styles/tokens.css"; // production UI tokens (PRODUCTION_UI.md); only --ui-* names, no visual change yet
 import "../styles/core.css"; // production UI parts (src/components/ui/core); only .ui-* classes, no old screen uses them yet
+import "../styles/shell.css"; // production UI app frame: top bar, sidebar, dock, inbox, board switcher (.sh-* classes)
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
