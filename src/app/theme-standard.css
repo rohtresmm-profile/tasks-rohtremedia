@@ -1612,3 +1612,9 @@ html:root .drawer .drawer-body { scrollbar-width: thin; scrollbar-color: var(--s
 .dt-status { display: block; min-height: 0; }
 .dt-result { display: grid; gap: 10px; }
 .dt-result .dt-audio { width: 100%; }
+/* Dubbing list: every ready dub has Rohtrello's own audio player under it
+   (same as voice-overs and audio files on cards). */
+.db-player { margin: -2px 18px 14px; }
+.db-acts { min-width: 72px; }
+.db-row { grid-template-columns: minmax(0, 2.6fr) minmax(0, 1fr) 70px minmax(0, 1.3fr) 72px; }
+.db-confirm { border: 1px solid var(--std-line); background: #fff; }

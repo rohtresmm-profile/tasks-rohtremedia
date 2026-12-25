@@ -7,7 +7,8 @@
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Select } from "@/components/ui/select";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
-import { IconCheck, IconDownload, IconLanguage, IconPause, IconPlay, IconSearch, IconTrash } from "@/components/icons";
+import { IconCheck, IconDownload, IconLanguage, IconSearch, IconTrash } from "@/components/icons";
+import { AudioPlayer } from "@/components/board/audio-player";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { deleteDub, loadDubs, refreshDubs, startDubs, type Dub, type DubSetup } from "@/app/(app)/b/dub-actions";
 
@@ -23,7 +24,6 @@ export function DubbingStudio({ boardId, langs }: { boardId: string; langs: { co
   const [picked, setPicked] = useState<string[]>([]);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [q, setQ] = useState("");
-  const [playing, setPlaying] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<string | null>(null);
   const [pending, start] = useTransition();
 
@@ -134,8 +134,7 @@ export function DubbingStudio({ boardId, langs }: { boardId: string; langs: { co
               <span role="columnheader">Name</span><span role="columnheader">Language</span><span role="columnheader">Length</span><span role="columnheader">Status</span><span aria-hidden="true" />
             </div>
             {shown.map((d) => (
-              <DubRow key={d.id} d={d} playing={playing === d.id} confirming={confirm === d.id}
-                onPlay={() => setPlaying(playing === d.id ? null : d.id)}
+              <DubRow key={d.id} d={d} confirming={confirm === d.id}
                 onDelete={() => setConfirm(d.id)} onCancel={() => setConfirm(null)}
                 onConfirm={() => start(async () => {
                   const r = await deleteDub(d.id);
@@ -151,9 +150,9 @@ export function DubbingStudio({ boardId, langs }: { boardId: string; langs: { co
   );
 }
 
-function DubRow({ d, playing, confirming, onPlay, onDelete, onCancel, onConfirm, busy }: {
-  d: Dub; playing: boolean; confirming: boolean; busy: boolean;
-  onPlay: () => void; onDelete: () => void; onCancel: () => void; onConfirm: () => void;
+function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
+  d: Dub; confirming: boolean; busy: boolean;
+  onDelete: () => void; onCancel: () => void; onConfirm: () => void;
 }) {
   const left = daysLeft(d.expiresAt);
   return (
@@ -172,18 +171,13 @@ function DubRow({ d, playing, confirming, onPlay, onDelete, onCancel, onConfirm,
         </span>
         <span className="db-acts" role="cell">
           {d.status === "ready" && (
-            <>
-              <button type="button" className="icon-btn" aria-label={playing ? `Stop ${d.langName} dub` : `Play ${d.langName} dub`} title={playing ? "Stop" : "Play"} onClick={onPlay}>
-                {playing ? <IconPause size={16} /> : <IconPlay size={16} />}
-              </button>
-              <a className="icon-btn" href={`/api/dubs/${d.id}?download=1`} aria-label={`Download ${d.langName} dub`} title="Download"><IconDownload size={16} /></a>
-            </>
+            <a className="icon-btn" href={`/api/dubs/${d.id}?download=1`} aria-label={`Download ${d.langName} dub`} title="Download"><IconDownload size={16} /></a>
           )}
           <button type="button" className="icon-btn" aria-label={`Delete ${d.langName} dub`} title="Delete" onClick={onDelete}><IconTrash size={16} /></button>
         </span>
       </div>
       {d.status === "failed" && d.error && <p className="db-error">{d.error}</p>}
-      {playing && d.status === "ready" && <audio className="db-audio" src={`/api/dubs/${d.id}`} controls autoPlay />}
+      {d.status === "ready" && <div className="db-player"><AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} /></div>}
       {confirming && (
         <div className="db-confirm" role="alert">
           <span>Delete the {d.langName} dub of “{d.title}”? Its audio file is removed for good.</span>
