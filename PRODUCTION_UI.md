@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **draft for approval** (2026-12-25). Branch: `production-ui` (made from
+Status: **approved, setup done, P0 next** (2026-12-25). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed). Nothing is built yet.
 The rebuild starts only after the owner says "go".
 
@@ -11,7 +11,32 @@ the new UI; every phase updates it.
 
 ---
 
-## 0. Open questions (answer before building)
+## 0. Decisions (owner, 2026-12-25)
+
+Owner said "go, yes to all": Q5 snap the 22 font sizes to the 7-step scale
+(same fonts); Q6 type check only before commits (`npm run check`), no build,
+no tests; Q7 use Floating UI (`@floating-ui/react` 0.27, installed); Q8 old
+style files deleted only after the owner OKs the list in each phase. Branch
+flow (Q1): `production-ui` → owner approval → `dev` → owner go → `main`.
+Light mode only (Q2). Landing copy and images stay (Q4). Use the
+ui-ux-pro-max skill for UI decisions. Follow only this document.
+
+## 0b. Progress and handover (read this first when continuing)
+
+| Step | State |
+|---|---|
+| Branch `production-ui` (from `dev` 6da2c7b), local only | done |
+| This document | done (3a4add4) |
+| Floating UI installed | done |
+| `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
+| Folder `src/components/ui/core/` for the new primitives | created, empty |
+| **Next: P0** | Build in `src/components/ui/core/`: button, icon-button, floating (shared middleware: offset 6, flip/shift padding 8, size → max-height/width, useTransitionStyles 160/110 ms), popover (in-place steps with back arrow), menu (useListNavigation), select (same props as `src/components/ui/select.tsx`), dialog (focus trap, Esc, return focus), drawer (bottom sheet < 768px), tooltip (250 ms delay), tabs (pill style kept), switch. Styles in `src/styles/core.css` using only --ui-* tokens and classes prefixed `ui-`. Component sheet page at `/design/components`. Do not change existing screens in P0. Then report + manual test checklist and stop. |
+
+Rules while building: no push/merge/delete without the owner's OK; `dev`
+untouched; no feature, database or API change; card face design unchanged;
+nothing removed from the UI.
+
+## 0c. Original open questions (now answered above)
 
 | # | Question | What I found | My suggestion |
 |---|---|---|---|

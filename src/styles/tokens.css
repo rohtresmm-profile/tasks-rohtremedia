@@ -1,0 +1,55 @@
+/* Rohtrello production UI: design tokens (PRODUCTION_UI.md section 5).
+   One named value per size, corner, shadow, timing and layer. Colours and
+   fonts are today's (--brand, --fg…, --font-sans, --font-display); these
+   tokens only add the shared scale. All names start with --ui- so they
+   never clash with the old theme files while the rebuild is in progress. */
+:root {
+  /* 5.2 spacing (4px grid) */
+  --ui-s1: 4px; --ui-s2: 8px; --ui-s3: 12px; --ui-s4: 16px; --ui-s5: 20px;
+  --ui-s6: 24px; --ui-s8: 32px; --ui-s10: 40px; --ui-s12: 48px; --ui-s16: 64px;
+
+  /* 5.3 type scale (same fonts, snapped sizes) */
+  --ui-text-meta: 12px; --ui-text-help: 13px; --ui-text-body: 14px;
+  --ui-text-section: 16px; --ui-text-dialog: 20px; --ui-text-page: 26px;
+  --ui-lh-tight: 1.2; --ui-lh-ui: 1.45; --ui-lh-read: 1.6;
+
+  /* 5.4 sizes: controls and icons */
+  --ui-ctl-sm: 32px; --ui-ctl-md: 36px; --ui-ctl-lg: 40px; --ui-ctl-xl: 48px;
+  --ui-icon-sm: 16px; --ui-icon-md: 18px; --ui-icon-lg: 20px;
+  --ui-hit-min: 32px;
+  --ui-pop-sm: 280px; --ui-pop-md: 320px; --ui-pop-lg: 400px;
+  --ui-edge: 8px; /* overlays stay this far inside the window */
+
+  /* 5.5 corners, borders, shadows */
+  --ui-r-sm: 6px; --ui-r-ctl: 8px; --ui-r-box: 12px; --ui-r-full: 999px;
+  --ui-line: rgba(17, 17, 20, 0.08);
+  --ui-line-strong: rgba(17, 17, 20, 0.16);
+  --ui-fill-hover: color-mix(in srgb, var(--fg, #111114) 5%, #fff);
+  --ui-fill-subtle: color-mix(in srgb, var(--fg, #111114) 3%, #fff);
+  --ui-tint: color-mix(in srgb, var(--brand, #d6202a) 8%, #fff);
+  --ui-ring: 0 0 0 3px color-mix(in srgb, var(--brand, #d6202a) 18%, transparent);
+  --ui-e1: 0 1px 2px rgba(17, 17, 20, 0.06), 0 1px 1px rgba(17, 17, 20, 0.04);
+  --ui-e2: 0 12px 32px -12px rgba(17, 17, 20, 0.18), 0 2px 6px -2px rgba(17, 17, 20, 0.06);
+  --ui-e3: 0 24px 64px -20px rgba(17, 17, 20, 0.28), 0 4px 12px -4px rgba(17, 17, 20, 0.08);
+  --ui-scrim: rgba(17, 17, 20, 0.32);
+
+  /* 5.7 motion */
+  --ui-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ui-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ui-dur-hover: 120ms; --ui-dur-press: 90ms; --ui-dur-release: 160ms;
+  --ui-dur-pop-in: 160ms; --ui-dur-pop-out: 110ms;
+  --ui-dur-panel-in: 220ms; --ui-dur-panel-out: 160ms; --ui-dur-page: 200ms;
+
+  /* 5.9 layers */
+  --ui-z-page: 0; --ui-z-sticky: 10; --ui-z-dock: 20; --ui-z-drag: 30;
+  --ui-z-scrim: 40; --ui-z-dialog: 50; --ui-z-popover: 60; --ui-z-popover-2: 70;
+  --ui-z-toast: 80; --ui-z-tooltip: 90;
+}
+/* 5.10 breakpoints (for reference; CSS cannot use variables in @media):
+   640 small phone · 768 phone/tablet · 1024 small laptop · 1280 desktop */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-dur-hover: 0ms; --ui-dur-press: 0ms; --ui-dur-release: 0ms; --ui-dur-pop-in: 0ms;
+    --ui-dur-pop-out: 0ms; --ui-dur-panel-in: 0ms; --ui-dur-panel-out: 0ms; --ui-dur-page: 0ms;
+  }
+}
