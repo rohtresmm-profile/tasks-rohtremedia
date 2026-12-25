@@ -66,60 +66,60 @@ export default async function PersonPage({ params, searchParams }: { params: Par
 
       {/* One column of grouped boxes, a row per setting: text left, control
           right (OpenRouter-style settings, owner 2026-12-25). */}
-      <div className="pp">
-        <section className="pp-group">
-          <h2 className="pp-title">Details</h2>
-          <form action={updatePerson} className="pp-box">
+      <div className="prs">
+        <section className="prs-group">
+          <h2 className="prs-title">Details</h2>
+          <form action={updatePerson} className="prs-box">
             <input type="hidden" name="user_id" value={person.id} />
-            <label className="pp-row">
-              <span className="pp-text"><b>Name</b><small>Shown on boards, cards and comments.</small></span>
-              <input className="pp-input" name="name" defaultValue={person.name} maxLength={80} required />
+            <label className="prs-row">
+              <span className="prs-text"><b>Name</b><small>Shown on boards, cards and comments.</small></span>
+              <input className="prs-input" name="name" defaultValue={person.name} maxLength={80} required />
             </label>
-            <label className="pp-row">
-              <span className="pp-text"><b>Email</b><small>The address they sign in with.</small></span>
-              <input className="pp-input" name="email" type="email" defaultValue={person.email} required />
+            <label className="prs-row">
+              <span className="prs-text"><b>Email</b><small>The address they sign in with.</small></span>
+              <input className="prs-input" name="email" type="email" defaultValue={person.email} required />
             </label>
-            <div className="pp-row pp-foot">
+            <div className="prs-row prs-foot">
               <SubmitButton className="btn btn-primary" data-magnetic="">Save details</SubmitButton>
             </div>
           </form>
         </section>
 
-        <section className="pp-group">
-          <h2 className="pp-title">Feature access</h2>
-          <p className="pp-sub">AI features cost money per use, so they stay off until you switch them on for a person.</p>
-          <ul className="pp-box">
+        <section className="prs-group">
+          <h2 className="prs-title">Feature access</h2>
+          <p className="prs-sub">AI features cost money per use, so they stay off until you switch them on for a person.</p>
+          <ul className="prs-box">
             {person.is_owner ? (
-              <li className="pp-row"><span className="pp-text"><b>Every feature</b><small>Admins always have every feature.</small></span></li>
+              <li className="prs-row"><span className="prs-text"><b>Every feature</b><small>Admins always have every feature.</small></span></li>
             ) : ([
               ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
               ["dub", "AI dubbing", "Dub published videos into other languages (coming soon).", person.dub_access],
             ] as const).map(([key, name, note, on]) => (
-              <li key={key} className="pp-row">
-                <span className="pp-text"><b>{name}</b><small>{note}</small></span>
+              <li key={key} className="prs-row">
+                <span className="prs-text"><b>{name}</b><small>{note}</small></span>
                 <FeatureSwitch userId={person.id} feature={key} name={name} on={on} disabled={Boolean(person.suspended_at)} />
               </li>
             ))}
           </ul>
         </section>
 
-        <section className="pp-group">
-          <h2 className="pp-title">Board access</h2>
-          <p className="pp-sub">{person.is_owner
+        <section className="prs-group">
+          <h2 className="prs-title">Board access</h2>
+          <p className="prs-sub">{person.is_owner
             ? "Admins can open every board. Add them to a board to show them as a member."
             : "They only see the boards listed here. Manager runs the board, Editor works on cards, Client views and approves."}</p>
-          <ul className="pp-box">
+          <ul className="prs-box">
             {onBoards.length === 0 && (
-              <li className="pp-row"><span className="pp-text"><b>No boards yet</b><small>Add them to a board below.</small></span></li>
+              <li className="prs-row"><span className="prs-text"><b>No boards yet</b><small>Add them to a board below.</small></span></li>
             )}
             {onBoards.map((m) => {
               const b = boardById.get(m.board_id)!;
               return (
-                <li key={m.board_id} className="pp-row">
+                <li key={m.board_id} className="prs-row">
                   <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
-                  <span className="pp-text"><b>{b.name}{b.archived_at ? " (archived)" : ""}</b><small>{b.code}</small></span>
-                  <div className="pp-ctl">
-                    <form action={addMember} className="pp-ctl">
+                  <span className="prs-text"><b>{b.name}{b.archived_at ? " (archived)" : ""}</b><small>{b.code}</small></span>
+                  <div className="prs-ctl">
+                    <form action={addMember} className="prs-ctl">
                       <input type="hidden" name="board_id" value={b.id} />
                       <input type="hidden" name="user_id" value={person.id} />
                       <input type="hidden" name="back" value={back} />
@@ -137,8 +137,8 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               );
             })}
             {freeBoards.length > 0 && (
-              <li className="pp-row pp-add">
-                <form action={addMember} className="pp-ctl pp-grow">
+              <li className="prs-row prs-add">
+                <form action={addMember} className="prs-ctl prs-grow">
                   <input type="hidden" name="user_id" value={person.id} />
                   <input type="hidden" name="back" value={back} />
                   <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow" size="sm"
@@ -151,19 +151,19 @@ export default async function PersonPage({ params, searchParams }: { params: Par
           </ul>
         </section>
 
-        <section className="pp-group">
-          <h2 className="pp-title">Account</h2>
-          <ul className="pp-box">
-            <li className="pp-row">
-              <span className="pp-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
+        <section className="prs-group">
+          <h2 className="prs-title">Account</h2>
+          <ul className="prs-box">
+            <li className="prs-row">
+              <span className="prs-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
               <form action={setTempPassword}>
                 <input type="hidden" name="user_id" value={person.id} />
                 <SubmitButton className="btn btn-primary" data-magnetic="">Make temporary password</SubmitButton>
               </form>
             </li>
             {!self && (
-              <li className="pp-row">
-                <span className="pp-text">
+              <li className="prs-row">
+                <span className="prs-text">
                   <b>{person.suspended_at ? "Suspended" : "Suspend"}</b>
                   <small>{person.suspended_at
                     ? "They cannot sign in or see any board. Their boards, cards and history are kept."
@@ -175,7 +175,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                     <SubmitButton className="btn btn-primary" data-magnetic="">Reactivate</SubmitButton>
                   </form>
                 ) : person.is_owner ? (
-                  <small className="pp-note">Remove admin rights first to suspend an admin.</small>
+                  <small className="prs-note">Remove admin rights first to suspend an admin.</small>
                 ) : (
                   <form action={suspendPerson}>
                     <input type="hidden" name="user_id" value={person.id} />
@@ -185,8 +185,8 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               </li>
             )}
             {!self && (
-              <li className="pp-row">
-                <span className="pp-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
+              <li className="prs-row">
+                <span className="prs-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
                 <form action={setAdmin}>
                   <input type="hidden" name="user_id" value={person.id} />
                   <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
@@ -197,23 +197,23 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               </li>
             )}
             {self && (
-              <li className="pp-row"><span className="pp-text"><b>This is you</b><small>You cannot suspend, demote or delete your own login here.</small></span></li>
+              <li className="prs-row"><span className="prs-text"><b>This is you</b><small>You cannot suspend, demote or delete your own login here.</small></span></li>
             )}
           </ul>
         </section>
 
         {!self && !person.is_owner && (
-          <section className="pp-group">
-            <h2 className="pp-title">Danger zone</h2>
-            <form action={deletePerson} className="pp-box pp-danger">
+          <section className="prs-group">
+            <h2 className="prs-title">Danger zone</h2>
+            <form action={deletePerson} className="prs-box prs-danger">
               <input type="hidden" name="user_id" value={person.id} />
-              <div className="pp-row">
-                <span className="pp-text"><b>Delete login</b><small>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</small></span>
+              <div className="prs-row">
+                <span className="prs-text"><b>Delete login</b><small>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</small></span>
               </div>
-              <label className="pp-row">
-                <span className="pp-text"><b>Confirm</b><small>Type <strong>{person.email}</strong> to confirm.</small></span>
-                <span className="pp-ctl">
-                  <input className="pp-input" name="confirm" autoComplete="off" required aria-label="Type the email to confirm" />
+              <label className="prs-row">
+                <span className="prs-text"><b>Confirm</b><small>Type <strong>{person.email}</strong> to confirm.</small></span>
+                <span className="prs-ctl">
+                  <input className="prs-input" name="confirm" autoComplete="off" required aria-label="Type the email to confirm" />
                   <SubmitButton className="btn btn-danger" data-magnetic="">Delete login</SubmitButton>
                 </span>
               </label>
