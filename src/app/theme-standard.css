@@ -1421,7 +1421,8 @@ html:root :is(.pop.is-placed, .menu[open] .menu-pop, .list-menu[open] .list-menu
 html:root .pop.is-placed { transform-origin: top left; }
 html:root .pop.is-placed.is-up { transform-origin: bottom left; animation-name: rt-menu-in-up; }
 html:root .menu[open] .menu-pop { transform-origin: top right; }
-html:root .rt-options.is-up { transform-origin: bottom center; animation-name: rt-menu-in-lifted; }
+/* .is-up repeated: must beat the :is() rule above, or the list loses its lift and runs off the bottom */
+html:root .rt-options.is-up.is-up.is-up { transform: translateY(-100%); transform-origin: bottom center; animation-name: rt-menu-in-lifted; }
 @media (prefers-reduced-motion: reduce) {
   html:root :is(.pop.is-placed, .menu[open] .menu-pop, .list-menu[open] .list-menu-pop, .rt-options, .apps-pop) { animation: none; }
 }

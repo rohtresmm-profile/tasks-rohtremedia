@@ -39,6 +39,7 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
   const selected = options.find((o) => o.value === current);
 
   const measured = useRef<number | null>(null); // the menu's real height once it has rendered
+  const measuredW = useRef<number | null>(null); // and its real width (hints can make it wider)
   function place() {
     const r = btn.current?.getBoundingClientRect();
     if (!r) return;
@@ -51,13 +52,16 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
     const up = rows <= below ? false : rows <= above ? true : above > below;
     const max = Math.min(420, rows, up ? above : below);
     // wider for options with a hint, so hints stay on one line where possible
-    const width = Math.max(r.width, options.some((o) => o.hint) ? 300 : 200);
-    const left = Math.min(Math.max(8, r.left), window.innerWidth - width - 8);
+    const width = Math.min(Math.max(r.width, options.some((o) => o.hint) ? 300 : 200), window.innerWidth - 16);
+    // keep the whole menu on screen: use its real width once known
+    const real = Math.min(Math.max(width, measuredW.current ?? 0), window.innerWidth - 16);
+    const left = Math.min(Math.max(8, r.left), window.innerWidth - real - 8);
     setPos({ left, top: up ? r.top - 6 : r.bottom + 6, width, up, max });
   }
 
   useLayoutEffect(() => {
     measured.current = null;
+    measuredW.current = null;
     if (open) place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -67,6 +71,7 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
     const ul = list.current;
     if (!open || !ul || measured.current !== null) return;
     measured.current = ul.scrollHeight + 2;
+    measuredW.current = ul.offsetWidth;
     place();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, pos]);
@@ -173,7 +178,7 @@ export function Select({ options, name, value, defaultValue = "", onChange, plac
           role="listbox"
           aria-label={ariaLabel}
           className={`rt-options${pos.up ? " is-up" : ""}${edges.top ? " more-up" : ""}${edges.bottom ? " more-down" : ""}`}
-          style={{ left: pos.left, top: pos.top, minWidth: pos.width, maxHeight: pos.max }}
+          style={{ left: pos.left, top: pos.top, minWidth: pos.width, maxWidth: "calc(100vw - 16px)", maxHeight: pos.max }}
           onScroll={(e) => {
             const ul = e.currentTarget;
             setEdges({ top: ul.scrollTop > 2, bottom: ul.scrollTop + ul.clientHeight < ul.scrollHeight - 2 });
