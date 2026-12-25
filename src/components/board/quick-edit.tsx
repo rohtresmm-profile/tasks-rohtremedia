@@ -142,12 +142,12 @@ export function QuickEdit({ card, rect, boardId, boardCode, labels, people, canE
           )
         ))}
         {confirmDelete && subAnchor && (
-          <Popover anchor={subAnchor} width={320} onClose={() => setConfirmDelete(false)}>
+          <Popover anchor={subAnchor} beside={side} width={320} onClose={() => setConfirmDelete(false)}>
             <DeleteCardConfirm cardId={card.id} code={card.code} onDeleted={onClose} onCancel={() => setConfirmDelete(false)} onError={bad} />
           </Popover>
         )}
         {sub && subAnchor && (
-          <Popover anchor={subAnchor} width={sub === "labels" ? 330 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}
+          <Popover anchor={subAnchor} beside={side} width={sub === "labels" ? 330 : 300} title={sub === "labels" ? undefined : SUB_TITLE[sub]} onClose={() => setSub(null)}
             tall={sub === "labels"} className={sub === "labels" ? "lp-pop" : ""}>
             {sub === "labels" && <LabelPicker cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} onDone={ok} onFail={bad} />}
             {sub === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />}

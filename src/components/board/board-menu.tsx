@@ -127,7 +127,7 @@ export function BoardMenu(p: Props) {
               <h2>{TITLES[view]}</h2>
               <button type="button" className="icon-btn" aria-label="Close" onClick={close}><IconClose size={18} /></button>
             </header>
-            <div className="drawer-body">
+            <div className="drawer-body" key={view}>
               {msg && <p className={msg.ok ? "flash flash-ok dm-msg" : "field-error dm-msg"} role="status">{msg.text}</p>}
 
               {view === "menu" && (

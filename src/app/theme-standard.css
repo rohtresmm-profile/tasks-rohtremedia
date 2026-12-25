@@ -1439,3 +1439,22 @@ html:root .st-nav .st-link:hover > svg { color: var(--fg); }
 html:root .st-nav .st-link.is-on.is-on.is-on { font-weight: 500; }
 html:root .st-nav .st-ws { display: flex; align-items: center; gap: 12px; height: 40px; margin: 0; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--fg); }
 html:root .st-nav .st-ws > :first-child { flex: none; width: 20px; height: 20px; border-radius: 5px; font-size: 9px; }
+/* Popups opened beside a menu (quick edit) slide in from that side. */
+@keyframes rt-menu-in-right { from { opacity: 0; transform: translateX(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes rt-menu-in-left { from { opacity: 0; transform: translateX(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+html:root .pop.is-placed.is-side-right { transform-origin: top left; animation-name: rt-menu-in-right; }
+html:root .pop.is-placed.is-side-left { transform-origin: top right; animation-name: rt-menu-in-left; }
+
+/* Board menu (⋯) and its pages (Archived items, Labels, Activity…), owner
+   2026-12-25: same look and opening as the other popups. Title on the left
+   next to the back arrow, no divider line, light edge and soft shadow, the
+   same quick fade from the ⋯ button; switching pages slides softly. */
+html:root .drawer { border: 1px solid var(--std-line); border-radius: var(--r-box); background: #fff; box-shadow: var(--std-pop-shadow); transform-origin: top right; animation: rt-menu-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:root .drawer .drawer-head { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px; height: 48px; min-height: 48px; padding: 6px 6px 0 14px; border-bottom: 0; }
+html:root .drawer .drawer-head:has(> .icon-btn:first-child) { padding-left: 6px; }
+html:root .drawer .drawer-head .drawer-head-space { display: none; }
+html:root .drawer .drawer-head h2 { grid-column: 2; text-align: left; font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--fg); }
+html:root .drawer .drawer-head > .icon-btn:last-child { grid-column: 3; }
+html:root .drawer .drawer-body { padding: 6px 6px 10px; animation: rt-menu-in-right 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+html:root .drawer .dm-sep, html:root .drawer .dm hr { margin: 4px 8px; }
+@media (prefers-reduced-motion: reduce) { html:root .drawer, html:root .drawer .drawer-body { animation: none; } }
