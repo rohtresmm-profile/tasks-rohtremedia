@@ -123,7 +123,7 @@ interruptible (a new action starts from where the old one is).
 | 05 | Magnetic: main red buttons lean toward the mouse | `.btn-primary` (not `.btn-sm`), Create, or `data-magnetic` |
 | 06 | Spotlight under the mouse | Board tiles, board cards, template and dashboard tiles, admin stats (`motion.tsx` + CSS) |
 | 07 | Icon morphing | `<MorphIcon on off onIcon>` (copy → tick, star) |
-| 08 | Expanding buttons: label shows on hover/focus | `.bar-btn-x` + `<span class="xb">Label</span>` |
+| 08 | Icon labels: the name shows as a small label under the icon on hover/focus (button keeps its size, nothing moves) | `.bar-btn-x` + `<span class="xb">Label</span>` |
 | 09 | Slide direction: forward from the right, back from the left | `transitionTypes={["nav-forward"]}` / `["nav-back"]` on links; `<SlideSwap k>` for in-page tabs |
 | 10 | Animated sorting: rows glide to their new place | `useFlip` (`src/lib/use-drag-sort.ts`); board cards in `live-board.tsx` |
 | 11 | Drag and drop: others make room while dragging | Board (hello-pangea/dnd), `useDragSort` for short lists |
