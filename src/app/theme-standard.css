@@ -416,21 +416,39 @@
    Two balanced columns; password, suspend and admin rights are rows of one
    Account panel (text left, button right, like Feature access); Delete
    login is a full-width danger strip with the confirm box beside the button. */
-/* Cards sit in a 2x2 grid with rows lined up: Details | Feature access, then
-   Board access | Account. Both cards in a row are the same height; the add
-   form and the save button sit at the bottom of their card. */
-.person-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
-.person-cols > .stack-col { display: contents; }
-.person-cols > .stack-col > .panel { display: flex; flex-direction: column; margin: 0; }
-.person-cols > .stack-col:first-child > .panel:nth-child(1) { order: 1; }
-.person-cols > .stack-col:last-child > .panel:nth-child(1) { order: 2; }
-.person-cols > .stack-col:first-child > .panel:nth-child(2) { order: 3; }
-.person-cols > .stack-col:last-child > .panel:nth-child(2) { order: 4; }
-.person-cols > .stack-col > .pad { order: 5; grid-column: 1 / -1; margin: 0; }
-.person-cols .panel > .form { display: flex; flex-direction: column; flex: 1; }
-.person-cols .panel > .form > .form-actions { margin-top: auto; padding-top: 4px; }
-.person-cols .panel > .inline-form-flat { margin-top: auto; }
-@media (max-width: 960px) { .person-cols { grid-template-columns: minmax(0, 1fr); } }
+/* Person page: one column of grouped boxes (OpenRouter-style settings,
+   owner 2026-12-25). Each box is a list of rows split by hairlines: name and
+   help text on the left, the control on the right. */
+.pp { display: grid; gap: 28px; margin-top: 24px; }
+.pp-group { display: grid; gap: 10px; }
+.pp-title { margin: 0; font-size: 16px; font-weight: 650; line-height: var(--lh-head); letter-spacing: var(--ls-head); color: var(--fg); }
+.pp-sub { margin: -4px 0 2px; font-size: 13px; line-height: var(--lh-snug); color: var(--fg-2); }
+.pp-box { margin: 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--std-line); border-radius: var(--r-box); overflow: hidden; }
+.pp-row { display: flex; align-items: center; gap: 16px; min-height: 72px; padding: 14px 20px; border-top: 1px solid var(--std-line); }
+.pp-row:first-child, .pp-box > input[type="hidden"] + .pp-row { border-top: 0; }
+.pp-text { display: grid; gap: 3px; flex: 1; min-width: 0; }
+.pp-text b { font-size: 14px; font-weight: 600; line-height: var(--lh-tight); color: var(--fg); }
+.pp-text small { font-size: 13px; line-height: var(--lh-snug); color: var(--fg-2); max-width: 62ch; }
+.pp-text small strong { font-weight: 600; color: var(--fg); }
+.pp-ctl { display: flex; align-items: center; gap: 8px; flex: none; margin: 0; }
+.pp-grow { flex: 1; }
+.pp-grow .rt-grow { flex: 1; min-width: 0; }
+.pp-input { flex: none; width: min(360px, 45vw); height: var(--ctl-md); padding: 0 12px; border: 1px solid var(--std-line-strong); border-radius: var(--r-ctl); background: #fff; font: inherit; font-size: 14px; color: var(--fg); }
+.pp-input:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--std-ring); }
+.pp-row > form { flex: none; margin: 0; }
+.pp-row .btn { flex: none; white-space: nowrap; }
+.pp-row .btn:not(.btn-sm) { height: var(--ctl-md); padding: 0 16px; }
+.pp-row .rt-select-sm { min-width: 120px; }
+.pp-foot { justify-content: flex-end; min-height: 0; padding: 12px 20px; background: var(--std-tint-faint); }
+.pp-add { min-height: 0; padding: 12px 20px; background: var(--std-tint-faint); }
+.pp-note { flex: none; max-width: 220px; font-size: 12.5px; line-height: var(--lh-snug); color: var(--fg-3); text-align: right; }
+.pp-danger { border-color: color-mix(in srgb, var(--brand) 30%, var(--std-line)); }
+.pp-danger .pp-input { width: min(300px, 40vw); }
+@media (max-width: 760px) {
+  .pp-row { flex-wrap: wrap; }
+  .pp-input, .pp-danger .pp-input { width: 100%; }
+  .pp-ctl { flex-wrap: wrap; }
+}
 .acct-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .acct-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--std-line); }
 .acct-row:first-child { border-top: 0; padding-top: 4px; }

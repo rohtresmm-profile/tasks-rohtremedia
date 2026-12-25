@@ -64,158 +64,163 @@ export default async function PersonPage({ params, searchParams }: { params: Par
 
       <SecretBox />
 
-      <div className="two-col person-cols">
-        <div className="stack-col">
-          <section className="panel">
-            <header className="panel-head"><h2>Details</h2><p>Name shown on boards, and the email they sign in with.</p></header>
-            <form action={updatePerson} className="form">
-              <input type="hidden" name="user_id" value={person.id} />
-              <label className="field"><span>Name</span><input name="name" defaultValue={person.name} maxLength={80} required /></label>
-              <label className="field"><span>Email (sign-in)</span><input name="email" type="email" defaultValue={person.email} required /></label>
-              <div className="form-actions"><SubmitButton className="btn btn-primary">Save details</SubmitButton></div>
-            </form>
-          </section>
-
-          <section className="panel">
-            <header className="panel-head">
-              <h2>Board access</h2>
-              <p>{person.is_owner ? "Admins can open every board. You can still add them to boards so they show up as members." : "They only see the boards listed here."}</p>
-            </header>
-            {onBoards.length === 0 ? (
-              <p className="muted-sm">Not on any board yet.</p>
-            ) : (
-              <ul className="people people-flat">
-                {onBoards.map((m) => {
-                  const b = boardById.get(m.board_id)!;
-                  return (
-                    <li key={m.board_id}>
-                      <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
-                      <div className="people-text">
-                        <strong>{b.name}{b.archived_at ? " (archived)" : ""}</strong>
-                        <span>{b.code}</span>
-                      </div>
-                      <form action={addMember} className="role-form">
-                        <input type="hidden" name="board_id" value={b.id} />
-                        <input type="hidden" name="user_id" value={person.id} />
-                        <input type="hidden" name="back" value={back} />
-                        <Select name="role" defaultValue={m.role} ariaLabel={`Role on ${b.name}`} options={ROLE_OPTIONS} size="sm" />
-                        <SubmitButton className="btn btn-light btn-sm">Save</SubmitButton>
-                      </form>
-                      <form action={removeMember}>
-                        <input type="hidden" name="board_id" value={b.id} />
-                        <input type="hidden" name="user_id" value={person.id} />
-                        <input type="hidden" name="back" value={back} />
-                        <SubmitButton className="btn btn-light btn-sm adm-remove">Remove</SubmitButton>
-                      </form>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-            {freeBoards.length > 0 && (
-              <form action={addMember} className="inline-form inline-form-flat">
-                <input type="hidden" name="user_id" value={person.id} />
-                <input type="hidden" name="back" value={back} />
-                <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow"
-                  options={freeBoards.map((b) => ({ value: b.id, label: b.name, hint: b.code }))} />
-                <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} />
-                <SubmitButton className="btn btn-primary">Add</SubmitButton>
-              </form>
-            )}
-            <p className="hint">Manager: runs the board and adds editors and clients. Editor: works on cards. Client: views and approves.</p>
-          </section>
-        </div>
-
-        <div className="stack-col">
-          <section className="panel">
-            <header className="panel-head">
-              <h2>Feature access</h2>
-              <p>Everyone can use boards for their own work. AI features cost money per use, so they stay off until you switch them on for a person.</p>
-            </header>
-            {person.is_owner ? (
-              <p className="muted-sm">Admins always have every feature.</p>
-            ) : (
-              <ul className="fa-list">
-                {([
-                  ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
-                  ["dub", "AI dubbing", "Dub published videos into other languages (coming soon).", person.dub_access],
-                ] as const).map(([key, name, note, on]) => (
-                  <li key={key} className="fa-row">
-                    <span className="fa-text"><b>{name}</b><small>{note}</small></span>
-                    <FeatureSwitch userId={person.id} feature={key} name={name} on={on} disabled={Boolean(person.suspended_at)} />
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="panel">
-            <header className="panel-head"><h2>Account</h2><p>Sign-in help and access for this login.</p></header>
-            <ul className="acct-list">
-              <li className="acct-row">
-                <span className="acct-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
-                <form action={setTempPassword}>
-                <input type="hidden" name="user_id" value={person.id} />
-                <SubmitButton className="btn btn-light">Make a temporary password</SubmitButton>
-                </form>
-              </li>
-              {!self && (
-                <li className="acct-row">
-                  <span className="acct-text">
-                    <b>{person.suspended_at ? "Suspended" : "Suspend"}</b>
-                    <small>{person.suspended_at
-                      ? "They cannot sign in or see any board. Their boards, cards and history are kept."
-                      : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}</small>
-                  </span>
-                  {person.suspended_at ? (
-                  <form action={reactivatePerson}>
-                  <input type="hidden" name="user_id" value={person.id} />
-                  <SubmitButton className="btn btn-primary">Reactivate</SubmitButton>
-                  </form>
-                  ) : person.is_owner ? (
-                  <p className="muted-sm">Remove admin rights first to suspend an admin.</p>
-                  ) : (
-                  <form action={suspendPerson}>
-                  <input type="hidden" name="user_id" value={person.id} />
-                  <SubmitButton className="btn btn-light adm-archive">Suspend</SubmitButton>
-                  </form>
-                  )}
-                </li>
-              )}
-              {!self && (
-                <li className="acct-row">
-                  <span className="acct-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
-                  <form action={setAdmin}>
-                  <input type="hidden" name="user_id" value={person.id} />
-                  <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
-                  <SubmitButton className="btn btn-light" disabled={Boolean(person.suspended_at)}>
-                  {person.is_owner ? "Remove admin rights" : "Make admin"}
-                  </SubmitButton>
-                  </form>
-                </li>
-              )}
-            </ul>
-          </section>
-          {self && <p className="muted-sm pad">This is you. You cannot suspend, demote or delete your own login here.</p>}
-        </div>
-      </div>
-
-      {!self && !person.is_owner && (
-        <section className="panel danger person-danger">
-          <header className="panel-head">
-            <h2>Delete login</h2>
-            <p>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</p>
-          </header>
-          <form action={deletePerson} className="form">
-          <input type="hidden" name="user_id" value={person.id} />
-          <label className="field">
-          <span>Type <b>{person.email}</b> to confirm</span>
-          <input name="confirm" autoComplete="off" required />
-          </label>
-          <div className="form-actions"><SubmitButton className="btn btn-danger">Delete login</SubmitButton></div>
+      {/* One column of grouped boxes, a row per setting: text left, control
+          right (OpenRouter-style settings, owner 2026-12-25). */}
+      <div className="pp">
+        <section className="pp-group">
+          <h2 className="pp-title">Details</h2>
+          <form action={updatePerson} className="pp-box">
+            <input type="hidden" name="user_id" value={person.id} />
+            <label className="pp-row">
+              <span className="pp-text"><b>Name</b><small>Shown on boards, cards and comments.</small></span>
+              <input className="pp-input" name="name" defaultValue={person.name} maxLength={80} required />
+            </label>
+            <label className="pp-row">
+              <span className="pp-text"><b>Email</b><small>The address they sign in with.</small></span>
+              <input className="pp-input" name="email" type="email" defaultValue={person.email} required />
+            </label>
+            <div className="pp-row pp-foot">
+              <SubmitButton className="btn btn-primary" data-magnetic="">Save details</SubmitButton>
+            </div>
           </form>
         </section>
-      )}
+
+        <section className="pp-group">
+          <h2 className="pp-title">Feature access</h2>
+          <p className="pp-sub">AI features cost money per use, so they stay off until you switch them on for a person.</p>
+          <ul className="pp-box">
+            {person.is_owner ? (
+              <li className="pp-row"><span className="pp-text"><b>Every feature</b><small>Admins always have every feature.</small></span></li>
+            ) : ([
+              ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
+              ["dub", "AI dubbing", "Dub published videos into other languages (coming soon).", person.dub_access],
+            ] as const).map(([key, name, note, on]) => (
+              <li key={key} className="pp-row">
+                <span className="pp-text"><b>{name}</b><small>{note}</small></span>
+                <FeatureSwitch userId={person.id} feature={key} name={name} on={on} disabled={Boolean(person.suspended_at)} />
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="pp-group">
+          <h2 className="pp-title">Board access</h2>
+          <p className="pp-sub">{person.is_owner
+            ? "Admins can open every board. Add them to a board to show them as a member."
+            : "They only see the boards listed here. Manager runs the board, Editor works on cards, Client views and approves."}</p>
+          <ul className="pp-box">
+            {onBoards.length === 0 && (
+              <li className="pp-row"><span className="pp-text"><b>No boards yet</b><small>Add them to a board below.</small></span></li>
+            )}
+            {onBoards.map((m) => {
+              const b = boardById.get(m.board_id)!;
+              return (
+                <li key={m.board_id} className="pp-row">
+                  <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
+                  <span className="pp-text"><b>{b.name}{b.archived_at ? " (archived)" : ""}</b><small>{b.code}</small></span>
+                  <div className="pp-ctl">
+                    <form action={addMember} className="pp-ctl">
+                      <input type="hidden" name="board_id" value={b.id} />
+                      <input type="hidden" name="user_id" value={person.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <Select name="role" defaultValue={m.role} ariaLabel={`Role on ${b.name}`} options={ROLE_OPTIONS} size="sm" />
+                      <SubmitButton className="btn btn-primary btn-sm" data-magnetic="">Save</SubmitButton>
+                    </form>
+                    <form action={removeMember}>
+                      <input type="hidden" name="board_id" value={b.id} />
+                      <input type="hidden" name="user_id" value={person.id} />
+                      <input type="hidden" name="back" value={back} />
+                      <SubmitButton className="btn btn-light btn-sm adm-remove" data-magnetic="">Remove</SubmitButton>
+                    </form>
+                  </div>
+                </li>
+              );
+            })}
+            {freeBoards.length > 0 && (
+              <li className="pp-row pp-add">
+                <form action={addMember} className="pp-ctl pp-grow">
+                  <input type="hidden" name="user_id" value={person.id} />
+                  <input type="hidden" name="back" value={back} />
+                  <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow" size="sm"
+                    options={freeBoards.map((b) => ({ value: b.id, label: b.name, hint: b.code }))} />
+                  <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} size="sm" />
+                  <SubmitButton className="btn btn-primary btn-sm" data-magnetic="">Add</SubmitButton>
+                </form>
+              </li>
+            )}
+          </ul>
+        </section>
+
+        <section className="pp-group">
+          <h2 className="pp-title">Account</h2>
+          <ul className="pp-box">
+            <li className="pp-row">
+              <span className="pp-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
+              <form action={setTempPassword}>
+                <input type="hidden" name="user_id" value={person.id} />
+                <SubmitButton className="btn btn-primary" data-magnetic="">Make temporary password</SubmitButton>
+              </form>
+            </li>
+            {!self && (
+              <li className="pp-row">
+                <span className="pp-text">
+                  <b>{person.suspended_at ? "Suspended" : "Suspend"}</b>
+                  <small>{person.suspended_at
+                    ? "They cannot sign in or see any board. Their boards, cards and history are kept."
+                    : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}</small>
+                </span>
+                {person.suspended_at ? (
+                  <form action={reactivatePerson}>
+                    <input type="hidden" name="user_id" value={person.id} />
+                    <SubmitButton className="btn btn-primary" data-magnetic="">Reactivate</SubmitButton>
+                  </form>
+                ) : person.is_owner ? (
+                  <small className="pp-note">Remove admin rights first to suspend an admin.</small>
+                ) : (
+                  <form action={suspendPerson}>
+                    <input type="hidden" name="user_id" value={person.id} />
+                    <SubmitButton className="btn btn-primary" data-magnetic="">Suspend</SubmitButton>
+                  </form>
+                )}
+              </li>
+            )}
+            {!self && (
+              <li className="pp-row">
+                <span className="pp-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
+                <form action={setAdmin}>
+                  <input type="hidden" name="user_id" value={person.id} />
+                  <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
+                  <SubmitButton className="btn btn-primary" data-magnetic="" disabled={Boolean(person.suspended_at)}>
+                    {person.is_owner ? "Remove admin rights" : "Make admin"}
+                  </SubmitButton>
+                </form>
+              </li>
+            )}
+            {self && (
+              <li className="pp-row"><span className="pp-text"><b>This is you</b><small>You cannot suspend, demote or delete your own login here.</small></span></li>
+            )}
+          </ul>
+        </section>
+
+        {!self && !person.is_owner && (
+          <section className="pp-group">
+            <h2 className="pp-title">Danger zone</h2>
+            <form action={deletePerson} className="pp-box pp-danger">
+              <input type="hidden" name="user_id" value={person.id} />
+              <div className="pp-row">
+                <span className="pp-text"><b>Delete login</b><small>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</small></span>
+              </div>
+              <label className="pp-row">
+                <span className="pp-text"><b>Confirm</b><small>Type <strong>{person.email}</strong> to confirm.</small></span>
+                <span className="pp-ctl">
+                  <input className="pp-input" name="confirm" autoComplete="off" required aria-label="Type the email to confirm" />
+                  <SubmitButton className="btn btn-danger" data-magnetic="">Delete login</SubmitButton>
+                </span>
+              </label>
+            </form>
+          </section>
+        )}
+      </div>
     </>
   );
 }
