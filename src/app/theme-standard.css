@@ -1506,3 +1506,8 @@ html:root .drawer .dm-panel { gap: 12px; padding: 4px 8px; }
 html:root .drawer .dm-panel > p { font-size: 13px; line-height: var(--lh-read); color: var(--fg-2); }
 /* Model picker: search box keeps its height in the popup. */
 html:root .pop.mp-pop .mp-search { flex: none; }
+
+/* Tabs that fill a panel's width (board menu pages, popups): the tabs share
+   the width equally, so the white pill is half (or a third) of the box. */
+html:root :is(.drawer, .pop) .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+html:root :is(.drawer, .pop) .seg > :is(button, a) { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; text-align: center; white-space: nowrap; }
