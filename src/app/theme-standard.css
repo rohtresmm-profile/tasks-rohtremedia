@@ -1464,3 +1464,34 @@ html:root .pop.mp-pop { display: flex; flex-direction: column; }
 html:root .pop.mp-pop .pop-body { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
 html:root .pop.mp-pop .mp { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 html:root .pop.mp-pop .mp-list { flex: 1; min-height: 0; max-height: none; }
+/* Popups close the way they opened: a quick fade back toward the button. */
+@keyframes rt-menu-out { to { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+@keyframes rt-menu-out-up { to { opacity: 0; transform: translateY(4px) scale(0.97); } }
+@keyframes rt-menu-out-right { to { opacity: 0; transform: translateX(-6px) scale(0.98); } }
+@keyframes rt-menu-out-left { to { opacity: 0; transform: translateX(6px) scale(0.98); } }
+html:root .pop.is-placed.is-closing { animation: rt-menu-out 120ms ease-in both; pointer-events: none; }
+html:root .pop.is-placed.is-up.is-closing { animation-name: rt-menu-out-up; }
+html:root .pop.is-placed.is-side-right.is-closing { animation-name: rt-menu-out-right; }
+html:root .pop.is-placed.is-side-left.is-closing { animation-name: rt-menu-out-left; }
+
+/* ---------- Share board (owner 2026-12-25): cleaner and lined up ---------- */
+html:root .share { padding: 22px 24px 20px; border: 1px solid var(--std-line); border-radius: var(--r-box); box-shadow: var(--std-pop-shadow); }
+html:root .share-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+html:root .share-head-icon { display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--fg) 5%, #fff); color: var(--fg-2); }
+html:root .share-head h2 { margin: 0; font-size: 20px; font-weight: 650; line-height: var(--lh-head); letter-spacing: var(--ls-head); }
+html:root .share-add { display: grid; grid-template-columns: minmax(0, 1fr) 150px auto; gap: 8px; align-items: center; }
+html:root .share-add :is(input, .rt-select, .btn) { height: var(--ctl-md); }
+html:root .share-add .btn { padding: 0 20px; }
+html:root .share-link { display: grid; grid-template-columns: var(--ctl-md) minmax(0, 1fr) auto; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; background: #fff; border: 1px solid var(--std-line); border-radius: var(--r-box); box-shadow: none; }
+html:root .share-link-icon { display: grid; place-items: center; width: var(--ctl-md); height: var(--ctl-md); border-radius: var(--r-ctl); background: color-mix(in srgb, var(--fg) 5%, #fff); color: var(--fg-2); }
+html:root .share-link-text { display: grid; gap: 6px; min-width: 0; }
+html:root .share-link-text b { font-size: 14px; font-weight: 600; line-height: var(--lh-snug); color: var(--fg); }
+html:root .share-link-text > span { display: flex; align-items: center; gap: 8px; color: var(--fg-3); font-size: 13px; }
+html:root .share-link .rt-select { min-width: 150px; }
+html:root .share-tabs { margin-top: 20px; }
+@media (max-width: 640px) {
+  html:root .share-add { grid-template-columns: minmax(0, 1fr) 130px; }
+  html:root .share-add .btn { grid-column: 1 / -1; }
+  html:root .share-link { grid-template-columns: var(--ctl-md) minmax(0, 1fr); }
+  html:root .share-link .rt-select { grid-column: 2; justify-self: start; }
+}
