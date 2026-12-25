@@ -1,0 +1,332 @@
+# Rohtrello: Production UI
+
+Status: **draft for approval** (2026-12-25). Branch: `production-ui` (made from
+`dev` at commit `6da2c7b`; local only, not pushed). Nothing is built yet.
+The rebuild starts only after the owner says "go".
+
+What this document is: the research, the inventory of every part of today's
+UI, the problems found (with numbers measured from the code), the new design
+system, and the rebuild plan in phases. It is the single source of truth for
+the new UI; every phase updates it.
+
+---
+
+## 0. Open questions (answer before building)
+
+| # | Question | What I found | My suggestion |
+|---|---|---|---|
+| Q1 | Which branch is live, and what does "main will remain empty" mean? | `main` is **not empty**: it has an older Rohtrello (last commit `f112b0e`, 187 commits behind `dev`). GitHub's default branch is still `default-theme-rohtrello`. | Live = `main`. Flow: `production-ui` → (your approval) → merge into `dev` → (your go) → `main`. If you meant "main stays untouched until launch", that matches. |
+| Q2 | Dark mode? | Owner decision on 2026-12-17: light mode only; dark mode was removed. | Stay light only. The new tokens are built so a dark theme *could* be added later without a rewrite. |
+| Q3 | Which screens are "landing" and which are "admin"? | Public: `/` (landing), `/login`, `/signup`, `/developers` (API docs), `/invite/b/...`. Admin: `/admin` (Overview, People, Invites, Boards, Audit log, Developers, Integrations) and their detail pages. | Treat those as listed. Settings (`/settings`) is "app", not admin. |
+| Q4 | Landing pages: own copy and images, or reuse? | `/` has its own copy and sections today (`src/app/page.tsx`, `landing.css`). | Keep today's copy and images; only layout, spacing and motion change. |
+| Q5 | Typography: "must not change" vs "one consistent content size scale". | Fonts are DM Sans (all text) and Bricolage Grotesque (headings). The code uses **22 different font sizes** (9.5px to 28px, including 12.5, 13.5, 11.5, 14.5, 15.5). | Keep both fonts, weights and the overall look. Snap the in-between sizes to the nearest step of one scale (section 5.3). Visually almost identical. Needs your OK. |
+| Q6 | You said "do not run lint, build or tests". | I have been running `npm run check` (type check + unused code) before each commit; it catches broken code before you test. | Allow the type check only (no build, no tests). Your call. |
+| Q7 | Popup positioning library. | Today Rohtrello has its own placement code in 2 places (`popover.tsx`, `select.tsx`) plus 7 custom portals. | Use **Floating UI** (open source, MIT, small; the standard library for "never cut off" placement: flip, shift, size to fit). One new dependency. Alternative: keep and harden our own code (more risk of edge cases). |
+| Q8 | "Nothing deleted without permission." | The rebuild replaces CSS files and some wrapper markup. Features, text and buttons all stay. | I list every file I plan to retire at the start of each phase and wait for your OK before deleting any. Old files stay in Git history either way. |
+
+---
+
+## 1. UI terms in simple words
+
+| Term | Simple meaning | Rohtrello example |
+|---|---|---|
+| Design system | The rulebook: every size, colour, gap and motion, written once and reused | This document, section 5 |
+| Token | One named value in the rulebook (a size, a colour, a duration) | `--r-box` = 12px corners for boxes |
+| Component | A reusable piece of UI | Button, dropdown, popup, card |
+| Variant | A version of a component | Red (primary) button, white (secondary) button, danger button |
+| Size | The height/scale step of a component | Small 32px, medium 40px button |
+| State | How a component looks at a moment | Rest, hover, pressed, focused, disabled, loading, selected |
+| Hover | Mouse is over it | Row in a menu turns faint grey |
+| Active / pressed | Mouse button is down, or a tap | Button shrinks slightly |
+| Focus ring | The outline that shows where the keyboard is | Soft red ring when you press Tab |
+| Selected / current | The chosen item | Current page in the left menu |
+| Overlay | Anything that floats above the page | Popup, dropdown, dialog, drawer, toast |
+| Popover | A small floating box attached to a button | "Add to card" box |
+| Menu | A popover that is a list of actions | Board ⋯ menu, list ⋯ menu |
+| Dropdown / listbox | A field that opens a list of choices | Role, voice, model pickers |
+| Dialog / modal | A box in the centre of the screen; the page behind is dimmed and blocked | Card window, Share board |
+| Drawer / sheet | A panel that slides from an edge | Board menu, Power-Ups; on phones popups become bottom sheets |
+| Nested popup | A popup opened from inside another popup | Quick edit → Copy card |
+| Tooltip | A tiny dark label on hover | The name under the board bar icons |
+| Toast | A short message that appears and disappears | "Card link copied" |
+| Anchor | The button an overlay is attached to | The "Add" button for "Add to card" |
+| Placement / flip / shift / collision | Where an overlay opens; flipping to the other side, sliding along, so it never leaves the screen | Model list opening below vs above its field |
+| Layer / z-index | The stacking order of floating things | Dropdown above popup above page |
+| Motion | Animation | Fade, slide, grow |
+| Duration / easing | How long an animation takes / its speed curve | 160 ms, "ease-out" |
+| Enter / exit | Opening and closing animation | Popup fades in, fades out |
+| Reduced motion | System setting that asks apps to animate less | Respected everywhere |
+| Breakpoint | A screen width where the layout changes | 768px: phone layout |
+| Responsive | Layout adapts to the screen size | Lists scroll on phones |
+| Spacing scale | The fixed set of gaps used everywhere | 4, 8, 12, 16, 24, 32 px |
+| Elevation / shadow | How "high" something floats; bigger shadow = higher | Card < popup < dialog |
+| Skeleton | Grey placeholder shapes while loading | Loading dubs |
+| Empty state | What a list shows when it has nothing | "No dubs yet" |
+| Primitive | The lowest-level shared component everything else is built from | `Button`, `Popover`, `Dialog` |
+| Shell | The frame around every page | Top bar, left sidebar, bottom dock |
+| Hit area | The clickable size (can be bigger than the icon) | 32px around a 16px icon |
+| Specificity / `!important` | CSS fights: which rule wins | Today 445 `!important` |
+
+---
+
+## 2. Research: what makes OpenRouter, Supabase and Claude feel "production"
+
+Copied: the feel and the standards only. Not copied: code, assets, layouts or branding.
+Based on the OpenRouter screenshots the owner shared in this project and general
+knowledge of those products; no numbers below are claimed to be their exact values.
+
+1. **One scale for everything.** A handful of control heights, a handful of
+   corner sizes, one icon size per context. Nothing is "almost the same".
+2. **Quiet surfaces.** White boxes, one thin light border, soft shadow only on
+   things that float. Colour is used for meaning (primary action, selected,
+   status), not decoration.
+3. **Hover is subtle and only where you choose.** Rows in menus and lists get a
+   faint fill; icons change colour, they do not get a square behind them.
+4. **Overlays behave predictably.** One opening style (short fade with a small
+   slide from the trigger), one closing style (shorter fade), always fully on
+   screen, Esc and click-outside close, focus returns to the button.
+5. **Few nested popups.** A second step replaces the content of the same popup
+   (with a back arrow) instead of stacking a new popup on top.
+6. **Settings as rows.** Name and help on the left, control on the right, thin
+   dividers, a footer for Save. (Already started in Rohtrello: Person page,
+   Integrations, Profile.)
+7. **Fast motion.** Small things in about 0.1 to 0.2 s; panels about 0.2 to
+   0.25 s; never bouncy for core UI.
+8. **Accessible by default.** Keyboard focus visible, labels on icon buttons,
+   real buttons/links, contrast OK.
+
+---
+
+## 3. Inventory of the current UI
+
+### 3.1 Routes (pages)
+
+| Area | Routes |
+|---|---|
+| Public | `/` landing, `/login`, `/signup`, `/developers` (API docs), `/invite/b/[token]` |
+| App | `/boards` (home), `/b/[code]` (board: Board, Table, Timeline, Dashboard views), `/b/[code]/dubbing`, `/planner`, `/templates`, `/archived`, `/search`, `/settings` (11 tabs), `/account`, `/design` (sample preview) |
+| Admin | `/admin` Overview, `/admin/users` + `[id]`, `/admin/invites`, `/admin/boards` + `[id]`, `/admin/audit`, `/admin/developers`, `/admin/integrations` + `[provider]` |
+
+### 3.2 Shell
+Top bar (menu ☰, apps grid, logo, search, Create, avatar menu), left sidebar
+(workspace switcher, Boards, Planner, Templates, Archived, Admin, Your boards;
+dock-style on home), bottom dock (Inbox, Planner, Board, Switch boards), Inbox
+panel (dark), board switcher, create-board popup, apps switcher, toasts/flash.
+
+### 3.3 Board page
+Board bar (name, code chips, view switcher, member avatars, bell, Power-Ups,
+Dubbing, Automation, Filter, Star, Visibility, Share, ⋯), lists (head, collapse,
+⋯ list actions, composer), cards (cover, labels, title, chips, progress
+capsule, quick buttons), Add a card / Add another list composers, quick edit
+(title box + action menu + sub-popups), table / timeline / dashboard views.
+
+### 3.4 Card window
+Modal with cover, title, toolbar (Add, Labels, Checklist, Members, Attachment,
+A/B test), sections (titles A/B/C, thumbnails, description, script,
+voice-over, render, copyright, files, references, custom fields, checklist,
+dates), right column (comments and activity), dock (Comments, Automations,
+Details), and its popovers: Add to card, labels picker (+ create/edit label),
+members, dates calendar, attach, cover, move, copy, A/B dialog, voice-over,
+delete confirm, script reader.
+
+### 3.5 Overlays found (each is its own mechanism today)
+
+| Overlay | Mechanism | Used by |
+|---|---|---|
+| `Popover` (shared) | Own placement code, portal | 13 components |
+| `Select` (shared dropdown) | Own placement code, portal | 17 components |
+| Custom portals | Each with its own positioning | automation center, board filter, board menu (drawer), share dialog, list actions, quick edit, board switcher |
+| `<details>` menus | Browser disclosure + CSS | account menu (layout), A/B test, admin developers |
+| Modals | `modal-wrap` (card window, ×3), `share-wrap`, `sw-wrap`, `abd-wrap`, `reader`, `qe-wrap` | |
+| Drawer | `.drawer` | Board menu, Power-Ups |
+| Others | `cb-pop`, `apps-pop`, `nb-pop`, `menu-pop`, `att-confirm` (×5), `secret`, `flash` | |
+| Native `<select>` | 1 left | |
+
+### 3.6 Settings and admin
+Settings: Profile, Activity, Cards, Notifications, Display, Applications, AI
+settings, Workspace settings, Boards, Members, Automations. Admin: as in 3.1.
+Partly moved to the OpenRouter-style rows already (Person, Integrations,
+Profile).
+
+---
+
+## 4. Inconsistencies found (measured on `dev`, 2026-12-25)
+
+| Area | Measured | Why it hurts |
+|---|---|---|
+| Stylesheets | **9 CSS files, 10,152 lines**, loaded in layers (`globals` → `theme-rohtre-bold` → `theme-creator-red` → `theme-or` → `theme-unify` → `theme-standard` → `theme-mobile` → `theme-hover`, + `landing`). Each newer file overrides the older. | A fix in one place is overridden elsewhere, which is why "adding something changes the rest". |
+| Overrides | **445 `!important`**, one generated patch file (`theme-hover.css`, 147 rules) | Rules fight; behaviour depends on load order. |
+| Hover rules | **892 `:hover`** rules | Many different hover looks; some squares on icons. |
+| Shadows | **334 different `box-shadow` values** | No clear "height" of surfaces. |
+| Colours | **301 different hard-coded colours** | Small mismatches everywhere (greys, reds, tints). |
+| Corners | **14 radius sizes** (2, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 99, 999px) | Should be 3 or 4. |
+| Font sizes | **22 sizes** (9.5 to 28px) | Text looks slightly different from screen to screen. |
+| Heights | 16 different fixed heights for controls (22 to 42px) | Buttons and inputs on one row don't line up. |
+| Icon sizes | **12 sizes** (9 to 24px; mostly 14, 15, 16, 18) | Icons look "small and big". |
+| Motion | **15 durations** (120 to 900ms), **12 easings** (incl. bouncy springs), **144 keyframe animations** | Every popup opens a bit differently. |
+| Layers | **26 different z-index values** (0 to 1200) | Popups can appear under/over the wrong thing. |
+| Breakpoints | 10 different screen widths (400 to 1100px) | Layout changes at random sizes. |
+| Overlays | 4 positioning systems + ~15 overlay styles (3.5) | Cut-off popups, popups covering their menu, different open/close. |
+| Nested popups | Popups opened from popups (quick edit → copy card; card → labels → create label; popup → dropdown) | Covering, clipping, focus confusion. |
+| Inline styles | 64 `style={{…}}` in components | Some look not controlled by the theme (some are legit: colours of labels, positions). |
+
+Observed in this project's sessions (owner screenshots): red/pink hovers,
+square hover on icons, popups cut off at the bottom/right, dropdowns opening
+upwards over the page, two scroll bars inside one popup, tabs broken by a
+global rule, a browser-default audio player, page shifting sideways between
+tabs, inconsistent back links.
+
+---
+
+## 5. New design system
+
+Fonts and colours stay as today. Everything below is about scale and behaviour.
+
+### 5.1 Colour roles (values = today's)
+`brand` (red, today `--brand`), `brand-hover`, `brand-tint` (selected fill),
+`fg` / `fg-2` / `fg-3` (text: main, secondary, muted), `surface` (white),
+`canvas` (page grey), `line` / `line-strong` (borders), `ok`, `warn`, `bad`
+(status). The ~300 hard-coded colours are mapped to these roles. Label colours,
+board backgrounds and card covers keep their own palettes.
+
+### 5.2 Spacing (4px grid)
+`4 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64`. Card/box padding 16 (small)
+or 20/24 (page boxes). Gap between rows of a form 16, between sections 24 to 32.
+
+### 5.3 Type scale (same fonts, snapped sizes, Q5)
+`12` meta · `13` help/secondary · `14` body/controls · `16` section titles ·
+`20` dialog titles · `26` page titles (display font) · `32+` landing only.
+Line heights: 1.2 headings, 1.45 UI text, 1.6 long reading text.
+
+### 5.4 Sizes
+Controls: `sm 32` (row actions, popup buttons) · `md 36` (toolbars, popup
+inputs, menu rows) · `lg 40` (page buttons and inputs) · `xl 48` (landing,
+sign-in). Everything on one row shares one height.
+Icons: `16` inside buttons and inputs · `18` in menus and navigation ·
+`20` page/empty states. One stroke width. Hit area at least 32px (36 on touch).
+
+### 5.5 Corners, borders, shadows
+Radii: `6` small chips/tags · `8` controls · `12` boxes, popups, dialogs ·
+`full` pills/avatars. Borders: 1px `line` on boxes, `line-strong` on inputs.
+Elevation (only for floating things): `e1` card on board, `e2` popover/menu/
+dropdown, `e3` dialog/drawer. Three shadows total.
+
+### 5.6 States (one rule per component type)
+
+| Component | Hover | Pressed | Focus (keyboard) | Selected | Disabled |
+|---|---|---|---|---|---|
+| Primary button (red) | slightly darker red | 97% scale | soft red ring | n/a | faded red, no pointer |
+| Secondary button (white) | no colour change | 97% scale | ring | n/a | faded |
+| Icon button | **icon turns darker only, no square** | 94% scale | ring | brand colour | faded |
+| Menu row / list option | faint grey fill | none | ring inside | soft red pill + red text | faded |
+| Nav item (sidebar, settings) | faint grey fill | none | ring | soft red pill | n/a |
+| Page rows / tiles / tables | no change (owner, 2026-12-25) | none | ring | n/a | n/a |
+| Board card | unchanged (card design stays) | unchanged | ring | n/a | n/a |
+| Inputs | border a bit darker | n/a | red border + soft ring | n/a | grey fill |
+| Tabs (pill style kept) | text darker | none | ring | white pill | faded |
+
+### 5.7 Motion
+
+| Use | Duration | Easing |
+|---|---|---|
+| Hover, colour changes | 120 ms | ease |
+| Press | 90 ms down, 160 ms back | ease-out |
+| Popover / menu / dropdown open | 160 ms (fade + 4px slide from the anchor + 0.98 grow) | `cubic-bezier(0.2, 0.8, 0.2, 1)` |
+| Popover close | 110 ms (fade back) | ease-in |
+| Dialog / drawer open | 220 ms | same "out" curve |
+| Dialog / drawer close | 160 ms | ease-in |
+| Page / tab change | 200 ms slide-fade (existing ViewTransition) | same |
+| Lists, drag, counters | as today (FLIP, count-up) | |
+
+No bouncy springs on core UI. `prefers-reduced-motion` turns all of it into
+instant changes.
+
+### 5.8 Overlay behaviour (one system)
+- One `Overlay` family: `Popover`, `Menu`, `Select`, `Dialog`, `Drawer`
+  (bottom `Sheet` on phones), `Tooltip`, `Toast`.
+- Placement: below the anchor, aligned to its start; flips above, shifts
+  sideways and shrinks its height to stay **8px inside the window** at every
+  size and zoom (Q7). Long content scrolls inside, one scroll bar only.
+- Width: at least the anchor's width for dropdowns; set widths per popover
+  (sm 280, md 320, lg 400).
+- Nested: a second step **replaces the popup's content** (back arrow + title),
+  except dropdown lists opened from fields inside a popup. Quick edit's
+  sub-actions open beside its menu, never over it.
+- Close: Esc, click outside, ×; focus returns to the anchor; one open
+  popover per level.
+- Header: small title left, × right, no divider line.
+
+### 5.9 Layers (z-index)
+`0` page · `10` sticky bars · `20` docks and side panels · `30` board drag
+preview · `40` dialog backdrop · `50` dialogs and drawers · `60` popovers,
+menus, dropdowns · `70` dropdowns inside popovers · `80` toasts · `90`
+tooltips. (Today: 26 values up to 1200.)
+
+### 5.10 Responsive
+Breakpoints: `640` (small phone) · `768` (phone/tablet) · `1024` (small
+laptop) · `1280` (desktop). Web first. Below 768: popovers become bottom
+sheets, dialogs full-screen, board lists scroll sideways with snap, the board
+bar collapses into a ⋯ menu. Tested at 100% zoom on 1366×768, 1536×864 and
+1920×1080 (owner uses 125% Windows scaling = 1536 wide).
+
+---
+
+## 6. Architecture of the rebuild
+
+1. **New styles** in a fresh folder (`src/styles/`): `tokens.css` (5.1–5.9),
+   `base.css`, `components/*.css` (button, field, overlay, menu, tabs, table,
+   switch…), `layout/*.css` (shell, board, pages). Loaded instead of the 9 old
+   files. The card face CSS is moved over unchanged (rule 4).
+2. **Primitives** in `src/components/ui/`: `Button`, `IconButton`, `Popover`
+   (rebuilt on Floating UI, same props so callers barely change), `Menu`,
+   `Select` (same props), `Dialog`, `Drawer`, `Tooltip`, `Tabs`, `Switch`.
+3. **Same markup and data.** Components keep their logic, server actions,
+   state and text. Only class names, wrappers and the overlay pieces change.
+4. **No feature changes**, no database, API or server action changes.
+5. The 7 custom portals and `<details>` menus move onto the shared overlays.
+
+Risk: this touches almost every screen. Mitigation: phases, each tested by
+you; `dev` keeps working as it is; old files kept until you approve deleting
+them (Q8).
+
+---
+
+## 7. Rebuild plan (phases, each ends with a report + manual test checklist)
+
+| Phase | Scope |
+|---|---|
+| P0 Foundation | Tokens, base, primitives (Button, IconButton, Popover, Menu, Select, Dialog, Drawer, Tooltip, Tabs, Switch), z-index layers, motion, reduced-motion. A new component sheet page (replaces nothing; `/design` stays). |
+| P1 Shell | Top bar, left sidebar (dock style on home kept), bottom dock, inbox panel, avatar/apps/workspace menus, create board, board switcher, toasts. |
+| P2 Board page | Board bar (icons: no squares, tooltips), view switcher, lists, list ⋯ menu, composers, quick edit, table/timeline/dashboard views. Card face untouched. |
+| P3 Card window | Modal, toolbar, every card popover (Add, labels, members, dates, attach, cover, move, copy, A/B, voice-over, delete), sections, comments, dock. Nested popups → in-place steps. |
+| P4 Board panels | Board menu and all its pages, Share, Filter, Visibility, Notifications, Power-Ups, Automation center, Dubbing page. |
+| P5 App pages | Home (boards), Planner, Templates, Archived, Search, Account. |
+| P6 Settings and Admin | All 11 settings tabs and all admin pages. |
+| P7 Public pages | Landing, login, signup, developers docs, invite. |
+| P8 Responsive | Phone/tablet pass for everything (sheets, full-screen dialogs, board on phones). |
+
+After each phase: point-wise report, manual test checklist, stop and wait.
+No push, merge or delete without your explicit permission.
+
+---
+
+## 8. Manual test plan (used in every phase)
+- At 100% browser zoom with your Windows scaling (and at 1920×1080): open
+  every popup in the phase near all four screen edges; none may be cut off.
+- Hover every button/icon/row: icons never get a square; only menu rows and
+  navigation get grey; red buttons darken.
+- Tab through with the keyboard: focus ring visible, Esc closes, focus
+  returns.
+- Open → close each popup: same fade in/out everywhere.
+- Check the feature still works (save, drag, upload, dub…) on the screens of
+  the phase.
+
+---
+
+## 9. Emergent reference
+Used only as a second opinion on which screens and states a production board
+needs (board, card detail, menus, share, filter, profile, integrations,
+dubbing, component sheet; hover/focus/disabled/loading states). None of its
+UI, layout, data or tokens is used. Its list of screens matches the inventory
+in section 3; it adds the idea of a **living spec + component sheet**, which
+this document and the P0 component sheet follow.
