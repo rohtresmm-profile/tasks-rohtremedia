@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 approved by the owner; P1 built, waiting for the owner's test** (2026-12-25). Branch: `production-ui` (made from
+Status: **P0 and P1 approved by the owner; P2 next** (2026-12-25). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed). No existing screen has changed yet.
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -30,7 +30,7 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | Floating UI installed | done |
 | `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
 | **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, tested and approved by the owner 2026-12-25 |
-| **P1** | built 2026-12-25, type check clean, not yet seen in a browser; **waiting for the owner's test**. Next: P2, Opus 5.6, high |
+| **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`). Next: P2, Opus 5.6, high |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
