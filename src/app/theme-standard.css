@@ -1594,3 +1594,21 @@ html:root body :is(.igt-row, .row-link, .people li, .prs-row, .todo a, .mini-lis
   .db-foot { flex-direction: column; align-items: stretch; }
 }
 @media (prefers-reduced-motion: reduce) { .db-live::before { animation: none; } }
+
+/* Board menu (⋯) panel, cleaner (owner 2026-12-25): it opens right under
+   the board bar and uses the window height, so the whole menu fits without
+   scrolling on most screens; rows are compact, all in the same dark text. */
+@media (min-width: 761px) { html:root .drawer { top: calc(var(--topbar-h, 52px) + 60px); max-height: calc(100vh - var(--topbar-h, 52px) - 76px); } }
+html:root .drawer .dm { gap: 1px; }
+html:root .drawer .dm-item { min-height: 38px; height: 38px; padding: 0 10px; gap: 12px; font-size: 14px; font-weight: 500; color: var(--fg); opacity: 1; }
+html:root .drawer .dm-item > svg, html:root .drawer .dm-item .dm-icon { flex: none; width: 18px; height: 18px; color: var(--fg-2); }
+html:root .drawer .dm-item.is-danger, html:root .drawer .dm-item.is-danger svg { color: var(--brand); }
+html:root .drawer .dm-sep { margin: 5px 8px; height: 0; border-top: 1px solid var(--std-line); }
+html:root .drawer .drawer-body { scrollbar-width: thin; scrollbar-color: var(--std-line-strong) transparent; }
+
+/* Admin → Integrations → Dubbing test: same box as the settings rows. */
+.dt.prs { margin-top: 0; }
+.dt-top { min-height: 0; padding-block: 16px; }
+.dt-status { display: block; min-height: 0; }
+.dt-result { display: grid; gap: 10px; }
+.dt-result .dt-audio { width: 100%; }
