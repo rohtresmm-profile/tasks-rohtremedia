@@ -27,6 +27,7 @@ import { DigestToggle } from "./digest-toggle";
 import { emailReady } from "@/lib/digest";
 import { aiReady } from "@/lib/ai-rewrite";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { ProfileSummary } from "./profile-summary";
 
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -70,41 +71,46 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   let body: React.ReactNode = null;
 
   if (tab === "profile") {
+    // OpenRouter-style profile (2026-12-25): who you are, a year of your
+    // activity, then name and password as settings rows.
+    const { data: acts } = await supabase.from("activity").select("at").eq("actor_id", me.id)
+      .gte("at", new Date(Date.now() - 372 * 86_400_000).toISOString()).order("at", { ascending: false }).limit(10000);
     body = (
       <>
-        <Head title="Profile and visibility" text="How you appear to people on your boards." />
-        <div className="st-banner" aria-hidden="true">
-          <span className="sb-ico sb-1"><IconBoards size={18} /></span>
-          <span className="sb-ico sb-2"><IconCheckBox size={18} /></span>
-          <span className="sb-avatar"><Avatar name={display} size={72} /></span>
-          <span className="sb-ico sb-3"><IconBell size={18} /></span>
-          <span className="sb-ico sb-4"><IconSpark size={18} /></span>
-        </div>
-        <section className="st-card st-profile">
-          <Avatar name={display} size={64} />
+        <header className="ps-who">
+          <Avatar name={display} size={56} />
           <div>
-            <b>{me.name || "No name yet"}</b>
-            <span>{me.email}</span>
-            <span className={`role-pill ${me.isOwner ? "role-admin" : "role-client"}`}>{me.isOwner ? "Admin" : "Member"}</span>
+            <h2>{me.name || "No name yet"}</h2>
+            <p>{me.email} <span className={`role-pill ${me.isOwner ? "role-admin" : "role-client"}`}>{me.isOwner ? "Admin" : "Member"}</span></p>
           </div>
-        </section>
-        <section className="st-card">
-          <h3>About</h3>
-          <p className="st-hint">Your name is shown on cards, comments and activity to everyone on your boards. Your email is only shown to people on the same boards and to admins.</p>
-          <form action={updateName} className="form">
-            <label className="field"><span>Name</span><input name="name" defaultValue={me.name} maxLength={80} required /></label>
-            <div className="form-actions"><SubmitButton className="btn btn-primary">Save name</SubmitButton></div>
+        </header>
+        <ProfileSummary times={(acts ?? []).map((r) => r.at)} />
+        <section className="prs-group">
+          <h3 className="prs-title">About</h3>
+          <form action={updateName} className="prs-box">
+            <label className="prs-row">
+              <span className="prs-text"><b>Name</b><small>Shown on cards, comments and activity to everyone on your boards.</small></span>
+              <input className="prs-input" name="name" defaultValue={me.name} maxLength={80} required />
+            </label>
+            <div className="prs-row">
+              <span className="prs-text"><b>Email</b><small>Only shown to people on the same boards and to admins. An admin can change it.</small></span>
+              <span className="ps-value">{me.email}</span>
+            </div>
+            <div className="prs-row prs-foot"><SubmitButton className="btn btn-primary" data-magnetic="">Save name</SubmitButton></div>
           </form>
         </section>
-        <section className="st-card">
-          <h3>Password</h3>
-          <p className="st-hint">At least 12 characters. You stay signed in on this device.</p>
-          <form action={changePassword} className="form">
-            <div className="form-grid">
-              <label className="field"><span>New password</span><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></label>
-              <label className="field"><span>Repeat it</span><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></label>
-            </div>
-            <div className="form-actions"><SubmitButton className="btn btn-primary">Change password</SubmitButton></div>
+        <section className="prs-group">
+          <h3 className="prs-title">Password</h3>
+          <form action={changePassword} className="prs-box">
+            <label className="prs-row">
+              <span className="prs-text"><b>New password</b><small>At least 12 characters. You stay signed in on this device.</small></span>
+              <span className="prs-field"><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></span>
+            </label>
+            <label className="prs-row">
+              <span className="prs-text"><b>Repeat it</b><small>Type the same password again.</small></span>
+              <span className="prs-field"><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></span>
+            </label>
+            <div className="prs-row prs-foot"><SubmitButton className="btn btn-primary" data-magnetic="">Change password</SubmitButton></div>
           </form>
         </section>
       </>
