@@ -1510,8 +1510,10 @@ html:root .pop.mp-pop .mp-search { flex: none; }
 
 /* Tabs that fill a panel's width (board menu pages, popups): the tabs share
    the width equally, so the white pill is half (or a third) of the box. */
-html:root :is(.drawer, .pop) .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
-html:root :is(.drawer, .pop) .seg > :is(button, a) { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; text-align: center; white-space: nowrap; }
+/* Only tabs that sit on their own line (board menu pages); tabs next to a
+   title (Notifications) keep their natural width. */
+html:root .drawer .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+html:root .drawer .seg > :is(button, a) { display: flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; text-align: center; white-space: nowrap; }
 
 /* Board bar icons on the board background (owner 2026-12-25): no grey or
    dark square on hover or while their popup is open. The icon just turns
