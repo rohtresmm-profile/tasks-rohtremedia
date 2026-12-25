@@ -1425,3 +1425,17 @@ html:root .rt-options.is-up { transform-origin: bottom center; animation-name: r
 @media (prefers-reduced-motion: reduce) {
   html:root :is(.pop.is-placed, .menu[open] .menu-pop, .list-menu[open] .list-menu-pop, .rt-options, .apps-pop) { animation: none; }
 }
+
+/* Settings left menu, OpenRouter style (owner 2026-12-25): every row the same
+   height, every icon the same 18px size and line weight, names in normal
+   dark text, small plain section labels. */
+html:root .st-nav { gap: 2px; padding: 24px 12px 40px; }
+html:root .st-nav .st-nav-label { margin: 18px 12px 6px; font-size: 13px; font-weight: 500; line-height: var(--lh-tight); letter-spacing: 0; text-transform: none; color: var(--fg-3); }
+html:root .st-nav .st-nav-label:first-child { margin-top: 0; }
+html:root .st-nav .st-link { height: 40px; padding: 0 12px; gap: 12px; border-radius: var(--r-ctl); font-size: 15px; font-weight: 450; line-height: 1; color: var(--fg); }
+html:root .st-nav .st-link > svg { flex: none; width: 18px !important; height: 18px !important; padding: 0; stroke-width: 1.6; color: var(--fg-2); }
+html:root .st-nav .st-link:hover { background: var(--std-row-hover-2); color: var(--fg); }
+html:root .st-nav .st-link:hover > svg { color: var(--fg); }
+html:root .st-nav .st-link.is-on.is-on.is-on { font-weight: 500; }
+html:root .st-nav .st-ws { display: flex; align-items: center; gap: 12px; height: 40px; margin: 0; padding: 0 12px; font-size: 15px; font-weight: 600; color: var(--fg); }
+html:root .st-nav .st-ws > :first-child { flex: none; width: 20px; height: 20px; border-radius: 5px; font-size: 9px; }
