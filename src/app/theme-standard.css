@@ -1396,3 +1396,15 @@ html:root .qe-wrap .qe-btn.is-danger { margin-top: 4px; position: relative; }
 html:root .qe-wrap .qe-btn.is-danger::before { content: ""; position: absolute; left: 4px; right: 4px; top: -3px; border-top: 1px solid var(--std-line); }
 @media (prefers-reduced-motion: reduce) { .qe-wrap .qe-actions { animation: none; } }
 @media (max-width: 760px) { .qe-wrap .qe-actions, .qe-wrap .qe-actions.qe-left { animation-name: qe-in; transform-origin: bottom center; } }
+
+/* Add a card / Add another list (owner 2026-12-25): the form unfolds
+   softly when opened, and the button fades back in when it closes. */
+.board-page .composer, .board-page .list-composer { animation: composer-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: top center; }
+.board-page .composer-row { animation: composer-row-in 220ms 60ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.board-page :is(.add-card, .add-list).is-back { animation: composer-back 180ms ease-out both; }
+@keyframes composer-in { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes composer-row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@keyframes composer-back { from { opacity: 0; transform: translateY(2px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .board-page :is(.composer, .list-composer, .composer-row), .board-page :is(.add-card, .add-list).is-back { animation: none; }
+}

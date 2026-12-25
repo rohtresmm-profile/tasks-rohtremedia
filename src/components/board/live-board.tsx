@@ -689,6 +689,8 @@ function ListHead({
 // ---------------------------------------------------------------- composers
 function AddCard({ listId, onAdd }: { listId: string; onAdd: (title: string) => Promise<boolean> }) {
   const [open, setOpen] = useState(false);
+  const [back, setBack] = useState(false);
+  const close = () => { setOpen(false); setBack(true); };
   // "Add card" in the list actions menu opens this composer.
   useEffect(() => {
     const onOpen = (e: Event) => { if ((e as CustomEvent<string>).detail === listId) setOpen(true); };
@@ -711,7 +713,7 @@ function AddCard({ listId, onAdd }: { listId: string; onAdd: (title: string) => 
   }
 
   if (!open) {
-    return <button type="button" className="add-card" onClick={() => setOpen(true)}><IconPlus size={16} /> Add a card</button>;
+    return <button type="button" className={`add-card${back ? " is-back" : ""}`} onClick={() => setOpen(true)}><IconPlus size={16} /> Add a card</button>;
   }
   return (
     <div className="composer">
@@ -724,12 +726,12 @@ function AddCard({ listId, onAdd }: { listId: string; onAdd: (title: string) => 
         aria-label="New card title"
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void submit(); }
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Escape") close();
         }}
       />
       <div className="composer-row">
         <button type="button" className="btn btn-primary btn-sm" onClick={() => void submit()} disabled={busy}>Add card</button>
-        <button type="button" className="icon-btn" aria-label="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
+        <button type="button" className="icon-btn" aria-label="Cancel" onClick={close}><IconClose size={16} /></button>
       </div>
     </div>
   );
@@ -737,6 +739,9 @@ function AddCard({ listId, onAdd }: { listId: string; onAdd: (title: string) => 
 
 function AddList({ onAdd }: { onAdd: (name: string) => void }) {
   const [open, setOpen] = useState(false);
+  // after closing, the button fades back in instead of popping (owner 2026-12-25)
+  const [back, setBack] = useState(false);
+  const close = () => { setOpen(false); setBack(true); };
   const input = useRef<HTMLInputElement>(null);
   const submit = () => {
     const v = input.current?.value.trim() ?? "";
@@ -745,7 +750,7 @@ function AddList({ onAdd }: { onAdd: (name: string) => void }) {
     if (input.current) input.current.value = "";
   };
   if (!open) {
-    return <button type="button" className="add-list" onClick={() => setOpen(true)}><IconPlus size={16} /> Add another list</button>;
+    return <button type="button" className={`add-list${back ? " is-back" : ""}`} onClick={() => setOpen(true)}><IconPlus size={16} /> Add another list</button>;
   }
   return (
     <div className="list list-composer">
@@ -758,12 +763,12 @@ function AddList({ onAdd }: { onAdd: (name: string) => void }) {
         aria-label="New list name"
         onKeyDown={(e) => {
           if (e.key === "Enter") submit();
-          if (e.key === "Escape") setOpen(false);
+          if (e.key === "Escape") close();
         }}
       />
       <div className="composer-row lc-row">
         <button type="button" className="btn btn-primary btn-sm" onClick={submit}>Add list</button>
-        <button type="button" className="icon-btn lc-cancel" aria-label="Cancel" title="Cancel" onClick={() => setOpen(false)}><IconClose size={16} /></button>
+        <button type="button" className="icon-btn lc-cancel" aria-label="Cancel" title="Cancel" onClick={close}><IconClose size={16} /></button>
       </div>
     </div>
   );
