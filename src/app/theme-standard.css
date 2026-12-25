@@ -416,7 +416,21 @@
    Two balanced columns; password, suspend and admin rights are rows of one
    Account panel (text left, button right, like Feature access); Delete
    login is a full-width danger strip with the confirm box beside the button. */
-.person-cols { align-items: start; }
+/* Cards sit in a 2x2 grid with rows lined up: Details | Feature access, then
+   Board access | Account. Both cards in a row are the same height; the add
+   form and the save button sit at the bottom of their card. */
+.person-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+.person-cols > .stack-col { display: contents; }
+.person-cols > .stack-col > .panel { display: flex; flex-direction: column; margin: 0; }
+.person-cols > .stack-col:first-child > .panel:nth-child(1) { order: 1; }
+.person-cols > .stack-col:last-child > .panel:nth-child(1) { order: 2; }
+.person-cols > .stack-col:first-child > .panel:nth-child(2) { order: 3; }
+.person-cols > .stack-col:last-child > .panel:nth-child(2) { order: 4; }
+.person-cols > .stack-col > .pad { order: 5; grid-column: 1 / -1; margin: 0; }
+.person-cols .panel > .form { display: flex; flex-direction: column; flex: 1; }
+.person-cols .panel > .form > .form-actions { margin-top: auto; padding-top: 4px; }
+.person-cols .panel > .inline-form-flat { margin-top: auto; }
+@media (max-width: 960px) { .person-cols { grid-template-columns: minmax(0, 1fr); } }
 .acct-list { display: grid; margin: 0; padding: 0; list-style: none; }
 .acct-row { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-top: 1px solid var(--std-line); }
 .acct-row:first-child { border-top: 0; padding-top: 4px; }
