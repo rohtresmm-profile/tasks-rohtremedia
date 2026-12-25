@@ -1362,3 +1362,37 @@ html:root .st-nav .st-link.is-on > svg { color: var(--brand) !important; }
 .add-menu-icon { flex: none; color: var(--fg-2); }
 .add-menu-text b { font-size: 14px; font-weight: 500; color: var(--fg); }
 :is(.add-menu-text small, .list-menu-pop button small, .dm-item small) { font-size: 13px; color: var(--fg-3); }
+
+/* ---------- Quick edit (right-click / E on a card), owner 2026-12-25 ----------
+   The actions are one white menu beside the card, like the other popups
+   (light edge, soft shadow, 40px rows, grey hover), instead of a stack of
+   dark pills. The title box is a plain white card with a light edge. */
+.qe-wrap .qe-scrim { background: rgba(17, 17, 20, 0.32); }
+.qe-wrap .qe-title {
+  border: 1px solid var(--std-line-strong); border-radius: var(--r-box); background: #fff; color: var(--fg);
+  box-shadow: var(--std-pop-shadow); outline: none;
+}
+.qe-wrap .qe-title:focus { border-color: var(--std-line-strong); box-shadow: var(--std-pop-shadow), 0 0 0 3px color-mix(in srgb, var(--fg) 6%, transparent); }
+.qe-wrap .qe-title::selection { background: color-mix(in srgb, var(--fg) 12%, #fff); color: var(--fg); }
+.qe-wrap .qe-actions {
+  display: grid; gap: 2px; justify-items: stretch; min-width: 200px; padding: 6px;
+  background: #fff; border: 1px solid var(--std-line); border-radius: var(--r-box); box-shadow: var(--std-pop-shadow);
+  transform-origin: top left; animation: qe-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.qe-wrap .qe-actions.qe-left { transform-origin: top right; animation-name: qe-in-left; }
+@keyframes qe-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes qe-in-left { from { opacity: 0; transform: translateX(-100%) scale(0.97); } to { opacity: 1; transform: translateX(-100%); } }
+html:root .qe-wrap .qe-btn {
+  display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; min-height: 40px; padding: 0 10px;
+  border: 0; border-radius: var(--r-ctl); background: transparent; color: var(--fg); box-shadow: none;
+  font-size: 14px; font-weight: 500; text-decoration: none; transform: none; transition: background-color 120ms ease;
+}
+html:root .qe-wrap .qe-btn svg { flex: none; color: var(--fg-2); }
+html:root .qe-wrap .qe-btn:is(:hover, .is-on) { background: var(--std-row-hover-2); color: var(--fg); transform: none; }
+html:root .qe-wrap .qe-btn:is(:hover, .is-on) svg { color: var(--fg); }
+html:root .qe-wrap .qe-btn.is-danger, html:root .qe-wrap .qe-btn.is-danger svg { color: var(--brand); }
+html:root .qe-wrap .qe-btn.is-danger:is(:hover, .is-on) { background: var(--std-row-hover-2); color: var(--brand); }
+html:root .qe-wrap .qe-btn.is-danger { margin-top: 4px; position: relative; }
+html:root .qe-wrap .qe-btn.is-danger::before { content: ""; position: absolute; left: 4px; right: 4px; top: -3px; border-top: 1px solid var(--std-line); }
+@media (prefers-reduced-motion: reduce) { .qe-wrap .qe-actions { animation: none; } }
+@media (max-width: 760px) { .qe-wrap .qe-actions, .qe-wrap .qe-actions.qe-left { animation-name: qe-in; transform-origin: bottom center; } }
