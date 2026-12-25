@@ -439,10 +439,12 @@
 .pp-row .btn { flex: none; white-space: nowrap; }
 .pp-row .btn:not(.btn-sm) { height: var(--ctl-md); padding: 0 16px; }
 .pp-row .rt-select-sm { min-width: 120px; }
-.pp-foot { justify-content: flex-end; min-height: 0; padding: 12px 20px; background: var(--std-tint-faint); }
-.pp-add { min-height: 0; padding: 12px 20px; background: var(--std-tint-faint); }
+.pp-foot { justify-content: flex-end; min-height: 0; padding: 12px 20px; background: #fff; }
+.pp-add { min-height: 0; padding: 12px 20px; background: #fff; }
 .pp-note { flex: none; max-width: 220px; font-size: 12.5px; line-height: var(--lh-snug); color: var(--fg-3); text-align: right; }
 .pp-danger { border-color: color-mix(in srgb, var(--brand) 30%, var(--std-line)); }
+/* No tinted hover on these rows: they are settings, not clickable items. */
+.pp-box .pp-row, .pp-box .pp-row:hover { background: #fff; }
 .pp-danger .pp-input { width: min(300px, 40vw); }
 @media (max-width: 760px) {
   .pp-row { flex-wrap: wrap; }
