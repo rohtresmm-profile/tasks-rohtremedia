@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Crumbs } from "@/components/ui/crumbs";
 import { Select } from "@/components/ui/select";
 import { FeatureSwitch } from "./feature-switch";
 import { ROLE_OPTIONS } from "@/lib/roles";
@@ -43,7 +43,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <Link href="/admin/users" className="back-link" transitionTypes={["nav-back"]}>← All people</Link>
+      <Crumbs href="/admin/users" parent="People" current={person.name || person.email} />
 
       <section className="panel person-head">
         <Avatar name={person.name || person.email} size={56} />

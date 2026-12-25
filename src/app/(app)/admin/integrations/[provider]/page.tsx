@@ -1,6 +1,6 @@
 // Admin → Integrations → one service: settings rows like OpenRouter's key page.
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Crumbs } from "@/components/ui/crumbs";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { isProvider, loadIntegrations } from "../info";
 import { IntegrationCard, IntegrationStatus } from "../integration-card";
@@ -13,11 +13,7 @@ export default async function IntegrationPage({ params }: { params: Promise<{ pr
   const info = (await loadIntegrations()).find((i) => i.provider === provider)!;
   return (
     <section className="ig">
-      <nav className="ig-crumbs" aria-label="Breadcrumb">
-        <Link href="/admin/integrations" transitionTypes={["nav-back"]}>← Integrations</Link>
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">{info.name}</span>
-      </nav>
+      <Crumbs href="/admin/integrations" parent="Integrations" current={info.name} />
       <header className="ig-top">
         <h2>{info.name} <IntegrationStatus info={info} short /></h2>
         <p>

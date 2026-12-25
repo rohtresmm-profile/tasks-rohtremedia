@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Crumbs } from "@/components/ui/crumbs";
 import { Select } from "@/components/ui/select";
 import { ROLE_OPTIONS } from "@/lib/roles";
 import { notFound } from "next/navigation";
@@ -36,7 +37,7 @@ export default async function AdminBoard({ params, searchParams }: { params: Par
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <Link href="/admin/boards" className="back-link" transitionTypes={["nav-back"]}>← All boards</Link>
+      <Crumbs href="/admin/boards" parent="Boards" current={board.name} />
 
       <section className="panel person-head">
         <span className="board-chip board-chip-xl" style={{ background: tint(board.code) }}>{board.code.slice(0, 3)}</span>

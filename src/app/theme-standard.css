@@ -1251,3 +1251,18 @@ a.igt-row:hover .igt-go { color: var(--fg); transform: translateX(2px); }
   .igt-row > :nth-child(3), .igt-row > :nth-child(4) { display: none; }
   .prs-field { width: 100%; }
 }
+
+/* Breadcrumb (components/ui/crumbs.tsx), OpenRouter style: arrow, grey
+   parent link, chevron, current page. */
+.crumbs { display: flex; align-items: center; gap: 10px; min-height: var(--ctl-sm); margin: 0 0 16px; font-size: 15px; line-height: var(--lh-tight); }
+.crumbs-back { display: grid; place-items: center; width: var(--ctl-sm); height: var(--ctl-sm); margin-left: -7px; border-radius: var(--r-ctl); color: var(--fg-2); transition: background-color 160ms ease, color 160ms ease; }
+.crumbs-back:hover { background: var(--std-hover); color: var(--fg); }
+.crumbs-link { color: var(--fg-2); font-weight: 500; text-decoration: none; transition: color 160ms ease; }
+.crumbs-link:hover { color: var(--fg); text-decoration: none; }
+.crumbs-sep { flex: none; color: var(--fg-3); }
+.crumbs-here { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); font-weight: 500; }
+.crumbs a:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--std-ring); border-radius: var(--r-ctl); }
+
+/* Pages never shift sideways when moving between tabs or pages: the
+   scrollbar's room is always kept, whether the page scrolls or not. */
+.page, .drawer-body, .sidebar { scrollbar-gutter: stable; }
