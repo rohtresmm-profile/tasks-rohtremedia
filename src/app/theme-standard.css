@@ -1520,3 +1520,20 @@ html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):no
 html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):not(.ab-board-btn) { color: rgba(255, 255, 255, 0.82); transition: color 140ms ease; }
 html:root .board-page .board-bar .bar-btn:not(.bar-btn-solid):not(.bv-switch):not(.ab-board-btn):is(:hover, .is-open, [aria-expanded="true"]) { color: #fff; }
 html:root .board-page .board-bar .bar-star .bar-btn:hover { background: transparent !important; }
+
+/* ---------- Hover only where it is needed (owner 2026-12-25) ----------
+   Whole Rohtrello: buttons, dropdown fields, icon buttons, chips, tiles,
+   table rows and page rows no longer change colour on hover. Hover stays
+   only where you pick from a list: rows inside popups, menus and dropdown
+   lists, and the navigation menus (sidebar, settings, docs). Red buttons
+   keep their slightly darker red. */
+html:root body :is(.btn-light, .btn-outline, .rt-select, .card-toolbar button, .modal-tool, .lchip, .chip, .pk-cover, .dk-switch, .sw-tool, .ig-eye, .pw-toggle):hover:not(:disabled):not(:is(.pop, .menu-pop, .list-menu-pop, .rt-options, .qe-actions, .drawer, .apps-pop) *) {
+  background-color: #fff !important; border-color: var(--std-line-strong) !important; color: var(--fg) !important; box-shadow: none !important;
+}
+html:root body :is(.icon-btn, .btn-text, .btn-link, .seg > a:not(.is-on), .seg > button:not(.is-on), .admin-tab, .bar-btn-icon, .drawer-head .icon-btn, .pop-head .icon-btn, .crumbs-back):hover:not(:disabled) {
+  background-color: transparent !important; box-shadow: none !important;
+}
+html:root body :is(.bh-tile, .tg-card, .tg-cat, .bv-tile, .stat, .igt-row, .row-link, a.igt-row, .att-row, .fs-row, .ref-row, .abs-pair, .nb-card, .au-row, .au-help li, .abd .ab-row, .todo a, .mini-list a, .as-row, .people li, .pp-box .prs-row, .prs-row, .desc-view.is-editable):hover:not(:is(.pop, .menu-pop, .list-menu-pop, .rt-options, .qe-actions, .drawer, .apps-pop) *) {
+  background-color: var(--surface, #fff) !important; box-shadow: 0 0 0 1px var(--std-line) !important; transform: none !important;
+}
+html:root body :is(.igt-row, .row-link, .people li, .prs-row, .todo a, .mini-list a, .as-row):hover:not(:is(.pop, .menu-pop, .list-menu-pop, .rt-options, .qe-actions, .drawer, .apps-pop) *) { background-color: transparent !important; box-shadow: none !important; }

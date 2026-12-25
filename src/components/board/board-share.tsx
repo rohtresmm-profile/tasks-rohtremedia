@@ -201,7 +201,6 @@ export function BoardShare({ boardId, boardName, members, people, link, isAdmin,
                       <b>Anyone with a Rohtrello login and the link can join as {link.role === "client" ? "a client" : "an editor"}</b>
                       <span>
                         <button type="button" className="btn-link" onClick={() => copy(linkUrl, "Link copied to clipboard")}>Copy link</button>
-                        {" · "}
                         <button type="button" className="btn-link btn-link-muted" disabled={pending}
                           onClick={() => run(() => deleteBoardLink(boardId), "Link deleted. The old link stops working.")}>Delete link</button>
                       </span>
