@@ -158,7 +158,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
               <span className="prs-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
               <form action={setTempPassword}>
                 <input type="hidden" name="user_id" value={person.id} />
-                <SubmitButton className="btn btn-primary" data-magnetic="">Make temporary password</SubmitButton>
+                <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Make temporary password</SubmitButton>
               </form>
             </li>
             {!self && (
@@ -172,14 +172,14 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                 {person.suspended_at ? (
                   <form action={reactivatePerson}>
                     <input type="hidden" name="user_id" value={person.id} />
-                    <SubmitButton className="btn btn-primary" data-magnetic="">Reactivate</SubmitButton>
+                    <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Reactivate</SubmitButton>
                   </form>
                 ) : person.is_owner ? (
                   <small className="prs-note">Remove admin rights first to suspend an admin.</small>
                 ) : (
                   <form action={suspendPerson}>
                     <input type="hidden" name="user_id" value={person.id} />
-                    <SubmitButton className="btn btn-primary" data-magnetic="">Suspend</SubmitButton>
+                    <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Suspend</SubmitButton>
                   </form>
                 )}
               </li>
@@ -190,7 +190,7 @@ export default async function PersonPage({ params, searchParams }: { params: Par
                 <form action={setAdmin}>
                   <input type="hidden" name="user_id" value={person.id} />
                   <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
-                  <SubmitButton className="btn btn-primary" data-magnetic="" disabled={Boolean(person.suspended_at)}>
+                  <SubmitButton className="btn btn-light adm-remove" data-magnetic="" disabled={Boolean(person.suspended_at)}>
                     {person.is_owner ? "Remove admin rights" : "Make admin"}
                   </SubmitButton>
                 </form>
