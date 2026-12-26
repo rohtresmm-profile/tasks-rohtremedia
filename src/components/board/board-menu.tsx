@@ -18,10 +18,11 @@ import {
 import { setCardArchived } from "@/app/(app)/b/actions";
 import { toggleStar } from "@/app/(app)/b/nav-actions";
 import {
-  IconArchive, IconBack, IconClock, IconClose, IconCollapse, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
-  IconStar, IconSwitch, IconTag, IconText, IconTrash,
+  IconArchive, IconBack, IconCheck, IconClock, IconClose, IconCollapse, IconCopy, IconDownload, IconExternal, IconLock, IconMore, IconPalette, IconPeople,
+  IconPrint, IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
 import { IconButton } from "@/components/ui/core/icon-button";
+import { Row } from "@/components/ui/core/row";
 import { PowerupsPanel } from "./powerups-panel";
 import { BG_COLORS, BG_GRADIENTS, BG_PATTERNS, BG_PHOTOS, boardBg, boardBgThumb, type BgPreset } from "@/lib/board-bg";
 import type { BoardLabel } from "@/lib/labels";
@@ -380,30 +381,46 @@ function Archived({ boardId, code, canManage, canEdit, onMsg }: { boardId: strin
 
 function Export({ code, boardId, onMsg }: { code: string; boardId: string | null; onMsg: (ok: boolean, t: string) => void }) {
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${code}` : "";
+  const file = (format: "json" | "csv", name: string, note: string) => (
+    <a className="ui-row" data-plain="" href={`/b/${code}/export?format=${format}`} download>
+      <span className="ui-row-icon"><IconDownload size={18} /></span>
+      <span className="ui-row-text"><span>{name}</span><small>{note}</small></span>
+    </a>
+  );
   return (
-    <div className="dm-panel">
-      <p className="dm-note">Download this board before the 15-day clean-up removes finished cards. Files are not included (each card gets its own ZIP download with uploads).</p>
-      <a className="btn btn-dark btn-block dm-gap" href={`/b/${code}/export?format=json`} download>Download JSON (everything)</a>
-      <a className="btn btn-light btn-block dm-gap" href={`/b/${code}/export?format=csv`} download>Download CSV (one row per card)</a>
-      <button type="button" className="btn btn-light btn-block dm-gap" onClick={() => window.print()}>Print the board</button>
-      <p className="dm-label">Link to this board</p>
-      <div className="dm-link">
-        <code>{link}</code>
-        <button type="button" className="btn btn-light btn-sm"
-          onClick={async () => { try { await navigator.clipboard.writeText(link); onMsg(true, "Board link copied."); } catch { onMsg(false, "Could not copy the link."); } }}>Copy</button>
+    <div className="bd-export">
+      <p className="ui-help">Download this board before the 15-day clean-up removes finished cards. Files are not included: each card has its own ZIP download with its uploads.</p>
+      <div className="bd-rows" role="group" aria-label="Download and print">
+        {file("json", "Download JSON", "Everything on the board")}
+        {file("csv", "Download CSV", "One row per card")}
+        <Row icon={<IconPrint size={18} />} note="Opens your browser's print window" onClick={() => window.print()}>Print the board</Row>
       </div>
-      <p className="dm-note">Only people on this board (and admins) can open it.</p>
-      {boardId && (
-        <>
-          <p className="dm-label">Board ID (for n8n and the API)</p>
-          <div className="dm-link">
-            <code>{boardId}</code>
-            <button type="button" className="btn btn-light btn-sm"
-              onClick={async () => { try { await navigator.clipboard.writeText(boardId); onMsg(true, "Board ID copied."); } catch { onMsg(false, "Could not copy."); } }}>Copy</button>
-          </div>
-          <p className="dm-note">List IDs and API keys are in Admin &gt; Developers.</p>
-        </>
-      )}
+      <div className="ui-row-line" role="separator" />
+      <CopyField label="Link to this board" value={link} help="Only people on this board (and admins) can open it." okText="Board link copied." onMsg={onMsg} />
+      {boardId && <CopyField label="Board ID (for n8n and the API)" value={boardId} help="List IDs and API keys are in Admin > Developers." okText="Board ID copied." onMsg={onMsg} />}
+    </div>
+  );
+}
+
+/** Something to copy: the text in a field, and a button that shows a tick once it is copied. */
+function CopyField({ label, value, help, okText, onMsg }: { label: string; value: string; help: string; okText: string; onMsg: (ok: boolean, t: string) => void }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    if (!copied) return;
+    const t = window.setTimeout(() => setCopied(false), 2000);
+    return () => window.clearTimeout(t);
+  }, [copied]);
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(value); setCopied(true); onMsg(true, okText); } catch { onMsg(false, "Could not copy."); }
+  };
+  return (
+    <div className="ui-field">
+      <span>{label}</span>
+      <div className="bd-copy">
+        <input className="ui-input" readOnly value={value} aria-label={label} onFocus={(e) => e.currentTarget.select()} />
+        <IconButton size="md" outlined label="Copy" icon={copied ? <IconCheck size={18} /> : <IconCopy size={18} />} onClick={() => void copy()} />
+      </div>
+      <small>{help}</small>
     </div>
   );
 }

@@ -270,6 +270,15 @@
 .bd-cal-row[data-target] .ui-input:not(:disabled, [aria-invalid="true"]) { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .bd-cal-foot { display: grid; gap: var(--ui-s2); }
 
+/* ------------------------------------------------------------ board menu: Print, export and share
+   Started early (owner, 2026-12-26); the other pages of the menu follow in P4.
+   The menu keeps room for its scrollbar on the right, so this side needs no padding. */
+.bd-export { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-s3); padding: var(--ui-s1) 0 var(--ui-s2) 10px; }
+.bd-export .bd-rows { margin-right: 0; }
+.bd-export .ui-row-line { margin: 0; }
+.bd-copy { display: flex; gap: var(--ui-s2); }
+.bd-copy .ui-input { flex: 1; min-width: 0; padding: 0 10px; background: var(--ui-fill-subtle); font-size: var(--ui-text-meta); text-overflow: ellipsis; }
+
 /* ------------------------------------------------------------ dubbing card
    Two panes over the board (owner, 2026-12-26): the form left, the dubs right.
    The box keeps one height, so nothing jumps while the dubs load; a long list

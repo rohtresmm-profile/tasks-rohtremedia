@@ -1504,7 +1504,7 @@ html:root :is(.drawer, .pop) .pk-search { height: var(--ctl-bar); padding: 0 12p
 html:root :is(.drawer, .pop) :is(.lp-sub, .pm-head, .dm-label) { margin: 12px 2px 6px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--fg-3); }
 html:root :is(.drawer, .pop) .btn.lp-wide { width: 100%; height: var(--ctl-bar); border: 1px solid var(--std-line); border-radius: var(--r-ctl); background: #fff; font-size: 14px; font-weight: 500; color: var(--fg); }
 html:root :is(.drawer, .pop) .lp-rows { gap: 4px; }
-html:root .drawer .dm-panel { gap: 12px; padding: 4px 8px; }
+html:root .drawer .dm-panel { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 4px 8px; } /* long text (a board ID, a card title) never makes the page wider than the menu */
 html:root .drawer .dm-panel > p { font-size: 13px; line-height: var(--lh-read); color: var(--fg-2); }
 /* Model picker: search box keeps its height in the popup. */
 html:root .pop.mp-pop .mp-search { flex: none; }

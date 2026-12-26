@@ -88,6 +88,8 @@ Dubbing (owner, 2026-12-26, moved forward from P4):
 - `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
 - No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.
 
+Print, export and share in the board menu (owner, 2026-12-26, moved forward from P4): `Export` and `CopyField` in `board-menu.tsx`, styles `.bd-export`, `.bd-copy`.
+
 Integrations tests (owner, 2026-12-26, moved forward from P6): "Tests" is a list like the services above it; the dubbing test opens in a
 `Dialog`. Styles: `ad-*` in the new `src/styles/admin.css` (P6 goes on there). No longer used, **kept until the owner OKs removal**: `.dt`, `.dt-*`.
 
