@@ -67,15 +67,18 @@
 .sh-link.only-phone { display: none; }
 
 /* "← Settings": first row of a page's own side menu, edge to edge with a line
-   under it; stays on top while the menu scrolls. */
+   under it; stays on top while the menu scrolls. The menu gives up its own top
+   padding: a sticky row counts from inside it and would sit too low.
+   Arrows never move on hover, only the colour changes (owner, 2026-12-26). */
+@media (min-width: 761px) { html:root .st-nav:has(> .sh-back) { padding-top: 0; } }
 .sh-back {
   position: sticky; top: 0; z-index: 1; grid-column: 1 / -1; display: flex; align-items: center; gap: var(--ui-s3); height: 52px;
-  margin: calc(-1 * var(--ui-s6)) calc(-1 * var(--ui-s3)) 0; padding: 0 var(--ui-s6); border-bottom: 1px solid var(--ui-line); background: var(--surface);
+  margin: 0 calc(-1 * var(--ui-s3)); padding: 0 var(--ui-s6); border-bottom: 1px solid var(--ui-line); background: var(--surface);
   color: var(--fg); font-size: var(--ui-text-section); font-weight: 500; line-height: 1; text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: color var(--ui-dur-hover) ease;
 }
-.sh-back svg { flex: none; transition: translate var(--ui-dur-release) var(--ui-ease-out); }
-@media (hover: hover) { .sh-back:hover { text-decoration: none; } .sh-back:hover svg { translate: -2px 0; } }
-.sh-back:active svg { translate: -4px 0; }
+.sh-back svg { flex: none; }
+@media (hover: hover) { .sh-back:hover { color: var(--fg-3); text-decoration: none; } }
 .sh-back:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 45%, transparent); outline-offset: -4px; }
 @media (max-width: 760px) { /* the menu is one swipeable row there */
   .sh-back { position: static; height: var(--ui-ctl-lg); margin: 0; padding: 0 var(--ui-s2) 0 0; gap: var(--ui-s2); border-bottom: 0; }

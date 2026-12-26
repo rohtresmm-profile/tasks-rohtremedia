@@ -2041,7 +2041,7 @@ a.apps-item:hover, .apps-item:hover, .apps-item:focus-visible { background: var(
   box-sizing: content-box; padding: 8px; border-radius: 8px; background: var(--surface); color: var(--fg-2);
   box-shadow: inset 0 0 0 1px var(--or-border-strong); transition: background-color 150ms ease, color 150ms ease;
 }
-.row-link:hover .cell-go svg { background: var(--dd-hover); color: var(--brand); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 30%, transparent); }
+.row-link:hover .cell-go svg { color: var(--fg); } /* arrows: colour only on hover (owner, 2026-12-26) */
 .cell-actions .btn:hover:not(:disabled) { background: var(--bad-soft); color: var(--brand); border-color: color-mix(in srgb, var(--brand) 35%, transparent); }
 
 /* Overview: every stat icon in the same light red square (was grey / red /

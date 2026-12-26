@@ -1247,8 +1247,8 @@ a.igt-row:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--brand
 .igt-name small { font-size: 13px; line-height: var(--lh-snug); color: var(--fg-2); }
 .igt-key { font-family: var(--font-mono, ui-monospace, monospace); font-size: 13px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .igt-when { font-size: 13px; color: var(--fg-2); }
-.igt-go { display: grid; place-items: center; color: var(--fg-3); transition: transform 160ms ease, color 160ms ease; }
-a.igt-row:hover .igt-go { color: var(--fg); transform: translateX(2px); }
+.igt-go { display: grid; place-items: center; color: var(--fg-3); transition: color 160ms ease; }
+a.igt-row:hover .igt-go { color: var(--fg); }
 .igt-foot { padding: 12px 20px; border-top: 1px solid var(--std-line); font-size: 13px; color: var(--fg-3); }
 .prs-field { flex: none; width: min(400px, 45vw); }
 .prs-field .prs-input { width: 100%; }

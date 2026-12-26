@@ -47,7 +47,8 @@ P1 notes (the app frame):
   must stay on top during a page change needs the same (names must be unique on the page). Slides move 20px, less than any page padding.
 
 - Leaving a page (2026-12-26): no × on pages. A page with its own side menu starts it with `SideBack` (`src/components/shell/side-back.tsx`,
-  "← Settings"); a detail page uses `Crumbs`. × is only for popups, panels and the card window. No longer used: `.st-close`.
+  "← Settings"); a detail page uses `Crumbs`. Arrows (back, next, "open this row") never move on hover, only their colour changes; an open/close caret may
+  still turn. × is only for popups, panels and the card window. No longer used: `.st-close`.
 
 P2 notes (the board page):
 - Styles: `src/styles/board.css`, classes start with `bd-`. Lists, card faces, "Add a card" / "Add another list" forms, background and
