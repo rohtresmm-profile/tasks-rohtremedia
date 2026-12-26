@@ -49,7 +49,7 @@
 .vs-pass-top { display: grid; align-content: start; justify-items: center; gap: var(--ui-s3); height: 124px; padding: var(--ui-s3) var(--ui-s4); background: var(--pass); transition: background-color var(--ui-dur-panel-in) ease; }
 .vs-pass-top > i { width: 44px; height: 8px; border-radius: var(--ui-r-full); background: var(--bg); box-shadow: inset 0 1px 2px rgba(17, 17, 20, 0.3); }
 .vs-pass-top > p { display: flex; align-items: center; gap: var(--ui-s2); max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-help); font-weight: 600; line-height: 1; color: #fff; }
-.vs-pass-top > p > svg { flex: none; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.vs-pass-top > p > svg { flex: none; } /* no ring: the mark has its own round corners */
 .vs-face { display: block; width: 96px; margin: -48px auto 0; padding: 4px; border-radius: var(--ui-r-full); background: var(--surface); position: relative; }
 .vs-face .avatar { display: grid; }
 .vs-pass-body { display: grid; justify-items: center; gap: var(--ui-s1); padding: var(--ui-s2) var(--ui-s5) var(--ui-s5); text-align: center; }
