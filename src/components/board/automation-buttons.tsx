@@ -60,25 +60,23 @@ export function CardButtons({ buttons, cardId, canEdit }: { buttons: AutoButton[
   const [, start] = useTransition();
   if (!buttons.length || !canEdit) return null;
   return (
-    <div className="ab-card">
-      <p className="side-label">Buttons</p>
-      <div className="ab-card-list">
-        {buttons.map((b) => (
-          <button key={b.id} type="button" className={`side-action ab-card-btn${busy === b.id ? " is-busy" : ""}`} disabled={busy !== null}
-            onClick={() => {
-              setBusy(b.id);
-              start(async () => {
-                const r = await pressCardButton(b.id, cardId);
-                setBusy(null);
-                setMsg(r.ok ? { ok: true, text: `${b.name}: done.` } : { ok: false, text: r.error });
-                router.refresh();
-              });
-            }}>
-            <IconBolt size={15} /> {b.name}
-          </button>
-        ))}
-      </div>
-      {msg && <p className={`ab-note${msg.ok ? "" : " is-bad"}`} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
+    <div className="cd-side-group">
+      <h4>Buttons</h4>
+      {buttons.map((b) => (
+        <Button key={b.id} full icon={<IconBolt size={16} />} loading={busy === b.id} disabled={busy !== null}
+          onClick={() => {
+            setBusy(b.id);
+            start(async () => {
+              const r = await pressCardButton(b.id, cardId);
+              setBusy(null);
+              setMsg(r.ok ? { ok: true, text: `${b.name}: done.` } : { ok: false, text: r.error });
+              router.refresh();
+            });
+          }}>
+          {b.name}
+        </Button>
+      ))}
+      {msg && <p className={msg.ok ? "ui-ok" : "ui-error"} role={msg.ok ? "status" : "alert"}>{msg.text}</p>}
     </div>
   );
 }

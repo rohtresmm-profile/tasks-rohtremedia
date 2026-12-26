@@ -17,9 +17,11 @@ import { useRouter } from "next/navigation";
 import { addComment, deleteComment, editComment } from "@/app/(app)/b/comment-actions";
 import { Avatar } from "@/components/brand";
 import { IconComment } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
 import { activityParts, COMMENT_MAX, relTime, type Part } from "@/lib/activity";
 import { fmtDateTime } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { Ask } from "./card-parts";
 import { LinkedText } from "./linked-text";
 
 export type FeedItem =
@@ -66,41 +68,41 @@ export function CommentsPanel({ cardId, cardNumber, boardCode, feed, meId, canCo
   const hidden = details ? 0 : changes;
 
   return (
-    <section className="feed" aria-labelledby="feed-title">
-      <header className="feed-head">
+    <section className="cd-feed" aria-labelledby="feed-title">
+      <header className="cd-side-head">
         <IconComment size={18} />
         <h3 id="feed-title">Comments and activity</h3>
         {/* both labels share one grid cell, so the button keeps the width of the longer one and never moves */}
-        <button type="button" className="btn btn-light btn-sm feed-toggle" aria-pressed={details} onClick={toggleDetails} data-no-loader>
-          <span className={details ? "" : "is-hidden"} aria-hidden={!details}>Hide details</span>
-          <span className={details ? "is-hidden" : ""} aria-hidden={details}>Show details</span>
-        </button>
+        <Button size="sm" className="cd-feed-toggle" aria-pressed={details} onClick={toggleDetails} data-no-loader="">
+          <span data-off={!details || undefined} aria-hidden={!details}>Hide details</span>
+          <span data-off={details || undefined} aria-hidden={details}>Show details</span>
+        </Button>
       </header>
 
-      {canComment ? <NewComment cardId={cardId} /> : <p className="muted-sm feed-note">Managers and editors can comment on this board.</p>}
+      {canComment ? <NewComment cardId={cardId} /> : <p className="ui-help">Managers and editors can comment on this board.</p>}
 
-      <ol className="feed-list">
-        {shown.map((f) => (
-          f.kind === "comment"
-            ? <CommentEntry key={`c-${f.id}`} item={f} now={now} href={`/b/${boardCode}?card=${cardNumber}#c-${f.id}`} mine={f.authorId === meId} canDelete={f.authorId === meId || canModerate} />
-            : (
-              <li key={`a-${f.id}`} id={`a-${f.id}`} className="feed-item is-activity">
-                <Avatar name={f.who} size={30} />
-                <div className="feed-body">
-                  <p className="feed-line"><b>{f.who}</b> <Sentence parts={activityParts(f.action, f.data, THIS_CARD, boardCode)} /></p>
-                  <Stamp at={f.at} now={now} href={`/b/${boardCode}?card=${cardNumber}#a-${f.id}`} />
-                </div>
-              </li>
-            )
-        ))}
-      </ol>
-      {shown.length === 0 && <p className="muted-sm">{hidden > 0 ? "No comments yet." : "No comments or activity yet."}</p>}
-      {!details && hidden > 0 && (
-        <button type="button" className="btn-text btn-text-plain feed-more" onClick={toggleDetails}>
-          {hidden} change{hidden === 1 ? " is" : "s are"} hidden. Show details
-        </button>
+      {shown.length > 0 && (
+        <ol>
+          {shown.map((f) => (
+            f.kind === "comment"
+              ? <CommentEntry key={`c-${f.id}`} item={f} now={now} href={`/b/${boardCode}?card=${cardNumber}#c-${f.id}`} mine={f.authorId === meId} canDelete={f.authorId === meId || canModerate} />
+              : (
+                <li key={`a-${f.id}`} id={`a-${f.id}`}>
+                  <Avatar name={f.who} size={24} />
+                  <div className="cd-feed-body">
+                    <p><b>{f.who}</b> <Sentence parts={activityParts(f.action, f.data, THIS_CARD, boardCode)} /></p>
+                    <Stamp at={f.at} now={now} href={`/b/${boardCode}?card=${cardNumber}#a-${f.id}`} />
+                  </div>
+                </li>
+              )
+          ))}
+        </ol>
       )}
-      <p className="feed-note muted-sm">Comments and activity are deleted together with the card when it expires.</p>
+      {shown.length === 0 && <p className="ui-help">{hidden > 0 ? "No comments yet." : "No comments or activity yet."}</p>}
+      {!details && hidden > 0 && (
+        <div><Button size="sm" kind="quiet" onClick={toggleDetails}>{hidden} change{hidden === 1 ? " is" : "s are"} hidden. Show details</Button></div>
+      )}
+      <p className="ui-help">Comments and activity are deleted together with the card when it expires.</p>
     </section>
   );
 }
@@ -117,7 +119,7 @@ export function Sentence({ parts }: { parts: Part[] }) {
 
 function Stamp({ at, now, href, edited }: { at: string; now: number; href: string; edited?: string | null }) {
   return (
-    <span className="feed-time">
+    <span className="cd-feed-time">
       <a href={href} title={fmtDateTime(at)}><time dateTime={at} suppressHydrationWarning>{relTime(at, now)}</time></a>
       {edited && <span title={`Edited ${fmtDateTime(edited)}`}> (edited)</span>}
     </span>
@@ -141,13 +143,13 @@ function NewComment({ cardId }: { cardId: string }) {
     });
   };
   if (!open) {
-    return <button type="button" className="feed-box is-closed" onClick={() => { setOpen(true); requestAnimationFrame(() => box.current?.focus()); }}>Write a comment…</button>;
+    return <button type="button" className="ui-input cd-comment-start" onClick={() => { setOpen(true); requestAnimationFrame(() => box.current?.focus()); }}>Write a comment…</button>;
   }
   return (
-    <div className="feed-new">
+    <div className="cd-form">
       <textarea
         ref={box}
-        className="feed-box"
+        className="ui-input"
         rows={3}
         value={v}
         maxLength={COMMENT_MAX}
@@ -159,11 +161,11 @@ function NewComment({ cardId }: { cardId: string }) {
           if (e.key === "Escape" && !v.trim()) { e.stopPropagation(); setOpen(false); }
         }}
       />
-      {err && <p className="field-msg">{err}</p>}
-      <div className="feed-actions">
-        <button type="button" className="btn btn-primary btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
-        <button type="button" className="btn btn-light btn-sm" onClick={() => { setV(""); setOpen(false); setErr(""); }}>Cancel</button>
-        {v.length > COMMENT_MAX - 200 && <span className="muted-sm">{COMMENT_MAX - v.length} left</span>}
+      {err && <p className="ui-error">{err}</p>}
+      <div className="cd-acts">
+        {v.length > COMMENT_MAX - 200 && <small>{COMMENT_MAX - v.length} left</small>}
+        <Button size="sm" onClick={() => { setV(""); setOpen(false); setErr(""); }}>Cancel</Button>
+        <Button size="sm" kind="primary" loading={pending} disabled={!v.trim()} onClick={save}>Save</Button>
       </div>
     </div>
   );
@@ -191,38 +193,34 @@ function CommentEntry({ item, now, href, mine, canDelete }: {
   });
 
   return (
-    <li id={`c-${item.id}`} className="feed-item is-comment">
-      <Avatar name={item.who} size={30} />
-      <div className="feed-body">
-        <p className="feed-line"><b>{item.who}</b> <Stamp at={item.at} now={now} href={href} edited={item.editedAt} /></p>
+    <li id={`c-${item.id}`} data-comment="">
+      <Avatar name={item.who} size={32} />
+      <div className="cd-feed-body">
+        <p><b>{item.who}</b> <Stamp at={item.at} now={now} href={href} edited={item.editedAt} /></p>
         {editing ? (
-          <>
-            <textarea className="feed-box" rows={3} value={v} maxLength={COMMENT_MAX} aria-label="Edit comment" autoFocus
+          <div className="cd-form">
+            <textarea className="ui-input" rows={3} value={v} maxLength={COMMENT_MAX} aria-label="Edit comment" autoFocus
               onChange={(e) => setV(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); save(); }
                 if (e.key === "Escape") { e.stopPropagation(); setEditing(false); setV(item.body); }
               }} />
-            <div className="feed-actions">
-              <button type="button" className="btn btn-primary btn-sm" disabled={pending || !v.trim()} onClick={save}>Save</button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => { setEditing(false); setV(item.body); setErr(""); }}>Cancel</button>
+            <div className="cd-acts">
+              <Button size="sm" onClick={() => { setEditing(false); setV(item.body); setErr(""); }}>Cancel</Button>
+              <Button size="sm" kind="primary" loading={pending} disabled={!v.trim()} onClick={save}>Save</Button>
             </div>
-          </>
+          </div>
         ) : (
-          <div className="feed-bubble"><LinkedText text={item.body} /></div>
+          <div className="cd-comment"><LinkedText text={item.body} /></div>
         )}
-        {err && <p className="field-msg">{err}</p>}
+        {err && <p className="ui-error">{err}</p>}
         {!editing && (mine || canDelete) && (
           asking ? (
-            <p className="feed-tools" role="group" aria-label="Delete this comment?">
-              <span>Delete this comment? It cannot be undone.</span>
-              <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={remove}>Delete</button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => setAsking(false)}>Cancel</button>
-            </p>
+            <Ask yes="Delete" busy={pending} onNo={() => setAsking(false)} onYes={remove}>Delete this comment? It cannot be undone.</Ask>
           ) : (
-            <p className="feed-tools">
-              {mine && <button type="button" className="btn-text btn-text-plain" onClick={() => setEditing(true)}>Edit</button>}
-              {canDelete && <button type="button" className="btn-text btn-text-plain" onClick={() => setAsking(true)}>Delete</button>}
+            <p className="cd-feed-tools">
+              {mine && <button type="button" onClick={() => setEditing(true)}>Edit</button>}
+              {canDelete && <button type="button" onClick={() => setAsking(true)}>Delete</button>}
             </p>
           )
         )}

@@ -1,34 +1,61 @@
 "use client";
 
-// The opened card (phase 4): every section of a video with live checks.
-// Each section saves on its own; the server checks again and so does the
-// database. File slots (thumbnails, voice-over, copyright screenshot) upload
-// to the private R2 bucket (phase 5, card-files.tsx).
+// The opened card (phase 4; new design P3, 2026-12-26): every section of a
+// video with live checks. Each section saves on its own; the server checks
+// again and so does the database. File slots (thumbnails, voice-over,
+// copyright screenshots) upload to the private R2 bucket (card-files.tsx).
+//
+// The window: list, code and tools on top, the cover, then two columns that
+// scroll on their own (the card, and Comments / Automations / Details), and
+// the dark dock under it that picks the right column. Styles: card.css.
 import Link from "next/link";
-import { VoiceButton } from "./card-voice";
-import { CountUp } from "@/components/ui/count-up";
-import { Select } from "@/components/ui/select";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
+import { addRenderLink, moveCard, removeRenderLink, saveDescription, savePublished, setCardArchived } from "@/app/(app)/b/actions";
+import { runAiRewrite } from "@/app/(app)/b/ai-actions";
+import { keepCard } from "@/app/(app)/b/menu-actions";
 import { setCardComplete } from "@/app/(app)/b/phase46-actions";
-import { AddChecklistPopover, AttachPopover, Attachments, CardMenu, Checklists, downloadCardZip, ProviderLogo, type CardLink, type Checklist, type Notify, type ScriptVersion } from "./card-sections";
-import { IconBullets, IconCheckBox, IconFields, IconChevron, IconClock, IconHash, IconNumbers, IconPaperclip, IconPlus } from "@/components/icons";
-import { CompleteTick } from "./board";
-import { CardButtons, type AutoButton } from "./automation-buttons";
-import { MultiFileSlot } from "./card-files";
-import { AbSummary, AbTestDialog, type AiSuggestion } from "./ab-test";
+import { Avatar } from "@/components/brand";
+import {
+  IconAlert, IconAudio, IconBolt, IconBullets, IconCalendar, IconCheck, IconCheckBox, IconChevron, IconClock, IconClose, IconComment, IconExternal,
+  IconFields, IconFilm, IconHash, IconImage, IconLink, IconMove, IconNumbers, IconPaperclip, IconPencil, IconPeople, IconPlus, IconRepeat, IconShield, IconTag, IconText,
+  IconTitle,
+} from "@/components/icons";
+import { CountUp } from "@/components/ui/count-up";
+import { Button } from "@/components/ui/core/button";
+import { PANEL_OUT, type Align } from "@/components/ui/core/floating";
+import { IconButton, IconLink as OpenLink } from "@/components/ui/core/icon-button";
+import { Menu, MenuItem, MenuLabel } from "@/components/ui/core/menu";
+import { POPUP_OPEN } from "@/components/ui/core/overlay-open";
+import { Popover } from "@/components/ui/core/popover";
+import { Select } from "@/components/ui/core/select";
+import { usePopup } from "@/components/ui/core/steps";
+import { Toast } from "@/components/ui/core/toast";
+import { growFromCard, justGrew } from "@/lib/card-motion";
+import { byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing } from "@/lib/card-rules";
+import type { CustomField, FieldValue } from "@/lib/custom-fields";
+import { dueState, type Repeat } from "@/lib/due";
 import type { StoredFile } from "@/lib/file-rules";
-import { Popover } from "@/components/ui/popover";
-import { LinkedText } from "./linked-text";
+import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { colorName, type BoardLabel } from "@/lib/labels";
+import { compactCount } from "@/lib/powerups";
+import { rememberCard } from "@/lib/recent-cards";
+import { AbSummary, AbTestDialog, type AiSuggestion } from "./ab-test";
+import { CardButtons, type AutoButton } from "./automation-buttons";
+import { CompleteTick } from "./board";
+import { MultiFileSlot } from "./card-files";
+import { LabelChip } from "./card-labels";
+import { afterPopup, AiButton, CardRow, LinkInput, ProviderLogo, Section, type Notify } from "./card-parts";
+import { CoverPicker, DuePicker, MemberPicker } from "./card-pickers";
+import { RepeatPicker } from "./card-repeat";
+import { AttachForm, Attachments, CardMenu, ChecklistForm, Checklists, downloadCardZip, type CardLink, type Checklist, type ScriptVersion } from "./card-sections";
+import { VoiceButton } from "./card-voice";
 import { CommentsPanel, type FeedItem } from "./comments-panel";
 import { CustomFieldsSection } from "./custom-fields";
-import { ReferenceVideos, type ReferenceVideo } from "./reference-videos";
-import { rememberCard } from "@/lib/recent-cards";
 import { ExpiryCountdown } from "./expiry";
-import { keepCard } from "@/app/(app)/b/menu-actions";
-import type { CustomField, FieldValue } from "@/lib/custom-fields";
-import { Avatar } from "@/components/brand";
-import { IconBolt, IconCalendar, IconComment, IconPeople, IconRepeat, IconSpark, IconTag } from "@/components/icons";
-import { RepeatPicker } from "./card-repeat";
-import { compactCount } from "@/lib/powerups";
+import { LabelsPanel } from "./labels-panel";
+import { LinkedText } from "./linked-text";
+import { ReferenceVideos, type ReferenceVideo } from "./reference-videos";
 
 /** A small "i" in a circle for the Details tab. */
 function IconInfoDot({ size = 16 }: { size?: number }) {
@@ -38,25 +65,6 @@ function IconInfoDot({ size = 16 }: { size?: number }) {
     </svg>
   );
 }
-import { runAiRewrite } from "@/app/(app)/b/ai-actions";
-import { dueState, type Repeat } from "@/lib/due";
-import { fmtAgo, fmtDateTime } from "@/lib/format";
-import { colorName, type BoardLabel } from "@/lib/labels";
-import { LabelChip } from "./card-labels";
-import { LabelsPanel } from "./labels-panel";
-import { CopyPicker, CoverPicker, DuePicker, MemberPicker, MovePicker } from "./card-pickers";
-import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition } from "react";
-import { growFromCard, justGrew } from "@/lib/card-motion";
-import {
-  addRenderLink, moveCard, removeRenderLink, saveDescription, savePublished, setCardArchived,
-} from "@/app/(app)/b/actions";
-import {
-  IconAlert, IconAudio, IconCheck, IconClose, IconFilm, IconImage, IconLink, IconMove, IconShield, IconText, IconTitle,
-} from "@/components/icons";
-import {
-  byteLength, checkFrameio, checkYouTube, DESCRIPTION_MAX, readyMissing,
-} from "@/lib/card-rules";
 
 export type PanelCard = {
   id: string;
@@ -110,6 +118,8 @@ export type PanelCard = {
 export type PanelList = { id: string; name: string; kind: "normal" | "ready" | "done"; lastPosition: number };
 type Res = { ok: boolean; error?: string; note?: string };
 
+type Pane = "comments" | "automations" | "details";
+
 export function CardPanel({
   card, lists, closeHref, canEdit, canManage, boardId, labels, people, boardCode, meId, fields, buttons = [],
 }: {
@@ -129,14 +139,15 @@ export function CardPanel({
   const router = useRouter();
   const [msg, setMsg] = useState<{ kind: "ok" | "bad"; text: string; undo?: () => void } | null>(null);
   const notify: Notify = (kind, text, undo) => setMsg({ kind, text, undo });
-  const [tool, setTool] = useState<{ key: "checklist" | "attach"; el: HTMLElement } | null>(null);
-  const openTool = (key: "checklist" | "attach", el: HTMLElement) => setTool((cur) => (cur?.key === key ? null : { key, el }));
+  useEffect(() => {
+    if (!msg) return;
+    const t = setTimeout(() => setMsg(null), msg.undo ? 8000 : 5000);
+    return () => clearTimeout(t);
+  }, [msg]);
   const [abOpen, setAbOpen] = useState(false);
-  // Right-hand pane, picked in the dock at the bottom of the card (Trello-style).
-  // Clicking the open tab again hides the pane so the card gets the full width.
-  const [pane, setPane] = useState<"comments" | "automations" | "details" | null>("comments");
-  // Trello-style: once the title scrolls out of view, a slim bar with the tick,
-  // the title and "+ Add" slides down at the top of the card column.
+  // The right column, picked in the dock under the card. Clicking the open
+  // one again hides it, so the card gets the full width.
+  const [pane, setPane] = useState<Pane | null>("comments");
   // Remember this card in this browser for "Recently viewed" in the Attach popup.
   useEffect(() => {
     rememberCard({
@@ -145,9 +156,11 @@ export function CardPanel({
       where: card.listName,
     });
   }, [card.id, card.number, card.code, card.titleA, card.titleB, card.titleC, card.chosen, card.listName, boardCode]);
+
+  // Once the title scrolls out of view, a slim bar with the tick, the title
+  // and "+ Add" slides down at the top of the card column.
   const titleRow = useRef<HTMLDivElement>(null);
   const [stuck, setStuck] = useState(false);
-  const [addMenu, setAddMenu] = useState<HTMLElement | null>(null);
   useEffect(() => {
     const el = titleRow.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
@@ -156,54 +169,46 @@ export function CardPanel({
     return () => io.disconnect();
   }, []);
   const [complete, setComplete] = useState(card.complete);
-  // Speed pass: closing hides the card at once; the board URL loads behind it.
-  const [closing, setClosing] = useState(false);
-  // 04 Expanding cards: the window grows out of the clicked card (or, when the
-  // loading outline already grew, appears in place without a second animation).
-  const modalBox = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const el = modalBox.current;
-    if (el && !growFromCard(el, card.number) && justGrew()) el.style.animation = "none";
-  }, [card.number]);
-  const close = () => { setClosing(true); router.push(closeHref, { scroll: false }); };
   useEffect(() => setComplete(card.complete), [card.complete]);
 
-  useEffect(() => {
-    if (!msg) return;
-    const t = setTimeout(() => setMsg(null), msg.undo ? 8000 : 5000);
-    return () => clearTimeout(t);
-  }, [msg]);
-  const [pending, start] = useTransition();
-  type PickKey = "labels" | "members" | "dates" | "cover" | "move" | "copy" | "repeat";
-  const [pickState, setPickState] = useState<{ key: PickKey; el: HTMLElement } | null>(null);
-  const pick = pickState?.key ?? null;
-  // Toggle a picker anchored to the clicked button (like Trello's popovers).
-  const openPick = (key: PickKey, el: HTMLElement | null) =>
-    setPickState((cur) => (cur?.key === key || !el ? null : { key, el }));
-  const setPick = (key: null) => { if (key === null) setPickState(null); };
-  const PICK_TITLE: Record<PickKey, string> = { labels: "Labels", members: "Members", dates: "Dates", cover: "Cover", move: "Move card", copy: "Copy card", repeat: "Repeat card" };
-  const pickDone = (text: string) => { setMsg({ kind: "ok", text }); };
-  const pickFail = (text: string) => { setMsg({ kind: "bad", text }); };
-  const cardLabels = card.labelIds.map((id) => labels.find((l) => l.id === id)).filter((l): l is BoardLabel => Boolean(l));
-  const cardPeople = card.memberIds.map((id) => people.find((p) => p.id === id)).filter((p): p is { id: string; name: string } => Boolean(p));
-  const editable = canEdit && !card.archived;
-  const current = lists.find((l) => l.id === card.listId);
+  // 04 Expanding cards: the window grows out of the clicked card (or, when the
+  // loading outline already grew, appears in place without a second animation).
+  const box = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (el && !growFromCard(el, card.number) && justGrew()) { el.style.animation = "none"; el.parentElement!.dataset.still = ""; }
+  }, [card.number]);
 
-  // Esc closes the reading view first, then the card (like Trello).
+  // Closing fades the window out at once; the board's address loads behind it.
+  const [closing, setClosing] = useState(false);
+  const [gone, setGone] = useState(false);
+  useEffect(() => {
+    if (!closing) return;
+    const t = window.setTimeout(() => setGone(true), PANEL_OUT);
+    return () => window.clearTimeout(t);
+  }, [closing]);
+  const popupWasOpen = useRef(false); // one click outside closes one thing: the popup first, then the card
+  const close = useCallback(() => { setClosing(true); router.push(closeHref, { scroll: false }); }, [router, closeHref]);
+
+  // The keyboard starts inside the window and goes back to the card on the board afterwards.
+  useEffect(() => {
+    const el = box.current;
+    if (el && !el.contains(document.activeElement)) el.focus({ preventScroll: true });
+    return () => { document.querySelector<HTMLElement>(`a[href$="card=${card.number}"]`)?.focus({ preventScroll: true }); };
+  }, [card.number]);
+  // Esc closes the top thing first: a popup, a dialog, a field being edited, then the card.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (document.querySelector(".reader")) return; // the script reader closes first
-      if (document.querySelector(".abd-wrap:not([hidden])")) return; // the A/B test popup closes first
+      if (e.key !== "Escape" || e.defaultPrevented || document.querySelector(POPUP_OPEN)) return;
       const t = e.target as HTMLElement | null;
       if (t && ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)) return;
-      setClosing(true);
-      router.push(closeHref, { scroll: false });
+      close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router, closeHref]);
+  }, [close]);
 
+  const [pending, start] = useTransition();
   function act(fn: () => Promise<Res>, okText: string, after?: () => void, undoOnFail?: () => void) {
     setMsg(null);
     start(async () => {
@@ -216,6 +221,19 @@ export function CardPanel({
     });
   }
 
+  const editable = canEdit && !card.archived;
+  // One small popup at a time, on the button that was clicked.
+  const [pick, setPick] = useState<{ key: PickKey; el: HTMLElement; n: number } | null>(null);
+  const open = (key: PickKey) => (e: React.MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    setPick((cur) => ({ key, el, n: (cur?.n ?? 0) + 1 }));
+  };
+  const picker = (what: PickKey) => <CardPick what={what} card={card} boardId={boardId} labels={labels} people={people} editable={editable} notify={notify} />;
+  const isOpen = (key: PickKey) => ({ "aria-haspopup": "dialog", "aria-expanded": pick?.key === key } as const);
+
+  const cardLabels = card.labelIds.map((id) => labels.find((l) => l.id === id)).filter((l): l is BoardLabel => Boolean(l));
+  const cardPeople = card.memberIds.map((id) => people.find((p) => p.id === id)).filter((p): p is { id: string; name: string } => Boolean(p));
+  const current = lists.find((l) => l.id === card.listId);
   const missing = readyMissing({
     titleChosen: Boolean(card.chosen),
     thumbnailChosen: card.files.thumbChosen,
@@ -224,7 +242,7 @@ export function CardPanel({
     copyright: card.files.copyright,
   });
   const canMoveTo = (l: PanelList) => l.id !== card.listId && (canManage || (l.kind !== "done" && current?.kind !== "done"));
-  const chosenTitle = card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA;
+  const title = (card.chosen === "b" ? card.titleB : card.chosen === "c" ? card.titleC : card.titleA) || card.titleA || "Untitled";
 
   function toggleComplete() {
     const next = !complete;
@@ -232,17 +250,18 @@ export function CardPanel({
     act(() => setCardComplete(card.id, next), next ? "Marked complete." : "Marked not complete.", undefined, () => setComplete(!next));
   }
 
-  if (closing) return null;
+  if (gone) return null;
   return (
-    <div className="modal-wrap">
-      <Link href={closeHref} className="modal-scrim" aria-label="Close card" scroll={false} onClick={() => setClosing(true)} />
-      <article ref={modalBox} className="modal modal-card" role="dialog" aria-modal="true" aria-labelledby="card-title">
-        <div className="modal-top">
+    <div className="cd-layer" data-closing={closing || undefined} onKeyDown={keepTabInside}>
+      <Link href={closeHref} className="cd-scrim" aria-label="Close card" tabIndex={-1} scroll={false}
+        onPointerDown={() => { popupWasOpen.current = Boolean(document.querySelector(POPUP_OPEN)); }}
+        onClick={(e) => { if (popupWasOpen.current) e.preventDefault(); else setClosing(true); }} />
+      <article ref={box} className="cd" role="dialog" aria-modal="true" aria-labelledby="card-title" tabIndex={-1}>
+        <header className="cd-top">
           {editable ? (
             <Select
               ariaLabel="List"
-              size="sm"
-              className="modal-list"
+              className="cd-list"
               value={card.listId}
               disabled={pending}
               options={lists.map((l) => ({
@@ -257,348 +276,327 @@ export function CardPanel({
               }}
             />
           ) : (
-            <span className="modal-list-static">{card.listName}</span>
+            <span className="cd-list-name">{card.listName}</span>
           )}
-          <span className="card-code modal-top-code">{card.code}{card.template ? " · Template" : ""}</span>
-          <span className="modal-top-end">
-            {editable && (
-              <button type="button" className="icon-btn modal-tool" aria-label="Change cover" title="Cover" onClick={(e) => openPick("cover", e.currentTarget)}><IconImage size={18} /></button>
-            )}
-            <CardMenu
-              cardId={card.id}
-              code={boardCode}
-              number={card.number}
-              joined={card.memberIds.includes(meId)}
-              template={card.template}
-              canEdit={editable}
-              onOpenMove={(el) => openPick("move", el)}
-              onOpenCopy={(el) => openPick("copy", el)}
-              notify={notify}
-              onArchived={close}
-              canManage={canManage}
-              onDeleted={close}
-            />
-            <Link href={closeHref} className="icon-btn modal-tool" aria-label="Close card" scroll={false} onClick={() => setClosing(true)}><IconClose size={18} /></Link>
+          <span className="cd-code">{card.code}{card.template ? " · Template" : ""}</span>
+          <span className="cd-top-end">
+            {editable && <IconButton size="md" outlined label="Change cover" icon={<IconImage size={18} />} {...isOpen("cover")} onClick={open("cover")} />}
+            <CardMenu cardId={card.id} boardId={boardId} code={boardCode} number={card.number} title={card.titleA} joined={card.memberIds.includes(meId)} template={card.template}
+              canEdit={editable} canManage={canManage} notify={notify} onGone={close} />
+            <IconButton size="md" outlined tooltip={false} label="Close card" icon={<IconClose size={18} />} onClick={close} />
           </span>
-        </div>
+        </header>
         {card.cover && card.coverImg ? (
-          <div className="modal-cover-img">
+          <div className="cd-cover">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={card.coverImg} alt="" referrerPolicy="no-referrer" />
-            {!card.coverIsUpload && <span className="modal-cover-note">Preview from the card&apos;s YouTube video until thumbnail {card.cover.toUpperCase()} is uploaded</span>}
+            {!card.coverIsUpload && <span>Preview from the card&apos;s YouTube video until thumbnail {card.cover.toUpperCase()} is uploaded</span>}
           </div>
         ) : card.cover && (
-          <div className="modal-cover-band"><span>Cover: thumbnail {card.cover.toUpperCase()}</span><small>Upload thumbnail {card.cover.toUpperCase()} below and it shows here.</small></div>
+          <p className="cd-cover-none"><b>Cover: thumbnail {card.cover.toUpperCase()}</b> Upload thumbnail {card.cover.toUpperCase()} below and it shows here.</p>
         )}
 
-        {/* Trello-style: the card on the left and Comments and activity on the right, each scrolling on its own. */}
-        <div className={`modal-body${pane ? "" : " is-solo"}`}>
-        <div className="modal-left">
-        <div className="card-sticky-wrap">
-          <div className={`card-sticky${stuck ? " is-on" : ""}`} aria-hidden={!stuck}>
-            <CompleteTick on={complete} onToggle={editable && stuck ? toggleComplete : undefined} />
-            <span className="card-sticky-title">{chosenTitle || card.titleA || "Untitled"}</span>
-            {editable && (
-              <button type="button" className="btn btn-light btn-sm card-sticky-add" tabIndex={stuck ? 0 : -1} aria-haspopup="menu"
-                onClick={(e) => setAddMenu(addMenu ? null : e.currentTarget)}>
-                <IconPlus size={15} /> Add
-              </button>
-            )}
-          </div>
-        </div>
-        {addMenu && (
-          <Popover anchor={addMenu} title="Add to card" width={320} align="start" onClose={() => setAddMenu(null)}>
-            <div className="add-menu" role="menu">
-              {([
-                ["Labels", "Sort and prioritise", <IconTag key="i" size={18} />, () => openPick("labels", addMenu)],
-                ["Dates", "Due date and time", <IconCalendar key="i" size={18} />, () => openPick("dates", addMenu)],
-                ["Checklist", "Add subtasks", <IconCheckBox key="i" size={18} />, () => openTool("checklist", addMenu)],
-                ["Members", "Assign people", <IconPeople key="i" size={18} />, () => openPick("members", addMenu)],
-                ["Attachment", "Files and links", <IconPaperclip key="i" size={18} />, () => openTool("attach", addMenu)],
-                ["Reference video", "YouTube link", <IconFilm key="i" size={18} />, () => {
-                  const input = document.getElementById(`ref-add-${card.id}`);
-                  input?.scrollIntoView({ block: "center", behavior: "smooth" });
-                  input?.focus({ preventScroll: true });
-                }],
-                ["Custom fields", "Priority, editor, level", <IconFields key="i" size={18} />, () => {
-                  document.getElementById("cf-title")?.scrollIntoView({ block: "start", behavior: "smooth" });
-                }],
-                ...(card.repeaterOn ? [["Repeat", "Copy on a schedule", <IconRepeat key="i" size={18} />, () => openPick("repeat", addMenu)] as const] : []),
-              ] as const).map(([label, hint, icon, go]) => (
-                <button key={label} type="button" role="menuitem" onClick={() => { const anchor = addMenu; setAddMenu(null); if (anchor) go(); }}>
-                  <span className="add-menu-icon">{icon}</span>
-                  <span className="add-menu-text"><b>{label}</b><small>{hint}</small></span>
-                </button>
-              ))}
+        {/* the card on the left, comments and activity on the right, each scrolling on its own */}
+        <div className="cd-body" data-solo={!pane || undefined}>
+          <div className="cd-left">
+            <div className="cd-bar-place">
+              <div className="cd-bar" data-on={stuck || undefined} inert={!stuck}>
+                <CompleteTick on={complete} onToggle={editable && stuck ? toggleComplete : undefined} />
+                <span className="cd-bar-title">{title}</span>
+                {editable && <AddMenu trigger={<Button size="sm" icon={<IconPlus size={16} />}>Add</Button>} picker={picker} cardId={card.id} repeater={card.repeaterOn} align="end" />}
+              </div>
             </div>
-          </Popover>
-        )}
-        <header className="modal-head">
-          <div className="modal-title-row" ref={titleRow}>
-            <CompleteTick large on={complete} onToggle={editable ? toggleComplete : undefined} />
-            <h2 id="card-title">{chosenTitle || card.titleA || "Untitled"}</h2>
-          </div>
-          {card.archived && <p><span className="status status-bad archived-pill">Archived</span></p>}
-          {editable && (
-            <div className="card-toolbar" role="toolbar" aria-label="Add to this card">
-              <button type="button" className={addMenu ? "is-on" : ""} aria-haspopup="menu" onClick={(e) => setAddMenu(addMenu ? null : e.currentTarget)}><IconPlus size={15} /> Add</button>
-              <button type="button" className={pick === "labels" ? "is-on" : ""} onClick={(e) => openPick("labels", e.currentTarget)}><IconTag size={15} /> Labels</button>
-              <button type="button" className={tool?.key === "checklist" ? "is-on" : ""} onClick={(e) => openTool("checklist", e.currentTarget)}><IconCheckBox size={15} /> Checklist</button>
-              <button type="button" className={pick === "members" ? "is-on" : ""} onClick={(e) => openPick("members", e.currentTarget)}><IconPeople size={15} /> Members</button>
-              <button type="button" className={tool?.key === "attach" ? "is-on" : ""} onClick={(e) => openTool("attach", e.currentTarget)}><IconPaperclip size={15} /> Attachment</button>
-              <button type="button" className={abOpen ? "is-on" : ""} onClick={() => setAbOpen(true)}><IconTitle size={15} /> A/B test</button>
-            </div>
-          )}
-          {tool?.key === "attach" && <AttachPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
-          {tool?.key === "checklist" && <AddChecklistPopover cardId={card.id} anchor={tool.el} notify={notify} onClose={() => setTool(null)} />}
-          {pickState && (
-            <Popover anchor={pickState.el} title={pickState.key === "labels" ? undefined : PICK_TITLE[pickState.key]} onClose={() => setPickState(null)}
-              tall={pickState.key === "labels" || pickState.key === "dates"} width={pickState.key === "labels" ? 330 : pickState.key === "dates" || pickState.key === "repeat" ? 320 : 304}
-              className={pickState.key === "labels" ? "lp-pop" : pickState.key === "dates" ? "dc-pop" : ""} align={pickState.key === "cover" || pickState.key === "move" || pickState.key === "copy" ? "end" : "start"}>
-              {pick === "labels" && <LabelsPanel cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} canEdit={editable} onClose={() => setPickState(null)} onDone={pickDone} onFail={pickFail} />}
-              {pick === "members" && <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={pickDone} onFail={pickFail} />}
-              {pick === "dates" && <DuePicker cardId={card.id} due={card.due} more={{ start: card.start, repeat: card.repeat, reminder: card.reminder }} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
-              {pick === "cover" && <CoverPicker cardId={card.id} current={card.cover} onDone={pickDone} onFail={pickFail} />}
-              {pick === "move" && <MovePicker cardId={card.id} boardId={boardId} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
-              {pick === "repeat" && <RepeatPicker cardId={card.id} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
-              {pick === "copy" && <CopyPicker cardId={card.id} boardId={boardId} title={card.titleA} onDone={(t) => { pickDone(t); setPick(null); }} onFail={pickFail} />}
-            </Popover>
-          )}
-          {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || editable) && (
-            <div className="card-chips">
-              {cardPeople.length > 0 && (
-                <div className="chip-group"><span className="chip-label">Members</span>
-                  <span className="modal-labels">
-                    <span className="avatar-stack">{cardPeople.map((p) => <Avatar key={p.id} name={p.name} size={32} />)}</span>
-                    {editable && <button type="button" className="icon-btn modal-label-add is-round" aria-label="Add or remove members" onClick={(e) => openPick("members", e.currentTarget)}><IconPlus size={16} /></button>}
-                  </span>
+
+            <div className="cd-head">
+              <div className="cd-title" ref={titleRow}>
+                <CompleteTick large on={complete} onToggle={editable ? toggleComplete : undefined} />
+                <h2 id="card-title">{title}</h2>
+              </div>
+              {card.archived && <p><span className="cd-tag" data-tone="bad">Archived</span></p>}
+              {editable && (
+                <div className="cd-tools" role="toolbar" aria-label="Add to this card">
+                  <AddMenu trigger={<Button size="md" icon={<IconPlus size={16} />}>Add</Button>} picker={picker} cardId={card.id} repeater={card.repeaterOn} />
+                  <Button size="md" icon={<IconTag size={16} />} {...isOpen("labels")} onClick={open("labels")}>Labels</Button>
+                  <Button size="md" icon={<IconCheckBox size={16} />} {...isOpen("checklist")} onClick={open("checklist")}>Checklist</Button>
+                  <Button size="md" icon={<IconPeople size={16} />} {...isOpen("members")} onClick={open("members")}>Members</Button>
+                  <Button size="md" icon={<IconPaperclip size={16} />} {...isOpen("attach")} onClick={open("attach")}>Attachment</Button>
+                  <Button size="md" icon={<IconTitle size={16} />} aria-haspopup="dialog" onClick={() => setAbOpen(true)}>A/B test</Button>
                 </div>
               )}
-              {cardLabels.length > 0 && (
-                <div className="chip-group"><span className="chip-label">Labels</span>
-                  <span className="modal-labels">
-                    {cardLabels.map((l) => (
-                      editable
-                        ? <button key={l.id} type="button" className="modal-label-btn" aria-label={`Label ${l.name || colorName(l.color)}. Change labels`} onClick={(e) => openPick("labels", e.currentTarget)}><LabelChip name={l.name} color={l.color} /></button>
-                        : <LabelChip key={l.id} name={l.name} color={l.color} />
-                    ))}
-                    {editable && <button type="button" className="icon-btn modal-label-add" aria-label="Add a label" onClick={(e) => openPick("labels", e.currentTarget)}><IconPlus size={16} /></button>}
-                  </span>
-                </div>
-              )}
-              {card.due
-                ? <DueChip due={card.due} complete={complete} inDone={card.listKind === "done"} editable={editable} onOpen={(el) => openPick("dates", el)} />
-                : editable && (
-                  <div className="chip-group"><span className="chip-label">Due date</span>
-                    <button type="button" className="due-chip is-empty" onClick={(e) => openPick("dates", e.currentTarget)}>
-                      <IconCalendar size={15} /> <span className="due-when">Add a due date</span>
-                    </button>
-                  </div>
-                )}
-              {card.repeatText && (
-                <div className="chip-group"><span className="chip-label">Repeats</span>
-                  <button type="button" className="due-chip rp-chip" disabled={!editable} onClick={(e) => openPick("repeat", e.currentTarget)}>
-                    <IconRepeat size={15} /> <span className="due-when">{card.repeatText}</span>
-                  </button>
+              {(cardLabels.length > 0 || cardPeople.length > 0 || card.due || card.repeatText || editable) && (
+                <div className="cd-facts">
+                  {cardPeople.length > 0 && (
+                    <Fact name="Members">
+                      <span className="cd-faces">{cardPeople.map((p) => <Avatar key={p.id} name={p.name} size={32} />)}</span>
+                      {editable && <button type="button" className="cd-plus" data-round="" aria-label="Add or remove members" onClick={open("members")}><IconPlus size={16} /></button>}
+                    </Fact>
+                  )}
+                  {cardLabels.length > 0 && (
+                    <Fact name="Labels">
+                      {cardLabels.map((l) => (
+                        editable
+                          ? <button key={l.id} type="button" className="cd-label" aria-label={`Label ${l.name || colorName(l.color)}. Change labels`} onClick={open("labels")}><LabelChip name={l.name} color={l.color} /></button>
+                          : <span key={l.id} className="cd-label"><LabelChip name={l.name} color={l.color} /></span>
+                      ))}
+                      {editable && <button type="button" className="cd-plus" aria-label="Add a label" onClick={open("labels")}><IconPlus size={16} /></button>}
+                    </Fact>
+                  )}
+                  {(card.due || editable) && (
+                    <Fact name="Due date">
+                      <DueChip due={card.due} complete={complete} inDone={card.listKind === "done"} editable={editable} onOpen={open("dates")} />
+                    </Fact>
+                  )}
+                  {card.repeatText && (
+                    <Fact name="Repeats">
+                      <button type="button" className="cd-chip" disabled={!editable} onClick={open("repeat")}><IconRepeat size={16} /> {card.repeatText}</button>
+                    </Fact>
+                  )}
                 </div>
               )}
             </div>
-          )}
-        </header>
 
-        <div className={`gate ${missing.length ? "gate-open" : "gate-ok"}`}>
-          {missing.length ? <IconAlert size={16} /> : <IconCheck size={16} />}
-          {missing.length
-            ? <span><b>Not ready to publish yet.</b> Missing: {missing.join(", ")}.</span>
-            : <span><b>Ready to publish.</b> Every required section is complete.</span>}
-        </div>
+            <div className="cd-main">
+              <p className="cd-gate" data-ok={!missing.length || undefined}>
+                {missing.length ? <IconAlert size={16} /> : <IconCheck size={16} />}
+                {missing.length
+                  ? <span><b>Not ready to publish yet.</b> Missing: {missing.join(", ")}.</span>
+                  : <span><b>Ready to publish.</b> Every required section is complete.</span>}
+              </p>
+              {card.expiry && (
+                <ExpiryCountdown at={card.expiry.at} reason={card.expiry.reason} keeps={card.expiry.keeps} canKeep={canManage} busy={pending}
+                  onKeep={() => act(async () => { const r = await keepCard(card.id); return r.ok ? { ok: true } : r; }, "Kept for 15 more days.")}
+                  onDownload={() => void downloadCardZip(card.id, notify)} />
+              )}
 
-        {card.expiry && (
-          <ExpiryCountdown at={card.expiry.at} reason={card.expiry.reason} keeps={card.expiry.keeps} canKeep={canManage} busy={pending}
-            onKeep={() => act(async () => { const r = await keepCard(card.id); return r.ok ? { ok: true } : r; }, "Kept for 15 more days.")}
-            onDownload={() => void downloadCardZip(card.id, notify)} />
-        )}
+              <Section icon={<IconTitle size={18} />} title="Titles and thumbnails" note="A/B test pairs · the marked pair ships"
+                end={<Button size="sm" onClick={() => setAbOpen(true)}>Open A/B test</Button>}>
+                <AbSummary thumbs={card.uploads.thumbs} titles={{ a: card.titleA, b: card.titleB, c: card.titleC }}
+                  cover={card.cover} titleChosen={card.chosen} onOpen={() => setAbOpen(true)} />
+              </Section>
 
-        {msg && (
-          <p className={msg.kind === "bad" ? "field-error panel-msg" : "flash flash-ok panel-msg"} role={msg.kind === "bad" ? "alert" : "status"}>
-            {msg.text}
-            {msg.undo && <button type="button" className="btn btn-light btn-sm panel-undo" onClick={() => { const u = msg.undo; setMsg(null); u?.(); }}>Undo</button>}
-          </p>
-        )}
+              <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
+                onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)}
+                notify={notify}
+                ai={{
+                  ready: card.ai.ready,
+                  allowed: card.ai.allowed,
+                  missing: [
+                    !Object.keys(card.uploads.thumbs).length && "at least one thumbnail (A/B test)",
+                    !(card.scripts[0]?.body ?? card.script).trim() && "the script .txt file in Attachments",
+                  ].filter(Boolean).join(" and "),
+                }} />
 
-          <div className="modal-main">
-            <Bay icon={<IconTitle size={18} />} title="Titles and thumbnails" note="A/B test pairs · the marked pair ships"
-              action={<button type="button" className="btn btn-light btn-sm bay-edit" onClick={() => setAbOpen(true)}>Open A/B test</button>}>
-              <AbSummary thumbs={card.uploads.thumbs} titles={{ a: card.titleA, b: card.titleB, c: card.titleC }}
-                cover={card.cover} titleChosen={card.chosen} onOpen={() => setAbOpen(true)} />
-            </Bay>
+              <ReferenceVideos cardId={card.id} items={card.references} editable={editable} notify={notify} />
 
-            <Description cardId={card.id} value={card.description} editable={editable} busy={pending}
-              onSave={(v, done) => act(() => saveDescription(card.id, v), "Description saved.", done)}
-              notify={notify}
-              ai={{
-                ready: card.ai.ready,
-                allowed: card.ai.allowed,
-                missing: [
-                  !Object.keys(card.uploads.thumbs).length && "at least one thumbnail (A/B test)",
-                  !(card.scripts[0]?.body ?? card.script).trim() && "the script .txt file in Attachments",
-                ].filter(Boolean).join(" and "),
-              }} />
+              <CustomFieldsSection cardId={card.id} boardId={boardId} fields={fields} values={card.fieldValues} people={people}
+                editable={editable} canManage={canManage} notify={notify} />
 
-            <ReferenceVideos cardId={card.id} items={card.references} editable={editable} notify={notify} />
+              <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
 
-            <CustomFieldsSection cardId={card.id} boardId={boardId} fields={fields} values={card.fieldValues} people={people}
-              editable={editable} canManage={canManage} notify={(k, t) => notify(k, t)} />
+              <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
+                coverImg={card.cover && !card.coverIsUpload ? card.coverImg : null} uploads={card.uploads.files} />
 
-            <Checklists checklists={card.checklists} people={people} editable={editable} notify={notify} />
+              <Section icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV, M4A, OGG · many files · up to 30 MB each"
+                end={card.voiceOn && editable ? <VoiceButton cardId={card.id} boardId={boardId} script={card.script} allowed={card.ai.allowed} notify={notify} /> : undefined}>
+                <MultiFileSlot cardId={card.id} slot="audio" files={card.uploads.audio} editable={editable} notify={notify}
+                  empty="Upload the voice-over" more="Add more voice-over files" />
+              </Section>
 
-            <Attachments cardId={card.id} code={card.code} links={card.links} scripts={card.scripts} editable={editable} notify={notify}
-              coverImg={card.cover && !card.coverIsUpload ? card.coverImg : null} uploads={card.uploads.files} />
+              <RenderLinks links={card.renderLinks} editable={editable} busy={pending}
+                onAdd={(v, done) => act(() => addRenderLink(card.id, v), "Frame.io link checked and saved.", done)}
+                onRemove={(v) => act(() => removeRenderLink(card.id, v), "Link removed.")} />
 
-            <Bay icon={<IconAudio size={18} />} title="Voice-over" note="MP3, WAV, M4A, OGG · many files · up to 30 MB each"
-              action={card.voiceOn && editable ? <VoiceButton cardId={card.id} boardId={boardId} script={card.script} allowed={card.ai.allowed} notify={notify} /> : undefined}>
-              <MultiFileSlot cardId={card.id} slot="audio" files={card.uploads.audio} editable={editable} notify={notify}
-                empty="Upload the voice-over" more="Add more voice-over files" />
-            </Bay>
+              <Section icon={<IconShield size={18} />} title="Copyright check" note="Screenshots · any image · needed before Ready to publish">
+                <MultiFileSlot cardId={card.id} slot="copyright" files={card.uploads.copyright} editable={editable} notify={notify}
+                  empty="Upload the copyright-check screenshots" more="Add more screenshots" />
+              </Section>
 
-            <RenderLinks links={card.renderLinks} editable={editable} busy={pending}
-              onAdd={(v, done) => act(() => addRenderLink(card.id, v), "Frame.io link checked and saved.", done)}
-              onRemove={(v) => act(() => removeRenderLink(card.id, v), "Link removed.")} />
+              <Published value={card.publishedUrl} editable={editable} busy={pending} yt={card.publishedUrl ? card.yt : null}
+                onSave={(v, done) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.", done)} />
 
-            <Bay icon={<IconShield size={18} />} title="Copyright check" note="Screenshots · any image · needed before Ready to publish">
-              <MultiFileSlot cardId={card.id} slot="copyright" files={card.uploads.copyright} editable={editable} notify={notify}
-                empty="Upload the copyright-check screenshots" more="Add more screenshots" />
-            </Bay>
-
-            <Published value={card.publishedUrl} editable={editable} busy={pending}
-              onSave={(v, done) => act(() => savePublished(card.id, v), v ? "YouTube link saved." : "Link removed.", done)} />
-            {card.yt && card.publishedUrl && <YoutubeStats yt={card.yt} />}
-
+              {canEdit && card.archived && (
+                <Button full icon={<IconMove size={16} />} disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>Restore to the board</Button>
+              )}
+            </div>
           </div>
 
-          {canEdit && card.archived && (
-            <div className="modal-facts">
-            <button type="button" className="side-action" disabled={pending} onClick={() => act(() => setCardArchived(card.id, false), "Card restored.")}>
-              <IconMove size={16} /> Restore to the board
-            </button>
-            </div>
+          {pane === "comments" && (
+            <aside className="cd-right" aria-label="Comments and activity">
+              <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId} canComment={canEdit} canModerate={canManage} />
+            </aside>
+          )}
+          {pane === "automations" && (
+            <aside className="cd-right" aria-label="Automations">
+              <div className="cd-side-head"><IconBolt size={18} /><h3>Automations</h3></div>
+              {buttons.length > 0 && canEdit
+                ? <CardButtons buttons={buttons} cardId={card.id} canEdit={editable} />
+                : <p className="ui-help">{canEdit
+                    ? "No card buttons on this board yet. A manager adds them in the board's Automations menu; each one runs its steps on this card in one click."
+                    : "Card buttons are for people who can edit this board."}</p>}
+            </aside>
+          )}
+          {pane === "details" && (
+            <aside className="cd-right" aria-label="Details">
+              <div className="cd-side-head"><IconInfoDot size={18} /><h3>Details</h3></div>
+              <div className="cd-side-group">
+                <h4>Sections</h4>
+                <ul className="cd-checks">
+                  {([
+                    ["Titles", card.chosen], ["Thumbnail", card.files.thumbChosen], ["Description", card.description.trim()], ["Script", card.script.trim()],
+                    ["Voice-over", card.files.audio], ["Render", card.renderUrl], ["Copyright", card.files.copyright],
+                  ] as const).map(([name, ok]) => (
+                    <li key={name} data-ok={Boolean(ok) || undefined}><span aria-hidden="true"><IconCheck size={12} /></span>{name}<span className="sr-only">{ok ? ": done" : ": not done"}</span></li>
+                  ))}
+                </ul>
+              </div>
+              <div className="cd-side-group">
+                <h4>Created</h4>
+                <p>{card.createdBy} · {card.createdAt}</p>
+              </div>
+            </aside>
           )}
         </div>
-
-        {pane === "comments" && (
-          <aside className="modal-right" aria-label="Comments and activity">
-            <CommentsPanel cardId={card.id} cardNumber={card.number} boardCode={boardCode} feed={card.feed} meId={meId}
-              canComment={canEdit} canModerate={canManage} />
-          </aside>
-        )}
-        {pane === "automations" && (
-          <aside className="modal-right pane-alt" aria-label="Automations">
-            <h3 className="pane-title"><IconBolt size={18} /> Automations</h3>
-            {buttons.length > 0 && canEdit
-              ? <CardButtons buttons={buttons} cardId={card.id} canEdit={editable} />
-              : <p className="pane-empty">{canEdit
-                  ? "No card buttons on this board yet. A manager adds them in the board's Automations menu; each one runs its steps on this card in one click."
-                  : "Card buttons are for people who can edit this board."}</p>}
-          </aside>
-        )}
-        {pane === "details" && (
-          <aside className="modal-right pane-alt" aria-label="Details">
-            <h3 className="pane-title"><IconInfoDot size={18} /> Details</h3>
-            <div>
-              <p className="side-label">Sections</p>
-              <ul className="side-checks">
-                <li className={card.chosen ? "is-ok" : ""}>Titles</li>
-                <li className={card.files.thumbChosen ? "is-ok" : ""}>Thumbnail</li>
-                <li className={card.description.trim() ? "is-ok" : ""}>Description</li>
-                <li className={card.script.trim() ? "is-ok" : ""}>Script</li>
-                <li className={card.files.audio ? "is-ok" : ""}>Voice-over</li>
-                <li className={card.renderUrl ? "is-ok" : ""}>Render</li>
-                <li className={card.files.copyright ? "is-ok" : ""}>Copyright</li>
-              </ul>
-            </div>
-            <div>
-              <p className="side-label">Created</p>
-              <p className="muted-sm">{card.createdBy} · {card.createdAt}</p>
-            </div>
-
-          </aside>
-        )}
-        </div>
-        <AbTestDialog open={abOpen} onClose={() => setAbOpen(false)}
-          cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
-          titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
-          ai={card.ai} notify={notify}
-          scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
-          scriptName={card.scripts[0]?.fileName ?? ""} />
       </article>
-      <nav className="card-dock" aria-label="Card panels">
-        {([
-          ["comments", "Comments", <IconComment key="c" size={16} />],
-          ["automations", "Automations", <IconBolt key="a" size={16} />],
-          ["details", "Details", <IconInfoDot key="d" size={16} />],
-        ] as const).map(([k, label, icon]) => (
-          <button key={k} type="button" className={pane === k ? "is-on" : ""} aria-pressed={pane === k}
-            title={pane === k ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-            onClick={() => setPane(pane === k ? null : k)}>
-            {icon}<span>{label}</span>
-          </button>
-        ))}
-      </nav>
+      <CardDock pane={pane} onPane={setPane} />
 
+      {pick && (
+        <Popover key={pick.n} anchor={pick.el} title={PICKS[pick.key].bare ? undefined : PICKS[pick.key].title} label={PICKS[pick.key].title} size={PICKS[pick.key].size}
+          align={PICKS[pick.key].align} onClose={() => setPick(null)}>
+          {picker(pick.key)}
+        </Popover>
+      )}
+      <AbTestDialog open={abOpen} onClose={() => setAbOpen(false)}
+        cardId={card.id} editable={editable} thumbs={card.uploads.thumbs} cover={card.cover}
+        titles={{ a: card.titleA, b: card.titleB, c: card.titleC }} titleChosen={card.chosen} description={card.description}
+        ai={card.ai} notify={notify}
+        scriptWords={(() => { const t = (card.scripts[0]?.body ?? card.script).trim(); return t ? t.split(/\s+/).length : 0; })()}
+        scriptName={card.scripts[0]?.fileName ?? ""} />
+      <Toast kind={msg?.kind} text={msg?.text ?? null} onClose={() => setMsg(null)}
+        action={msg?.undo && <Button size="sm" onClick={() => { const u = msg.undo; setMsg(null); u?.(); }}>Undo</Button>} />
     </div>
   );
 }
 
-// ---------------------------------------------------------------- due date
-// The due date under the title (like Trello): the date and time, a status tag
-// (Complete in green once the card is ticked, Overdue in red, Due soon in
-// amber) and a chevron; clicking it opens the Dates calendar.
-const DUE_TAG = { done: "Complete", overdue: "Overdue", soon: "Due soon", later: "" } as const;
+/** Tab goes round inside the window (and its dock), never to the board behind it. */
+function keepTabInside(e: React.KeyboardEvent<HTMLElement>) {
+  if (e.key !== "Tab" || !e.currentTarget.contains(e.target as Node)) return; // a popup looks after its own keys
+  const stops = [...e.currentTarget.querySelectorAll<HTMLElement>("a[href], button:not(:disabled), input:not(:disabled), textarea:not(:disabled), [tabindex='0']")]
+    .filter((el) => el.tabIndex >= 0 && el.offsetParent !== null && !el.closest("[inert]"));
+  const now = document.activeElement;
+  if (!e.shiftKey && now === stops.at(-1)) { e.preventDefault(); stops[0].focus(); }
+  if (e.shiftKey && (now === stops[0] || (now as HTMLElement | null)?.classList.contains("cd"))) { e.preventDefault(); stops.at(-1)?.focus(); }
+}
+
+// ---------------------------------------------------------------- what the buttons open
+type PickKey = "labels" | "members" | "dates" | "checklist" | "attach" | "cover" | "repeat";
+const PICKS: Record<PickKey, { title: string; size?: "md" | "lg"; align?: Align; bare?: boolean }> = {
+  labels: { title: "Labels", bare: true }, // brings its own heading: it has three screens
+  members: { title: "Members" },
+  dates: { title: "Dates" },
+  checklist: { title: "Add checklist" },
+  attach: { title: "Attach", size: "lg" },
+  cover: { title: "Cover", align: "end" },
+  repeat: { title: "Repeat card" },
+};
+
+function CardPick({ what, card, boardId, labels, people, editable, notify }: {
+  what: PickKey; card: PanelCard; boardId: string; labels: BoardLabel[]; people: { id: string; name: string }[]; editable: boolean; notify: Notify;
+}) {
+  const popup = usePopup();
+  const ok = (text: string) => notify("ok", text);
+  const bad = (text: string) => notify("bad", text);
+  const okAndShut = (text: string) => { ok(text); popup.close(); };
+  switch (what) {
+    case "labels": return <LabelsPanel cardId={card.id} boardId={boardId} labels={labels} selected={card.labelIds} canEdit={editable} onBack={popup.step ? popup.back : undefined} onClose={popup.close} onDone={ok} onFail={bad} />;
+    case "members": return <MemberPicker cardId={card.id} people={people} selected={card.memberIds} onDone={ok} onFail={bad} />;
+    case "dates": return <DuePicker cardId={card.id} due={card.due} more={{ start: card.start, repeat: card.repeat, reminder: card.reminder }} onDone={okAndShut} onFail={bad} />;
+    case "checklist": return <ChecklistForm cardId={card.id} notify={notify} onDone={popup.close} />;
+    case "attach": return <AttachForm cardId={card.id} notify={notify} onDone={popup.close} />;
+    case "cover": return <CoverPicker cardId={card.id} current={card.cover} onDone={ok} onFail={bad} />;
+    case "repeat": return <RepeatPicker cardId={card.id} onDone={okAndShut} onFail={bad} />;
+  }
+}
+
+/** "+ Add": everything a card can get. Each one opens inside the same popup, with a back arrow. */
+function AddMenu({ trigger, picker, cardId, repeater, align }: {
+  trigger: React.ReactElement; picker: (what: PickKey) => React.ReactNode; cardId: string; repeater: boolean; align?: Align;
+}) {
+  const step = (key: PickKey) => ({ title: PICKS[key].title, bare: PICKS[key].bare, content: picker(key) });
+  const goTo = (id: string, block: ScrollLogicalPosition, focus: boolean) => afterPopup(() => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ block, behavior: "smooth" });
+    if (focus) el?.focus({ preventScroll: true });
+  });
+  return (
+    <Menu label="Add to card" width={340} align={align} trigger={trigger}
+      steps={{ labels: step("labels"), dates: step("dates"), checklist: step("checklist"), members: step("members"), attach: step("attach"), repeat: step("repeat") }}>
+      <MenuLabel>Add to card</MenuLabel>
+      <MenuItem icon={<IconTag size={18} />} note="Sort and prioritise" step="labels">Labels</MenuItem>
+      <MenuItem icon={<IconCalendar size={18} />} note="Due date and time" step="dates">Dates</MenuItem>
+      <MenuItem icon={<IconCheckBox size={18} />} note="Add subtasks" step="checklist">Checklist</MenuItem>
+      <MenuItem icon={<IconPeople size={18} />} note="Assign people" step="members">Members</MenuItem>
+      <MenuItem icon={<IconPaperclip size={18} />} note="Files and links" step="attach">Attachment</MenuItem>
+      <MenuItem icon={<IconFilm size={18} />} note="YouTube link" onSelect={() => goTo(`ref-add-${cardId}`, "center", true)}>Reference video</MenuItem>
+      <MenuItem icon={<IconFields size={18} />} note="Priority, editor, level" onSelect={() => goTo("cf-title", "center", false)}>Custom fields</MenuItem>
+      {repeater && <MenuItem icon={<IconRepeat size={18} />} note="Copy on a schedule" step="repeat">Repeat</MenuItem>}
+    </Menu>
+  );
+}
+
+// ---------------------------------------------------------------- under the title
+function Fact({ name, children }: { name: string; children: React.ReactNode }) {
+  return <div className="cd-fact"><span className="cd-fact-name">{name}</span><div className="cd-fact-row">{children}</div></div>;
+}
+
+// The due date (like Trello): the date and time, a tag (Complete in green once
+// the card is ticked, Overdue in red, Due soon in amber); a click opens Dates.
+const DUE_TAG = { done: ["Complete", "ok"], overdue: ["Overdue", "bad"], soon: ["Due soon", "soon"], later: null } as const;
 
 function DueChip({ due, complete, inDone, editable, onOpen }: {
-  due: string; complete: boolean; inDone: boolean; editable: boolean; onOpen: (el: HTMLElement) => void;
+  due: string | null; complete: boolean; inDone: boolean; editable: boolean; onOpen: (e: React.MouseEvent<HTMLElement>) => void;
 }) {
-  const state = complete ? "done" : dueState(due, inDone);
-  const tag = DUE_TAG[state];
-  const inner = (
-    <>
-      <span className="due-when">{fmtDateTime(due)}</span>
-      {tag && <span className={`due-tag is-${state}`}>{tag}</span>}
-      {editable && <IconChevron size={15} className="due-caret" />}
-    </>
-  );
+  if (!due) return <button type="button" className="cd-chip" data-empty="" onClick={onOpen}><IconCalendar size={16} /> Add a due date</button>;
+  const tag = DUE_TAG[complete ? "done" : dueState(due, inDone)];
+  const inner = <>{fmtDateTime(due)}{tag && <span className="cd-tag" data-tone={tag[1]}>{tag[0]}</span>}</>;
+  return editable
+    ? <button type="button" className="cd-chip" aria-label={`Due ${fmtDateTime(due)}${tag ? `, ${tag[0]}` : ""}. Change the due date`} onClick={onOpen}>{inner}<IconChevron size={16} className="cd-caret" /></button>
+    : <span className="cd-chip">{inner}</span>;
+}
+
+// ---------------------------------------------------------------- dock
+/** Comments, Automations, Details: the same dark dock as on the board, under the window. */
+function CardDock({ pane, onPane }: { pane: Pane | null; onPane: (p: Pane | null) => void }) {
+  const tabs = useRef<Partial<Record<Pane, HTMLButtonElement | null>>>({});
+  const [thumb, setThumb] = useState<{ left: number; width: number } | null>(null);
+  const place = useCallback(() => {
+    const el = pane && tabs.current[pane];
+    setThumb(el ? { left: el.offsetLeft, width: el.offsetWidth } : null);
+  }, [pane]);
+  useLayoutEffect(() => { place(); }, [place]);
+  useEffect(() => {
+    window.addEventListener("resize", place);
+    void document.fonts?.ready.then(place); // tab widths change once the font has loaded
+    return () => window.removeEventListener("resize", place);
+  }, [place]);
   return (
-    <div className="chip-group"><span className="chip-label">Due date</span>
-      {editable
-        ? <button type="button" className="due-chip" aria-label={`Due ${fmtDateTime(due)}${tag ? `, ${tag}` : ""}. Change the due date`} onClick={(e) => onOpen(e.currentTarget)}>{inner}</button>
-        : <span className="due-chip is-static">{inner}</span>}
-    </div>
+    <nav className="sh-dock cd-dock" aria-label="Card panels">
+      <div className="sh-dock-pages">
+        {thumb && <span className="sh-dock-thumb" style={{ transform: `translateX(${thumb.left}px)`, width: thumb.width }} aria-hidden="true" />}
+        {([
+          ["comments", "Comments", <IconComment key="c" size={18} />],
+          ["automations", "Automations", <IconBolt key="a" size={18} />],
+          ["details", "Details", <IconInfoDot key="d" size={18} />],
+        ] as const).map(([k, label, icon]) => (
+          <button key={k} type="button" ref={(el) => { tabs.current[k] = el; }} className="sh-dock-btn" data-on={pane === k || undefined} aria-label={label} aria-pressed={pane === k}
+            title={pane === k ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`} onClick={() => onPane(pane === k ? null : k)}>
+            <span className="sh-dock-icon">{icon}</span><span className="sh-dock-text">{label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
-// ---------------------------------------------------------------- sections
-function Bay({ icon, title, note, badge, action, children }: {
-  icon: React.ReactNode; title: string; note?: React.ReactNode; badge?: React.ReactNode; action?: React.ReactNode; children: React.ReactNode;
-}) {
-  return (
-    <section className="bay">
-      <header className="bay-head">
-        <span className="bay-icon">{icon}</span>
-        <h3>{title}</h3>
-        {note && <span className="bay-note">{note}</span>}
-        {(badge || action) && <span className="bay-tools">{badge}{action}</span>}
-      </header>
-      {children}
-    </section>
-  );
-}
-
-/** The small "Edit" button in a section header (like Trello's). */
-function EditButton({ onClick, label }: { onClick: () => void; label: string }) {
-  return <button type="button" className="btn btn-light btn-sm bay-edit" aria-label={label} onClick={onClick}>Edit</button>;
-}
-
-// ---------------------------------------------------------------- titles
 // ---------------------------------------------------------------- description
 // View mode shows links as chips; Edit (or a click on the text) opens the
 // editor. What you type is kept as a draft in this browser until you save or
@@ -649,10 +647,10 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
     router.refresh();
   });
   const aiButton = editable ? (
-    <button type="button" className="btn-ai btn-ai-sm" data-no-loader disabled={!ai.allowed || !ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
+    <AiButton busy={generating} disabled={!ai.allowed || !ai.ready || Boolean(ai.missing) || generating || busy} onClick={generate}
       title={!ai.allowed ? "AI is not switched on for you. Ask an admin to turn it on in Admin > People." : !ai.ready ? "Add OPENAI_API_KEY to the server settings first" : ai.missing ? `Add ${ai.missing} first` : "Write the description with AI from the thumbnails and the script"}>
-      <IconSpark size={14} className="btn-ai-spark" /> {generating ? "Generating…" : "Generate"}
-    </button>
+      {generating ? "Generating…" : "Generate"}
+    </AiButton>
   ) : null;
 
   // Toolbar: works on the selected lines (or the line with the cursor).
@@ -681,25 +679,31 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
   });
 
   const showEditor = editable && (editing || (!value.trim() && draft === null));
+  const tool = (label: string, icon: React.ReactNode, onClick: () => void) => <IconButton label={label} tooltipSide="top" icon={icon} onClick={onClick} />;
   return (
-    <Bay icon={<IconText size={18} />} title="Description"
-      note={editing || showEditor ? <span className={over ? "is-bad" : ""}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span> : undefined}
-      badge={unsaved ? <span className="unsaved-tag">Unsaved changes</span> : undefined}
-      action={editable ? <>{aiButton}{!editing && !showEditor && <EditButton label="Edit description" onClick={open} />}</> : undefined}>
+    <Section icon={<IconText size={18} />} title="Description"
+      note={editing || showEditor ? <span data-bad={over || undefined}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span> : undefined}
+      end={editable ? (
+        <>
+          {unsaved && <span className="cd-tag" data-tone="soon">Unsaved changes</span>}
+          {aiButton}
+          {!editing && !showEditor && <Button size="sm" aria-label="Edit description" onClick={open}>Edit</Button>}
+        </>
+      ) : undefined}>
       {showEditor ? (
-        <div className={`desc-editor${editing ? " is-open" : ""}`}>
+        <div className="cd-editor" data-open={editing || undefined}>
           {editing && (
-            <div className="desc-tools" role="toolbar" aria-label="Description tools">
-              <button type="button" title="Bulleted list" aria-label="Bulleted list" onClick={() => prefixLines(() => "• ")}><IconBullets size={17} /></button>
-              <button type="button" title="Numbered list" aria-label="Numbered list" onClick={() => prefixLines((i) => `${i + 1}. `)}><IconNumbers size={17} /></button>
-              <span className="desc-tools-sep" />
-              <button type="button" title="Chapter time (YouTube chapters)" aria-label="Add a chapter time" onClick={() => atLineStart("00:00 ")}><IconClock size={17} /></button>
-              <button type="button" title="Link" aria-label="Add a link" onClick={() => insert("https://", 8, 0)}><IconLink size={17} /></button>
-              <button type="button" title="Hashtag" aria-label="Add a hashtag" onClick={() => insert("#", 1, 0)}><IconHash size={17} /></button>
-              <button type="button" className={`desc-help-btn${help ? " is-on" : ""}`} aria-pressed={help} onClick={() => setHelp(!help)}>Formatting help</button>
+            <div className="cd-editor-tools" role="toolbar" aria-label="Description tools">
+              {tool("Bulleted list", <IconBullets size={16} />, () => prefixLines(() => "• "))}
+              {tool("Numbered list", <IconNumbers size={16} />, () => prefixLines((i) => `${i + 1}. `))}
+              <i aria-hidden="true" />
+              {tool("Chapter time (YouTube chapters)", <IconClock size={16} />, () => atLineStart("00:00 "))}
+              {tool("Link", <IconLink size={16} />, () => insert("https://", 8, 0))}
+              {tool("Hashtag", <IconHash size={16} />, () => insert("#", 1, 0))}
+              <Button size="sm" kind="quiet" aria-expanded={help} onClick={() => setHelp(!help)}>Formatting help</Button>
             </div>
           )}
-          <textarea ref={box} className="area" rows={editing ? 10 : 4} value={v} autoFocus={editing} placeholder="Add the YouTube description…" aria-label="Description"
+          <textarea ref={box} rows={editing ? 10 : 4} value={v} autoFocus={editing} placeholder="Add the YouTube description…" aria-label="Description"
             onChange={(e) => change(e.target.value)}
             onFocus={() => setEditing(true)}
             onKeyDown={(e) => {
@@ -707,7 +711,7 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
               if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !over && v !== value) { e.preventDefault(); save(); }
             }} />
           {help && (
-            <div className="desc-help">
+            <div className="cd-editor-help">
               <p>The description is plain text: YouTube shows it exactly as written here.</p>
               <ul>
                 <li>Links (https://…) become clickable on YouTube.</li>
@@ -721,7 +725,9 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
         </div>
       ) : (
         <div
-          className={`textbox desc-view${editable ? " is-editable" : ""}`}
+          className="cd-text"
+          data-editable={editable || undefined}
+          data-empty={!value || undefined}
           role={editable ? "button" : undefined}
           tabIndex={editable ? 0 : undefined}
           title={editable ? "Click to edit" : undefined}
@@ -746,68 +752,23 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
           }}
           onKeyDown={(e) => { if (editable && e.key === "Enter" && e.target === e.currentTarget) { e.preventDefault(); open(); } }}
         >
-          {value ? <LinkedText text={value} /> : <em className="muted-sm">{draft !== null ? "No saved description yet. Open Edit to finish your draft." : "No description yet."}</em>}
+          {value ? <LinkedText text={value} /> : draft !== null ? "No saved description yet. Open Edit to finish your draft." : "No description yet."}
         </div>
       )}
-      {over && <p className="field-msg">YouTube allows 5,000 characters and 5,000 bytes. Emoji and some letters use 2 to 4 bytes each.</p>}
+      {over && <p className="ui-error">YouTube allows 5,000 characters and 5,000 bytes. Emoji and some letters use 2 to 4 bytes each.</p>}
       {editing && (
-        <div className="bay-actions">
-          <button type="button" className="btn btn-primary btn-sm" disabled={over || busy || v === value} onClick={save}>Save</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={discard}>Discard changes</button>
+        <div className="cd-acts">
+          <Button size="sm" onClick={discard}>Discard changes</Button>
+          <Button size="sm" kind="primary" disabled={busy || over || v === value} onClick={save}>Save</Button>
         </div>
       )}
-    </Bay>
+    </Section>
   );
 }
 
 // ---------------------------------------------------------------- links (render, published)
-function LinkSection({ icon, title, note, value, editable, busy, placeholder, ariaLabel, check, saveText, emptyText, onSave }: {
-  icon: React.ReactNode; title: string; note: string; value: string; editable: boolean; busy: boolean;
-  placeholder: string; ariaLabel: string; check: (v: string) => { ok: boolean; error?: string }; saveText: string; emptyText: string;
-  onSave: (v: string, done: () => void) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [v, setV] = useState(value);
-  useEffect(() => { if (!editing) setV(value); }, [value, editing]);
-  const result = v.trim() ? check(v) : null;
-  const changed = v.trim() !== value;
-  const showInput = editable && (editing || !value);
-  return (
-    <Bay icon={icon} title={title} note={note}
-      action={editable && value && !editing ? <EditButton label={`Edit ${title}`} onClick={() => setEditing(true)} /> : undefined}>
-      {value && !editing && (
-        <div className="link-field is-ok">
-          <ProviderLogo url={value} size={20} />
-          <span className="link-text">{value}</span>
-          <a className="btn-link" href={value} target="_blank" rel="noopener noreferrer">Open</a>
-        </div>
-      )}
-      {showInput && (
-        <>
-          <div className={`link-input${result && !result.ok ? " is-bad" : ""}`}>
-            <ProviderLogo url={placeholder} size={18} />
-            <input value={v} onChange={(e) => setV(e.target.value)} placeholder={placeholder} aria-label={ariaLabel} inputMode="url" spellCheck={false}
-              autoFocus={editing}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && editing) { e.stopPropagation(); setV(value); setEditing(false); }
-                if (e.key === "Enter" && changed && !(result && !result.ok)) { e.preventDefault(); onSave(v.trim(), () => setEditing(false)); }
-              }} />
-          </div>
-          {result && !result.ok && <p className="field-msg">{result.error}</p>}
-          {(changed || editing) && (
-            <div className="bay-actions">
-              <button type="button" className="btn btn-dark btn-sm" disabled={busy || !changed || Boolean(result && !result.ok)} onClick={() => onSave(v.trim(), () => setEditing(false))}>
-                {v.trim() ? saveText : "Remove link"}
-              </button>
-              <button type="button" className="btn-text btn-text-plain" onClick={() => { setV(value); setEditing(false); }}>Cancel</button>
-            </div>
-          )}
-        </>
-      )}
-      {!editable && !value && <p className="muted-sm">{emptyText}</p>}
-    </Bay>
-  );
-}
+const openRow = (url: string) => <OpenLink outlined label="Open" name={`Open ${url}`} href={url} target="_blank" rel="noopener noreferrer" icon={<IconExternal size={16} />} />;
+const logoTile = (url: string) => <span className="cd-tile" data-logo=""><ProviderLogo url={url} size={22} /></span>;
 
 /** Final render: any number of Frame.io share links (first one is the main link). */
 function RenderLinks({ links, editable, busy, onAdd, onRemove }: {
@@ -822,57 +783,85 @@ function RenderLinks({ links, editable, busy, onAdd, onRemove }: {
   const save = () => { if (ok && !busy) onAdd(v.trim(), () => { setV(""); setAdding(false); }); };
   const cancel = () => { setV(""); setAdding(false); };
   return (
-    <Bay icon={<ProviderLogo url="https://f.io/" size={20} />} title="Final render (Frame.io)"
-      note={links.length > 1 ? `${links.length} links` : "Paste the Frame.io share link"}>
+    <Section icon={<ProviderLogo url="https://f.io/" size={18} />} title="Final render (Frame.io)"
+      note={links.length > 1 ? `${links.length} links` : "Paste the Frame.io share link"}
+      end={editable && links.length > 0 && !adding ? <Button size="sm" icon={<IconPlus size={16} />} onClick={() => setAdding(true)}>Add another link</Button> : undefined}>
       {links.length > 0 && (
-        <ul className="rl-list">
+        <ul className="cd-rows">
           {links.map((u, i) => (
-            <li key={u} className="link-field is-ok">
-              <ProviderLogo url={u} size={20} />
-              <span className="link-text">{u}</span>
-              {i === 0 && links.length > 1 && <span className="rl-main">Main</span>}
-              <a className="btn-link" href={u} target="_blank" rel="noopener noreferrer">Open</a>
-              {editable && (
-                <button type="button" className="icon-btn rl-x" aria-label={`Remove ${u}`} disabled={busy} onClick={() => onRemove(u)}>
-                  <IconClose size={14} />
-                </button>
-              )}
-            </li>
+            <CardRow key={u} tile={logoTile(u)} name={u} href={u} meta={<>{i === 0 && links.length > 1 && <span className="cd-tag" data-tone="ok">Main</span>}Frame.io</>}
+              acts={<>
+                {openRow(u)}
+                {editable && <IconButton outlined label="Remove" aria-description={u} icon={<IconClose size={16} />} disabled={busy} onClick={() => onRemove(u)} />}
+              </>} />
           ))}
         </ul>
       )}
       {showInput && (
         <>
-          <div className={`link-input${result && !result.ok ? " is-bad" : ""}`}>
-            <ProviderLogo url="https://f.io/" size={18} />
-            <input value={v} onChange={(e) => setV(e.target.value)} placeholder="https://f.io/…" aria-label="Frame.io share link" inputMode="url" spellCheck={false}
-              autoFocus={adding}
-              onKeyDown={(e) => {
-                if (e.key === "Escape" && adding) { e.stopPropagation(); cancel(); }
-                if (e.key === "Enter") { e.preventDefault(); save(); }
-              }} />
-          </div>
-          {result && !result.ok && <p className="field-msg">{result.error}</p>}
+          <LinkInput logo={<ProviderLogo url="https://f.io/" size={18} />} bad={Boolean(result && !result.ok)} value={v} onChange={(e) => setV(e.target.value)}
+            placeholder="https://f.io/…" aria-label="Frame.io share link" autoFocus={adding}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && adding) { e.stopPropagation(); cancel(); }
+              if (e.key === "Enter") { e.preventDefault(); save(); }
+            }} />
+          {result && !result.ok && <p className="ui-error">{result.error}</p>}
           {(v.trim() || adding) && (
-            <div className="bay-actions">
-              <button type="button" className="btn-text btn-text-plain" onClick={cancel}>Cancel</button>
-              <button type="button" className="btn btn-primary btn-sm" disabled={busy || !ok} onClick={save}>Check and save</button>
+            <div className="cd-acts">
+              <Button size="sm" onClick={cancel}>Cancel</Button>
+              <Button size="sm" kind="primary" disabled={busy || !ok} onClick={save}>Check and save</Button>
             </div>
           )}
         </>
       )}
-      {editable && links.length > 0 && !adding && (
-        <button type="button" className="btn btn-light btn-sm rl-add" onClick={() => setAdding(true)}><IconPlus size={14} /> Add another link</button>
-      )}
-      {!editable && links.length === 0 && <p className="muted-sm">No render link yet.</p>}
-    </Bay>
+      {!editable && links.length === 0 && <p className="ui-help">No render link yet.</p>}
+    </Section>
   );
 }
 
-function Published({ value, editable, busy, onSave }: { value: string; editable: boolean; busy: boolean; onSave: (v: string, done: () => void) => void }) {
+/** The live video's link, and its numbers when the YouTube stats Power-Up is on. */
+function Published({ value, editable, busy, yt, onSave }: {
+  value: string; editable: boolean; busy: boolean; yt: PanelCard["yt"]; onSave: (v: string, done: () => void) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [v, setV] = useState(value);
+  useEffect(() => { if (!editing) setV(value); }, [value, editing]);
+  const result = v.trim() ? checkYouTube(v) : null;
+  const bad = Boolean(result && !result.ok);
+  const changed = v.trim() !== value;
+  const cancel = () => { setV(value); setEditing(false); };
+  const save = () => onSave(v.trim(), () => setEditing(false));
   return (
-    <LinkSection icon={<ProviderLogo url="https://youtu.be/" size={20} />} title="Published on YouTube" note="Add it once the video is live" value={value} editable={editable} busy={busy}
-      placeholder="https://youtu.be/…" ariaLabel="YouTube link" check={checkYouTube} saveText="Save link" emptyText="Not published yet." onSave={onSave} />
+    <Section icon={<ProviderLogo url="https://youtu.be/" size={18} />} title="Published on YouTube" note="Add it once the video is live">
+      {value && !editing && (
+        <ul className="cd-rows">
+          <CardRow tile={logoTile(value)} name={value} href={value} meta="YouTube"
+            acts={<>
+              {openRow(value)}
+              {editable && <IconButton outlined label="Edit" aria-description="Published on YouTube" icon={<IconPencil size={16} />} onClick={() => setEditing(true)} />}
+            </>} />
+        </ul>
+      )}
+      {editable && (editing || !value) && (
+        <>
+          <LinkInput logo={<ProviderLogo url="https://youtu.be/" size={18} />} bad={bad} value={v} onChange={(e) => setV(e.target.value)}
+            placeholder="https://youtu.be/…" aria-label="YouTube link" autoFocus={editing}
+            onKeyDown={(e) => {
+              if (e.key === "Escape" && editing) { e.stopPropagation(); cancel(); }
+              if (e.key === "Enter" && changed && !bad) { e.preventDefault(); save(); }
+            }} />
+          {result && !result.ok && <p className="ui-error">{result.error}</p>}
+          {(changed || editing) && (
+            <div className="cd-acts">
+              <Button size="sm" onClick={cancel}>Cancel</Button>
+              <Button size="sm" kind="primary" disabled={busy || !changed || bad} onClick={save}>{v.trim() ? "Save link" : "Remove link"}</Button>
+            </div>
+          )}
+        </>
+      )}
+      {!editable && !value && <p className="ui-help">Not published yet.</p>}
+      {yt && <YoutubeStats yt={yt} />}
+    </Section>
   );
 }
 
@@ -880,11 +869,11 @@ function Published({ value, editable, busy, onSave }: { value: string; editable:
 function YoutubeStats({ yt }: { yt: NonNullable<PanelCard["yt"]> }) {
   const exact = (n: number | null) => (n == null ? "Hidden" : n.toLocaleString("en-IN"));
   return (
-    <div className="yt-stats" aria-label="YouTube stats">
+    <div className="cd-stats" aria-label="YouTube stats">
       {([["Views", yt.views], ["Likes", yt.likes], ["Comments", yt.comments]] as const).map(([k, v]) => (
-        <div key={k} className="yt-stat" title={`${k}: ${exact(v)}`}><small>{k}</small><b>{v == null ? "–" : <CountUp value={v} format={compactCount} />}</b></div>
+        <div key={k} title={`${k}: ${exact(v)}`}><small>{k}</small><b>{v == null ? "–" : <CountUp value={v} format={compactCount} />}</b></div>
       ))}
-      <p className="yt-when">From YouTube, <time dateTime={yt.fetchedAt} title={fmtDateTime(yt.fetchedAt)}>{fmtAgo(yt.fetchedAt)}</time></p>
+      <p>From YouTube, <time dateTime={yt.fetchedAt} title={fmtDateTime(yt.fetchedAt)}>{fmtAgo(yt.fetchedAt)}</time></p>
     </div>
   );
 }

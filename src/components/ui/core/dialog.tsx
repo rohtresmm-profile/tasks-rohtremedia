@@ -39,7 +39,7 @@ function DialogBody({ open, onClose, title, description, size = "md", footer, qu
   const { isMounted, status } = useTransitionStatus(context, { duration: { open: 0, close: PANEL_OUT } });
   const dismiss = useDismiss(context, {
     bubbles: TOP_ONLY,
-    outsidePress: (e) => !question && !(e.target as Element | null)?.closest?.(".rt-options, .pop"),
+    outsidePress: (e) => !question && !(e.target as Element | null)?.closest?.(".rt-options, .pop, .ui-toast"),
   });
   const role = useRole(context, { role: question ? "alertdialog" : "dialog" });
   const { getFloatingProps } = useInteractions([dismiss, role]);

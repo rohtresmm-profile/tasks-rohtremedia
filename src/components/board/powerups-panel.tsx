@@ -14,6 +14,7 @@ import {
   type DiscordHook, type PowerupState,
 } from "@/app/(app)/b/powerup-actions";
 import { IconAudio, IconCalendar, IconChat, IconPause, IconCheck, IconChevron, IconCopy, IconHourglass, IconPlay, IconPlus, IconRepeat, IconTrash } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { cardCode } from "@/lib/card-code";
 import {
@@ -305,7 +306,7 @@ export function VoiceSample({ url }: { url: string }) {
   useEffect(() => () => { audio.current?.pause(); }, []);
   useEffect(() => { audio.current?.pause(); setPlaying(false); audio.current = null; }, [url]);
   return (
-    <button type="button" className="btn btn-light btn-sm" data-no-loader onClick={() => {
+    <Button size="sm" data-no-loader="" icon={playing ? <IconPause size={16} /> : <IconPlay size={16} />} onClick={() => {
       if (playing) { audio.current?.pause(); setPlaying(false); return; }
       const a = audio.current ?? new Audio(url);
       audio.current = a;
@@ -313,8 +314,8 @@ export function VoiceSample({ url }: { url: string }) {
       a.currentTime = 0;
       void a.play().then(() => setPlaying(true), () => setPlaying(false));
     }}>
-      {playing ? <IconPause size={14} /> : <IconPlay size={14} />} {playing ? "Stop" : "Play sample"}
-    </button>
+      {playing ? "Stop" : "Play sample"}
+    </Button>
   );
 }
 

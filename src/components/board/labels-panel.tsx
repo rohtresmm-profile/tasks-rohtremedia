@@ -24,12 +24,14 @@ const UNDO_MS = 8000;
 
 type View = { kind: "list" } | { kind: "edit"; label: BoardLabel | null } | { kind: "delete"; label: BoardLabel; uses: number | null };
 
-export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, onClose, onDone, onFail }: {
+export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, onBack, onClose, onDone, onFail }: {
   boardId: string;
   labels: BoardLabel[];
   cardId?: string; // omitted in the board menu: manage labels only
   selected?: string[];
   canEdit: boolean;
+  /** Opened as a second screen (Add to card): back to the first one. */
+  onBack?: () => void;
   onClose?: () => void;
   onDone: (text: string) => void;
   onFail: (text: string) => void;
@@ -117,7 +119,7 @@ export function LabelsPanel({ boardId, labels, cardId, selected = [], canEdit, o
 
   // ---------------------------------------------------------------- views
   let title = "Labels";
-  let back: (() => void) | null = null;
+  let back: (() => void) | null = onBack ?? null;
   let body: React.ReactNode;
 
   if (view.kind === "edit") {

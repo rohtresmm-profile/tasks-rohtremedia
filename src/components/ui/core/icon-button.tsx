@@ -11,6 +11,8 @@ export type IconButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
   /** 16px for sm, 18px for md and lg. */
   icon: React.ReactNode;
   size?: "sm" | "md" | "lg";
+  /** White square with a thin edge: actions on a row or a window (download, more, close). */
+  outlined?: boolean;
   /** The thing it controls is on (starred, filter active): brand red icon. */
   selected?: boolean;
   /** Keyboard shortcut shown in the tooltip. */
@@ -22,13 +24,14 @@ export type IconButtonProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>
   ref?: React.Ref<HTMLButtonElement>;
 };
 
-export function IconButton({ label, icon, size = "sm", selected = false, hint, tooltip = true, tooltipSide = "bottom", loading = false, className, disabled, type = "button", ...rest }: IconButtonProps) {
+export function IconButton({ label, icon, size = "sm", outlined = false, selected = false, hint, tooltip = true, tooltipSide = "bottom", loading = false, className, disabled, type = "button", ...rest }: IconButtonProps) {
   const button = (
     <button
       {...rest}
       type={type}
       className={`ui-icon-btn${className ? ` ${className}` : ""}`}
       data-size={size}
+      data-outlined={outlined || undefined}
       data-selected={selected || undefined}
       aria-label={label}
       disabled={disabled || loading}
@@ -39,4 +42,15 @@ export function IconButton({ label, icon, size = "sm", selected = false, hint, t
     </button>
   );
   return tooltip ? <Tooltip label={label} hint={hint} side={tooltipSide} isName>{button}</Tooltip> : button;
+}
+
+/** The same button as a link: download a file, open something in a new tab. */
+export function IconLink({ label, icon, size = "sm", outlined = false, tooltip = true, tooltipSide = "bottom", name, ...rest }: Omit<React.AnchorHTMLAttributes<HTMLAnchorElement>, "className" | "children" | "aria-label"> &
+  Pick<IconButtonProps, "label" | "icon" | "size" | "outlined" | "tooltip" | "tooltipSide"> & {
+  href: string;
+  /** Longer name for screen readers: "Download script.txt". */
+  name?: string;
+}) {
+  const link = <a {...rest} className="ui-icon-btn" data-size={size} data-outlined={outlined || undefined} aria-label={name ?? label}>{icon}</a>;
+  return tooltip ? <Tooltip label={label} side={tooltipSide} isName={!name}>{link}</Tooltip> : link;
 }

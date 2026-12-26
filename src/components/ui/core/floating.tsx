@@ -73,7 +73,9 @@ export function placementRules(side: Side): Middleware[] {
   ];
 }
 
-export const keepPlaced = autoUpdate;
+/** Follows its button while the page moves. If the button disappears (the label it hung on was removed), it stays where it is. */
+export const keepPlaced: typeof autoUpdate = (reference, floating, update, options) =>
+  autoUpdate(reference, floating, () => { if (!(reference instanceof Element) || reference.isConnected) update(); }, options);
 
 /** Esc or one click outside closes only the top one: a dropdown list first, then its popup, then the dialog. */
 export const TOP_ONLY = { escapeKey: false, outsidePress: false };

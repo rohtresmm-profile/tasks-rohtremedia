@@ -61,6 +61,8 @@
 }
 .ui-icon-btn[data-size="md"] { width: var(--ui-ctl-md); height: var(--ui-ctl-md); }
 .ui-icon-btn[data-size="lg"] { width: var(--ui-ctl-lg); height: var(--ui-ctl-lg); }
+/* outlined: a white square with a thin edge at rest (rows and window tools); hover changes only the icon */
+.ui-icon-btn[data-outlined] { border: 1px solid var(--ui-line-strong); background: var(--surface); color: var(--ui-icon, var(--fg-2)); }
 .ui-icon-btn svg { width: var(--ui-icon-sm); height: var(--ui-icon-sm); }
 .ui-icon-btn:is([data-size="md"], [data-size="lg"]) svg { width: var(--ui-icon-md); height: var(--ui-icon-md); }
 .ui-icon-btn[aria-expanded="true"] { color: var(--ui-icon-hover, var(--fg)); }
@@ -86,6 +88,7 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-field small { font-size: var(--ui-text-meta); font-weight: 400; color: var(--fg-3); }
 .ui-help { margin: 0; font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-3); }
 .ui-error, .ui-field .ui-error { margin: 0; font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--brand); }
+.ui-ok { margin: 0; font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--ok); }
 .ui-req { color: var(--brand); }
 .ui-kbd { display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--ui-line-strong); border-radius: 4px;
   background: var(--surface); color: var(--fg-3); font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1; }

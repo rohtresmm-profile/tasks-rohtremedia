@@ -21,7 +21,7 @@ const SPOT = ".bh-tile, .board-page .card, .tg-card, .bd-tile, .stat";
 const SPRING = "cubic-bezier(0.34, 1.56, 0.64, 1)";
 // Blur-up: covers, thumbnails and file previews start blurred and sharpen as they arrive
 // (their frames already hold the space, so nothing jumps).
-const BLUR = ".card-cover img, .modal-cover-img img, .th-frame img, .fs-shot img, .att-thumb img, .abs-thumb img, .tg-card img, .ab-dialog img";
+const BLUR = ".card-cover img, .cd-cover img, .cd-tile img, .cd-thumb img, .tg-card img";
 
 function currentScale(el: HTMLElement): number {
   const s = getComputedStyle(el).scale;

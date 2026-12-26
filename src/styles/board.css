@@ -286,7 +286,6 @@
 .bd-dub-lang > i { position: absolute; top: -6px; right: -6px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: var(--ui-r-full); background: var(--brand); color: #fff; }
 .bd-dub-lang:active { scale: 0.97; }
 .bd-dub-lang:focus-visible { outline: none; box-shadow: var(--ui-ring); }
-.bd-dub-ok { margin: 0; font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--ok); }
 .bd-dub-go { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s6); padding-top: var(--ui-s4); border-top: 1px solid var(--ui-line); }
 .bd-dub-go .ui-btn { flex: none; }
 
@@ -318,8 +317,6 @@
 .bd-dub-tag[data-tone="wait"] { background: var(--ui-soon-soft); color: var(--ui-soon-ink); animation: bd-dub-pulse 1.6s ease-in-out infinite; }
 @keyframes bd-dub-pulse { 50% { opacity: 0.55; } }
 .bd-dub-acts { display: flex; gap: var(--ui-s2); }
-.bd-dub-acts .ui-icon-btn { background: var(--surface); box-shadow: inset 0 0 0 1px var(--ui-line-strong); }
-.bd-dub-acts .ui-icon-btn:focus-visible { box-shadow: inset 0 0 0 1px var(--brand), var(--ui-ring); }
 .bd-dub-item > :is(.ap-player, .ui-error, .bd-dub-confirm) { grid-column: 1 / -1; margin: 0; }
 .bd-dub-confirm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-s2); padding-top: var(--ui-s3); border-top: 1px solid var(--ui-line); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg); }
 .bd-dub-confirm > span { flex: 1 0 100%; }
@@ -354,7 +351,7 @@
   .bd-qe-menu, .bd-qe-menu[data-side="left"] { transform: none; }
 }
 
-/* Until P3 and P4: the card window and the board menu still open these pickers in
+/* Until P4: the board menu and its panels still open these pickers in
    the old popup, whose body has almost no padding. Remove with src/components/ui/popover.tsx. */
 .pop .pop-body:has(> :is(.bd-form, .bd-ask, .bd-lp)) { padding: var(--ui-s2) var(--ui-s4) var(--ui-s4); }
 .pop .pop-body:has(> :is(.bd-ask, .bd-lp)) { padding-top: var(--ui-s4); }

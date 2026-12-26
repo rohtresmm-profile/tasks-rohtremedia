@@ -27,6 +27,7 @@ import "../styles/tokens.css"; // production UI tokens (PRODUCTION_UI.md); only 
 import "../styles/core.css"; // production UI parts (src/components/ui/core); only .ui-* classes, no old screen uses them yet
 import "../styles/shell.css"; // production UI app frame: top bar, sidebar, dock, inbox, board switcher (.sh-* classes)
 import "../styles/board.css"; // production UI board page: bar, views, list menu, quick edit, card pickers (.bd-* classes)
+import "../styles/card.css"; // production UI opened card: window, sections, A/B test, reader, comments (.cd-* classes)
 import "../styles/admin.css"; // production UI admin panel (.ad-* classes)
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:

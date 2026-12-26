@@ -7,6 +7,7 @@
 //   out, the days left in big type and a live timer that ticks every second.
 // Motion stops for people who ask for reduced motion.
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/core/button";
 import { fmtDateTime } from "@/lib/format";
 import { EXPIRY_REASON, KEEP_MAX } from "@/lib/expiry";
 
@@ -49,33 +50,23 @@ export function ExpiryCountdown({ at, reason, keeps, canKeep, busy, onKeep, onDo
     : reason === "archived" ? "Restore it to stop the clock." : "";
 
   return (
-    <div className={`xp${warn ? " is-warn" : ""}`} role="status" aria-label={days === 0 ? "Deleted in less than a day" : `Deleted in ${days} day${days === 1 ? "" : "s"}`}>
-      <span className="xp-icon" aria-hidden="true"><TrashLid size={20} /></span>
-      <div className="xp-main">
-        <p className="xp-title">
+    <div className="cd-clock" data-warn={warn || undefined} role="status" aria-label={days === 0 ? "Deleted in less than a day" : `Deleted in ${days} day${days === 1 ? "" : "s"}`}>
+      <span className="cd-clock-icon" aria-hidden="true"><TrashLid size={18} /></span>
+      <div className="cd-clock-main">
+        <p className="cd-clock-title">
           <b>{days === 0 ? <>Deleted in <em>less than a day</em></> : <>Deleted in <em>{days} day{days === 1 ? "" : "s"}</em></>}</b>
-          <span className="xp-timer" aria-hidden={now === null}>
-            {now === null ? " " : <>{d}d {two(h)}:{two(m)}:<span key={s} className="xp-sec">{two(s)}</span></>}
+          <span className="cd-clock-time" aria-hidden={now === null}>
+            {now === null ? " " : <>{d}d {two(h)}:{two(m)}:<span key={s}>{two(s)}</span></>}
           </span>
         </p>
-        <span className="xp-track" title={`${Math.min(days, total)} of ${total} days left`} aria-hidden="true">
-          <i style={{ width: `${(left * 100).toFixed(2)}%` }} />
-        </span>
-        <p className="xp-note">
+        <span className="bd-meter" title={`${Math.min(days, total)} of ${total} days left`} aria-hidden="true"><i style={{ width: `${(left * 100).toFixed(2)}%` }} /></span>
+        <p className="ui-help">
           On {fmtDateTime(at)}, because {EXPIRY_REASON[reason] ?? "of the 15-day rule"}: the card, its files, comments and activity. {stop}
         </p>
       </div>
-      <div className="xp-actions">
-      {onDownload && (
-        <button type="button" className="btn btn-light btn-sm xp-keep" disabled={busy} onClick={onDownload} title="Every file of the card plus a text file of its fields">
-          Download ZIP
-        </button>
-      )}
-      {canKeep && keeps < KEEP_MAX && (
-        <button type="button" className="btn btn-light btn-sm xp-keep" disabled={busy} onClick={onKeep}>
-          Keep 15 more days{keeps ? ` (${KEEP_MAX - keeps} left)` : ""}
-        </button>
-      )}
+      <div className="cd-clock-acts">
+        {onDownload && <Button size="sm" disabled={busy} onClick={onDownload} title="Every file of the card plus a text file of its fields">Download ZIP</Button>}
+        {canKeep && keeps < KEEP_MAX && <Button size="sm" disabled={busy} onClick={onKeep}>Keep 15 more days{keeps ? ` (${KEEP_MAX - keeps} left)` : ""}</Button>}
       </div>
     </div>
   );

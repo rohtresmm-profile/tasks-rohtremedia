@@ -9,7 +9,7 @@
 // does) and on a click outside (the button and dropdown lists count as inside).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { OVERLAY_OPEN } from "@/components/ui/core/overlay-open";
+import { POPUP_OPEN } from "@/components/ui/core/overlay-open";
 import { IconClose } from "@/components/icons";
 
 const GAP = 6;
@@ -130,7 +130,7 @@ export function Popover({ anchor, onClose, title, width = 304, align = "start", 
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       // A dropdown list open inside this popover closes first.
-      if (document.querySelector(`.rt-options, ${OVERLAY_OPEN}`)) return;
+      if (document.querySelector(`.rt-options, ${POPUP_OPEN}`)) return;
       e.stopPropagation();
       shut();
       anchor?.focus();

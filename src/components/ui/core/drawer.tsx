@@ -33,7 +33,7 @@ function DrawerBody({ open, onClose, title, side = "right", size = "md", steps, 
   const { isMounted, status } = useTransitionStatus(context, { duration: { open: 0, close: PANEL_OUT } });
   const dismiss = useDismiss(context, {
     bubbles: TOP_ONLY,
-    outsidePress: (e) => !(e.target as Element | null)?.closest?.(".rt-options, .pop"),
+    outsidePress: (e) => !(e.target as Element | null)?.closest?.(".rt-options, .pop, .ui-toast"),
   });
   const role = useRole(context, { role: "dialog" });
   const { getFloatingProps } = useInteractions([dismiss, role]);

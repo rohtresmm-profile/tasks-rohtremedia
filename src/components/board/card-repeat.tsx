@@ -4,10 +4,12 @@
 // copy of this card is made (every day, some weekdays, or a day of the
 // month, at an hour, India time) and whether the copy gets a due date.
 import { useRouter } from "next/navigation";
-import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useEffect, useState, useTransition } from "react";
 import { clearCardRepeat, loadCardRepeat, setCardRepeat } from "@/app/(app)/b/powerup-actions";
-import { Select } from "@/components/ui/select";
+import { Button } from "@/components/ui/core/button";
+import { Select } from "@/components/ui/core/select";
+import { Tabs } from "@/components/ui/core/tabs";
+import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { fmtDateTime } from "@/lib/format";
 import { WEEKDAYS, hourText, repeatText, type CardRepeat, type RepeatEvery } from "@/lib/powerups";
 
@@ -66,59 +68,50 @@ export function RepeatPicker({ cardId, onDone, onFail }: { cardId: string; onDon
     router.refresh();
   });
 
-  if (!loaded) return <div className="pk rp"><SkeletonRows rows={4} lines={1} label="Loading the repeat" /></div>;
+  if (!loaded) return <SkeletonRows rows={4} lines={1} label="Loading the repeat" />;
   const ready = every !== "week" || weekdays.length > 0;
   return (
-    <div className="pk rp">
-      <div className="rp-field">
-        <span className="rp-label">Every</span>
-        <div className="seg rp-seg" role="radiogroup" aria-label="How often">
-          {EVERY.map((o) => (
-            <button key={o.value} type="button" role="radio" aria-checked={every === o.value} className={every === o.value ? "is-on" : ""}
-              data-no-loader onClick={() => setEvery(o.value)}>{o.label}</button>
-          ))}
-        </div>
+    <div className="bd-form">
+      <div className="ui-field">
+        <span>Every</span>
+        <Tabs items={EVERY} value={every} onChange={(v) => setEvery(v as RepeatEvery)} label="How often" full />
       </div>
       {every === "week" && (
-        <div className="rp-field">
-          <span className="rp-label">On</span>
-          <div className="rp-days">
+        <div className="ui-field">
+          <span>On</span>
+          <div className="cd-days" role="group" aria-label="Days of the week">
             {WEEK_ORDER.map((d) => {
               const on = weekdays.includes(d);
               return (
-                <button key={d} type="button" aria-pressed={on} className={`rp-day${on ? " is-on" : ""}`} data-no-loader
-                  onClick={() => setWeekdays((all) => (on ? all.filter((x) => x !== d) : [...all, d]))}>
-                  {WEEKDAYS[d]}
-                </button>
+                <button key={d} type="button" aria-pressed={on} data-no-loader="" onClick={() => setWeekdays((all) => (on ? all.filter((x) => x !== d) : [...all, d]))}>{WEEKDAYS[d]}</button>
               );
             })}
           </div>
         </div>
       )}
       {every === "month" && (
-        <div className="rp-field">
-          <span className="rp-label">Day of the month</span>
-          <Select options={DAYS} value={String(monthDay)} onChange={(v) => setMonthDay(Number(v))} ariaLabel="Day of the month" size="sm" />
+        <div className="ui-field">
+          <span>Day of the month</span>
+          <Select options={DAYS} value={String(monthDay)} onChange={(v) => setMonthDay(Number(v))} ariaLabel="Day of the month" />
         </div>
       )}
-      <div className="rp-two">
-        <div className="rp-field">
-          <span className="rp-label">At (India time)</span>
-          <Select options={HOURS} value={String(hour)} onChange={(v) => setHour(Number(v))} ariaLabel="Time" size="sm" />
+      <div className="cd-two">
+        <div className="ui-field">
+          <span>At (India time)</span>
+          <Select options={HOURS} value={String(hour)} onChange={(v) => setHour(Number(v))} ariaLabel="Time" />
         </div>
-        <div className="rp-field">
-          <span className="rp-label">Copy is due</span>
-          <Select options={DUE} value={due} onChange={setDue} ariaLabel="Due date of the copy" size="sm" />
+        <div className="ui-field">
+          <span>Copy is due</span>
+          <Select options={DUE} value={due} onChange={setDue} ariaLabel="Due date of the copy" />
         </div>
       </div>
-      <p className="pk-note">
+      <p className="ui-help">
         {existing ? <>Next copy: <time dateTime={existing.nextAt}>{fmtDateTime(existing.nextAt)}</time>. </> : null}
         Each copy keeps the title, description, script, labels, members and checklists.
       </p>
-      <div className="rp-actions">
-        {existing && <button type="button" className="btn btn-light btn-sm rp-stop" disabled={pending} onClick={stop}>Stop repeating</button>}
-        <span className="rp-grow" />
-        <button type="button" className="btn btn-primary btn-sm" disabled={pending || !ready} onClick={save}>{existing ? "Save" : "Repeat"}</button>
+      <div className="cd-acts">
+        {existing && <Button size="md" risky disabled={pending} onClick={stop}>Stop repeating</Button>}
+        <Button size="md" kind="primary" disabled={pending || !ready} onClick={save}>{existing ? "Save" : "Repeat"}</Button>
       </div>
     </div>
   );

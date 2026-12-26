@@ -10,9 +10,8 @@ import { useCallback, useEffect, useMemo, useState, useTransition } from "react"
 import { AudioPlayer } from "@/components/board/audio-player";
 import { IconCheck, IconDownload, IconLanguage, IconSearch, IconTrash } from "@/components/icons";
 import { Button } from "@/components/ui/core/button";
-import { IconButton } from "@/components/ui/core/icon-button";
+import { IconButton, IconLink } from "@/components/ui/core/icon-button";
 import { Select } from "@/components/ui/core/select";
-import { Tooltip } from "@/components/ui/core/tooltip";
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { deleteDub, loadDubs, refreshDubs, startDubs, type Dub, type DubSetup } from "@/app/(app)/b/dub-actions";
@@ -119,7 +118,7 @@ function NewDub({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
           })}
         </div>
       </div>
-      {msg && <p className={msg.ok ? "bd-dub-ok" : "ui-error"} role="status">{msg.text}</p>}
+      {msg && <p className={msg.ok ? "ui-ok" : "ui-error"} role="status">{msg.text}</p>}
       <div className="bd-dub-go">
         <p className="ui-help">
           {!setup ? "Checking your ElevenLabs credits…"
@@ -205,11 +204,9 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
       </div>
       <div className="bd-dub-acts">
         {d.status === "ready" && (
-          <Tooltip label="Download" isName>
-            <a className="ui-icon-btn" data-size="sm" href={`/api/dubs/${d.id}?download=1`} aria-label={`Download ${d.langName} dub`}><IconDownload size={16} /></a>
-          </Tooltip>
+          <IconLink outlined label="Download" name={`Download ${d.langName} dub`} href={`/api/dubs/${d.id}?download=1`} icon={<IconDownload size={16} />} />
         )}
-        <IconButton label={`Delete ${d.langName} dub`} icon={<IconTrash size={16} />} onClick={onDelete} />
+        <IconButton outlined label={`Delete ${d.langName} dub`} icon={<IconTrash size={16} />} onClick={onDelete} />
       </div>
       {d.status === "failed" && d.error && <p className="ui-error">{d.error}</p>}
       {d.status === "ready" && <AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} />}

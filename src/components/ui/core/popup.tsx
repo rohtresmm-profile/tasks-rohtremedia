@@ -94,7 +94,7 @@ export function usePopupEngine({ trigger, anchor, open: openProp, onOpenChange, 
   const dismiss = useDismiss(context, {
     bubbles: TOP_ONLY,
     // The old popups and dropdown lists are not part of this tree; a click in one is not "outside".
-    outsidePress: (e) => !(e.target as Element | null)?.closest?.(".rt-options, .pop"),
+    outsidePress: (e) => !(e.target as Element | null)?.closest?.(".rt-options, .pop, .ui-toast"),
   });
   const triggerRef = useMergeRefs([refs.setReference, (trigger as React.ReactElement<TriggerProps> | undefined)?.props.ref]);
 
@@ -138,7 +138,8 @@ export function PopupBox({ engine, getProps, title, label, width, size, headless
   const titleId = useId();
   const first = useRef<HTMLElement | null>(null);
   const [side, align = "center"] = placement.split("-");
-  const titled = Boolean(nav.step || (title && !headless));
+  const step = nav.step ? steps?.[nav.step] : null;
+  const titled = step ? !step.bare : Boolean(title && !headless);
 
   const box = (
     <div
@@ -149,7 +150,7 @@ export function PopupBox({ engine, getProps, title, label, width, size, headless
       style={phone ? undefined : floatingStyles}
       {...getProps()}
       aria-labelledby={titled ? titleId : undefined}
-      aria-label={titled ? undefined : label ?? title}
+      aria-label={titled ? undefined : step?.title ?? label ?? title}
     >
       <div
         ref={(el) => { first.current = phone ? null : firstField(el); }}

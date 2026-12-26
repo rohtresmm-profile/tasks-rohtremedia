@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 and P1 approved by the owner; P2 built, waiting for the owner's test** (2026-12-25). Branch: `production-ui` (made from
+Status: **P0, P1 and P2 approved by the owner; P3 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -31,7 +31,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | `src/styles/tokens.css` (all --ui-* tokens of section 5), loaded last in `src/app/layout.tsx` | done, no visual change |
 | **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, tested and approved by the owner 2026-12-25 |
 | **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`) |
-| **P2** | built 2026-12-25, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P3, Opus 5.6, xhigh |
+| **P2** | built 2026-12-25, tested and approved by the owner 2026-12-26 (commit `a9dec2e`, follow-ups to `13d3185`) |
+| **P3** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P4, Opus 5.6, high |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -57,13 +58,29 @@ P2 notes (the board page):
 - List menu: colour, sort and workflow are now second screens inside the menu, so it stays short. Same choices as before.
 - Quick edit draws itself in `#ui-overlays`; its popups use `side` + `alignTo` so they all open level with the top of the menu.
 - Only the **bar buttons** of Share, Filter, Notifications, Visibility, Automation, Power-Ups and the board menu changed; what they open is P4.
-- The card pickers, labels panel, calendar and delete question are shared with the card window, so those already look new there.
-  Bridge until P3/P4: `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc), and the last rule of
+- The card pickers, labels panel, calendar and delete question are shared with the card window.
+  Bridge until P4 (only the board's own panels still use the old popup): `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc), and the last rule of
   `board.css` gives old popups their padding. Remove both when the old popover is gone.
 - `BoardStar` has `bar` for the board bar; without it the home tiles keep today's look until P5.
 - No longer used, **kept until the owner OKs removal**: old rules for `.bv-*`, `.la-*`, `.qe-*`, `.pp-*`, `.bp-*`, `.lp-*`, `.dc-*` (not
   `.dc-confirm*`, still used by delete board), `.pm-row/.pm-head`, `.pk-title/.pk-wide/.pk-covers`, `.nb-btn/.nb-badge`, `.bf-btn*/.bf-clear/.bf-count`,
   `.ab-board*/.ab-toast`, `.cdel-pop`, `.board-empty`. Check each name again before removing it.
+
+P3 notes (the card window):
+- Styles: `src/styles/card.css`, classes start with `cd-`. Building blocks: `src/components/board/card-parts.tsx` (`Section`, `CardRow`, `RowMenu`,
+  `Ask`, `LinkInput`, `AiButton`, `ProviderLogo`, `WithPopup`, `Notify`). Everything listed in a section is a `CardRow`.
+- The window is `.cd-layer` (fixed, in the page, not in `#ui-overlays`, so it is there on the first paint and the loading outline hands over without a
+  flash). `OVERLAY_OPEN` includes it; `POPUP_OPEN` is only popups, menus and dialogs. It has its own Tab loop, Esc order and close fade.
+- "+ Add" and ⋯ are menus whose choices open **inside the same popup** with a back arrow. Labels, "Delete for good?" and custom fields bring their own
+  heading: `steps={{ x: { …, bare: true } }}`.
+- `IconButton outlined` / `IconLink outlined` = white square with a thin edge, for actions on a row or a window (owner's Attachments look, 2026-12-26).
+- The AI button (`AiButton`, `.cd-ai`) keeps its special look on purpose (owner, 2026-12-17).
+- The A/B test is a `Dialog`; its drafts live in `AbTestDialog`, which stays mounted. The script reader is a `Dialog` too.
+- `CardDetail` (the `/design` sample) still uses the old `.modal`, `.modal-head`, `.modal-grid`, `.modal-main`, `.modal-side`, `.bay*`, `.side-*`, `.dropzone`, `.link-field`, `.textbox`.
+- No longer used, **kept until the owner OKs removal**: `.modal-card/-body/-left/-right/-top*/-tool/-list*/-cover-img/-cover-band/-title-row/-label*/-facts`,
+  `.card-dock`, `.card-toolbar`, `.card-sticky*`, `.card-chips`, `.chip-*`, `.due-*`, `.gate*`, `.xp*`, `.panel-msg`, `.panel-undo`, `.add-menu*`, `.att-*`, `.fs-*`, `.th-*`, `.ab-*`,
+  `.abs*`, `.abd*`, `.ai-*`, `.cl-*`, `.cf-*` (not `.cf-badge*`, `.cf-k`, `.cf-v`: card face), `.fm-*`, `.ref-*`, `.rl-*`, `.link-input`, `.desc-*`, `.reader*`, `.feed*` (not `.feed-link`), `.lchip`,
+  `.ap-*` of the Attach popup (not the audio player), `.mm-*`, `.cm-*`, `.rp-*`, `.vo-*` (not `.vo-bar`), `.yt-stat*`, `.pane-*`, `.sk-modal`, `.sk-section`. Check each name again before removing it.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`

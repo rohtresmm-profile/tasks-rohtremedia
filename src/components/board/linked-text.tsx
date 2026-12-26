@@ -6,7 +6,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { lookupLinkTitles } from "@/app/(app)/b/phase46-actions";
 import { providerOf } from "@/lib/link-kind";
-import { ProviderLogo } from "./card-sections";
+import { ProviderLogo } from "./card-parts";
 
 const URL_RE = /https?:\/\/[^\s<>"']+/g;
 const TRAILING = /[.,;:!?)\]}]+$/; // "see https://x.com/a." keeps the dot as text
@@ -64,7 +64,7 @@ export function LinkedText({ text }: { text: string }) {
     <>
       {pieces.map((p, i) => ("text" in p ? <Fragment key={i}>{p.text}</Fragment> : (
         <Fragment key={i}>
-          <a className="lchip" href={p.url} target="_blank" rel="noopener noreferrer" title={p.url} onClick={(e) => e.stopPropagation()}>
+          <a className="cd-link" href={p.url} target="_blank" rel="noopener noreferrer" title={p.url} onClick={(e) => e.stopPropagation()}>
             <ProviderLogo url={p.url} size={16} />
             <span>{titleCache.get(p.url) || short(p.url)}</span>
           </a>

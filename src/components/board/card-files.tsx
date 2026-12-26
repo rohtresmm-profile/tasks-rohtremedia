@@ -10,14 +10,17 @@
 //   UploadedFileRow  one uploaded file in the Attachments section
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { finishUpload, removeFile, startUpload } from "@/app/(app)/b/file-actions";
 import { setCover } from "@/app/(app)/b/card-actions";
+import { finishUpload, removeFile, startUpload } from "@/app/(app)/b/file-actions";
+import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconReplace, IconTrash, IconUpload } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { IconButton, IconLink } from "@/components/ui/core/icon-button";
+import { Tooltip } from "@/components/ui/core/tooltip";
 import { canPreviewImage, checkUpload, extOf, fmtBytes, fmtDuration, SLOT_RULES, THUMB_MIN_WIDTH, type StoredFile, type UploadSlot } from "@/lib/file-rules";
 import { fmtAgo } from "@/lib/format";
 import { AudioPlayer } from "./audio-player";
-import { IconAudio, IconCheck, IconDownload, IconExternal, IconImage, IconReplace, IconTrash, IconUpload } from "@/components/icons";
+import { Ask, CardRow, RowMenu, type Notify } from "./card-parts";
 
-type Notify = (kind: "ok" | "bad", text: string) => void;
 type Result = { ok: true } | { ok: false; error: string };
 
 async function imageSize(file: File): Promise<{ width: number; height: number } | null> {
@@ -97,7 +100,7 @@ function useFileAction(notify: Notify) {
 function Progress({ pct }: { pct: number | null }) {
   if (pct === null) return null;
   return (
-    <span className="fs-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Uploading">
+    <span className="cd-upload-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Uploading">
       <i style={{ width: `${Math.max(pct, 4)}%` }} />
     </span>
   );
@@ -116,61 +119,50 @@ export function ThumbTile({ cardId, option, file, chosen, editable, notify, choo
   const [drop, setDrop] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const send = (f: File | undefined) => upload(cardId, slot, f, `Thumbnail ${letter} uploaded.`);
+  const input = <input type="file" className="sr-only" accept={SLOT_RULES[slot].accept} disabled={pending} onChange={(e) => { send(firstFile(e.target.files)); e.target.value = ""; }} />;
   return (
     <div
-      className={`th-tile${chosen ? " is-chosen" : ""}${drop ? " is-drop" : ""}${file ? "" : " is-empty"}`}
+      className="cd-thumb-box"
+      data-drop={drop || undefined}
       onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); e.stopPropagation(); setDrop(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(false); }}
       onDrop={(e) => { if (!editable) return; e.preventDefault(); e.stopPropagation(); setDrop(false); send(firstFile(e.dataTransfer.files)); }}
     >
-      <div className="th-frame">
+      <div className="cd-thumb">
         {file ? (
           <a href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open thumbnail ${letter}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={file.view} alt={`Thumbnail ${letter}`} loading="lazy" />
           </a>
         ) : editable ? (
-          <label className="th-empty">
+          <label className="cd-thumb-add">
             <IconUpload size={20} />
             <b>Upload {letter}</b>
             <small>Drop here or click · JPG or PNG</small>
-            <input type="file" hidden accept={SLOT_RULES[slot].accept} disabled={pending} onChange={(e) => { send(firstFile(e.target.files)); e.target.value = ""; }} />
+            {input}
           </label>
         ) : (
-          <span className="th-empty"><IconImage size={20} /><small>No thumbnail {letter}</small></span>
+          <span className="cd-thumb-add" data-static=""><IconImage size={20} /><small>No thumbnail {letter}</small></span>
         )}
-        <span className="th-letter">{letter}</span>
-        {chosen && <span className="th-chosen"><IconCheck size={12} /> Ships</span>}
+        <span className="cd-letter">{letter}</span>
+        {chosen && <span className="cd-ships"><IconCheck size={12} /> Ships</span>}
         <Progress pct={pct} />
       </div>
       {file && !confirm && (
-        <div className="th-foot">
-          <span className="th-meta" title={file.name}>
-            {file.width && file.height ? `${file.width} × ${file.height}` : file.name} · {fmtBytes(file.bytes)}
-          </span>
-          <span className="th-tools">
-            {editable && !chosen && (
-              <button type="button" className="th-btn th-pick" disabled={pending} onClick={() => run(choose ?? (() => setCover(cardId, option)), chooseText ?? `Thumbnail ${letter} ships and is the cover.`)}>Choose</button>
-            )}
-            {editable && (
-              <label className="th-btn" title="Replace">
-                <IconReplace size={15} /><span className="sr-only">Replace thumbnail {letter}</span>
-                <input type="file" hidden accept={SLOT_RULES[slot].accept} disabled={pending} onChange={(e) => { send(firstFile(e.target.files)); e.target.value = ""; }} />
-              </label>
-            )}
-            <a className="th-btn" href={file.download} title="Download" aria-label={`Download thumbnail ${letter}`}><IconDownload size={15} /></a>
-            {editable && (
-              <button type="button" className="th-btn th-del" title="Remove" aria-label={`Remove thumbnail ${letter}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={15} /></button>
-            )}
-          </span>
+        <div className="cd-thumb-foot">
+          <small title={file.name}>{file.width && file.height ? `${file.width} × ${file.height}` : file.name} · {fmtBytes(file.bytes)}</small>
+          {editable && !chosen && (
+            <Button size="sm" disabled={pending} onClick={() => run(choose ?? (() => setCover(cardId, option)), chooseText ?? `Thumbnail ${letter} ships and is the cover.`)}>Choose</Button>
+          )}
+          {editable && (
+            <Tooltip label="Replace"><label className="ui-icon-btn" data-size="sm" data-outlined=""><IconReplace size={16} /><span className="sr-only">Replace thumbnail {letter}</span>{input}</label></Tooltip>
+          )}
+          <IconLink outlined label="Download" name={`Download thumbnail ${letter}`} href={file.download} icon={<IconDownload size={16} />} />
+          {editable && <IconButton outlined label="Remove" aria-description={`Thumbnail ${letter}`} icon={<IconTrash size={16} />} disabled={pending} onClick={() => setConfirm(true)} />}
         </div>
       )}
       {confirm && file && (
-        <div className="att-confirm th-confirm">
-          <span>Remove thumbnail {letter}?</span>
-          <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `Thumbnail ${letter} removed.`); }}>Remove</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
-        </div>
+        <Ask yes="Remove" busy={pending} onNo={() => setConfirm(false)} onYes={() => { setConfirm(false); run(() => removeFile(file.id), `Thumbnail ${letter} removed.`); }}>Remove thumbnail {letter}?</Ask>
       )}
     </div>
   );
@@ -203,48 +195,40 @@ export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, mo
     });
   };
   const total = slot === "audio" ? files.reduce((t, f) => t + (f.duration ?? 0), 0) : 0;
-  const picker = (body: React.ReactNode, cls: string) => (
-    <label className={cls}>
-      {body}
-      <input type="file" hidden multiple accept={rule.accept} disabled={pending} onChange={(e) => { sendAll(e.target.files); e.target.value = ""; }} />
-    </label>
-  );
   return (
     <div
-      className={`fs-slot${drop ? " is-drop" : ""}`}
+      className="cd-group"
       onDragOver={(e) => { if (editable && e.dataTransfer.types.includes("Files")) { e.preventDefault(); e.stopPropagation(); setDrop(true); } }}
       onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setDrop(false); }}
       onDrop={(e) => { if (!editable) return; e.preventDefault(); e.stopPropagation(); setDrop(false); sendAll(e.dataTransfer.files); }}
     >
       {files.length > 0 && (
         <>
-          <p className="fs-sum">
+          <h4>
             {files.length} {slot === "audio" ? (files.length === 1 ? "file" : "files") : (files.length === 1 ? "screenshot" : "screenshots")}
             {total > 0 && <> · {fmtDuration(total)} in total</>}
-          </p>
-          <ul className="fs-list">
+          </h4>
+          <ul className="cd-rows">
             {files.map((f, i) => <MultiFileRow key={f.id} file={f} part={i + 1} slot={slot} editable={editable} notify={notify} />)}
           </ul>
         </>
       )}
       {editable ? (
-        picker(
-          <>
-            <IconUpload size={18} />
-            <span>
-              <b>{files.length ? more : empty}</b>
-              <small>{files.length
-                ? "Drop files here or click · several at once"
-                : `Drop files here or click · pick several at once · ${rule.types} · up to ${Math.round(rule.maxBytes / 1048576)} MB each`}</small>
-            </span>
-          </>,
-          `dropzone fs-drop${files.length ? " fs-drop-more" : ""}`,
-        )
+        <label className="cd-dropzone" data-drop={drop || undefined}>
+          <IconUpload size={18} />
+          <span>
+            <b>{files.length ? more : empty}</b>
+            <small>{files.length
+              ? "Drop files here or click · several at once"
+              : `Drop files here or click · pick several at once · ${rule.types} · up to ${Math.round(rule.maxBytes / 1048576)} MB each`}</small>
+          </span>
+          <input type="file" className="sr-only" multiple accept={rule.accept} disabled={pending} onChange={(e) => { sendAll(e.target.files); e.target.value = ""; }} />
+        </label>
       ) : files.length === 0 ? (
-        <p className="att-empty">Nothing uploaded yet.</p>
+        <p className="ui-help">Nothing uploaded yet.</p>
       ) : null}
       {now && (
-        <div className="fs-queue" aria-live="polite">
+        <div className="cd-uploading" aria-live="polite">
           <span>Uploading {now.total > 1 ? `${now.n} of ${now.total}: ` : ""}<b>{now.name}</b></span>
           <Progress pct={now.pct} />
         </div>
@@ -253,98 +237,57 @@ export function MultiFileSlot({ cardId, slot, files, editable, notify, empty, mo
   );
 }
 
+/** The square at the start of a file's row: the picture itself, or its type. */
+function FileTile({ file }: { file: StoredFile }) {
+  return (
+    <a className="cd-tile" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
+      {canPreviewImage(file.mime)
+        // eslint-disable-next-line @next/next/no-img-element
+        ? <img src={file.view} alt="" loading="lazy" />
+        : file.mime.startsWith("audio/") ? <IconAudio size={18} /> : extOf(file.name).toUpperCase().slice(0, 4) || "FILE"}
+    </a>
+  );
+}
+
 function MultiFileRow({ file, part, slot, editable, notify }: { file: StoredFile; part: number; slot: "audio" | "copyright"; editable: boolean; notify: Notify }) {
   const { pending, run } = useFileAction(notify);
   const [confirm, setConfirm] = useState(false);
-  const ext = extOf(file.name).toUpperCase().slice(0, 4) || "IMG";
-  const tools = (
-    <span className="fs-tools">
-      <a className="icon-btn" href={file.download} title="Download" aria-label={`Download ${file.name}`}><IconDownload size={16} /></a>
-      {editable && <button type="button" className="icon-btn fs-del" title="Remove" aria-label={`Remove ${file.name}`} disabled={pending} onClick={() => setConfirm(true)}><IconTrash size={16} /></button>}
-    </span>
-  );
-  const ask = confirm && (
-    <div className="att-confirm">
-      <span>Remove {file.name}?</span>
-      <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), `${file.name} removed.`); }}>Remove</button>
-      <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
-    </div>
-  );
-  // Voice-over part: number and name with the tools on one line, details under it, the player across the row.
-  if (slot === "audio") {
-    return (
-      <li className="fs-row fs-row-audio">
-        <span className="fs-part" aria-label={`Part ${part}`}>{part}</span>
-        <span className="fs-text">
-          <b title={file.name}>{file.name}</b>
-          <small>{fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}</small>
-        </span>
-        {tools}
-        <AudioPlayer src={file.view} name={file.name} duration={file.duration} />
-        {ask}
-      </li>
-    );
-  }
+  const audio = slot === "audio";
   return (
-    <li className="fs-row">
-      <a className="fs-shot" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
-        {canPreviewImage(file.mime)
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={file.view} alt="" loading="lazy" />
-          : <span className="fs-ext">{ext}</span>}
-      </a>
-      <span className="fs-text">
-        <b title={file.name}>{file.name}</b>
-        <small>
-          {file.width && file.height ? `${file.width} × ${file.height} · ` : ""}
-          {fmtBytes(file.bytes)} · {file.by} · {fmtAgo(file.at)}
-        </small>
-      </span>
-      {tools}
-      {ask}
-    </li>
+    <CardRow tile={audio ? <span className="cd-tile" aria-label={`Part ${part}`}>{part}</span> : <FileTile file={file} />} name={file.name}
+      meta={`${!audio && file.width && file.height ? `${file.width} × ${file.height} · ` : ""}${fmtBytes(file.bytes)} · ${file.by} · ${fmtAgo(file.at)}`}
+      acts={<>
+        <IconLink outlined label="Download" name={`Download ${file.name}`} href={file.download} icon={<IconDownload size={16} />} />
+        {editable && <IconButton outlined label="Remove" aria-description={file.name} icon={<IconTrash size={16} />} disabled={pending} onClick={() => setConfirm(true)} />}
+      </>}>
+      {audio && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
+      {confirm && (
+        <Ask yes="Remove" busy={pending} onNo={() => setConfirm(false)} onYes={() => { setConfirm(false); run(() => removeFile(file.id), `${file.name} removed.`); }}>Remove {file.name}?</Ask>
+      )}
+    </CardRow>
   );
 }
 
 // ================================================================ Attachments: uploaded files
-export function UploadedFileRow({ file, editable, notify, menu }: {
-  file: StoredFile; editable: boolean; notify: Notify;
-  menu: (items: { label: string; onClick: () => void; danger?: boolean }[]) => React.ReactNode;
-}) {
+export function UploadedFileRow({ file, editable, notify }: { file: StoredFile; editable: boolean; notify: Notify }) {
   const { pending, run } = useFileAction(notify);
   const [confirm, setConfirm] = useState(false);
-  const isImage = canPreviewImage(file.mime);
-  const ext = extOf(file.name).toUpperCase().slice(0, 4) || "FILE";
-  const isAudio = file.mime.startsWith("audio/");
   const ago = fmtAgo(file.at);
   return (
-    <li className={`att-row${isAudio ? " att-audio-row" : ""}`}>
-      <a className="att-thumb" href={file.view} target="_blank" rel="noopener noreferrer" aria-label={`Open ${file.name}`}>
-        {isImage
-          // eslint-disable-next-line @next/next/no-img-element
-          ? <img src={file.view} alt="" loading="lazy" />
-          : isAudio ? <IconAudio size={18} /> : ext}
-      </a>
-      <span className="att-text">
-        <a className="att-link" href={file.view} target="_blank" rel="noopener noreferrer" title={file.name}>{file.name}</a>
-        <small>
-          {file.duration ? `${fmtDuration(file.duration)} · ` : ""}{fmtBytes(file.bytes)} · {file.by} · added {ago === "Just now" ? "just now" : ago}
-        </small>
-        {isAudio && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
-      </span>
-      <a className="icon-btn att-open" href={file.view} target="_blank" rel="noopener noreferrer" aria-label="Open in a new tab" title="Open"><IconExternal size={16} /></a>
-      {menu([
-        { label: "Download", onClick: () => { window.location.href = file.download; } },
-        { label: "Copy file name", onClick: async () => { try { await navigator.clipboard.writeText(file.name); notify("ok", "File name copied."); } catch { notify("bad", "Could not copy."); } } },
-        ...(editable ? [{ label: "Remove", danger: true, onClick: () => setConfirm(true) }] : []),
-      ])}
+    <CardRow tile={<FileTile file={file} />} name={file.name} href={file.view}
+      meta={`${file.duration ? `${fmtDuration(file.duration)} · ` : ""}${fmtBytes(file.bytes)} · ${file.by} · added ${ago === "Just now" ? "just now" : ago}`}
+      acts={<>
+        <IconLink outlined label="Open" name={`Open ${file.name}`} href={file.view} target="_blank" rel="noopener noreferrer" icon={<IconExternal size={16} />} />
+        <RowMenu label={`Actions for ${file.name}`} items={[
+          { label: "Download", onSelect: () => { window.location.href = file.download; } },
+          { label: "Copy file name", onSelect: () => void (async () => { try { await navigator.clipboard.writeText(file.name); notify("ok", "File name copied."); } catch { notify("bad", "Could not copy."); } })() },
+          ...(editable ? [{ label: "Remove", danger: true, onSelect: () => setConfirm(true) }] : []),
+        ]} />
+      </>}>
+      {file.mime.startsWith("audio/") && <AudioPlayer src={file.view} name={file.name} duration={file.duration} />}
       {confirm && (
-        <div className="att-confirm">
-          <span>Remove {file.name} from the card? The stored file is deleted.</span>
-          <button type="button" className="btn btn-danger btn-sm" disabled={pending} onClick={() => { setConfirm(false); run(() => removeFile(file.id), "File removed."); }}>Remove</button>
-          <button type="button" className="btn-text btn-text-plain" onClick={() => setConfirm(false)}>Cancel</button>
-        </div>
+        <Ask yes="Remove" busy={pending} onNo={() => setConfirm(false)} onYes={() => { setConfirm(false); run(() => removeFile(file.id), "File removed."); }}>Remove {file.name} from the card? The stored file is deleted.</Ask>
       )}
-    </li>
+    </CardRow>
   );
 }

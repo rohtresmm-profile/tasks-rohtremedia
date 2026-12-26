@@ -12,7 +12,12 @@ import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRe
 import { IconBack, IconClose } from "@/components/icons";
 import { IconButton } from "./icon-button";
 
-export type Steps = Record<string, { title: string; content: React.ReactNode }>;
+export type Steps = Record<string, {
+  title: string;
+  content: React.ReactNode;
+  /** The content brings its own heading (labels, "Delete for good?"). */
+  bare?: boolean;
+}>;
 
 type PopupApi = { step: string | null; go: (step: string) => void; back: () => void; close: () => void };
 const none = () => {};
@@ -20,7 +25,7 @@ const PopupContext = createContext<PopupApi>({ step: null, go: none, back: none,
 export const PopupProvider = PopupContext.Provider;
 export const usePopup = () => useContext(PopupContext);
 
-const FIELD = 'input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea:not(:disabled)';
+const FIELD = 'input:not([type="hidden"]):not([type="file"]):not([type="checkbox"]):not([type="radio"]):not(:disabled), textarea:not(:disabled)';
 /** Where focus goes first: what asks for it, else the first text field. */
 export const firstField = (root: HTMLElement | null) =>
   root?.querySelector<HTMLElement>("[data-autofocus]") ?? root?.querySelector<HTMLElement>(FIELD) ?? null;
@@ -102,7 +107,7 @@ export function PopupFrame({ nav, steps, title, titleId, headless = false, flush
   const api = useMemo(() => ({ step: nav.step, go: nav.go, back: nav.back, close: onClose }), [nav.step, nav.go, nav.back, onClose]);
   return (
     <PopupProvider value={api}>
-      {(now || (heading && !headless)) && (
+      {(now ? !now.bare : heading && !headless) && (
         <header className="ui-pop-head">
           {now && <IconButton label="Back" tooltip={false} data-ui-back="" icon={<IconBack size={16} />} onClick={nav.back} />}
           <h2 id={titleId} className="ui-pop-title">{heading}</h2>
