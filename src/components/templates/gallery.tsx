@@ -5,18 +5,22 @@
 // category. Clicking a template opens a preview with its lists; admins can
 // name the new board and start it from the template.
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 import { createBoardFromPanel } from "@/app/(app)/b/nav-actions";
 import { LogoMark } from "@/components/brand";
-import { IconArrowRight, IconBoards, IconBulb, IconCalendar, IconCheckBox, IconClose, IconGridView, IconInbox, IconLink, IconPalette, IconPeople, IconPlay, IconSearch, IconSettings, IconShare, IconSpark, IconStar, IconTag, IconUser } from "@/components/icons";
+import { IconArrowRight, IconBoards, IconBulb, IconCalendar, IconCheckBox, IconGridView, IconInbox, IconLink, IconPalette, IconPeople, IconPlay, IconSettings, IconShare, IconSpark, IconStar, IconTag, IconUser } from "@/components/icons";
+import { SideBack } from "@/components/shell/side-back";
+import { Button } from "@/components/ui/core/button";
+import { Dialog } from "@/components/ui/core/dialog";
+import { SearchField } from "@/components/ui/core/search-field";
 import type { Template, TemplateCategory } from "@/lib/templates";
 
 // a line icon for every category in the sidebar (same style as the API docs sidebar)
 const CAT_ICON: Record<string, React.ReactNode> = {
-  video: <IconPlay size={16} />, business: <IconBoards size={16} />, design: <IconPalette size={16} />, education: <IconBulb size={16} />,
-  engineering: <IconSettings size={16} />, marketing: <IconShare size={16} />, hr: <IconPeople size={16} />, personal: <IconUser size={16} />,
-  productivity: <IconCheckBox size={16} />, product: <IconSpark size={16} />, project: <IconCalendar size={16} />, remote: <IconLink size={16} />,
-  sales: <IconTag size={16} />, support: <IconInbox size={16} />, team: <IconStar size={16} />,
+  video: <IconPlay size={18} />, business: <IconBoards size={18} />, design: <IconPalette size={18} />, education: <IconBulb size={18} />,
+  engineering: <IconSettings size={18} />, marketing: <IconShare size={18} />, hr: <IconPeople size={18} />, personal: <IconUser size={18} />,
+  productivity: <IconCheckBox size={18} />, product: <IconSpark size={18} />, project: <IconCalendar size={18} />, remote: <IconLink size={18} />,
+  sales: <IconTag size={18} />, support: <IconInbox size={18} />, team: <IconStar size={18} />,
 };
 
 type Cat = TemplateCategory & { thumb: string };
@@ -36,7 +40,9 @@ export function TemplateGallery({ categories, templates, canCreate, initialCateg
 }) {
   const [cat, setCat] = useState(initialCategory);
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<Tpl | null>(null);
+  // the picked template stays while its window fades out; `n` gives every opening a fresh form
+  const [view, setView] = useState<{ tpl: Tpl; n: number; open: boolean } | null>(null);
+  const setOpen = (tpl: Tpl) => setView((v) => ({ tpl, n: (v?.n ?? 0) + 1, open: true }));
 
   const query = q.trim().toLowerCase();
   const matches = useMemo(
@@ -49,92 +55,97 @@ export function TemplateGallery({ categories, templates, canCreate, initialCateg
     setCat(id);
     setQ("");
     window.history.replaceState(null, "", id ? `/templates?c=${id}` : "/templates");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    document.querySelector(".page")?.scrollTo({ top: 0 });
   }
 
+  const row = (id: string, name: string, icon: React.ReactNode) => (
+    <button key={id || "all"} type="button" className="pg-nav-item" aria-current={cat === id ? "page" : undefined} onClick={() => pick(id)}>{icon}{name}</button>
+  );
+
   return (
-    <div className="tg">
-      <aside className="tg-side" aria-label="Template categories">
-        <button type="button" className={`tg-side-item${!cat ? " is-on" : ""}`} aria-current={!cat ? "page" : undefined} onClick={() => pick("")}>
-          <span className="tg-side-ico" aria-hidden="true"><IconGridView size={16} /></span>All templates
-        </button>
-        <p className="tg-side-label">Categories</p>
-        {categories.map((c) => (
-          <button key={c.id} type="button" className={`tg-side-item${cat === c.id ? " is-on" : ""}`} aria-current={cat === c.id ? "page" : undefined} onClick={() => pick(c.id)}>
-            <span className="tg-side-ico" aria-hidden="true">{CAT_ICON[c.id] ?? <IconBoards size={16} />}</span>{c.name}
-          </button>
-        ))}
+    <div className="pg-split">
+      <aside className="pg-side" aria-label="Template categories">
+        <SideBack href="/boards" section="Templates" to="boards" />
+        <nav className="pg-nav" aria-label="Categories">
+          {row("", "All templates", <IconGridView size={18} />)}
+          <p className="pg-nav-label">Categories</p>
+          {categories.map((c) => row(c.id, c.name, CAT_ICON[c.id] ?? <IconBoards size={18} />))}
+        </nav>
       </aside>
 
-      <main className="tg-main">
-        <header className="tg-head">
-          <div>
-            <h1>{cat ? catName(cat) : "Templates"}</h1>
-            <p>{cat ? categories.find((c) => c.id === cat)?.blurb : `${templates.length} ready-made boards. Pick one, name it, start working.`}</p>
-          </div>
-          <label className="tg-search">
-            <IconSearch size={16} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a template" aria-label="Find a template" />
-          </label>
-        </header>
+      <div className="pg-main">
+        <div className="pg-col">
+          <header className="pg-head">
+            <div>
+              <h1>{cat ? catName(cat) : "Templates"}</h1>
+              <p>{cat ? categories.find((c) => c.id === cat)?.blurb : `${templates.length} ready-made boards. Pick one, name it, start working.`}</p>
+            </div>
+            <SearchField label="Find a template" placeholder="Find a template" value={q} onChange={setQ} />
+          </header>
 
-        {query ? (
-          <section className="tg-sec">
-            <h2 className="tg-sec-title">{matches.length} result{matches.length === 1 ? "" : "s"} for “{q.trim()}”</h2>
-            {matches.length ? <Grid items={matches} onOpen={setOpen} catName={catName} /> : <p className="tg-empty">No template matches. Try another word.</p>}
-          </section>
-        ) : cat ? (
-          <section className="tg-sec">
-            <Grid items={templates.filter((t) => t.category === cat)} onOpen={setOpen} catName={catName} />
-          </section>
-        ) : (
-          <>
-            <section className="tg-sec">
-              <h2 className="tg-sec-title">Featured categories</h2>
-              <div className="tg-cats">
-                {categories.map((c) => (
-                  <button key={c.id} type="button" className="tg-cat" onClick={() => pick(c.id)}>
-                    <span className="tg-cat-img" style={{ background: c.thumb }} />
-                    <span className="tg-cat-name">{c.name}</span>
-                  </button>
-                ))}
-              </div>
-            </section>
-            <section className="tg-sec">
-              <h2 className="tg-sec-title">New and notable</h2>
-              <Grid items={templates.filter((t) => t.featured).slice(0, 6)} onOpen={setOpen} catName={catName} />
-            </section>
-            {categories.map((c) => (
-              <section key={c.id} className="tg-sec">
-                <div className="tg-sec-row">
-                  <h2 className="tg-sec-title">{c.name}</h2>
-                  <button type="button" className="btn btn-light btn-sm" onClick={() => pick(c.id)}>More for {c.name} <IconArrowRight size={14} /></button>
-                </div>
-                <Grid items={templates.filter((t) => t.category === c.id).slice(0, 3)} onOpen={setOpen} catName={catName} />
+          <div key={query ? "found" : cat} className="pg-swap">
+            {query ? (
+              <section className="pg-sec">
+                <div className="pg-sec-head"><h2>{matches.length} result{matches.length === 1 ? "" : "s"} for “{q.trim()}”</h2></div>
+                {matches.length ? <Grid items={matches} onOpen={setOpen} catName={catName} /> : <p className="pg-none">No template matches. Try another word.</p>}
               </section>
-            ))}
-          </>
-        )}
-      </main>
+            ) : cat ? (
+              <section className="pg-sec">
+                <Grid items={templates.filter((t) => t.category === cat)} onOpen={setOpen} catName={catName} />
+              </section>
+            ) : (
+              <>
+                <section className="pg-sec">
+                  <div className="pg-sec-head"><h2>Featured categories</h2></div>
+                  <div className="pg-cats">
+                    {categories.map((c) => (
+                      <button key={c.id} type="button" className="pg-cat" onClick={() => pick(c.id)}>
+                        <span className="pg-cat-img" style={{ background: c.thumb }} />
+                        <span>{c.name}</span>
+                      </button>
+                    ))}
+                  </div>
+                </section>
+                <section className="pg-sec">
+                  <div className="pg-sec-head"><h2>New and notable</h2></div>
+                  <Grid items={templates.filter((t) => t.featured).slice(0, 6)} onOpen={setOpen} catName={catName} />
+                </section>
+                {categories.map((c) => (
+                  <section key={c.id} className="pg-sec">
+                    <div className="pg-sec-head">
+                      <h2>{c.name}</h2>
+                      <Button size="sm" iconEnd={<IconArrowRight size={16} />} onClick={() => pick(c.id)}>More for {c.name}</Button>
+                    </div>
+                    <Grid items={templates.filter((t) => t.category === c.id).slice(0, 3)} onOpen={setOpen} catName={catName} />
+                  </section>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+      </div>
 
-      {open && <Preview tpl={open} catName={catName(open.category)} canCreate={canCreate} onClose={() => setOpen(null)} />}
+      {view && (
+        <Preview key={view.n} open={view.open} tpl={view.tpl} catName={catName(view.tpl.category)} canCreate={canCreate}
+          onClose={() => setView((v) => (v ? { ...v, open: false } : v))} />
+      )}
     </div>
   );
 }
 
 function Grid({ items, onOpen, catName }: { items: Tpl[]; onOpen: (t: Tpl) => void; catName: (id: string) => string }) {
   return (
-    <div className="tg-grid">
+    <div className="pg-grid" data-wide="">
       {items.map((t) => (
-        <button key={t.id} type="button" className="tg-card" onClick={() => onOpen(t)}>
-          <span className="tg-card-img" style={{ background: t.thumb }}>
-            <span className="tg-card-mark"><LogoMark size={26} /></span>
+        <button key={t.id} type="button" className="pg-tpl" onClick={() => onOpen(t)}>
+          <span className="pg-cover" style={{ background: t.thumb }}>
+            <span className="pg-tpl-mark"><LogoMark size={22} /></span>
           </span>
-          <span className="tg-card-body">
+          <span className="pg-tpl-body">
             <b>{t.name}</b>
             <small>by RohTre Media · {catName(t.category)}</small>
-            <span className="tg-card-text">{t.blurb}</span>
-            <span className="tg-card-meta">{t.lists.length} lists</span>
+            <span className="pg-tpl-text">{t.blurb}</span>
+            <small>{t.lists.length} lists</small>
           </span>
         </button>
       ))}
@@ -142,21 +153,14 @@ function Grid({ items, onOpen, catName }: { items: Tpl[]; onOpen: (t: Tpl) => vo
   );
 }
 
-function Preview({ tpl, catName, canCreate, onClose }: { tpl: Tpl; catName: string; canCreate: boolean; onClose: () => void }) {
+function Preview({ open, tpl, catName, canCreate, onClose }: { open: boolean; tpl: Tpl; catName: string; canCreate: boolean; onClose: () => void }) {
   const router = useRouter();
   const [name, setName] = useState(tpl.name);
   const [code, setCode] = useState(codeFrom(tpl.name));
   const [codeTouched, setCodeTouched] = useState(false);
   const [err, setErr] = useState("");
   const [pending, start] = useTransition();
-  const box = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    box.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const form = useId();
 
   function use(e: React.FormEvent) {
     e.preventDefault();
@@ -169,40 +173,33 @@ function Preview({ tpl, catName, canCreate, onClose }: { tpl: Tpl; catName: stri
   }
 
   return (
-    <div className="tg-modal-wrap" role="dialog" aria-modal="true" aria-label={tpl.name}>
-      <button type="button" className="tg-scrim" aria-label="Close" onClick={onClose} />
-      <div className="tg-modal" ref={box} tabIndex={-1}>
-        <div className="tg-modal-cover" style={{ background: tpl.thumb }}>
-          <button type="button" className="icon-btn tg-close" onClick={onClose} aria-label="Close"><IconClose size={18} /></button>
-        </div>
-        <div className="tg-modal-body">
-          <p className="tg-modal-cat">{catName}</p>
-          <h2>{tpl.name}</h2>
-          <p className="tg-modal-text">{tpl.blurb}</p>
-          <p className="tg-modal-label">Lists on this board</p>
-          <ol className="tg-lists">
-            {tpl.lists.map(([l, kind]) => (
-              <li key={l} className={kind ? `is-${kind}` : ""}>{l}</li>
-            ))}
+    <Dialog open={open} onClose={onClose} title={tpl.name} description={catName}
+      footer={canCreate && <Button kind="primary" type="submit" form={form} loading={pending}>Use template</Button>}>
+      <div className="pg-tpl-view">
+        <span className="pg-cover" style={{ background: tpl.thumb }} aria-hidden="true" />
+        <p>{tpl.blurb}</p>
+        <div className="ui-field">
+          <span>Lists on this board</span>
+          <ol className="pg-lists">
+            {tpl.lists.map(([l, kind]) => <li key={l} data-kind={kind}>{l}</li>)}
           </ol>
-          {canCreate ? (
-            <form className="tg-use" onSubmit={use}>
-              <label className="field">
-                <span>Board name</span>
-                <input value={name} maxLength={80} required onChange={(e) => { setName(e.target.value); if (!codeTouched) setCode(codeFrom(e.target.value)); }} />
-              </label>
-              <label className="field tg-code">
-                <span>Code</span>
-                <input value={code} maxLength={6} required className="code-input" onChange={(e) => { setCodeTouched(true); setCode(e.target.value.toUpperCase()); }} />
-              </label>
-              <button type="submit" className="btn btn-primary" disabled={pending}>{pending ? "Creating…" : "Use template"}</button>
-              {err && <p className="field-error tg-err" role="alert">{err}</p>}
-            </form>
-          ) : (
-            <p className="tg-note">Ask an admin to create a board from this template.</p>
-          )}
         </div>
+        {canCreate ? (
+          <form id={form} className="pg-use" onSubmit={use}>
+            <label className="ui-field">
+              <span>Board name</span>
+              <input className="ui-input" value={name} maxLength={80} required onChange={(e) => { setName(e.target.value); if (!codeTouched) setCode(codeFrom(e.target.value)); }} />
+            </label>
+            <label className="ui-field">
+              <span>Code</span>
+              <input className="ui-input upper" value={code} maxLength={6} required onChange={(e) => { setCodeTouched(true); setCode(e.target.value.toUpperCase()); }} />
+            </label>
+            {err && <p className="ui-error" role="alert">{err}</p>}
+          </form>
+        ) : (
+          <p className="ui-help">Ask an admin to create a board from this template.</p>
+        )}
       </div>
-    </div>
+    </Dialog>
   );
 }

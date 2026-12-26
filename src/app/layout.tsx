@@ -29,6 +29,7 @@ import "../styles/shell.css"; // production UI app frame: top bar, sidebar, dock
 import "../styles/board.css"; // production UI board page: bar, views, list menu, quick edit, card pickers (.bd-* classes)
 import "../styles/panels.css"; // production UI board panels: menu, share, filter, notifications, power-ups, automation (.bd-* classes)
 import "../styles/card.css"; // production UI opened card: window, sections, A/B test, reader, comments (.cd-* classes)
+import "../styles/pages.css"; // production UI app pages: Home, Templates, Archived, Search, Planner (.pg-* classes)
 import "../styles/admin.css"; // production UI admin panel (.ad-* classes)
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:

@@ -1,7 +1,7 @@
 "use client";
 
 // Star button: starred boards show first in "Switch boards". In the board bar
-// (`bar`) and on the board tiles of the home page.
+// (`bar`, a little larger) and on the board tiles of the home page.
 import { useState, useTransition } from "react";
 import { MorphIcon } from "@/components/ui/morph-icon";
 import { IconButton } from "@/components/ui/core/icon-button";
@@ -21,17 +21,9 @@ export function BoardStar({ boardId, starred: initial, bar = false }: { boardId:
       if (!r.ok) setStarred(!next);
     });
   };
-  if (bar) {
-    return (
-      <IconButton size="md" label={label} aria-pressed={starred} selected={starred} onClick={flip}
-        icon={<MorphIcon size={18} on={starred} off={<IconStar size={18} />} onIcon={<IconStar size={18} filled />} />} />
-    );
-  }
+  const px = bar ? 18 : 16;
   return (
-    <button type="button" className={`bar-btn bar-btn-icon bar-btn-x star-btn${starred ? " is-on" : ""}`} aria-pressed={starred} aria-label={label}
-      disabled={pending} onClick={flip}>
-      <MorphIcon on={starred} off={<IconStar size={16} />} onIcon={<IconStar size={16} filled />} />
-      <span className="xb" aria-hidden="true">{starred ? "Starred" : "Star"}</span>
-    </button>
+    <IconButton size={bar ? "md" : "sm"} label={label} aria-pressed={starred} selected={starred} onClick={flip}
+      icon={<MorphIcon size={px} on={starred} off={<IconStar size={px} />} onIcon={<IconStar size={px} filled />} />} />
   );
 }

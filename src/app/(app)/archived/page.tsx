@@ -40,12 +40,12 @@ export default async function ArchivedPage() {
   }));
 
   return (
-    <div className="page-inner">
-      <div className="page-head">
+    <div className="pg">
+      <div className="pg-head">
         <div>
-          <p className="eyebrow">Workspace</p>
+          <p className="pg-over">Workspace</p>
           <h1>Archived</h1>
-          <p className="lede">Archived cards and lists from every board you can open. They are deleted for good 15 days after archiving; restore them before then to keep them, or delete them now. Deleting removes them from the database and their files from storage.</p>
+          <p>Archived cards and lists from every board you can open. They are deleted for good 15 days after archiving; restore them before then to keep them, or delete them now. Deleting removes them from the database and their files from storage.</p>
         </div>
       </div>
       <ArchivedView cards={cardRows} lists={listRows} boards={boardRows} />

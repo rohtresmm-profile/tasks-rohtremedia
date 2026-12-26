@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { IconArchive, IconBoards, IconCheck, IconClock, IconSearch, IconStar, IconText } from "@/components/icons";
+import { IconArchive, IconBoards, IconCheck, IconClock, IconClose, IconSearch, IconStar, IconText } from "@/components/icons";
+import { SideBack } from "@/components/shell/side-back";
 import { requireMe } from "@/lib/auth";
 import { searchCards } from "@/lib/card-search";
 import { cardCode } from "@/lib/card-code";
@@ -60,97 +61,83 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
     return href({ boards: next.join(",") || null });
   };
 
+  const group = (icon: React.ReactNode, title: string, body: React.ReactNode) => (
+    <section className="pg-group"><h2>{icon} {title}</h2>{body}</section>
+  );
+  const chip = (to: string, on: boolean, name: string, code?: string) => (
+    <Link key={code ?? name} href={to} className="pg-chip" aria-current={on ? "true" : undefined}>
+      {code && <span className="pg-chip-code" aria-hidden="true">{code.slice(0, 2)}</span>}<span>{name}</span>
+    </Link>
+  );
+
   return (
-    <div className="as">
-      <aside className="as-side" aria-label="Search filters">
-        <section className="as-group">
-          <h2><IconSearch size={15} /> Sort card results</h2>
-          <div className="as-chips">
-            <Link href={href({ sort: null })} className={`as-chip${sort === "relevance" ? " is-on" : ""}`}>Best match</Link>
-            <Link href={href({ sort: "updated" })} className={`as-chip${sort === "updated" ? " is-on" : ""}`}>By last updated</Link>
-          </div>
-        </section>
-        <section className="as-group">
-          <h2><IconClock size={15} /> Filter by last updated</h2>
-          <div className="as-chips">
-            {WHEN.map((w) => (
-              <Link key={w.id} href={href({ when: when?.id === w.id ? null : w.id })} className={`as-chip${when?.id === w.id ? " is-on" : ""}`}>{w.name}</Link>
-            ))}
-          </div>
-        </section>
-        <section className="as-group">
-          <h2><IconBoards size={15} /> Filter by board</h2>
-          {(boards ?? []).length === 0 ? <p className="as-note">No boards yet.</p> : (
-            <div className="as-chips">
-              {(boards ?? []).map((b) => (
-                <Link key={b.id} href={toggleBoard(b.code)} className={`as-chip${picked.includes(b.code) ? " is-on" : ""}`}>
-                  <span className="as-dot" aria-hidden="true">{b.code.slice(0, 2)}</span>{b.name}
-                </Link>
-              ))}
-            </div>
-          )}
-        </section>
-        <section className="as-group">
-          <h2><IconArchive size={15} /> Closed boards and archived cards</h2>
-          <div className="as-chips">
-            <Link href={href({ archived: hideArchived ? null : "hide" })} className={`as-chip${hideArchived ? " is-on" : ""}`}>Do not show archived</Link>
-          </div>
-        </section>
-        <section className="as-group">
-          <h2><IconStar size={15} /> Starred boards</h2>
-          <div className="as-chips">
-            <Link href={href({ starred: starredOnly ? null : "1" })} className={`as-chip${starredOnly ? " is-on" : ""}`}>Only starred boards</Link>
-          </div>
-        </section>
-        <section className="as-group">
-          <h2><IconText size={15} /> Card descriptions</h2>
-          <div className="as-chips">
-            <Link href={href({ desc: desc ? null : "1" })} className={`as-chip${desc ? " is-on" : ""}`}>Include descriptions</Link>
-          </div>
-        </section>
+    <div className="pg-split">
+      <aside className="pg-side" aria-label="Search filters">
+        <SideBack href="/boards" section="Search" to="boards" />
+        {group(<IconSearch size={16} />, "Sort card results", <div className="pg-chips">
+          {chip(href({ sort: null }), sort === "relevance", "Best match")}
+          {chip(href({ sort: "updated" }), sort === "updated", "By last updated")}
+        </div>)}
+        {group(<IconClock size={16} />, "Filter by last updated", <div className="pg-chips">
+          {WHEN.map((w) => chip(href({ when: when?.id === w.id ? null : w.id }), when?.id === w.id, w.name))}
+        </div>)}
+        {group(<IconBoards size={16} />, "Filter by board", (boards ?? []).length === 0
+          ? <p className="ui-help">No boards yet.</p>
+          : <div className="pg-chips">{(boards ?? []).map((b) => chip(toggleBoard(b.code), picked.includes(b.code), b.name, b.code))}</div>)}
+        {group(<IconArchive size={16} />, "Closed boards and archived cards", <div className="pg-chips">
+          {chip(href({ archived: hideArchived ? null : "hide" }), hideArchived, "Do not show archived")}
+        </div>)}
+        {group(<IconStar size={16} />, "Starred boards", <div className="pg-chips">
+          {chip(href({ starred: starredOnly ? null : "1" }), starredOnly, "Only starred boards")}
+        </div>)}
+        {group(<IconText size={16} />, "Card descriptions", <div className="pg-chips">
+          {chip(href({ desc: desc ? null : "1" }), desc, "Include descriptions")}
+        </div>)}
       </aside>
 
-      <main className="as-main">
-        <h1>Search</h1>
-        <form action="/search" className="as-form" role="search">
-          {sort === "updated" && <input type="hidden" name="sort" value="updated" />}
-          {when && <input type="hidden" name="when" value={when.id} />}
-          {picked.length > 0 && <input type="hidden" name="boards" value={picked.join(",")} />}
-          {hideArchived && <input type="hidden" name="archived" value="hide" />}
-          {desc && <input type="hidden" name="desc" value="1" />}
-          {starredOnly && <input type="hidden" name="starred" value="1" />}
-          <IconSearch size={16} />
-          <input name="q" defaultValue={q} placeholder="Card title or code, like TFV-042" aria-label="Search cards" maxLength={100} autoFocus />
-          {q && <Link href={href({ q: null })} className="as-clear" aria-label="Clear search">×</Link>}
-        </form>
+      <div className="pg-main">
+        <div className="pg-col">
+          <h1 className="pg-title">Search</h1>
+          <form action="/search" className="ui-search pg-find" role="search">
+            {sort === "updated" && <input type="hidden" name="sort" value="updated" />}
+            {when && <input type="hidden" name="when" value={when.id} />}
+            {picked.length > 0 && <input type="hidden" name="boards" value={picked.join(",")} />}
+            {hideArchived && <input type="hidden" name="archived" value="hide" />}
+            {desc && <input type="hidden" name="desc" value="1" />}
+            {starredOnly && <input type="hidden" name="starred" value="1" />}
+            <IconSearch size={16} />
+            <input key={q} className="ui-input" name="q" defaultValue={q} placeholder="Card title or code, like TFV-042" aria-label="Search cards" maxLength={100} autoComplete="off" autoFocus />
+            {q && <Link href={href({ q: null })} className="ui-icon-btn" aria-label="Clear search"><IconClose size={16} /></Link>}
+          </form>
 
-        {!q ? (
-          <p className="as-hint">Type a card title or a card code. Use the filters on the left to narrow it down.</p>
-        ) : (
-          <section aria-label="Results">
-            <h2 className="as-count">Cards <span>{hits.length}{hits.length === 60 ? "+" : ""}</span></h2>
-            {hits.length === 0 ? (
-              <p className="as-hint">No cards match. Try fewer words, another board, or include descriptions.</p>
-            ) : (
-              <ul className="as-list">
-                {hits.map((h) => (
-                  <li key={h.id}>
-                    <Link href={`/b/${h.code}?card=${h.number}`} className="as-row">
-                      <span className="as-ico" aria-hidden="true">{h.complete ? <IconCheck size={14} /> : h.code.slice(0, 2)}</span>
-                      <span className="as-text">
-                        <b>{h.title}</b>
-                        <small>{cardCode(h.code, h.number)} · {h.boardName}{h.listName ? `: ${h.listName}` : ""}{h.archived ? " · Archived" : ""}</small>
-                        {h.snippet && <span className="as-snip">{h.snippet}</span>}
-                      </span>
-                      <span className="as-when">Updated {fmtAgo(h.updatedAt).toLowerCase()}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
-      </main>
+          {!q ? (
+            <p className="pg-none">Type a card title or a card code. Use the filters on the left to narrow it down.</p>
+          ) : (
+            <section aria-label="Results">
+              <h2 className="pg-count">Cards <span>{hits.length}{hits.length === 60 ? "+" : ""}</span></h2>
+              {hits.length === 0 ? (
+                <p className="pg-none">No cards match. Try fewer words, another board, or include descriptions.</p>
+              ) : (
+                <ul className="pg-list">
+                  {hits.map((h) => (
+                    <li key={h.id}>
+                      <Link href={`/b/${h.code}?card=${h.number}`} className="pg-hit">
+                        <span className="pg-item-icon" data-done={h.complete || undefined} aria-hidden="true">{h.complete ? <IconCheck size={16} /> : h.code.slice(0, 2)}</span>
+                        <span className="pg-item-text">
+                          <b title={h.title}>{h.title}</b>
+                          <small>{cardCode(h.code, h.number)} · {h.boardName}{h.listName ? `: ${h.listName}` : ""}{h.archived ? " · Archived" : ""}</small>
+                          {h.snippet && <span className="pg-hit-text">{h.snippet}</span>}
+                        </span>
+                        <span className="pg-hit-when">Updated {fmtAgo(h.updatedAt).toLowerCase()}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

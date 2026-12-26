@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P3 approved by the owner; P4 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P4 approved by the owner; P5 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -33,7 +33,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`) |
 | **P2** | built 2026-12-25, tested and approved by the owner 2026-12-26 (commit `a9dec2e`, follow-ups to `13d3185`) |
 | **P3** | built, tested and approved by the owner 2026-12-26 (commit `aea4cf0`, follow-up `6c31482`) |
-| **P4** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P5, Sonnet 5.6, medium |
+| **P4** | built, approved by the owner 2026-12-26 (commit `808a9eb`) |
+| **P5** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P6, Sonnet 5.6, high |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -91,6 +92,15 @@ P4 notes (what opens from the board bar):
 - Nothing on the board uses the old `popover.tsx` / `select.tsx` any more, so the padding bridge in `board.css` was removed. Admin and settings pages still use them (P6).
 - No longer used, **kept until the owner OKs removal**: `.drawer*`, `.dm*`, `.swatch*`, `.custom-*`, `.color-pick`, `.angle-pick`, `.vis-*`, `.nb*`, `.bf*`, `.pu-*`, `.dh-*`, `.share*`, `.au*` (check `.auth*`, which is in use),
   `.rp-*`. Check each name again before removing it.
+
+P5 notes (Home, Templates, Archived, Search, Planner; `/account` is only a redirect to Settings):
+- Styles: `src/styles/pages.css`, classes start with `pg-`. `.pg` = a normal page (same width as the admin pages), `.pg-split` + `.pg-side` + `.pg-main` = a page with its
+  own side menu (same measures as Settings, starts with `SideBack`), `.pg-list` = one box with rows, `.pg-tile` / `.pg-tpl` = board and template tiles.
+- New shared part: `SearchField` (`core/search-field.tsx`; `.ui-search` for a form without JavaScript). `BoardStar` is now always an `IconButton`.
+- A template opens in a `Dialog`; Archived asks before deleting inside the row (`Ask`) and says results in a toast; the planner's refused move is a toast too.
+- `.planner-page` and `.planner` keep their names: the old files place the inbox and the dock around them.
+- No longer used, **kept until the owner OKs removal**: `.bh-*`, `.tg*`, `.arch*`, `.as`, `.as-*`, `.planner-*` (not `.planner-page`), `.pn-*`, `.star-btn`, `.empty` (`.lede`, `.page-inner` and `.eyebrow` stay: the design sheet, invite and
+  admin pages use them). Check each name again before removing it.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`

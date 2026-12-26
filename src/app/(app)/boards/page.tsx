@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { OpenCreateBoard } from "@/components/shell/open-create-board";
+import { CreateBoardButton, OpenCreateBoard } from "@/components/shell/open-create-board";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { BoardStar } from "@/components/board/board-star";
+import { Button } from "@/components/ui/core/button";
 import { boardBgThumb } from "@/lib/board-bg";
 import { IconArrowRight, IconBoards, IconClock, IconGridView, IconPeople, IconPlus, IconShield, IconStar } from "@/components/icons";
 import { TEMPLATE_CATEGORIES, TEMPLATES } from "@/lib/templates";
@@ -50,106 +51,106 @@ export default async function BoardsPage({ searchParams }: { searchParams: Searc
     const myRole = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
     const on = starredIds.has(b.id);
     return (
-      <div key={`${where}-${b.id}`} className="bh-wrap">
-        <Link href={`/b/${b.code}`} className="bh-tile">
-          <span className="bh-cover" style={{ background: boardBgThumb(b.background, b.code) }} aria-hidden="true">
-            <span className="bh-code">{b.code}</span>
+      <div key={`${where}-${b.id}`} className="pg-tile">
+        <Link href={`/b/${b.code}`}>
+          <span className="pg-cover" style={{ background: boardBgThumb(b.background, b.code) }} aria-hidden="true">
+            <span className="pg-code">{b.code}</span>
           </span>
-          <span className="bh-body">
-            <b className="bh-name">{b.name}</b>
-            <span className="bh-meta">
-              <span className="bh-sub">{b.client_name || (myRole ? myRole[0].toUpperCase() + myRole.slice(1) : "Board")}</span>
+          <span className="pg-tile-body">
+            <b title={b.name}>{b.name}</b>
+            <span className="pg-tile-meta">
+              <span>{b.client_name || (myRole ? myRole[0].toUpperCase() + myRole.slice(1) : "Board")}</span>
               {team.length > 0 && (
-                <span className="avatar-stack bh-people">
-                  {team.slice(0, 3).map((m) => <Avatar key={m.user_id} name={nameOf.get(m.user_id) ?? "?"} size={22} />)}
-                  {team.length > 3 && <span className="avatar-more">+{team.length - 3}</span>}
+                <span className="pg-people">
+                  {team.slice(0, 3).map((m) => <Avatar key={m.user_id} name={nameOf.get(m.user_id) ?? "?"} size={24} />)}
+                  {team.length > 3 && <small>+{team.length - 3}</small>}
                 </span>
               )}
             </span>
           </span>
         </Link>
-        <span className={`bh-star${on ? " is-on" : ""}`}>
-          <BoardStar key={String(on)} boardId={b.id} starred={on} />
-        </span>
+        <span className="pg-star"><BoardStar key={String(on)} boardId={b.id} starred={on} /></span>
       </div>
     );
   };
 
   // Every invited person can create boards for their own work (owner, 2026-12-17).
   const newTile = (
-    <OpenCreateBoard className="bh-tile bh-new">
-      <span className="bh-new-plus"><IconPlus size={20} /></span>
-      <span>Create new board</span>
-    </OpenCreateBoard>
+    <OpenCreateBoard className="pg-new"><IconPlus size={20} /><span>Create new board</span></OpenCreateBoard>
   );
 
   return (
-    <div className="page-inner bh-page">
+    <div className="pg">
+      <h1 className="sr-only">Boards</h1>
       <Flash error={error} />
       {every.length === 0 ? (
-        <div className="empty">
+        <section className="pg-sec pg-start">
           <h2>No boards yet</h2>
           <p>{me.isOwner ? "Create the first board for a client or channel." : "Create a board for your own work, or ask an admin to add you to a team board."}</p>
-          <OpenCreateBoard className="btn btn-primary"><IconPlus size={16} /> Create board</OpenCreateBoard>
-        </div>
+          <CreateBoardButton />
+        </section>
       ) : (
         <>
           {starred.length > 0 && (
-            <section className="bh-section">
-              <h2 className="bh-head"><IconStar size={20} /> Starred boards</h2>
-              <div className="bh-grid">{starred.map((b) => tile(b, "star"))}</div>
+            <section className="pg-sec">
+              <div className="pg-sec-head"><h2><IconStar size={18} /> Starred boards</h2></div>
+              <div className="pg-grid">{starred.map((b) => tile(b, "star"))}</div>
             </section>
           )}
 
           {recent.length > 0 && (
-            <section className="bh-section">
-              <h2 className="bh-head"><IconClock size={20} /> Recently viewed</h2>
-              <div className="bh-grid">{recent.map((b) => tile(b, "recent"))}</div>
+            <section className="pg-sec">
+              <div className="pg-sec-head"><h2><IconClock size={18} /> Recently viewed</h2></div>
+              <div className="pg-grid">{recent.map((b) => tile(b, "recent"))}</div>
             </section>
           )}
 
-          <section className="bh-section">
-            <p className="bh-eyebrow">Your workspace</p>
-            <div className="bh-ws">
-              <span className="bh-ws-name"><LogoMark size={34} />
-                <span><b>{wsName}</b><small>{all.length} {all.length === 1 ? "board" : "boards"}</small></span>
-              </span>
+          <section className="pg-sec">
+            <div className="pg-sec-head">
+              <div className="pg-ws">
+                <LogoMark size={36} />
+                <div>
+                  <p className="pg-over">Your workspace</p>
+                  <h2>{wsName}</h2>
+                  <small>{all.length} {all.length === 1 ? "board" : "boards"}</small>
+                </div>
+              </div>
               {me.isOwner && ws.current?.kind === "company" && (
-                <span className="bh-ws-links">
-                  <Link href="/admin/boards" className="btn btn-light btn-sm"><IconBoards size={15} /> Manage boards</Link>
-                  <Link href="/admin/users" className="btn btn-light btn-sm"><IconPeople size={15} /> Members</Link>
-                  <Link href="/admin" className="btn btn-light btn-sm"><IconShield size={15} /> Admin panel</Link>
-                </span>
+                <div className="pg-acts">
+                  <Button href="/admin/boards" size="md" icon={<IconBoards size={16} />}>Manage boards</Button>
+                  <Button href="/admin/users" size="md" icon={<IconPeople size={16} />}>Members</Button>
+                  <Button href="/admin" size="md" icon={<IconShield size={16} />}>Admin panel</Button>
+                </div>
               )}
             </div>
-            <div className="bh-grid">
+            <div className="pg-grid">
               {all.map((b) => tile(b, "all"))}
               {newTile}
             </div>
           </section>
 
           {shared.length > 0 && (
-            <section className="bh-section">
-              <p className="bh-eyebrow">{me.isOwner ? "Other workspaces" : "Shared with you"}</p>
-              <div className="bh-grid">{shared.map((b) => tile(b, "shared"))}</div>
+            <section className="pg-sec">
+              <div className="pg-sec-head"><h2><IconPeople size={18} /> {me.isOwner ? "Other workspaces" : "Shared with you"}</h2></div>
+              <div className="pg-grid">{shared.map((b) => tile(b, "shared"))}</div>
             </section>
           )}
         </>
       )}
 
       {/* Templates (2026-12-16): a few featured ones, the full gallery is at /templates */}
-      <section className="bh-section">
-        <div className="tg-sec-row">
-          <h2 className="bh-head"><IconGridView size={20} /> Templates</h2>
-          <Link href="/templates" className="btn btn-light btn-sm">Browse all {TEMPLATES.length} templates <IconArrowRight size={14} /></Link>
+      <section className="pg-sec">
+        <div className="pg-sec-head">
+          <h2><IconGridView size={18} /> Templates</h2>
+          <Button href="/templates" size="md" iconEnd={<IconArrowRight size={16} />}>Browse all {TEMPLATES.length} templates</Button>
         </div>
-        <div className="bh-tpl-grid">
+        <div className="pg-grid">
           {TEMPLATES.filter((t) => t.featured).slice(0, 4).map((t) => (
-            <Link key={t.id} href={`/templates?c=${t.category}`} className="tg-card">
-              <span className="tg-card-img" style={{ background: boardBgThumb(t.cover, t.id) }}>
-                <span className="tg-card-mark"><LogoMark size={26} /></span>
+            <Link key={t.id} href={`/templates?c=${t.category}`} className="pg-tpl">
+              <span className="pg-cover" style={{ background: boardBgThumb(t.cover, t.id) }}>
+                <span className="pg-tpl-mark"><LogoMark size={22} /></span>
               </span>
-              <span className="tg-card-body">
+              <span className="pg-tpl-body">
                 <b>{t.name}</b>
                 <small>{TEMPLATE_CATEGORIES.find((c) => c.id === t.category)?.name}</small>
               </span>

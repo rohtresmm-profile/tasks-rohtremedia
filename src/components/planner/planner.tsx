@@ -8,8 +8,11 @@ import Link from "next/link";
 import { SlideSwap } from "@/components/page-transition";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMessage } from "@/components/board/use-message";
+import { Button } from "@/components/ui/core/button";
+import { Tooltip } from "@/components/ui/core/tooltip";
 import { setDue } from "@/app/(app)/b/card-actions";
-import { IconBack, IconCalendar } from "@/components/icons";
+import { IconBack, IconChevron } from "@/components/icons";
 import { dueState, istParts, istToIso } from "@/lib/due";
 
 export type PlannerCard = { id: string; number: number; title: string; due: string; code: string; boardName: string; color: string; done: boolean };
@@ -25,7 +28,7 @@ const STATE_NAME = { overdue: "Overdue", soon: "Due soon", later: "Upcoming", do
 export function Planner({ month, cards: initial }: { month: string; cards: PlannerCard[] }) {
   const router = useRouter();
   const [cards, setCards] = useState(initial);
-  const [msg, setMsg] = useState("");
+  const [say, message] = useMessage();
   const [over, setOver] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string>>(new Set()); // days showing every card
   const [, start] = useTransition();
@@ -61,32 +64,38 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
     setCards(cards.map((c) => (c.id === id ? { ...c, due: iso } : c)));
     start(async () => {
       const r = await setDue(id, iso);
-      if (!r.ok) { setCards(before); setMsg(r.error); }
-      else { setMsg(""); router.refresh(); }
+      if (!r.ok) { setCards(before); say(false, r.error); }
+      else router.refresh();
     });
   }
 
+  const go = (to: string, label: string, dir: "nav-back" | "nav-forward", icon: React.ReactNode) => (
+    <Tooltip label={label} isName>
+      <Link href={`/planner?m=${to}`} className="ui-icon-btn" data-size="md" data-outlined="" aria-label={label} transitionTypes={[dir]}>{icon}</Link>
+    </Tooltip>
+  );
+
   return (
     <section className="planner" aria-label="Planner">
-      <header className="planner-head">
-        <span className="planner-icon" aria-hidden="true"><IconCalendar size={20} /></span>
-        <div className="planner-titles">
-          <h1>{MONTH.format(first)}</h1>
-          <p className="planner-sub">Due dates on every board you can open. Drag a card to another day to move its due date.</p>
+      <header className="pg-cal-head">
+        <div>
+          <h1 className="pg-title">{MONTH.format(first)}</h1>
+          <p>Due dates on every board you can open. Drag a card to another day to move its due date.</p>
         </div>
-        <nav className="planner-nav" aria-label="Month">
-          <Link href={`/planner?m=${prev}`} className="pn-btn" aria-label="Previous month" title="Previous month" transitionTypes={["nav-back"]}><IconBack size={16} /></Link>
-          <Link href="/planner" className="pn-btn pn-today" transitionTypes={[today.slice(0, 7) >= ymd(first).slice(0, 7) ? "nav-forward" : "nav-back"]}>Today</Link>
-          <Link href={`/planner?m=${next}`} className="pn-btn planner-next" aria-label="Next month" title="Next month" transitionTypes={["nav-forward"]}><IconBack size={16} /></Link>
-        </nav>
-        <ul className="planner-legend" aria-label="Colours">
-          {(["overdue", "soon", "later", "done"] as const).map((k) => <li key={k} className={`is-${k}`}><i aria-hidden="true" />{STATE_NAME[k]}</li>)}
-        </ul>
+        <div className="pg-cal-end">
+          <ul className="pg-legend" aria-label="Colours">
+            {(["overdue", "soon", "later", "done"] as const).map((k) => <li key={k}><i data-state={k} aria-hidden="true" />{STATE_NAME[k]}</li>)}
+          </ul>
+          <nav className="pg-cal-nav" aria-label="Month">
+            {go(prev, "Previous month", "nav-back", <IconBack size={18} />)}
+            <Button href="/planner" size="md" transitionTypes={[today.slice(0, 7) >= ymd(first).slice(0, 7) ? "nav-forward" : "nav-back"]}>Today</Button>
+            {go(next, "Next month", "nav-forward", <IconChevron size={18} />)}
+          </nav>
+        </div>
       </header>
-      {msg && <p className="field-error planner-msg" role="alert">{msg}</p>}
       <SlideSwap k={ymd(first)}>
-      <div className="planner-grid" role="grid" aria-label={MONTH.format(first)}>
-        {DAYS.map((d) => <div key={d} className="planner-dow" role="columnheader">{d}</div>)}
+      <div className="pg-cal" role="grid" aria-label={MONTH.format(first)}>
+        {DAYS.map((d) => <div key={d} className="pg-cal-dow" role="columnheader">{d}</div>)}
         {days.map((d) => {
           const key = ymd(d);
           const outside = d.getUTCMonth() !== m - 1;
@@ -99,35 +108,43 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
               key={key}
               role="gridcell"
               aria-label={`${key}, ${list.length} card${list.length === 1 ? "" : "s"}`}
-              className={`planner-day${outside ? " is-outside" : ""}${weekend ? " is-weekend" : ""}${key === today ? " is-today" : ""}${over === key ? " is-over" : ""}`}
+              className="pg-cal-day"
+              data-outside={outside || undefined}
+              data-weekend={weekend || undefined}
+              data-today={key === today || undefined}
+              data-over={over === key || undefined}
               onDragOver={(e) => { e.preventDefault(); setOver(key); }}
               onDragLeave={() => setOver((o) => (o === key ? null : o))}
               onDrop={(e) => { e.preventDefault(); setOver(null); drop(key, e.dataTransfer.getData("text/plain")); }}
             >
-              <span className="planner-day-head">
-                <span className="planner-date">{d.getUTCDate()}</span>
-                <span className="planner-wd">{DAYS[(d.getUTCDay() + 6) % 7]}</span>
-                {list.length > 0 && <span className="planner-count" title={`${list.length} card${list.length === 1 ? "" : "s"} due`}>{list.length}</span>}
+              <span className="pg-cal-day-head">
+                <span className="pg-cal-date">{d.getUTCDate()}</span>
+                <span className="pg-cal-wd">{DAYS[(d.getUTCDay() + 6) % 7]}</span>
+                {list.length > 0 && <span className="pg-cal-n" title={`${list.length} card${list.length === 1 ? "" : "s"} due`}>{list.length}</span>}
               </span>
-              {shown.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/b/${c.code}?card=${c.number}`}
-                  draggable
-                  onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
-                  className={`planner-card is-${c.done ? "done" : dueState(c.due, c.done)}`}
-                  style={{ "--chip": c.color } as React.CSSProperties}
-                  title={`${cardCode(c.code, c.number)} · ${c.boardName} · ${istParts(c.due).time}`}
-                >
-                  <span className="planner-card-top">
-                    <span className="planner-card-code">{cardCode(c.code, c.number)}</span>
-                    <span className="planner-card-time">{c.done ? "Done" : istParts(c.due).time}</span>
-                  </span>
-                  <span className="planner-card-title">{c.title}</span>
-                </Link>
-              ))}
+              {shown.map((c) => {
+                const state = c.done ? "done" : dueState(c.due, c.done);
+                return (
+                  <Link
+                    key={c.id}
+                    href={`/b/${c.code}?card=${c.number}`}
+                    draggable
+                    onDragStart={(e) => { e.dataTransfer.setData("text/plain", c.id); e.dataTransfer.effectAllowed = "move"; }}
+                    className="pg-cal-card"
+                    data-state={state}
+                    title={`${cardCode(c.code, c.number)} · ${c.boardName} · ${istParts(c.due).time}`}
+                  >
+                    <span className="pg-cal-top">
+                      <i className="pg-cal-dot" data-state={state} aria-hidden="true" />
+                      <span>{cardCode(c.code, c.number)}</span>
+                      <time dateTime={c.due}>{c.done ? "Done" : istParts(c.due).time}</time>
+                    </span>
+                    <span className="pg-cal-name">{c.title}</span>
+                  </Link>
+                );
+              })}
               {list.length > SHOW && (
-                <button type="button" className="planner-more" onClick={() => setOpen((cur) => {
+                <button type="button" className="pg-cal-more" aria-expanded={all} onClick={() => setOpen((cur) => {
                   const n = new Set(cur);
                   if (n.has(key)) n.delete(key); else n.add(key);
                   return n;
@@ -140,7 +157,8 @@ export function Planner({ month, cards: initial }: { month: string; cards: Plann
         })}
       </div>
       </SlideSwap>
-      {cards.length === 0 && <p className="planner-empty">No due dates this month. Set one on a card: hover it, press e, then Edit dates.</p>}
+      {cards.length === 0 && <p className="pg-cal-none">No due dates this month. Set one on a card: hover it, press e, then Edit dates.</p>}
+      {message}
     </section>
   );
 }

@@ -109,6 +109,12 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-select[data-open] .ui-select-caret { rotate: -90deg; }
 @media (hover: hover) { :is(.ui-input, .ui-select):hover:not(:disabled, :focus, [data-open]) { border-color: color-mix(in srgb, var(--fg) 28%, transparent); } }
 
+/* ------------------------------------------------------------ search field: magnifier in front, × at the end */
+.ui-search { position: relative; display: block; }
+.ui-search > svg { position: absolute; left: var(--ui-s3); top: 50%; translate: 0 -50%; pointer-events: none; color: var(--fg-3); }
+.ui-search .ui-input { padding-inline: 36px; }
+.ui-search .ui-icon-btn { position: absolute; right: 2px; top: 50%; translate: 0 -50%; }
+
 /* ------------------------------------------------------------ tag: a small word with a colour (Ready, Current script, Connected) */
 .ui-tag { display: inline-flex; align-items: center; gap: var(--ui-s1); flex: none; height: 20px; padding: 0 var(--ui-s2); border-radius: 4px; background: var(--ui-fill-hover); color: var(--fg-2);
   font-size: var(--ui-text-meta); font-style: normal; font-weight: 500; line-height: 1; white-space: nowrap; }
