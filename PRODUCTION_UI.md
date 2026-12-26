@@ -161,6 +161,8 @@ them as one step after P8, checking each class name first.
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
   has the content and `useDubbing`; the bar button owns that state, so typed text and the 8-second check of running dubs survive closing it.
+- Dubs finish in the background (2026-12-26): `src/lib/dub-worker.ts`, `/api/cron/dubs`, migration `20261226190000_dub_worker.sql`. On localhost the
+  server that started a dub watches it, because Supabase cannot reach a computer.
 - `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
 - No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.
 

@@ -635,6 +635,20 @@ begin
   names := array_append(names, format('a suspended admin sees no boards (got %s, want 0)', n)); oks := array_append(oks, n = 0);
   execute 'reset role';
 
+  -- ------------------------------------------------------------ background dubbing: only the server may use it
+  execute 'set local role authenticated';
+  begin perform public.dub_worker_ok(repeat('0', 64)); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a signed-in person cannot check the dub worker secret'); oks := array_append(oks, ok);
+  begin perform public.dub_worker_register('https://evil.example'); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a signed-in person cannot change where the dub worker calls'); oks := array_append(oks, ok);
+  begin select count(*) into n from private.dub_worker; ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'a signed-in person cannot read the dub worker secret'); oks := array_append(oks, ok);
+  execute 'reset role';
+  names := array_append(names, 'the dub worker accepts its own secret and nothing else');
+  oks := array_append(oks, (select public.dub_worker_ok(w.secret) and not public.dub_worker_ok(repeat('0', 64)) and not public.dub_worker_ok('') from private.dub_worker w));
+  begin perform public.dub_worker_register('http://localhost:3000'); ok := false; exception when check_violation then ok := true; end;
+  names := array_append(names, 'the dub worker only accepts an https address'); oks := array_append(oks, ok);
+
   -- ------------------------------------------------------------ report
   for i in 1 .. cardinality(names) loop
     if oks[i] then passed := passed + 1; report := report || E'\n  PASS  ' || names[i];

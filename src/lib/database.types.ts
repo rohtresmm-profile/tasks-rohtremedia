@@ -1357,6 +1357,7 @@ export type Database = {
       dubs: {
         Row: {
           board_id: string
+          busy_until: string | null
           bytes: number | null
           card_id: string | null
           created_at: string
@@ -1377,6 +1378,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           board_id: string
+          busy_until?: string | null
           bytes?: number | null
           card_id?: string | null
           created_at?: string
@@ -1396,6 +1398,7 @@ export type Database = {
         }
         Update: {
           board_id?: string
+          busy_until?: string | null
           bytes?: number | null
           card_id?: string | null
           created_at?: string
@@ -2231,6 +2234,8 @@ export type Database = {
         Args: { p_name: string; p_ws: string }
         Returns: number
       }
+      dub_worker_ok: { Args: { p_secret: string }; Returns: boolean }
+      dub_worker_register: { Args: { p_url: string }; Returns: undefined }
       integration_list: {
         Args: Record<PropertyKey, never>
         Returns: {

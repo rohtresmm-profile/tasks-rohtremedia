@@ -14,6 +14,10 @@ the code points at localhost except the local-development fallback.
   (and optional `OPENAI_MODEL`), `RESEND_API_KEY`, `DIGEST_FROM`, `APP_URL`.
 - Cron jobs come from `vercel.json` (storage clean-up, daily digest). Vercel
   sends `CRON_SECRET` with them automatically.
+- Dubs finish in the background without a Vercel cron job: while a dub runs, the
+  database calls `/api/cron/dubs` every minute (`private.run_dub_worker`). The
+  live server registers its own address when the first dub is started, so there
+  is nothing to set up. It needs `APP_URL` (above) to be the https address.
 
 ## 2. Domain
 - Vercel → Project → Domains → add `rohtrello.rohtremedia.com`.
@@ -33,4 +37,5 @@ the code points at localhost except the local-development fallback.
   `https://rohtrello.rohtremedia.com/api/v1`.
 - n8n / webhooks: use the live address in n8n and point webhooks at a public
   https receiver (not localhost).
+- Start one short dub, close Rohtrello completely, and wait for the 🔔.
 - Send a test digest from Settings and check the links in the email.

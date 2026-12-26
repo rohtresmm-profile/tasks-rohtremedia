@@ -35,13 +35,14 @@ export function useDubbing(boardId: string, open: boolean) {
   }, [boardId]);
   useEffect(() => { if (open) void reload(); }, [open, reload]);
 
-  // While anything is dubbing: ask the server to check ElevenLabs, then reload.
-  const running = setup?.dubs.some((d) => d.status === "dubbing") ?? false;
+  // While anything is dubbing: ask the server to check ElevenLabs, and reload when a dub
+  // finished (here or in the background). Closing the board does not stop a dub.
+  const running = setup?.dubs.filter((d) => d.status === "dubbing").length ?? 0;
   useEffect(() => {
     if (!running) return;
     const id = window.setInterval(async () => {
       const r = await refreshDubs(boardId);
-      if (r.ok && r.changed) await reload();
+      if (r.ok && r.running !== running) await reload();
     }, 8000);
     return () => window.clearInterval(id);
   }, [running, boardId, reload]);
@@ -79,7 +80,7 @@ function NewDub({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
     setMsg(null);
     const r = await startDubs(boardId, { url, title, cardId, langs: picked });
     if (!r.ok) { setMsg({ ok: false, text: r.error }); return; }
-    const parts = [r.started ? `${r.started} ${r.started === 1 ? "dub" : "dubs"} started. You get a notification when each one is ready.` : ""];
+    const parts = [r.started ? `${r.started} ${r.started === 1 ? "dub" : "dubs"} started. You can close the board: you get a notification when each one is ready.` : ""];
     if (r.failed.length) parts.push(`Not started: ${r.failed.join("; ")}`);
     setMsg({ ok: r.failed.length === 0, text: parts.filter(Boolean).join(" ") });
     if (r.started) setPicked([]);

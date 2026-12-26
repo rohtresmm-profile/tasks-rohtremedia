@@ -2,14 +2,16 @@
 
 // Board → Dubbing card (Phase 9, 2026-12-25): dub a published English
 // YouTube video into other languages with ElevenLabs. One row per language
-// (public.dubs). The board asks refreshDubs() every few seconds while a dub
-// is running; when ElevenLabs is done, the audio is saved in R2 and kept 15
-// days. Needs: edit rights on the board and AI dubbing (Admin > People).
+// (public.dubs). Finished audio is saved in R2 and kept 15 days, also when
+// nobody has the board open (src/lib/dub-worker.ts); an open board asks
+// refreshDubs() every few seconds, so it shows the result at once. Needs: edit rights on the board and AI dubbing (Admin > People).
+import { after } from "next/server";
 import { requireMe } from "@/lib/auth";
 import { DUB_LANGS } from "@/lib/dub-langs";
-import { dubAudio, dubKey, dubStatus, isDubLang, startDub } from "@/lib/dubbing";
+import { finishDubs, registerDubWorker, watchDubs } from "@/lib/dub-worker";
+import { dubKey, isDubLang, startDub } from "@/lib/dubbing";
 import { creditsLeft } from "@/lib/elevenlabs";
-import { r2Ready, signR2 } from "@/lib/r2";
+import { r2Ready } from "@/lib/r2";
 import { supabaseServer } from "@/lib/supabase/server";
 
 type Fail = { ok: false; error: string };
@@ -94,56 +96,36 @@ export async function startDubs(boardId: string, input: { url: string; title: st
   const title = (input.title.trim() || url).slice(0, 200);
   const cardId = isId(input.cardId) ? input.cardId : null;
 
-  let started = 0;
+  const ids: string[] = [];
   const failed: string[] = [];
   for (const lang of langs) {
     const r = await startDub(key, url, lang, `${title} (${langName(lang)})`);
-    const { error } = await supabase.from("dubs").insert({
+    const { data: row, error } = await supabase.from("dubs").insert({
       board_id: boardId, card_id: cardId, created_by: me.id, title, source_url: url, target_lang: lang,
       el_id: r.ok ? r.id : null, status: r.ok ? "dubbing" : "failed", error: r.ok ? null : r.error, watermark: r.ok ? r.watermark : false,
-    });
-    if (r.ok && !error) started++;
+    }).select("id").single();
+    if (r.ok && !error) ids.push(row.id);
     else failed.push(`${langName(lang)}: ${r.ok ? "could not save" : r.error}`);
   }
-  if (started) {
+  if (ids.length) {
+    // finish them in the background: the database calls the live server every minute, a local server watches its own
+    await registerDubWorker();
+    if (!process.env.VERCEL) after(() => watchDubs(ids));
     await supabase.from("activity").insert({
       board_id: boardId, card_id: cardId, actor_id: me.id, action: "board.dub",
       data: { title, langs: langs.map(langName).join(", ") },
     });
   }
-  return { ok: true, started, failed };
+  return { ok: true, started: ids.length, failed };
 }
 
-/** Check the board's running dubs; save finished audio in R2. */
-export async function refreshDubs(boardId: string): Promise<{ ok: true; changed: number } | Fail> {
+/** Check the board's running dubs now (they also finish in the background). `running` tells the page when another worker finished one. */
+export async function refreshDubs(boardId: string): Promise<{ ok: true; running: number } | Fail> {
   if (!isId(boardId)) return { ok: false, error: "Unknown board." };
   const { supabase, edit } = await access(boardId);
-  if (!edit) return { ok: true, changed: 0 };
-  const key = await dubKey();
-  if (!key) return { ok: true, changed: 0 };
-  const { data: rows } = await supabase.from("dubs").select("id, el_id, target_lang, title").eq("board_id", boardId).eq("status", "dubbing").limit(20);
-  let changed = 0;
-  for (const d of rows ?? []) {
-    if (!d.el_id) continue;
-    const s = await dubStatus(key, d.el_id);
-    if (!s) continue;
-    if (s.status === "failed") {
-      await supabase.from("dubs").update({ status: "failed", error: (s.error || "ElevenLabs could not dub this video.").slice(0, 480) }).eq("id", d.id).eq("status", "dubbing");
-      changed++;
-    } else if (s.status === "dubbed") {
-      const audio = await dubAudio(key, d.el_id, d.target_lang);
-      if (!audio) continue; // try again on the next check
-      const ext = audio.type.includes("mp4") ? "mp4" : audio.type.includes("wav") ? "wav" : "mp3";
-      const storage = `boards/${boardId}/dubs/${d.id}.${ext}`;
-      const put = await fetch(signR2("PUT", storage, { expires: 900, contentType: audio.type }), {
-        method: "PUT", headers: { "Content-Type": audio.type }, body: audio.data,
-      });
-      if (!put.ok) continue;
-      await supabase.from("dubs").update({ status: "ready", storage_key: storage, bytes: audio.data.length, duration_s: s.duration }).eq("id", d.id).eq("status", "dubbing");
-      changed++;
-    }
-  }
-  return { ok: true, changed };
+  if (edit) await finishDubs({ boardId });
+  const { count, error } = await supabase.from("dubs").select("id", { count: "exact", head: true }).eq("board_id", boardId).eq("status", "dubbing");
+  return error ? { ok: false, error: "Could not check the dubs." } : { ok: true, running: count ?? 0 };
 }
 
 export async function deleteDub(id: string): Promise<{ ok: true } | Fail> {
