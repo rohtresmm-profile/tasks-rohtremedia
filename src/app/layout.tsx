@@ -33,6 +33,7 @@ import "../styles/pages.css"; // production UI app pages: Home, Templates, Archi
 import "../styles/public.css"; // production UI public pages: sign in, sign up, join a board, API docs (.pb-* classes)
 import "../styles/admin.css"; // production UI admin panel (.ad-* classes)
 import "../styles/studio.css"; // production UI profile page, our video studio (.vs-* classes)
+import "../styles/small.css"; // production UI on phones and tablets: frame, touch sizes, text boxes
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)
@@ -55,6 +56,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#232326",
+  viewportFit: "cover", // lets styles keep clear of the notch and the home bar
+  interactiveWidget: "resizes-content", // popups stay above the phone's keyboard
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

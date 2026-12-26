@@ -3,7 +3,7 @@
 // The ☰ button in the top bar. On wide screens it hides or shows the left
 // sidebar and remembers the choice (cookie "rt-sidebar"; the root layout
 // reads it on the server, so there is no flicker). On
-// phones it slides the sidebar in over the page and closes it after you
+// phones and tablets it slides the sidebar in over the page and closes it after you
 // pick a page. On a board (/b/...) the sidebar is hidden so the board gets
 // the full width (owner's request 2026-12-16); there the button glides it in
 // as a column that pushes the board aside (data-bside="open"), and glides it
@@ -13,7 +13,8 @@ import { useEffect } from "react";
 import { IconMenu } from "@/components/icons";
 import { IconButton } from "@/components/ui/core/icon-button";
 
-const MOBILE = 760;
+const PHONE = 760;
+const TABLET = 1023; // same widths as shell.css and small.css
 
 export function SidebarToggle() {
   const path = usePathname();
@@ -25,12 +26,12 @@ export function SidebarToggle() {
 
   function toggle() {
     const d = document.documentElement;
-    if (window.innerWidth > MOBILE && path.startsWith("/b/")) {
+    if (window.innerWidth > PHONE && path.startsWith("/b/")) {
       if (d.dataset.bside === "open") delete d.dataset.bside;
       else d.dataset.bside = "open";
       return;
     }
-    if (window.innerWidth <= MOBILE) {
+    if (window.innerWidth <= TABLET) {
       if (d.dataset.mnav === "open") delete d.dataset.mnav;
       else d.dataset.mnav = "open";
       return;
@@ -45,7 +46,7 @@ export function SidebarToggle() {
   return (
     <>
       <IconButton size="md" label="Show or hide the sidebar" icon={<IconMenu size={18} />} onClick={toggle} />
-      {/* phones: tapping outside the open menu closes it */}
+      {/* phones and tablets: tapping outside the open menu closes it */}
       <button type="button" className="mnav-scrim" aria-label="Close menu" tabIndex={-1}
         onClick={() => delete document.documentElement.dataset.mnav} />
     </>

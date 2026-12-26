@@ -1,0 +1,60 @@
+/* Rohtrello production UI: phones and tablets (PRODUCTION_UI.md P8).
+   Only what belongs to the whole app: the frame, touch sizes, text boxes.
+   Each page's own small-screen rules stay at the end of its own file.
+   Phones: up to 767px (the old frame changes at 760px). Tablets: up to 1023px. */
+
+/* ------------------------------------------------------------ the frame
+   100dvh is the height you really see: on a phone 100vh also counts the part
+   behind the browser's own bar, which hid the bottom dock. */
+@media screen {
+  .app { height: 100dvh; }
+  /* phones with a notch, held sideways (0 everywhere else) */
+  body { padding-right: env(safe-area-inset-right); padding-left: env(safe-area-inset-left); }
+  .dock, .ui-toast { margin-bottom: env(safe-area-inset-bottom); }
+}
+
+/* lists stop above the dock, measured the same way; cards and lists look as before */
+@media screen { .board-page .list { max-height: calc(100dvh - var(--topbar-h) - 150px); } }
+@media (max-width: 760px) {
+  .board-page .list { max-height: calc(100dvh - var(--topbar-h) - 170px); }
+  /* while a card is dragged the board may stop between two lists */
+  .board-page .board-canvas:has(.is-dragging) { scroll-snap-type: none; }
+}
+
+/* the side menu slides in over the page, on phones and tablets */
+@keyframes sh-menu-in { from { opacity: 0; transform: translateX(-24px); } }
+@media (max-width: 760px) {
+  html[data-mnav="open"] .sidebar { animation: sh-menu-in var(--ui-dur-panel-in) var(--ui-ease-out); }
+}
+/* tablets: with the menu beside the page there was too little room left, above all
+   on Settings and Admin. A board keeps its own menu, which pushes the board aside. */
+@media (min-width: 761px) and (max-width: 1023px) {
+  .app:not(:has(.board-page)), html[data-sidebar="closed"] .app:not(:has(.board-page)) { grid-template-columns: 0 minmax(0, 1fr); }
+  .app:not(:has(.board-page)) .sidebar { display: none; }
+  html[data-mnav="open"] .app:not(:has(.board-page)) .sidebar {
+    display: block; visibility: visible; position: fixed; z-index: 91; top: var(--topbar-h); bottom: 0; left: 0; width: 300px;
+    padding: 14px 12px 20px; border-right: 1px solid var(--ui-line); box-shadow: var(--ui-e3); animation: sh-menu-in var(--ui-dur-panel-in) var(--ui-ease-out);
+  }
+  html[data-mnav="open"] .mnav-scrim { display: block; position: fixed; inset: var(--topbar-h) 0 0; z-index: 90; border: 0; background: var(--ui-scrim); }
+  .ad-table { min-width: 640px; } /* it scrolls sideways in its box instead of squeezing */
+}
+
+/* ------------------------------------------------------------ fingers instead of a mouse
+   Buttons and boxes are at least 40px high; an icon keeps its size and gets an
+   unseen 44px area around it. */
+@media (pointer: coarse) {
+  .ui-btn:is([data-size="sm"], [data-size="md"]), .ui-select, .ui-select[data-size="sm"], input.ui-input, .ui-tabs, .pg-chip { min-height: var(--ui-ctl-lg); }
+  .ui-icon-btn::before { content: ""; position: absolute; inset: -4px; }
+  .ui-pop .ui-row, .pg-nav-item, .sh-link { min-height: 44px; }
+  .bd-dub-lang, .vs-skill { min-height: var(--ui-ctl-lg); }
+  .cd-item-check, .ad-ticks input { width: 20px; height: 20px; }
+}
+
+/* ------------------------------------------------------------ typing on a phone
+   Text under 16px makes an iPhone zoom in on the box and stay zoomed. */
+@media (max-width: 767px) {
+  .cd-editor textarea, .cd-ab-rows textarea.ui-input, .ui-copy .ui-input, .sh-sw-search input, .sh-sw-search input:focus-visible,
+  html:root .board-page :is(.composer textarea, .lc-input, .list-name-input) { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) { html[data-mnav="open"] .sidebar { animation: none !important; } }

@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P6 approved by the owner; P7 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P7 approved by the owner; P8 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -36,7 +36,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P4** | built, approved by the owner 2026-12-26 (commit `808a9eb`) |
 | **P5** | built, approved by the owner 2026-12-26 (commit `09806f8`, follow-up `d536798`) |
 | **P6** | built, approved by the owner 2026-12-26 (commit `68b246d`) |
-| **P7** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P8, Opus 5.6, high |
+| **P7** | built, approved by the owner 2026-12-26 (commit `ff3f4af` and follow-ups) |
+| **P8** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. After approval: list the old style files to remove and ask the owner first |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -113,6 +114,16 @@ P6 notes (Settings and the admin panel):
 - `FormDialog` takes the server action and closes when the server has answered.
 - No longer used, **kept until the owner OKs removal**: `.st`, `.st-*`, `.prs*`, `.ps`, `.ps-*`, `.ig`, `.ig-*`, `.igt*`, `.dv-*`, `.dev-*`, `.fd*`, `.audit*`, `.stat-*` (old tiles), `.mini-*`, `.todo`, `.quick`, `.person-*`,
   `.facts`, `.people*`, `.secret*`, `.mp*`, `.ar-*`, `.dc-confirm*`, `.fa-switch`, `.flash*`, `.role-pill*`, `.status-ok/-bad/-wait`. Check each name again before removing it.
+
+P8 notes (phones and tablets):
+- `src/styles/small.css`, loaded last: the frame (`100dvh`, notch and home bar), the side menu that slides over the page up to 1023px
+  (`sidebar-toggle.tsx`; a board keeps its gliding column from 761px), touch sizes (`pointer: coarse`), 16px text while typing on phones.
+  Each page's own small-screen rules stay at the end of its own file.
+- Board bar on phones: two rows that fit (name, view, people; then all icons) instead of the planned ⋯ menu, so nothing is hidden
+  behind an extra tap. Only the role, the client name and the gap are left out there.
+- Swipeable rows (admin tabs, `.pg-nav`, `.bd-au-side`) scroll to the current item: `reveal()` in `tab-slider.tsx`.
+- Board rule kept: cards and lists look the same. On phones only the text while typing a title is 16px, and swipe-snapping pauses
+  while a card is dragged.
 
 P7 notes (public pages):
 - Styles: `src/styles/public.css`, classes start with `pb-`: sign in, sign up, join a board, API documentation. The docs use the side menu of Settings (`.pg-side`).

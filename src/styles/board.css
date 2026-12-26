@@ -50,10 +50,19 @@
 
 @media (max-width: 767px) {
   .bd-view > span { display: none; }
-  .board-bar-end { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
-  .board-bar-end::-webkit-scrollbar { display: none; }
-  .bd-people { margin-right: auto; }
-  .bd-share.ui-btn { width: var(--ui-ctl-md); padding: 0; }
+  /* two rows that always fit: name, view and people; then every icon, side by side */
+  .board-bar { gap: var(--ui-s1) 0; padding: var(--ui-s2) var(--ui-s3) var(--ui-s1); }
+  .board-bar .bd-name { flex: 0 1 auto; max-width: 46vw; margin-right: var(--ui-s2); }
+  .board-bar .board-code { margin-right: var(--ui-s2); }
+  .board-bar-end { display: contents; }
+  .board-bar :is(.board-role, .board-bar-gap, .board-client) { display: none; }
+  .board-bar .bd-people { margin: 0 0 0 auto; }
+  .board-bar::after { content: ""; order: 1; flex: 0 0 100%; height: 0; }
+  .board-bar .bd-runs { order: 1; flex: 0 0 100%; flex-wrap: nowrap; margin: 0; overflow-x: auto; scrollbar-width: none; }
+  .board-bar .bd-runs::-webkit-scrollbar { display: none; }
+  .board-bar-end > :not(.bd-people, .bd-runs) { order: 2; flex: 1 1 32px; justify-content: center; min-width: 32px; height: var(--ui-ctl-lg); }
+  .board-bar-end > .bd-filter[data-on] { flex-grow: 2; height: var(--ui-ctl-md); }
+  .board-bar-end > .bd-share.ui-btn { flex: 0 0 var(--ui-ctl-md); height: var(--ui-ctl-md); min-height: 0; margin: 0 2px; padding: 0; }
   .bd-share .ui-btn-label { display: none; }
 }
 
