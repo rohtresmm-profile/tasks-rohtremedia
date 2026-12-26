@@ -4,11 +4,12 @@
 // Built from board_members, so anyone added later (Share, invite link, Admin
 // panel) shows up on its own. Managers and admins carry a small badge.
 // Clicking an avatar opens that person's profile card: name, email, role on
-// this board, their recent activity on this board, and (for admins) a link
+// this board, their crew profile (Settings > Profile), their recent activity on this board, and (for admins) a link
 // to manage them in the Admin panel. "+N" lists everyone who does not fit.
 import { SkeletonRows } from "@/components/ui/skeleton-rows";
 import { useEffect, useState } from "react";
 import { loadActivity, type BoardActivity } from "@/app/(app)/b/menu-actions";
+import { loadCrewCard } from "@/app/(app)/b/nav-actions";
 import { Avatar } from "@/components/brand";
 import { IconCheck, IconClock, IconCopy, IconShield, IconUser } from "@/components/icons";
 import { MorphIcon } from "@/components/ui/morph-icon";
@@ -16,6 +17,7 @@ import { Popover } from "@/components/ui/core/popover";
 import { Row } from "@/components/ui/core/row";
 import { usePopup, type Steps } from "@/components/ui/core/steps";
 import { Tooltip } from "@/components/ui/core/tooltip";
+import { SKILL_NAME, type CrewCard } from "@/lib/crew";
 import { fmtDateTime } from "@/lib/format";
 import { Sentence } from "./comments-panel";
 
@@ -89,11 +91,18 @@ function Profile({ person, meId, isAdmin }: Shared & { person: BoardPerson }) {
   const popup = usePopup();
   const [copied, setCopied] = useState(false);
   const isMe = person.id === meId;
+  const [crew, setCrew] = useState<CrewCard | null>(null);
+  useEffect(() => {
+    let live = true;
+    void loadCrewCard(person.id).then((r) => { if (live) setCrew(r); });
+    return () => { live = false; };
+  }, [person.id]);
   return (
     <>
       <div className="bd-profile">
         <Avatar name={person.name} size={48} />
         <div>
+          {crew?.job && <b>{crew.job}</b>}
           <span className="bd-profile-mail" title={person.email}>{person.email}</span>
           <span className="bd-chips">
             <span className="bd-chip" data-tone={person.role === "admin" ? "brand" : undefined}>
@@ -103,6 +112,14 @@ function Profile({ person, meId, isAdmin }: Shared & { person: BoardPerson }) {
           </span>
         </div>
       </div>
+      {crew && (crew.about || crew.skills.length > 0 || crew.hours || crew.phone) && (
+        <div className="bd-crew">
+          {crew.about && <p>{crew.about}</p>}
+          {crew.skills.length > 0 && <span className="bd-chips">{crew.skills.map((s) => <span key={s} className="ui-tag">{SKILL_NAME[s] ?? s}</span>)}</span>}
+          {crew.hours && <p><IconClock size={16} /> {crew.hours}</p>}
+          {crew.phone && <p><a href={`tel:${crew.phone.replace(/[^0-9+]/g, "")}`}>{crew.phone}</a></p>}
+        </div>
+      )}
       <p className="ui-help">{ROLE_NOTE[person.role]}</p>
       <div className="bd-rows">
         <Row icon={<IconClock size={18} />} more onClick={() => popup.go("activity")}>View {isMe ? "your" : `${firstName(person)}'s`} board activity</Row>

@@ -6,7 +6,7 @@
 // admins can change it (the database checks every change again).
 import { FloatingNode, useDismiss, useFloating, useFloatingNodeId, useInteractions, useTransitionStatus } from "@floating-ui/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import {
   createBoardLink, deleteBoardLink, setBoardLinkRole, shareInviteEmail, shareRemoveMember, shareSetMember,
 } from "@/app/(app)/b/share-actions";
@@ -41,12 +41,6 @@ const roleName = (r: Role) => r[0].toUpperCase() + r.slice(1);
 
 export function BoardShare(props: Props) {
   const [open, setOpen] = useState(false);
-  // The board menu's "Share" item opens this dialog.
-  useEffect(() => {
-    const onOpen = () => setOpen(true);
-    window.addEventListener("rt:open-share", onOpen);
-    return () => window.removeEventListener("rt:open-share", onOpen);
-  }, []);
   return (
     <>
       <Button size="md" className="bd-share" icon={<IconPeople size={16} />} aria-label="Share" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>Share</Button>

@@ -127,10 +127,12 @@ Sign-in and sidebar (owner, 2026-12-26, after P7):
 - "Continue with Google" (`google-sign-in.tsx`): grey until Google is on in Supabase. Setup and code map: docs/setup.md, section 11. This is a new feature, not only UI.
 - The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock.
 
-Profile page (owner, 2026-12-26: "our own video studio manager, not OpenRouter"): `settings/studio-profile.tsx`, styles in `src/styles/studio.css` (`vs-`, loaded after
-`admin.css`). Second version, the owner disliked the first (clapperboard stripes, empty year track, zeros): channel-style header, four numbers, production line as stops, next up,
-last changes, last 30 days as bars, name and password side by side. It must look good with little data too. Admins see every video they can open, others their own.
-`.pg-split::before` paints the side menu's white column down to the end of the page.
+Profile page (owner, 2026-12-26, third version): only things about the person, no activity, numbers or videos. `settings/profile-editor.tsx` + `src/styles/studio.css` (`vs-`):
+one sheet (you, what you do, how to reach you) and the crew pass, a studio ID badge that shows the result while you type. Keys and limits: `src/lib/crew.ts`. Data:
+`profile_details` (teammates) and `profile_contacts` (phone: admins, teammates only if shared), migration `20261226150000_crew_profiles.sql`. The person card on a board shows it
+too. Password and ways to sign in are the tab `security`. `.pg-split::before` paints the side menu's white column down to the end of the page.
+
+Board menu (owner, 2026-12-26): it is called "Menu" (visible heading) and has no Share row; Share has its own button in the bar. The row the keyboard is on is grey, never red.
 
 Scroll bars and loaders (owner, 2026-12-26: one design everywhere, and no bar when a full window has room): the only scroll bar rules are in `core.css`; colours come from
 `--ui-scroll` and `--ui-scroll-hover`, set again on dark panels and on the board photo. Never write `scrollbar-width: thin` or `scrollbar-color` elsewhere (Chrome then draws the

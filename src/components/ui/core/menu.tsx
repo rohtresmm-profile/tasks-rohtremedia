@@ -19,6 +19,8 @@ import { usePopup, type Steps } from "./steps";
 export type MenuProps = PopupOpening & {
   /** Name for screen readers. */
   label: string;
+  /** A visible heading with a close button, for long menus. */
+  title?: string;
   size?: "sm" | "md" | "lg";
   width?: number;
   steps?: Steps;
@@ -34,7 +36,7 @@ export function Menu(props: MenuProps) {
   return <OverlayTree><MenuBody {...props} /></OverlayTree>;
 }
 
-function MenuBody({ label, size = "sm", width, steps, className, children, ...opening }: MenuProps) {
+function MenuBody({ label, title, size = "sm", width, steps, className, children, ...opening }: MenuProps) {
   const engine = usePopupEngine(opening);
   const [active, setActive] = useState<number | null>(null);
   const items = useRef<(HTMLElement | null)[]>([]);
@@ -51,7 +53,7 @@ function MenuBody({ label, size = "sm", width, steps, className, children, ...op
   return (
     <>
       <PopupTrigger engine={engine} trigger={opening.trigger} getProps={getReferenceProps} />
-      <PopupBox engine={engine} getProps={getFloatingProps} label={label} size={size} width={width} steps={steps} headless flush className={className}>
+      <PopupBox engine={engine} getProps={getFloatingProps} title={title} label={label} size={size} width={width} steps={steps} headless={!title} flush className={className}>
         <MenuContext.Provider value={context}>
           <FloatingList elementsRef={items} labelsRef={labels}>{children}</FloatingList>
         </MenuContext.Provider>

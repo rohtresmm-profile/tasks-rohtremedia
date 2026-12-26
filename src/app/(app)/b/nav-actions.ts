@@ -3,6 +3,7 @@
 // Phase 4.5A: board shell actions. Stars and visits are private per person
 // (row-level security in 20261130180000_board_stars_visits.sql). Creating a
 // board stays admin-only, the same rule as the admin panel.
+import type { CrewCard } from "@/lib/crew";
 import { revalidatePath } from "next/cache";
 import { audit } from "@/lib/admin-tools";
 import { requireMe } from "@/lib/auth";
@@ -140,4 +141,16 @@ export async function createBoardFromPanel(input: NewBoard): Promise<{ ok: true;
   revalidatePath("/boards");
   revalidatePath("/admin", "layout");
   return { ok: true, code };
+}
+
+/** A teammate's crew profile. The database decides what comes back: nothing for strangers, the phone only when shared. */
+export async function loadCrewCard(userId: string): Promise<CrewCard | null> {
+  await requireMe();
+  if (typeof userId !== "string" || !/^[0-9a-f-]{36}$/.test(userId)) return null;
+  const supabase = await supabaseServer();
+  const [{ data: d }, { data: c }] = await Promise.all([
+    supabase.from("profile_details").select("job, skills, about, hours").eq("user_id", userId).maybeSingle(),
+    supabase.from("profile_contacts").select("phone").eq("user_id", userId).maybeSingle(),
+  ]);
+  return d || c ? { job: d?.job ?? "", skills: d?.skills ?? [], about: d?.about ?? "", hours: d?.hours ?? "", phone: c?.phone ?? "" } : null;
 }

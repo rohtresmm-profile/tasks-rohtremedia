@@ -191,6 +191,12 @@
 .bd-profile > .avatar { flex: none; }
 .bd-profile > div { display: grid; gap: 6px; min-width: 0; }
 .bd-profile-mail { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-help); color: var(--fg-2); }
+.bd-profile > div > b { font-size: var(--ui-text-body); font-weight: 600; line-height: var(--ui-lh-ui); color: var(--fg); }
+.bd-crew { display: grid; gap: var(--ui-s2); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-2); }
+.bd-crew p { display: flex; align-items: center; gap: 6px; margin: 0; overflow-wrap: anywhere; }
+.bd-crew svg { flex: none; color: var(--fg-3); }
+.bd-crew a { font-weight: 500; color: var(--fg); text-decoration: none; }
+@media (hover: hover) { .bd-crew a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .bd-log { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); }
 .bd-log li { position: relative; padding: 0 0 var(--ui-s4) 20px; }
 .bd-log li:last-child { padding-bottom: 0; }

@@ -17,7 +17,7 @@ import { toggleStar } from "@/app/(app)/b/nav-actions";
 import type { Visibility } from "@/app/(app)/b/visibility-actions";
 import { Avatar } from "@/components/brand";
 import {
-  IconArchive, IconClock, IconCollapse, IconDownload, IconExternal, IconLock, IconMore, IconPalette, IconPeople, IconPrint, IconStar, IconSwitch, IconTag, IconText, IconTrash,
+  IconArchive, IconClock, IconCollapse, IconDownload, IconExternal, IconLock, IconMore, IconPalette, IconPrint, IconStar, IconSwitch, IconTag, IconText, IconTrash,
 } from "@/components/icons";
 import { Button } from "@/components/ui/core/button";
 import { CopyField } from "@/components/ui/core/copy-field";
@@ -32,7 +32,7 @@ import { daysLeft } from "@/lib/expiry";
 import { fmtDateTime } from "@/lib/format";
 import type { BoardLabel } from "@/lib/labels";
 import { VIS, VisibilityList } from "./board-visibility";
-import { afterPopup, Ask, WithPopup } from "./card-parts";
+import { Ask, WithPopup } from "./card-parts";
 import { Sentence } from "./comments-panel";
 import { LabelsPanel } from "./labels-panel";
 import { useMessage, type Say } from "./use-message";
@@ -74,7 +74,7 @@ export function BoardMenu(p: Props) {
 
   return (
     <>
-      <Menu label="Board menu" width={340} align="end" className="bd-tall" trigger={<IconButton size="md" label="Board menu" icon={<IconMore size={18} />} />}
+      <Menu label="Board menu" title="Menu" width={340} align="end" className="bd-tall" trigger={<IconButton size="md" label="Menu" icon={<IconMore size={18} />} />}
         steps={{
           about: { title: "About this board", content: <About {...p} say={say} /> },
           visibility: { title: "Change visibility", content: <VisibilityList boardId={p.boardId} value={p.visibility} workspace={p.workspace} canManage={p.canManage} onDone={(text, good) => say(good, text)} /> },
@@ -87,8 +87,6 @@ export function BoardMenu(p: Props) {
           close: { title: p.closed ? "Reopen board" : "Close board", content: <CloseBoard {...p} say={say} /> },
           delete: { title: "Delete board", content: <DeleteBoard boardId={p.boardId} code={p.code} name={p.name} /> },
         }}>
-        <MenuItem icon={<IconPeople size={18} />} onSelect={() => afterPopup(() => window.dispatchEvent(new Event("rt:open-share")))}>Share</MenuItem>
-        <MenuLine />
         <MenuItem icon={<IconText size={18} />} step="about">About this board</MenuItem>
         <MenuItem icon={vis?.icon ?? <IconLock size={18} />} step="visibility">{`Visibility: ${vis?.label ?? "Private"}`}</MenuItem>
         <MenuItem icon={<IconExternal size={18} />} step="export">Print, export and share</MenuItem>

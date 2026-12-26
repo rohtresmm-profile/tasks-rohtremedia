@@ -221,7 +221,8 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-row[data-open] { background: var(--ui-fill-hover); }
 @media (hover: hover) { .ui-row[data-plain]:hover:not(:disabled) { background: var(--ui-fill-hover); } }
 .ui-row:disabled { opacity: 0.45; cursor: not-allowed; }
-.ui-row:focus-visible { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent); border-radius: var(--ui-r-ctl); }
+/* the row the keyboard is on: grey with a thin grey edge, never red (owner, 2026-12-26) */
+.ui-row:focus-visible { background: var(--ui-fill-hover); box-shadow: inset 0 0 0 1px var(--ui-line-strong); border-radius: var(--ui-r-ctl); }
 .ui-row-icon { display: inline-grid; place-items: center; flex: none; width: var(--ui-icon-md); color: var(--fg-3); }
 .ui-row-icon svg { width: var(--ui-icon-md); height: var(--ui-icon-md); }
 .ui-row-media { display: inline-grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: var(--ui-r-sm); overflow: hidden; color: var(--fg-3); }

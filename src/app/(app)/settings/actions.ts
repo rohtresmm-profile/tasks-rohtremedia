@@ -1,23 +1,47 @@
 "use server";
 
-// Settings page actions: profile name and password (moved here from
-// /account), and "mark all notifications read".
+// Settings page actions: the crew profile, the password, and "mark all
+// notifications read".
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireMe } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { appUrl } from "@/lib/app-url";
+import { LIMIT, MAX_SKILLS, PHONE, SKILL_NAME, passColor, type CrewProfile } from "@/lib/crew";
 
-const back = (key: "error" | "ok", msg: string) => redirect(`/settings?tab=profile&${key}=${encodeURIComponent(msg)}`);
+const back = (key: "error" | "ok", msg: string) => redirect(`/settings?tab=security&${key}=${encodeURIComponent(msg)}`);
 
-export async function updateName(formData: FormData) {
+/** Saves Settings > Profile. Each person can only write their own rows (database rules). */
+export async function saveProfile(p: CrewProfile): Promise<{ ok: true; profile: CrewProfile } | { ok: false; error: string }> {
   const me = await requireMe();
-  const name = String(formData.get("name") ?? "").trim();
-  if (name.length < 1 || name.length > 80) back("error", "Name must be 1 to 80 characters.");
+  const text = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+  const clean: CrewProfile = {
+    name: text(p?.name, LIMIT.name), job: text(p?.job, LIMIT.job), hours: text(p?.hours, LIMIT.hours), phone: text(p?.phone, LIMIT.phone),
+    about: typeof p?.about === "string" ? p.about.trim().slice(0, LIMIT.about) : "",
+    skills: [...new Set(Array.isArray(p?.skills) ? p.skills : [])].filter((s) => typeof s === "string" && Object.hasOwn(SKILL_NAME, s)).slice(0, MAX_SKILLS),
+    color: passColor(p?.color), shared: p?.shared === true,
+  };
+  if (!clean.name) return { ok: false, error: "Your name cannot be empty." };
+  if (!PHONE.test(clean.phone)) return { ok: false, error: "The phone number can only have digits, spaces and + ( ) - ." };
+
   const supabase = await supabaseServer();
-  const { error } = await supabase.from("profiles").update({ name }).eq("id", me.id);
-  if (error) back("error", "Could not save your name.");
-  back("ok", "Name saved.");
+  if (clean.name !== me.name) {
+    const { error } = await supabase.from("profiles").update({ name: clean.name }).eq("id", me.id);
+    if (error) return { ok: false, error: "Could not save your name." };
+  }
+  const { name: _name, phone, shared, ...details } = clean;
+  const more = details.job || details.about || details.hours || details.skills.length || details.color !== "ink" || phone;
+  const [a, b] = await Promise.all([
+    supabase.from("profile_details").upsert({ user_id: me.id, ...details }, { onConflict: "user_id" }),
+    supabase.from("profile_contacts").upsert({ user_id: me.id, phone, shared }, { onConflict: "user_id" }),
+  ]);
+  // Until the database update is applied the two tables do not exist: a new name alone is then still saved.
+  const missing = (e: { code?: string } | null) => e?.code === "PGRST205" || e?.code === "42P01";
+  if (missing(a.error) || missing(b.error)) {
+    if (more) return { ok: false, error: "Only your name can be saved until the database update is applied." };
+  } else if (a.error || b.error) return { ok: false, error: "Could not save your profile. Try again in a moment." };
+  revalidatePath("/", "layout");
+  return { ok: true, profile: clean };
 }
 
 export async function changePassword(formData: FormData) {

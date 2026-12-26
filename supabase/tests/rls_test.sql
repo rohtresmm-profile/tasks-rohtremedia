@@ -577,12 +577,55 @@ begin
   select count(*) into n from public.integration_secrets() x where x.provider = 'openai' and x.secret = 'sk-test-0123456789abcdef';
   names := array_append(names, format('the server reads the key from the vault (got %s, want 1)', n)); oks := array_append(oks, n = 1);
 
+  -- ------------------------------------------------------------ crew profiles (2026-12-26)
+  perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  insert into public.profile_details (user_id, job, skills) values (u_editor, 'Video editor', array['edit', 'motion']);
+  insert into public.profile_contacts (user_id, phone) values (u_editor, '+91 98765 43210');
+  begin insert into public.profile_details (user_id, job) values (u_client, 'Forged'); ok := false; exception when insufficient_privilege then ok := true; end;
+  names := array_append(names, 'nobody can write a profile for someone else'); oks := array_append(oks, ok);
+  begin update public.profile_details set skills = array['hacking'] where user_id = u_editor; ok := false; exception when check_violation then ok := true; end;
+  names := array_append(names, 'unknown skills are refused'); oks := array_append(oks, ok);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.profile_details where user_id = u_editor;
+  names := array_append(names, format('a teammate sees the profile (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  select count(*) into n from public.profile_contacts where user_id = u_editor;
+  names := array_append(names, format('a teammate does not see a phone that is not shared (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  update public.profile_details set job = 'Forged' where user_id = u_editor; get diagnostics n = row_count;
+  names := array_append(names, format('a teammate cannot change the profile of someone else (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.profile_details where user_id = u_editor;
+  names := array_append(names, format('someone from another board does not see the profile (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_owner, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.profile_contacts where user_id = u_editor;
+  names := array_append(names, format('an admin sees the phone (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  execute 'reset role';
+  update public.profile_contacts set shared = true where user_id = u_editor;
+  perform set_config('request.jwt.claims', json_build_object('sub', u_client, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.profile_contacts where user_id = u_editor;
+  names := array_append(names, format('a teammate sees a shared phone (got %s, want 1)', n)); oks := array_append(oks, n = 1);
+  execute 'reset role';
+  perform set_config('request.jwt.claims', json_build_object('sub', u_other, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+  select count(*) into n from public.profile_contacts where user_id = u_editor;
+  names := array_append(names, format('a shared phone stays hidden from other boards (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  execute 'reset role';
+
   -- a suspended editor loses access at once
   update public.profiles set suspended_at = now() where id = u_editor;
   perform set_config('request.jwt.claims', json_build_object('sub', u_editor, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   select count(*) into n from public.cards where board_id = b_a;
   names := array_append(names, format('a suspended editor sees no cards (got %s, want 0)', n)); oks := array_append(oks, n = 0);
+  select count(*) into n from public.profile_details;
+  names := array_append(names, format('a suspended person sees no profiles (got %s, want 0)', n)); oks := array_append(oks, n = 0);
   execute 'reset role';
   -- a suspended admin loses admin rights
   update public.profiles set suspended_at = now() where id = u_owner;

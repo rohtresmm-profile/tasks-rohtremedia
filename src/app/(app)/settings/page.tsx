@@ -10,7 +10,7 @@ import { SideBack } from "@/components/shell/side-back";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { Sentence } from "@/components/board/comments-panel";
 import {
-  IconApps, IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconExternal, IconEye, IconKey, IconPeople, IconSettings,
+  IconApps, IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconExternal, IconEye, IconKey, IconLock, IconPeople, IconSettings,
   IconShield, IconSpark, IconUser,
 } from "@/components/icons";
 import { currentWorkspace } from "@/lib/workspace";
@@ -20,9 +20,9 @@ import { activityParts, type Part } from "@/lib/activity";
 import { requireMe } from "@/lib/auth";
 import { cardCode } from "@/lib/card-code";
 import { dueShort } from "@/lib/due";
-import { fmtAgo, fmtDateTime } from "@/lib/format";
+import { fmtAgo, fmtDate, fmtDateTime } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
-import { changePassword, clearReadNotices, readAllNotices, updateName } from "./actions";
+import { changePassword, clearReadNotices, readAllNotices } from "./actions";
 import { PatternsToggle } from "./display-toggle";
 import { DigestToggle } from "./digest-toggle";
 import { emailReady } from "@/lib/digest";
@@ -31,15 +31,18 @@ import { Button } from "@/components/ui/core/button";
 import { PasswordField } from "@/components/ui/core/password-field";
 import { Group, PageHead, RoleTag, Setting } from "@/components/ui/core/setting";
 import { Submit } from "@/components/ui/core/submit";
-import { StudioProfile } from "./studio-profile";
+import { ProfileEditor } from "./profile-editor";
+import { googleReady } from "@/lib/google-login";
+import { passColor } from "@/lib/crew";
 
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
-type Tab = "profile" | "activity" | "cards" | "notifications" | "display" | "applications" | "ai"
+type Tab = "profile" | "security" | "activity" | "cards" | "notifications" | "display" | "applications" | "ai"
   | "workspace" | "boards" | "members" | "automations";
 const PERSONAL: [Tab, string, React.ReactNode][] = [
   ["profile", "Profile and visibility", <IconUser key="i" size={18} />],
+  ["security", "Password and sign-in", <IconLock key="i" size={18} />],
   ["activity", "Activity", <IconClock key="i" size={18} />],
   ["cards", "Cards", <IconCheckBox key="i" size={18} />],
   ["notifications", "Notifications", <IconBell key="i" size={18} />],
@@ -73,42 +76,48 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   let body: React.ReactNode = null;
 
   if (tab === "profile") {
-    // our own video studio page (owner, 2026-12-26), then name and password
+    // Only things about the person (owner, 2026-12-26); work and numbers have their own tabs.
+    const [{ data: d, error: noTables }, { data: c }, { data: row }] = await Promise.all([
+      supabase.from("profile_details").select("job, skills, about, hours, color").eq("user_id", me.id).maybeSingle(),
+      supabase.from("profile_contacts").select("phone, shared").eq("user_id", me.id).maybeSingle(),
+      supabase.from("profiles").select("created_at").eq("id", me.id).maybeSingle(),
+    ]);
     body = (
       <>
-        <StudioProfile me={me} />
-        <div className="vs-pair">
-          <Group title="Your details">
-            <form action={updateName} className="vs-form">
-              <label className="ui-field">
-                <span>Name</span>
-                <input className="ui-input" name="name" defaultValue={me.name} maxLength={80} required />
-                <small>Shown on cards, comments and activity to everyone on your boards.</small>
-              </label>
-              <label className="ui-field">
-                <span>Email</span>
-                <input className="ui-input" value={me.email} disabled readOnly />
-                <small>Only shown to people on the same boards and to admins. An admin can change it.</small>
-              </label>
-              <Submit size="md">Save name</Submit>
-            </form>
-          </Group>
-          <Group title="Password">
-            <form action={changePassword} className="vs-form">
-              <label className="ui-field">
-                <span>New password</span>
-                <PasswordField name="password" autoComplete="new-password" minLength={12} required />
-                <small>At least 12 characters. You stay signed in on this device.</small>
-              </label>
-              <label className="ui-field">
-                <span>Repeat it</span>
-                <PasswordField name="repeat" autoComplete="new-password" minLength={12} required />
-                <small>Type the same password again.</small>
-              </label>
-              <Submit size="md">Change password</Submit>
-            </form>
-          </Group>
-        </div>
+        <PageHead title="Your profile" text="Who you are in the studio, and how your team can reach you." />
+        <ProfileEditor email={me.email} role={me.isOwner ? "admin" : "member"} studio={wsName} since={fmtDate(row?.created_at)} ready={!noTables}
+          saved={{
+            name: me.name, job: d?.job ?? "", skills: d?.skills ?? [], about: d?.about ?? "", hours: d?.hours ?? "", color: passColor(d?.color),
+            phone: c?.phone ?? "", shared: c?.shared ?? false,
+          }} />
+      </>
+    );
+  }
+
+  if (tab === "security") {
+    const google = await googleReady();
+    body = (
+      <>
+        <PageHead title="Password and sign-in" text="How you get into Rohtrello." />
+        <Group title="Password">
+          <form action={changePassword} className="ad-box">
+            <Setting as="label" title="New password" text="At least 12 characters. You stay signed in on this device.">
+              <span className="ad-input"><PasswordField name="password" autoComplete="new-password" minLength={12} required /></span>
+            </Setting>
+            <Setting as="label" title="Repeat it" text="Type the same password again.">
+              <span className="ad-input"><PasswordField name="repeat" autoComplete="new-password" minLength={12} required /></span>
+            </Setting>
+            <div className="ad-set" data-end=""><Submit size="md">Change password</Submit></div>
+          </form>
+        </Group>
+        <Group title="Ways to sign in">
+          <ul className="ad-box">
+            <Setting as="li" title="Email and password" text={me.email}><span className="ui-tag" data-tone="ok">On</span></Setting>
+            <Setting as="li" title="Google" text={google ? `Use Continue with Google on the sign-in page with ${me.email}.` : "Not switched on for Rohtrello yet."}>
+              <span className="ui-tag" data-tone={google ? "ok" : undefined}>{google ? "On" : "Off"}</span>
+            </Setting>
+          </ul>
+        </Group>
       </>
     );
   }
