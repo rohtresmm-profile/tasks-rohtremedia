@@ -65,7 +65,7 @@ P2 notes (the board page):
   `.ab-board*/.ab-toast`, `.cdel-pop`, `.board-empty`. Check each name again before removing it.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
-- Dubbing opens in a card over the board (`Dialog`, size lg) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
+- Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
   has the content and `useDubbing`; the bar button owns that state, so typed text and the 8-second check of running dubs survive closing it.
 - `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
 - No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.

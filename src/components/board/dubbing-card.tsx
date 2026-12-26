@@ -1,9 +1,9 @@
 "use client";
 
 // Dubbing, inside a card over the board (owner, 2026-12-26; before that it was
-// its own page). On top the form to start a dub (YouTube link or a Published
-// card, languages, Dub), below it the board's dubs (search, play, download,
-// delete). The button in the board bar owns the state (useDubbing), so what
+// its own page). Left the form to start a dub (YouTube link or a Published
+// card, languages, Dub), right the board's dubs (search, play, download,
+// delete); on narrow windows they stack. The button in the board bar owns the state (useDubbing), so what
 // you typed stays when the card is closed, and running dubs are still checked
 // every 8 seconds while the board is open.
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
@@ -19,7 +19,7 @@ import { deleteDub, loadDubs, refreshDubs, startDubs, type Dub, type DubSetup } 
 
 export type DubLang = { code: string; name: string };
 
-const mmss = (s: number | null) => (s === null ? "—" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`);
+const mmss = (s: number) => `${Math.floor(Math.round(s) / 60)}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 const daysLeft = (iso: string | null) => (iso ? Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000)) : null);
 
 export function useDubbing(boardId: string, open: boolean) {
@@ -53,7 +53,7 @@ type Dubbing = ReturnType<typeof useDubbing>;
 
 export function DubbingCard({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
   const { setup, loadError } = dubbing;
-  if (loadError && !setup) return <p className="ui-error" role="alert">{loadError}</p>;
+  if (loadError && !setup) return <p className="ui-error bd-dub-fail" role="alert">{loadError}</p>;
   return (
     <div className="bd-dub">
       <NewDub dubbing={dubbing} langs={langs} />
@@ -101,11 +101,11 @@ function NewDub({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
             placeholder={!setup || published.length ? "Pick a card…" : "No Published cards yet"}
             options={published.map((c) => ({ value: c.id, label: c.title, hint: c.code }))} />
         </div>
-        <label className="ui-field bd-dub-title">
-          <span>Name</span>
-          <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The video's title (shown in the list below)" maxLength={200} />
-        </label>
       </div>
+      <label className="ui-field">
+        <span>Name</span>
+        <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The video's title (shown in your list of dubs)" maxLength={200} />
+      </label>
       <div className="ui-field">
         <span>Languages <small>{picked.length ? `${picked.length} picked` : "pick one or more"}</small></span>
         <div className="bd-dub-langs" role="group" aria-label="Languages">
@@ -113,7 +113,7 @@ function NewDub({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
             const on = picked.includes(l.code);
             return (
               <button key={l.code} type="button" className="bd-dub-lang" aria-pressed={on} onClick={() => toggle(l.code)}>
-                {on && <IconCheck size={14} />}{l.name}
+                {l.name}{on && <i aria-hidden="true"><IconCheck size={12} /></i>}
               </button>
             );
           })}
@@ -155,26 +155,28 @@ function DubList({ dubbing: { setup, reload } }: { dubbing: Dubbing }) {
 
   return (
     <section className="bd-dub-list" aria-label="Dubs on this board">
-      <div className="bd-dub-tools">
+      <header className="bd-dub-tools">
         <h3>Dubs on this board{setup ? <small>{setup.dubs.length}</small> : null}</h3>
         <label className="bd-dub-search">
           <IconSearch size={16} />
           <input className="ui-input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your dubs…" aria-label="Search dubs" />
         </label>
-      </div>
+        <p className="ui-help">Kept for 15 days. Download the audio and add it in YouTube Studio under Languages.</p>
+      </header>
       {error && <p className="ui-error" role="alert">{error}</p>}
       {!setup ? <SkeletonRows rows={3} label="Loading dubs" />
-        : shown.length === 0 ? <p className="bd-dub-empty">{setup.dubs.length ? "No dub matches your search." : "No dubs yet. Start one above."}</p>
-        : (
-          <div className="bd-dub-table" role="table" aria-label="Dubs">
-            <div className="bd-dub-row bd-dub-headrow" role="row">
-              <span role="columnheader">Name</span><span role="columnheader">Language</span><span role="columnheader">Length</span><span role="columnheader">Status</span><span className="bd-dub-audio" role="columnheader">Audio</span><span aria-hidden="true" />
-            </div>
+        : shown.length === 0 ? (
+          <div className="bd-dub-empty">
+            <IconLanguage size={20} />
+            <p>{setup.dubs.length ? "No dub matches your search." : "No dubs yet. The ones you start show up here."}</p>
+          </div>
+        ) : (
+          <ul>
             {shown.map((d) => (
               <DubRow key={d.id} d={d} confirming={confirm === d.id} busy={deleting}
                 onDelete={() => setConfirm(d.id)} onCancel={() => setConfirm(null)} onConfirm={() => remove(d.id)} />
             ))}
-          </div>
+          </ul>
         )}
     </section>
   );
@@ -186,32 +188,24 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
 }) {
   const left = daysLeft(d.expiresAt);
   return (
-    <div className="bd-dub-item" role="rowgroup">
-      <div className="bd-dub-row" role="row">
-        <span className="bd-dub-name" role="cell">
-          <b title={d.title}>{d.title}</b>
-          <small>{d.by ? `${d.by} · ` : ""}<time dateTime={d.createdAt} title={fmtDateTime(d.createdAt)}>{fmtAgo(d.createdAt)}</time>{d.watermark ? " · with watermark" : ""}</small>
-        </span>
-        <span role="cell">{d.langName}</span>
-        <span className="bd-dub-len" role="cell">{mmss(d.duration)}</span>
-        <span role="cell">
-          {d.status === "dubbing" && <span className="status status-wait bd-dub-live">Dubbing…</span>}
-          {d.status === "ready" && <span className="status status-ok" title={d.expiresAt ? `Deleted on ${fmtDateTime(d.expiresAt)}` : undefined}>Ready{left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</span>}
-          {d.status === "failed" && <span className="status status-bad" title={d.error ?? undefined}>Failed</span>}
-        </span>
-        <div className="bd-dub-audio" role="cell">
-          {d.status === "failed" && d.error && <p className="ui-error">{d.error}</p>}
-          {d.status === "ready" && <AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} />}
-        </div>
-        <span className="bd-dub-acts" role="cell">
-          {d.status === "ready" && (
-            <Tooltip label="Download" isName>
-              <a className="ui-icon-btn" data-size="sm" href={`/api/dubs/${d.id}?download=1`} aria-label={`Download ${d.langName} dub`}><IconDownload size={16} /></a>
-            </Tooltip>
-          )}
-          <IconButton label={`Delete ${d.langName} dub`} icon={<IconTrash size={16} />} onClick={onDelete} />
-        </span>
+    <li className="bd-dub-item">
+      <div className="bd-dub-top">
+        <b title={d.title}>{d.title}</b>
+        {d.status === "ready" && (
+          <Tooltip label="Download" isName>
+            <a className="ui-icon-btn" data-size="sm" href={`/api/dubs/${d.id}?download=1`} aria-label={`Download ${d.langName} dub`}><IconDownload size={16} /></a>
+          </Tooltip>
+        )}
+        <IconButton label={`Delete ${d.langName} dub`} icon={<IconTrash size={16} />} onClick={onDelete} />
       </div>
+      <div className="bd-dub-meta">
+        <span><b>{d.langName}</b>{d.duration !== null ? ` · ${mmss(d.duration)}` : ""}{d.by ? ` · ${d.by}` : ""} · <time dateTime={d.createdAt} title={fmtDateTime(d.createdAt)}>{fmtAgo(d.createdAt)}</time>{d.watermark ? " · with watermark" : ""}</span>
+        {d.status === "dubbing" && <span className="status status-wait bd-dub-live">Dubbing…</span>}
+        {d.status === "ready" && <span className="status status-ok" title={d.expiresAt ? `Deleted on ${fmtDateTime(d.expiresAt)}` : undefined}>Ready{left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</span>}
+        {d.status === "failed" && <span className="status status-bad" title={d.error ?? undefined}>Failed</span>}
+      </div>
+      {d.status === "failed" && d.error && <p className="ui-error">{d.error}</p>}
+      {d.status === "ready" && <AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} />}
       {confirming && (
         <div className="bd-dub-confirm" role="alert">
           <span>Delete the {d.langName} dub of “{d.title}”? Its audio file is removed for good.</span>
@@ -219,6 +213,6 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
           <Button size="sm" kind="danger" loading={busy} onClick={onConfirm}>Delete</Button>
         </div>
       )}
-    </div>
+    </li>
   );
 }
