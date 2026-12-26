@@ -287,7 +287,7 @@
 .bd-dub-new, .bd-dub-list { display: grid; align-content: start; gap: var(--ui-s5); min-width: 0; }
 .bd-dub-source { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-s4); }
 .bd-dub-new :is(.ui-input, .ui-select) { width: 100%; height: var(--ui-ctl-lg); }
-.bd-dub-langs { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--ui-s2); }
+.bd-dub-langs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--ui-s2); }
 .bd-dub-lang { position: relative; display: grid; place-items: center; min-width: 0; height: var(--ui-ctl-sm); padding: 0 var(--ui-s1); border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-ctl);
   background: var(--surface); color: var(--fg-2); font: inherit; font-size: var(--ui-text-help); font-weight: 500; line-height: 1; cursor: pointer; touch-action: manipulation;
   -webkit-tap-highlight-color: transparent; transition: background-color var(--ui-dur-hover) ease, border-color var(--ui-dur-hover) ease, color var(--ui-dur-hover) ease, scale var(--ui-dur-release) var(--ui-ease-out); }
@@ -339,7 +339,7 @@
 }
 @media (max-width: 767px) {
   .bd-dub-source { grid-template-columns: minmax(0, 1fr); }
-  .bd-dub-langs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .bd-dub-langs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bd-dub-lang { height: var(--ui-ctl-lg); }
   .bd-dub-go { flex-direction: column; align-items: stretch; gap: var(--ui-s3); }
   .bd-dub-tools { grid-template-columns: auto minmax(0, 1fr); }

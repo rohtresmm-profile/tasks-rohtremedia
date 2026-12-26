@@ -11,8 +11,8 @@ export const INFO: { provider: Provider; name: string; what: string; where: stri
     options: [{ name: "model", label: "Model", placeholder: "gpt-5.4-mini" }],
   },
   {
-    provider: "elevenlabs", name: "ElevenLabs", what: "Voice-overs from a card's script (Voice-over Power-Up).",
-    where: "elevenlabs.io → Developers → API keys → Create key (Text to Speech, Voices: read, User: read)",
+    provider: "elevenlabs", name: "ElevenLabs", what: "Dubbing on every board, and voice-overs from a card's script (Voice-over Power-Up).",
+    where: "elevenlabs.io → Developers → API keys → Create key (Dubbing: Write, Text to Speech: Access, Voices: Read, User: Read)",
     options: [],
   },
   {

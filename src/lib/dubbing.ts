@@ -5,16 +5,11 @@
 // num_speakers, name, watermark), GET /v1/dubbing/{id} (status: dubbing,
 // dubbed, failed), GET /v1/dubbing/{id}/audio/{lang} (the dubbed audio).
 import "server-only";
+import { DUB_LANGS } from "@/lib/dub-langs";
 import { integrationKey } from "@/lib/integrations";
 
 const API = "https://api.elevenlabs.io";
 
-/** Languages offered on the Dubbing page (ElevenLabs codes). */
-export const DUB_LANGS = [
-  ["hi", "Hindi"], ["es", "Spanish"], ["pt", "Portuguese"], ["ar", "Arabic"], ["id", "Indonesian"], ["fr", "French"],
-  ["de", "German"], ["it", "Italian"], ["ja", "Japanese"], ["ko", "Korean"], ["ru", "Russian"], ["tr", "Turkish"],
-  ["ta", "Tamil"], ["bn", "Bengali"], ["ur", "Urdu"], ["fil", "Filipino"], ["pl", "Polish"], ["nl", "Dutch"],
-] as const;
 export const isDubLang = (v: unknown): v is string => DUB_LANGS.some(([c]) => c === v);
 
 async function explain(r: Response): Promise<string> {

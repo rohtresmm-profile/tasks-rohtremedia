@@ -6,7 +6,8 @@
 // is running; when ElevenLabs is done, the audio is saved in R2 and kept 15
 // days. Needs: edit rights on the board and AI dubbing (Admin > People).
 import { requireMe } from "@/lib/auth";
-import { DUB_LANGS, dubAudio, dubKey, dubStatus, isDubLang, startDub } from "@/lib/dubbing";
+import { DUB_LANGS } from "@/lib/dub-langs";
+import { dubAudio, dubKey, dubStatus, isDubLang, startDub } from "@/lib/dubbing";
 import { creditsLeft } from "@/lib/elevenlabs";
 import { r2Ready, signR2 } from "@/lib/r2";
 import { supabaseServer } from "@/lib/supabase/server";

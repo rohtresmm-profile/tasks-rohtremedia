@@ -12,7 +12,7 @@ import { dueShort } from "@/lib/due";
 import { previewCover } from "@/lib/cover";
 import { r2Ready, viewR2 } from "@/lib/r2";
 import { aiReady } from "@/lib/ai-rewrite";
-import { DUB_LANGS } from "@/lib/dubbing";
+import { DUB_LANGS } from "@/lib/dub-langs";
 import type { Repeat } from "@/lib/due";
 import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 

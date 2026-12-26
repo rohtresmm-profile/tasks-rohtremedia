@@ -12,12 +12,8 @@ import { IconChevron, IconDownload } from "@/components/icons";
 import { Button } from "@/components/ui/core/button";
 import { Dialog } from "@/components/ui/core/dialog";
 import { Select } from "@/components/ui/core/select";
+import { DUB_LANGS as LANGS } from "@/lib/dub-langs";
 
-const LANGS = [
-  ["hi", "Hindi"], ["es", "Spanish"], ["pt", "Portuguese"], ["ar", "Arabic"], ["id", "Indonesian"], ["fr", "French"],
-  ["de", "German"], ["it", "Italian"], ["ja", "Japanese"], ["ko", "Korean"], ["ru", "Russian"], ["tr", "Turkish"],
-  ["ta", "Tamil"], ["bn", "Bengali"], ["ur", "Urdu"], ["fil", "Filipino"], ["pl", "Polish"], ["nl", "Dutch"],
-] as const;
 const LENGTHS = [["30", "First 30 seconds"], ["60", "First 1 minute"], ["120", "First 2 minutes"]] as const;
 const STORE = "rt-dub-test";
 
@@ -27,7 +23,7 @@ type State = { status: string; error: string | null; creditsUsed: number | null;
 export function DubTest({ ready }: { ready: boolean }) {
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
-  const [lang, setLang] = useState("hi");
+  const [lang, setLang] = useState<string>(LANGS[0][0]);
   const [secs, setSecs] = useState("30");
   const [job, setJob] = useState<Job | null>(null);
   const [state, setState] = useState<State | null>(null);
