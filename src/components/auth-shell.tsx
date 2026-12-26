@@ -5,24 +5,20 @@ import { Wordmark } from "@/components/brand";
 
 export function AuthShell({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
   return (
-    <div className="auth-page">
-      <div className="auth-deco auth-deco-left" aria-hidden="true">
-        <div className="deco-list">
-          <span className="deco-head">SCRIPTING · 02</span>
-          <span className="deco-card"><i className="deco-label deco-red" />Best 5 comps<em>●●●○○○○</em></span>
-          <span className="deco-card"><i className="deco-label deco-tape" />Patch notes<em>●○○○○○○</em></span>
-        </div>
+    <div className="pb-auth">
+      <div className="pb-deco" data-side="left" aria-hidden="true">
+        <b>SCRIPTING · 02</b>
+        <span><i />Best 5 comps<em>●●●○○○○</em></span>
+        <span><i data-dark="" />Patch notes<em>●○○○○○○</em></span>
       </div>
-      <div className="auth-deco auth-deco-right" aria-hidden="true">
-        <div className="deco-list">
-          <span className="deco-head">PUBLISHED · 06</span>
-          <span className="deco-card deco-thumb"><b>5 MISTAKES</b></span>
-          <span className="deco-card">Hidden combos<em className="deco-warn">D-03</em></span>
-        </div>
+      <div className="pb-deco" data-side="right" aria-hidden="true">
+        <b>PUBLISHED · 06</b>
+        <span data-thumb="">5 MISTAKES</span>
+        <span>Hidden combos<em data-soon="">D-03</em></span>
       </div>
 
-      <Link href="/" className="auth-logo" aria-label="Rohtrello home"><Wordmark by size={36} /></Link>
-      <main className="auth-box">{children}</main>
+      <Link href="/" className="pb-auth-logo" aria-label="Rohtrello home"><Wordmark by size={36} /></Link>
+      <main className="pb-auth-box">{children}</main>
       {foot}
     </div>
   );

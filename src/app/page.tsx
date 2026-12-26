@@ -3,6 +3,7 @@ import { APP_NAME, COMPANY, LogoMark, Wordmark } from "@/components/brand";
 import {
   IconArrowRight, IconAudio, IconCheck, IconClock, IconComment, IconLock, IconPaperclip, IconPlay, IconSearch, IconSpark,
 } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
 import { Reveal } from "@/components/reveal";
 import { LandingNav } from "@/components/landing/motion";
 import { getMe } from "@/lib/auth";
@@ -42,11 +43,11 @@ function Ring({ done, size = 30 }: { done: number; size?: number }) {
 export default async function Landing() {
   const me = await getMe();
   const cta = me ? (
-    <Link href="/boards" className="btn btn-primary btn-lg">Open your boards <IconArrowRight size={18} /></Link>
+    <Button kind="primary" size="xl" href="/boards" iconEnd={<IconArrowRight size={16} />}>Open your boards</Button>
   ) : (
     <>
-      <Link href="/login" className="btn btn-primary btn-lg">Sign in <IconArrowRight size={18} /></Link>
-      <Link href="/signup" className="btn btn-lg lz-btn-ghost">I have an invite</Link>
+      <Button kind="primary" size="xl" href="/login" iconEnd={<IconArrowRight size={16} />}>Sign in</Button>
+      <Button size="xl" href="/signup">I have an invite</Button>
     </>
   );
 
@@ -60,9 +61,9 @@ export default async function Landing() {
         </nav>
         <div className="lz-nav-end">
           {me ? (
-            <Link href="/boards" className="btn btn-primary btn-sm">Open boards <IconArrowRight size={15} /></Link>
+            <Button kind="primary" size="md" href="/boards" iconEnd={<IconArrowRight size={16} />}>Open boards</Button>
           ) : (
-            <Link href="/login" className="btn btn-primary btn-sm">Sign in</Link>
+            <Button kind="primary" size="md" href="/login">Sign in</Button>
           )}
         </div>
       </LandingNav>
@@ -87,7 +88,7 @@ export default async function Landing() {
           <p className="lz-lead">{APP_NAME} is {COMPANY}&apos;s own workspace for video. Each video is a card that carries its titles, thumbnails, script, voice-over and render, and moves list by list until it ships.</p>
           <div className="lz-cta">
             {cta}
-            <a href="#tour" className="lz-play"><span><IconPlay size={14} /></span> Watch it work</a>
+            <a href="#tour" className="lz-play"><span><IconPlay size={16} /></span> Watch it work</a>
           </div>
           <p className="lz-note"><IconLock size={13} /> Internal tool · invite only</p>
         </div>

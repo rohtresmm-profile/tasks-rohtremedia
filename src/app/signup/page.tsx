@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { signUp } from "./actions";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { PasswordField } from "@/components/ui/core/password-field";
+import { Submit } from "@/components/ui/core/submit";
 
 export const metadata = { title: "Create your login" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -17,41 +17,41 @@ export default async function SignupPage({ searchParams }: { searchParams: Searc
   const email = typeof sp.email === "string" ? sp.email : "";
 
   return (
-    <AuthShell foot={<p className="auth-foot">Already have a login? <Link href="/login">Sign in</Link></p>}>
-      <span className="step-chip">Invite only</span>
-      <h1>Create your login</h1>
-      <p className="auth-sub">Enter the email the owner invited and the code they sent you.</p>
+    <AuthShell foot={<p className="pb-foot">Already have a login? <Link href="/login">Sign in</Link></p>}>
+      <header className="pb-auth-head">
+        <span className="ui-tag" data-tone="brand">Invite only</span>
+        <h1>Create your login</h1>
+        <p>Enter the email the owner invited and the code they sent you.</p>
+      </header>
 
-      <form action={signUp} className="form">
-        <label className="field">
+      <form action={signUp} className="pb-form">
+        <label className="ui-field">
           <span>Email</span>
-          <input name="email" type="email" autoComplete="username" defaultValue={email} required autoFocus={!email} />
+          <input className="ui-input" name="email" type="email" autoComplete="username" defaultValue={email} required autoFocus={!email} />
         </label>
-        <label className="field">
+        <label className="ui-field">
           <span>Invite code</span>
-          <input name="code" required autoComplete="one-time-code" placeholder="ABCD-EFGH-JKMN" className="code-input" maxLength={20} autoFocus={Boolean(email)} />
+          <input className="ui-input pb-code" name="code" required autoComplete="one-time-code" placeholder="ABCD-EFGH-JKMN" maxLength={20} autoFocus={Boolean(email)} />
         </label>
-        <label className="field">
+        <label className="ui-field">
           <span>Your name</span>
-          <input name="name" maxLength={80} autoComplete="name" required placeholder="Shown on cards and boards" />
+          <input className="ui-input" name="name" maxLength={80} autoComplete="name" required placeholder="Shown on cards and boards" />
         </label>
-        <div className="form-grid">
-          <label className="field">
+        <div className="pb-pair">
+          <label className="ui-field">
             <span>Password</span>
-            <PasswordInput name="password" autoComplete="new-password" minLength={12} required />
+            <PasswordField name="password" autoComplete="new-password" minLength={12} required />
           </label>
-          <label className="field">
+          <label className="ui-field">
             <span>Repeat it</span>
-            <PasswordInput name="repeat" autoComplete="new-password" minLength={12} required />
+            <PasswordField name="repeat" autoComplete="new-password" minLength={12} required />
           </label>
         </div>
-        <p className="field-hint">At least 12 characters. The code works once and runs out after 7 days.</p>
-        {error && (
-          <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
-        )}
-        <SubmitButton className="btn btn-primary btn-block">Create login</SubmitButton>
+        <p className="ui-help">At least 12 characters. The code works once and runs out after 7 days.</p>
+        {error && <p className="ui-error" role="alert"><IconAlert size={16} /> {error}</p>}
+        <Submit size="xl" full>Create login</Submit>
       </form>
-      <p className="auth-note"><IconLock size={14} /> No code? Ask an admin to invite you from the admin panel.</p>
+      <p className="pb-note"><IconLock size={14} /> No code? Ask an admin to invite you from the admin panel.</p>
     </AuthShell>
   );
 }

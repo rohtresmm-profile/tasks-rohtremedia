@@ -1,10 +1,10 @@
-import Link from "next/link";
-import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { IconAlert, IconLock } from "@/components/icons";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { signIn } from "./actions";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui/core/button";
+import { PasswordField } from "@/components/ui/core/password-field";
+import { Submit } from "@/components/ui/core/submit";
 
 export const metadata = { title: "Sign in" };
 
@@ -34,29 +34,29 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const conn = await connection();
 
   return (
-    <AuthShell foot={<p className={`status-dot ${conn.ok ? "is-ok" : "is-bad"}`}>{conn.text}</p>}>
-      <h1>Sign in to your boards</h1>
-      <p className="auth-sub">Use the login the owner made for you.</p>
+    <AuthShell foot={<p className="pb-foot" role="status"><i data-ok={conn.ok || undefined} aria-hidden="true" /> {conn.text}</p>}>
+      <header className="pb-auth-head">
+        <h1>Sign in to your boards</h1>
+        <p>Use the login the owner made for you.</p>
+      </header>
 
-      <form action={signIn} className="form">
+      <form action={signIn} className="pb-form">
         <input type="hidden" name="next" value={next} />
-        <label className="field">
+        <label className="ui-field">
           <span>Email</span>
-          <input name="email" type="email" autoComplete="username" placeholder="you@example.com" required autoFocus />
+          <input className="ui-input" name="email" type="email" autoComplete="username" placeholder="you@example.com" required autoFocus />
         </label>
-        <label className="field">
+        <label className="ui-field">
           <span>Password</span>
-          <PasswordInput name="password" autoComplete="current-password" required />
+          <PasswordField name="password" autoComplete="current-password" required />
         </label>
-        {error && (
-          <p className="field-error" role="alert"><IconAlert size={16} /> {error}</p>
-        )}
-        <SubmitButton className="btn btn-primary btn-block">Sign in</SubmitButton>
+        {error && <p className="ui-error" role="alert"><IconAlert size={16} /> {error}</p>}
+        <Submit size="xl" full>Sign in</Submit>
       </form>
 
-      <div className="auth-split"><span>or</span></div>
-      <Link href="/signup" className="btn btn-outline btn-block">I have an invite code</Link>
-      <p className="auth-note"><IconLock size={14} /> Invite only. There is no public sign-up. Forgot your password? Ask the owner.</p>
+      <div className="pb-or"><span>or</span></div>
+      <Button href="/signup" size="xl" full>I have an invite code</Button>
+      <p className="pb-note"><IconLock size={14} /> Invite only. There is no public sign-up. Forgot your password? Ask the owner.</p>
     </AuthShell>
   );
 }

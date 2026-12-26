@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P5 approved by the owner; P6 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P6 approved by the owner; P7 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -35,7 +35,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P3** | built, tested and approved by the owner 2026-12-26 (commit `aea4cf0`, follow-up `6c31482`) |
 | **P4** | built, approved by the owner 2026-12-26 (commit `808a9eb`) |
 | **P5** | built, approved by the owner 2026-12-26 (commit `09806f8`, follow-up `d536798`) |
-| **P6** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P7, Sonnet 5.6, medium |
+| **P6** | built, approved by the owner 2026-12-26 (commit `68b246d`) |
+| **P7** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P8, Opus 5.6, high |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -111,9 +112,17 @@ P6 notes (Settings and the admin panel):
 - `.admin-head`, `.admin-tabs`, `.admin-tab` keep their names and today's look (gliding red line, page change). The API documentation button keeps `btn-ai-box`. `Crumbs` keeps its old styles.
 - Integrations: "Server setting" is a grey tag now (it works, so it is not a warning). Results of a key test stay on the page until the next try.
 - `FormDialog` takes the server action and closes when the server has answered.
-- Nothing uses `src/components/ui/popover.tsx` and `src/components/ui/select.tsx` any more: **delete them once the owner OKs it.** `submit-button.tsx` and `password-input.tsx` go after P7.
+- Nothing uses `src/components/ui/popover.tsx` and `src/components/ui/select.tsx` any more: **delete them once the owner OKs it.** `submit-button.tsx` and `password-input.tsx` are unused since P7: same question.
 - No longer used, **kept until the owner OKs removal**: `.st`, `.st-*`, `.prs*`, `.ps`, `.ps-*`, `.ig`, `.ig-*`, `.igt*`, `.dv-*`, `.dev-*`, `.fd*`, `.audit*`, `.stat-*` (old tiles), `.mini-*`, `.todo`, `.quick`, `.person-*`,
   `.facts`, `.people*`, `.secret*`, `.mp*`, `.ar-*`, `.dc-confirm*`, `.fa-switch`, `.flash*`, `.role-pill*`, `.status-ok/-bad/-wait`. Check each name again before removing it.
+
+P7 notes (public pages):
+- Styles: `src/styles/public.css`, classes start with `pb-`: sign in, sign up, join a board, API documentation. The docs use the side menu of Settings (`.pg-side`).
+- Docs sections are `.pb-page`; `docs-nav.tsx` shows one by setting `data-shown`. Links between sections must stay plain `<a href="#…">` (with the `ui-btn` look where needed): a Next
+  `Link` changes the address without telling the page.
+- Landing page: same look, copy and motion. Buttons are the shared ones, nothing turns red on hover, and the headline shrinks with the window's height so the buttons fit on a small laptop.
+  Its demo board (`.lv-*`) still takes its styles from `theme-creator-red.css`: move those rules into `landing.css` before that file is removed.
+- No longer used, **kept until the owner OKs removal**: `.docs*`, `.dn-ico`, `.auth-*`, `.deco-*`, `.step-chip`, `.status-dot`, `.code-input`, `.join*`, `.narrow-page`, `.pw-*`, `.lede`. Check each name again.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`

@@ -7,7 +7,8 @@ import { WEBHOOK_EVENTS } from "@/lib/api/events";
 import { openApi } from "@/lib/api/openapi";
 import { LogoMark } from "@/components/brand";
 import { IconAlert, IconArrowRight, IconBell, IconBolt, IconKey, IconScript, IconSpark, IconUpload } from "@/components/icons";
-import { CodeBlock, CodeTabs, CopyText } from "./copy-code";
+import { Button } from "@/components/ui/core/button";
+import { CodeBlock, CodeTabs, CopyCode, Method } from "./copy-code";
 import { DocsNav, DocsPager, type NavResource } from "./docs-nav";
 import { LIVE_URL } from "@/lib/app-url";
 
@@ -149,63 +150,57 @@ export default async function DevelopersPage() {
   ];
 
   return (
-    <div className="docs">
-      <header className="docs-top">
-        <Link href="/developers" className="tb-brand docs-brand" aria-label="Rohtrello API documentation">
-          <span className="tb-logo"><LogoMark size={30} animated /></span>
+    <div className="pb-docs">
+      <header className="pb-top">
+        <Link href="/developers" className="sh-brand" aria-label="Rohtrello API documentation">
+          <span className="tb-logo"><LogoMark size={32} animated /></span>
           <span className="tb-word">Roh<span>trello</span></span>
-          <span className="docs-chip">Developers</span>
+          <span className="ui-tag">Developers</span>
         </Link>
-        <nav className="docs-top-nav">
+        <nav aria-label="Links">
           <a href={`${base}/openapi.json`} target="_blank" rel="noreferrer">openapi.json</a>
           <Link href="/admin/developers">API keys and webhooks</Link>
-          <Link href="/boards" className="btn btn-primary btn-sm">Open Rohtrello</Link>
+          <Button kind="primary" size="md" href="/boards">Open Rohtrello</Button>
         </nav>
       </header>
 
-      <div className="docs-body">
-        <aside className="docs-side"><DocsNav guides={guides} resources={resources} /></aside>
+      <div className="pg-split">
+        <DocsNav guides={guides} resources={resources} />
 
-        <main className="docs-main">
-          <div id="start" className="docs-page is-shown">
-          <section className="docs-hero">
-            <p className="docs-eyebrow">Rohtrello API · v1</p>
-            <h1>Build on Rohtrello</h1>
-            <p className="docs-lead">
-              Read and change boards and cards from n8n, upload-post, Python and AI agents, and get a signed webhook the moment
-              something happens. Every change runs through the same rules as the app: the Ready-to-publish check, activity log,
-              notifications and automations.
-            </p>
-            <div className="docs-base">
-              <span className="docs-base-label">Base URL</span>
-              <code>{base}</code>
-              <CopyText value={base} />
-            </div>
-            <div className="docs-hero-actions">
-              <Link href="/admin/developers" className="btn btn-primary"><IconKey size={16} /> Get an API key</Link>
-              <a href="#ref-cards" className="btn btn-primary">Browse endpoints <IconArrowRight size={16} /></a>
-            </div>
-          </section>
+        <main className="pg-main"><div className="pb-main">
+          <div id="start" className="pb-page" data-shown="">
+            <section className="pb-hero">
+              <p className="pb-over">Rohtrello API · v1</p>
+              <h1>Build on Rohtrello</h1>
+              <p>
+                Read and change boards and cards from n8n, upload-post, Python and AI agents, and get a signed webhook the moment
+                something happens. Every change runs through the same rules as the app: the Ready-to-publish check, activity log,
+                notifications and automations.
+              </p>
+              <div className="pb-base">
+                <span>Base URL</span>
+                <code>{base}</code>
+                <CopyCode value={base} label="Copy the base URL" />
+              </div>
+              <div className="pb-acts">
+                <Button kind="primary" href="/admin/developers" icon={<IconKey size={16} />}>Get an API key</Button>
+                <a href="#ref-cards" className="ui-btn" data-kind="secondary" data-size="lg"><span className="ui-btn-label">Browse endpoints</span><IconArrowRight size={16} /></a>
+              </div>
+            </section>
 
-          <div className="docs-tiles">
-            {tiles.map((t) => (
-              <a key={t.id} href={`#${t.id}`} className="docs-tile">
-                <span className="docs-tile-icon">{t.icon}</span>
-                <b>{t.title}</b>
-                <span>{t.text}</span>
-              </a>
-            ))}
-          </div>
+            <div className="pb-tiles">
+              {tiles.map((t) => <a key={t.id} href={`#${t.id}`} className="pb-tile">{t.icon}<b>{t.title}</b><span>{t.text}</span></a>)}
+            </div>
           </div>
 
-          <Panel id="quick" icon={<IconBolt size={18} />} title="Quick start">
-            <ol className="docs-steps">
+          <Panel id="quick" icon={<IconBolt size={20} />} title="Quick start">
+            <ol className="pb-list">
               <li>An admin makes a key in <Link href="/admin/developers">Admin → Developers</Link>: read only, or read and write, optionally limited to some boards. It is shown once.</li>
               <li>Send it as a Bearer token with every request.</li>
               <li>Name cards by id or code (<code>TEST-013</code>) and boards by id or code (<code>TEST</code>).</li>
             </ol>
             <CodeBlock lang="bash" code={`export ROHTRELLO_KEY=rtk_your_key_here\ncurl "${base}/boards" -H "Authorization: Bearer $ROHTRELLO_KEY"`} />
-            <dl className="docs-facts">
+            <dl className="ad-facts">
               <div><dt>Format</dt><dd>JSON in, JSON out</dd></div>
               <div><dt>Auth</dt><dd><code>Bearer rtk_…</code></dd></div>
               <div><dt>Limit</dt><dd>120 requests a minute per key</dd></div>
@@ -213,8 +208,8 @@ export default async function DevelopersPage() {
             </dl>
           </Panel>
 
-          <Panel id="auth" icon={<IconKey size={18} />} title="Keys and access">
-            <ul className="docs-list">
+          <Panel id="auth" icon={<IconKey size={20} />} title="Keys and access">
+            <ul className="pb-list">
               <li>A key acts as the admin who made it. Its changes appear in Activity under that admin&apos;s name.</li>
               <li><b>Read</b> keys can only use <code>GET</code>. <b>Write</b> keys can also create and change.</li>
               <li>A key limited to some boards sees nothing else; other boards answer <code>404</code>.</li>
@@ -223,25 +218,27 @@ export default async function DevelopersPage() {
             </ul>
           </Panel>
 
-          <Panel id="errors" icon={<IconAlert size={18} />} title="Errors and limits">
+          <Panel id="errors" icon={<IconAlert size={20} />} title="Errors and limits">
             <CodeBlock lang="json" code={`{ "error": { "code": "not_ready", "message": "Missing: thumbnail B, voice-over" } }`} />
-            <table className="docs-table">
-              <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
-              <tbody>
-                {errorRows.map(([s, c, m]) => (
-                  <tr key={s}><td><span className={`docs-status docs-status-${s[0]}`}>{s}</span></td><td><code>{c}</code></td><td>{m}</td></tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="docs-callouts">
-              <p><b>Safe retries.</b> Send an <code>Idempotency-Key</code> header with a <code>POST</code>. Repeating it within 24 hours returns the first answer and changes nothing twice.</p>
-              <p><b>File links</b> (<code>url</code>, <code>download_url</code>) are signed and work for about an hour (<code>url_expires_at</code>). Ask again for fresh ones.</p>
+            <div className="ad-box ad-scroll">
+              <table className="ad-table">
+                <thead><tr><th>Status</th><th>Code</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  {errorRows.map(([s, c, m]) => (
+                    <tr key={s}><td><span className="ui-tag" data-tone="soon">{s}</span></td><td><code>{c}</code></td><td>{m}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="pb-cols">
+              <p className="pb-tip"><b>Safe retries.</b> Send an <code>Idempotency-Key</code> header with a <code>POST</code>. Repeating it within 24 hours returns the first answer and changes nothing twice.</p>
+              <p className="pb-tip"><b>File links</b> (<code>url</code>, <code>download_url</code>) are signed and work for about an hour (<code>url_expires_at</code>). Ask again for fresh ones.</p>
             </div>
           </Panel>
 
-          <Panel id="webhooks" icon={<IconBell size={18} />} title="Webhooks">
+          <Panel id="webhooks" icon={<IconBell size={20} />} title="Webhooks">
             <p>Rohtrello calls your https address when something happens. Add one in Admin → Developers, pick events and boards, and copy the signing secret (<code>whsec_…</code>, shown once).</p>
-            <div className="docs-events">
+            <div className="pb-events">
               {WEBHOOK_EVENTS.map(([e, d]) => <div key={e}><code>{e}</code><span>{d}</span></div>)}
             </div>
             <CodeBlock lang="http" code={`POST https://your-n8n.example.com/webhook/rohtrello
@@ -255,7 +252,7 @@ X-Rohtrello-Signature: sha256=5d41…
   "card": { "id": "…", "code": "TEST-013", "title": "…", "board": { … }, "list": { … }, "path": "/b/TEST?card=13" },
   "data": {}
 }`} />
-            <ul className="docs-list">
+            <ul className="pb-list">
               <li><b>Verify every call:</b> HMAC-SHA256 of <code>&lt;timestamp&gt;.&lt;raw body&gt;</code> with the secret, as hex, must equal the signature header. Refuse timestamps older than 5 minutes.</li>
               <li>Answer with any 2xx within 10 seconds. Otherwise it is retried after 1, 5 and 30 minutes, then marked failed (<b>Try again</b> in the delivery log).</li>
               <li><code>card.moved</code> carries <code>data.from_list</code> and <code>data.to_list</code>. For the rest, call <code>GET /cards/{"{card.id}"}</code>.</li>
@@ -263,16 +260,16 @@ X-Rohtrello-Signature: sha256=5d41…
             </ul>
           </Panel>
 
-          <Panel id="n8n" icon={<IconBolt size={18} />} title="n8n">
+          <Panel id="n8n" icon={<IconBolt size={20} />} title="n8n">
             <h3>Call the API</h3>
-            <ol className="docs-steps">
+            <ol className="pb-list">
               <li>Credentials → New → <b>Header Auth</b>. Name <code>Authorization</code>, value <code>Bearer rtk_…</code>.</li>
               <li>Add an <b>HTTP Request</b> node, Authentication <i>Generic credential type → Header Auth</i>, pick it.</li>
               <li>URL e.g. <code>{base}/cards/{"{{ $json.card.id }}"}</code>. For writes pick the method and Body Content Type <i>JSON</i>.</li>
               <li>Shortcut: <b>Import cURL</b> in the HTTP Request node accepts every curl example on this page.</li>
             </ol>
             <h3>Receive webhooks</h3>
-            <ol className="docs-steps">
+            <ol className="pb-list">
               <li>Add a <b>Webhook</b> node (POST), Options → turn on <b>Raw Body</b>, copy its <i>Production URL</i>.</li>
               <li>Paste it in Admin → Developers → Add a webhook, then <b>Send test</b>.</li>
               <li>Add a <b>Code</b> node after it to check the signature:</li>
@@ -286,10 +283,10 @@ const want = 'sha256=' + crypto.createHmac('sha256', $env.ROHTRELLO_WEBHOOK_SECR
 if (want !== h['x-rohtrello-signature']) throw new Error('Bad signature');
 if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) throw new Error('Too old');
 return [{ json: JSON.parse(raw) }];`} />
-            <p className="docs-note">Where n8n stores the raw body can differ between versions; check the Webhook node&apos;s output once and adjust <code>$binary.data</code> if needed. On self-hosted n8n allow <code>crypto</code> (<code>NODE_FUNCTION_ALLOW_BUILTIN=crypto</code>).</p>
+            <p className="pb-tip">Where n8n stores the raw body can differ between versions; check the Webhook node&apos;s output once and adjust <code>$binary.data</code> if needed. On self-hosted n8n allow <code>crypto</code> (<code>NODE_FUNCTION_ALLOW_BUILTIN=crypto</code>).</p>
           </Panel>
 
-          <Panel id="python" icon={<IconScript size={18} />} title="Python">
+          <Panel id="python" icon={<IconScript size={20} />} title="Python">
             <h3>Client</h3>
             <CodeBlock lang="python" code={`import os, requests
 
@@ -338,10 +335,10 @@ def hook():
     return "", 204`} />
           </Panel>
 
-          <Panel id="agents" icon={<IconSpark size={18} />} title="AI agents">
-            <div className="docs-two">
-              <div className="docs-mini"><b>From the OpenAPI file</b><span>Point an OpenAPI-aware builder at <code>{base}/openapi.json</code>: custom GPT actions, LangChain&apos;s OpenAPI toolkit, n8n&apos;s AI Agent with HTTP Request tools. Every endpoint has a plain summary the model can read.</span></div>
-              <div className="docs-mini"><b>Hand-written tools</b><span>Wrap only the calls the agent needs. Give it its own key, limited to its boards, and read only unless it must change things.</span></div>
+          <Panel id="agents" icon={<IconSpark size={20} />} title="AI agents">
+            <div className="pb-cols">
+              <div className="pb-tip" data-title=""><b>From the OpenAPI file</b><span>Point an OpenAPI-aware builder at <code>{base}/openapi.json</code>: custom GPT actions, LangChain&apos;s OpenAPI toolkit, n8n&apos;s AI Agent with HTTP Request tools. Every endpoint has a plain summary the model can read.</span></div>
+              <div className="pb-tip" data-title=""><b>Hand-written tools</b><span>Wrap only the calls the agent needs. Give it its own key, limited to its boards, and read only unless it must change things.</span></div>
             </div>
             <CodeBlock lang="python · tools for any agent framework" code={`# Each function is one tool; the docstring is what the model reads.
 def find_cards(text: str = "", board: str = "TEST") -> list:
@@ -359,11 +356,11 @@ def write_titles(card: str, a: str, b: str, c: str) -> dict:
 def comment(card: str, text: str) -> dict:
     """Leave a note on the card for the team."""
     return call("POST", f"/cards/{card}/comments", json={"body": text})["comment"]`} />
-            <p className="docs-note">Moves into Ready to publish are refused (409) until the card is complete, so an agent cannot skip the team&apos;s checks.</p>
+            <p className="pb-tip">Moves into Ready to publish are refused (409) until the card is complete, so an agent cannot skip the team&apos;s checks.</p>
           </Panel>
 
-          <Panel id="upload-post" icon={<IconUpload size={18} />} title="Example: upload-post when a card is ready">
-            <ol className="docs-flow">
+          <Panel id="upload-post" icon={<IconUpload size={20} />} title="Example: upload-post when a card is ready">
+            <ol className="pb-flow">
               <li><b>Webhook</b><span><code>card.ready_to_publish</code> arrives in n8n.</span></li>
               <li><b>Read the card</b><span><code>GET /cards/{"{card.id}"}</code>: <code>title.text</code>, <code>description</code>, <code>thumbnail[thumbnail.chosen].download_url</code>, <code>final_render_url</code>.</span></li>
               <li><b>Upload</b><span>Send them to upload-post.</span></li>
@@ -373,21 +370,18 @@ def comment(card: str, text: str) -> dict:
           </Panel>
 
           {byTag.map((g) => (
-            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="docs-page docs-res">
-              <div className="docs-res-head">
+            <section key={g.tag} id={`ref-${slug(g.tag)}`} className="pb-page pb-res">
+              <div className="pb-res-head">
                 <div>
-                  <p className="docs-eyebrow">REST API</p>
+                  <p className="pb-over">REST API</p>
                   <h2>{g.tag}</h2>
                   <p>{TAG_TEXT[g.tag] ?? ""}</p>
                 </div>
-                <div className="docs-opbox">
+                <div className="pb-calls">
                   <p>Operations</p>
-                  <div className="docs-opbox-list">
+                  <div>
                     {g.ops.map((o) => (
-                      <a key={o.method + o.path} href={`#${opId(o.method, o.path)}`}>
-                        <span className={`docs-opbox-m docs-opbox-${o.method}`}>{o.method === "delete" ? "DEL" : o.method.toUpperCase()}</span>
-                        <code>{o.path}</code>
-                      </a>
+                      <a key={o.method + o.path} href={`#${opId(o.method, o.path)}`}><Method name={o.method} /> <code>{o.path}</code></a>
                     ))}
                   </div>
                 </div>
@@ -398,23 +392,20 @@ def comment(card: str, text: str) -> dict:
                 const body = op.requestBody ? fields(op.requestBody.content["application/json"].schema, spec.components.schemas) : [];
                 const t = opTitle(op.summary);
                 return (
-                  <article key={method + path} id={opId(method, path)} className="docs-opr">
-                    <div className="docs-opr-text">
-                      <h3>
-                        <span className={`docs-m docs-m-${method}`}>{method === "delete" ? "DEL" : method.toUpperCase()}</span>
-                        {t.title}
-                      </h3>
-                      <div className="docs-opr-tags">
-                        <span className={t.write ? "docs-tag docs-tag-write" : "docs-tag"}>{t.write ? "Write key" : "Read key"}</span>
-                        {idem && <span className="docs-tag">Idempotency-Key</span>}
+                  <article key={method + path} id={opId(method, path)} className="pb-op">
+                    <div className="pb-op-text">
+                      <h3><Method name={method} /> {t.title}</h3>
+                      <div className="pb-op-tags">
+                        <span className="ui-tag" data-tone={t.write ? "brand" : undefined}>{t.write ? "Write key" : "Read key"}</span>
+                        {idem && <span className="ui-tag">Idempotency-Key</span>}
                       </div>
                       {op.description && <p>{op.description}</p>}
                       {params.length > 0 && (<>
                         <h4>{params.some((p) => p.in === "path") ? "Path and query parameters" : "Query parameters"}</h4>
-                        <dl className="docs-fields">
+                        <dl className="pb-fields">
                           {params.map((p) => (
                             <div key={p.name}>
-                              <dt><code>{p.name}</code>{p.required && <span className="docs-req">*</span>}<span className="docs-type">{p.in}</span></dt>
+                              <dt><code>{p.name}</code>{p.required && <b title="Required">*</b>}<span>{p.in}</span></dt>
                               <dd>{p.description ?? ""}</dd>
                             </div>
                           ))}
@@ -422,29 +413,27 @@ def comment(card: str, text: str) -> dict:
                       </>)}
                       {body.length > 0 && (<>
                         <h4>Body (JSON)</h4>
-                        <dl className="docs-fields">
+                        <dl className="pb-fields">
                           {body.map((f) => (
                             <div key={f.name}>
-                              <dt><code>{f.name}</code>{f.required && <span className="docs-req">*</span>}<span className="docs-type">{f.type}</span></dt>
+                              <dt><code>{f.name}</code>{f.required && <b title="Required">*</b>}<span>{f.type}</span></dt>
                               <dd>{f.note}</dd>
                             </div>
                           ))}
                         </dl>
                       </>)}
                     </div>
-                    <div className="docs-opr-code">
-                      <CodeTabs title={path} method={method} samples={samples(base, method, path, op)} />
-                    </div>
+                    <CodeTabs title={path} method={method} samples={samples(base, method, path, op)} />
                   </article>
                 );
               })}
             </section>
           ))}
           <DocsPager order={[...guides, ...resources.map((r) => ({ id: r.id, label: r.label }))]} />
-          <footer className="docs-foot">
+          <footer className="pb-foot-line">
             <LogoMark size={20} /> <span>Rohtrello by RohTre Media · API v1 · Questions or a missing endpoint: ask the Rohtrello admin.</span>
           </footer>
-        </main>
+        </div></main>
       </div>
     </div>
   );
@@ -452,8 +441,8 @@ def comment(card: str, text: str) -> dict:
 
 function Panel({ id, icon, title, children }: { id: string; icon: React.ReactNode; title: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="docs-page docs-panel">
-      <header className="docs-panel-head"><span className="docs-panel-icon">{icon}</span><h2>{title}</h2></header>
+    <section id={id} className="pb-page pb-guide">
+      <header className="pb-guide-head">{icon}<h2>{title}</h2></header>
       {children}
     </section>
   );
