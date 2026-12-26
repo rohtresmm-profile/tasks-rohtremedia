@@ -43,6 +43,9 @@ P1 notes (the app frame):
   `.side-link`, `.side-board`, `.topbar-search`, `.topbar-create`, `.topbar-menu`, `.ts-*`, `.apps-*`, `.ws-*`, `.cb-pop`,
   `.inbox-head/item/foot`, `.board-toast`, `.menu-pop`. Check each name again before removing it.
 
+- Page changes (2026-12-26): `.sh-top` has its own `view-transition-name`, so the moving page never covers the top bar. Any other bar that
+  must stay on top during a page change needs the same (names must be unique on the page). Slides move 20px, less than any page padding.
+
 P2 notes (the board page):
 - Styles: `src/styles/board.css`, classes start with `bd-`. Lists, card faces, "Add a card" / "Add another list" forms, background and
   dragging were not touched (board rule). `.board-bar`, `.board-bar-end`, `.board-code`, `.board-client`, `.board-role` keep their names.

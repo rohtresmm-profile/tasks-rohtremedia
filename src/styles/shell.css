@@ -6,6 +6,14 @@
 
 /* ------------------------------------------------------------ top bar */
 .sh-top { gap: var(--ui-s2); padding: 0 var(--ui-s4) 0 var(--ui-s3); }
+/* While a page changes, the browser draws the moving page above everything else.
+   The top bar is its own layer on top of that, solid and still, so a scrolled
+   page never slides over it (owner, 2026-12-26). */
+@media screen { .sh-top { view-transition-name: sh-top; } }
+::view-transition-group(sh-top) { z-index: 100; animation: none; background: var(--surface); }
+::view-transition-old(sh-top) { display: none; }
+::view-transition-new(sh-top) { animation: none; }
+
 .sh-brand { display: flex; align-items: center; gap: 10px; flex: none; min-width: calc(var(--sidebar-w) - 104px); margin-left: var(--ui-s1); color: var(--fg); text-decoration: none; }
 .sh-brand:focus-visible { outline: none; border-radius: var(--ui-r-ctl); box-shadow: var(--ui-ring); }
 
