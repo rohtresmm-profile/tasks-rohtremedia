@@ -24,9 +24,11 @@
 .pg-start p { margin: 0 0 var(--ui-s3); font-size: var(--ui-text-body); line-height: var(--ui-lh-ui); color: var(--fg-2); }
 
 /* a page with its own side menu, the same measures as Settings */
-.pg-split { display: grid; grid-template-columns: 280px minmax(0, 1fr); min-height: 100%; }
+.pg-split { --side: 280px; position: relative; display: grid; grid-template-columns: var(--side) minmax(0, 1fr); min-height: 100%; }
+/* its white column reaches the bottom of the page, however long the page is */
+.pg-split::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: var(--side); border-right: 1px solid var(--ui-line); background: var(--surface); }
 .pg-side { position: sticky; top: 0; align-self: start; height: calc(100dvh - var(--topbar-h)); padding: 0 var(--ui-s3) var(--ui-s10); overflow-y: auto; overscroll-behavior: contain;
-  border-right: 1px solid var(--ui-line); background: var(--surface); scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; }
+  scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; }
 .pg-main { min-width: 0; padding: 28px var(--ui-s8) 80px; }
 .pg-col { max-width: 1120px; }
 .pg-nav { display: grid; gap: 2px; padding-top: var(--ui-s3); }
@@ -186,11 +188,12 @@
 .pg-cal-none { margin: var(--ui-s4) 0 0; font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-3); }
 
 /* ------------------------------------------------------------ smaller screens (the full phone pass is P8) */
-@media (max-width: 1100px) { .pg-split { grid-template-columns: 240px minmax(0, 1fr); } .pg-main { padding-inline: var(--ui-s6); } }
+@media (max-width: 1100px) { .pg-split { --side: 240px; } .pg-main { padding-inline: var(--ui-s6); } }
 @media (max-width: 760px) {
   .pg { padding: var(--ui-s5) 14px 56px; }
   .pg-split { grid-template-columns: minmax(0, 1fr); align-content: start; }
-  .pg-side { position: static; height: auto; padding: var(--ui-s2) 14px; border-right: 0; border-bottom: 1px solid var(--ui-line); }
+  .pg-split::before { content: none; }
+  .pg-side { position: static; height: auto; padding: var(--ui-s2) 14px; background: var(--surface); border-bottom: 1px solid var(--ui-line); }
   .pg-main { padding: var(--ui-s5) 14px 80px; }
   .pg-nav { display: flex; gap: var(--ui-s1); padding: 0 0 var(--ui-s1); overflow-x: auto; scrollbar-width: none; }
   .pg-nav::-webkit-scrollbar { display: none; }

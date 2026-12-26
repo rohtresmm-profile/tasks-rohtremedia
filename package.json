@@ -10,6 +10,7 @@
     "db:push:dry": "supabase db push --remote --dry-run",
     "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts",
     "check": "node scripts/check.mjs",
+    "unused": "node scripts/unused.mjs",
     "check:all": "node scripts/check.mjs --all",
     "check:clean": "node scripts/check.mjs --clean"
   },

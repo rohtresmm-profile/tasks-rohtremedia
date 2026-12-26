@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/core/button";
 import { PasswordField } from "@/components/ui/core/password-field";
 import { Group, PageHead, RoleTag, Setting } from "@/components/ui/core/setting";
 import { Submit } from "@/components/ui/core/submit";
-import { ProfileSummary } from "./profile-summary";
+import { StudioProfile } from "./studio-profile";
 
 export const metadata = { title: "Settings" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -67,28 +67,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const allowed = [...PERSONAL.map((t) => t[0]), ...WORKSPACE.filter((t) => !t[3] || me.isOwner).map((t) => t[0])];
   const tab: Tab = allowed.includes(asked) ? asked : "profile";
   const supabase = await supabaseServer();
-  const display = me.name || me.email;
   const { current: ws } = await currentWorkspace(me.id);
   const wsName = ws?.name ?? "RohTre Media";
 
   let body: React.ReactNode = null;
 
   if (tab === "profile") {
-    // OpenRouter-style profile (2026-12-25): who you are, a year of your
-    // activity, then name and password as settings rows.
-    const { data: acts } = await supabase.from("activity").select("at").eq("actor_id", me.id)
-      .gte("at", new Date(Date.now() - 372 * 86_400_000).toISOString()).order("at", { ascending: false }).limit(10000);
+    // our own video studio page (owner, 2026-12-26), then name and password
     body = (
       <>
-        <header className="ad-who">
-          <Avatar name={display} size={56} />
-          <div className="ad-who-text">
-            <h1>{me.name || "No name yet"}</h1>
-            <p>{me.email} <RoleTag role={me.isOwner ? "admin" : "member"} /></p>
-          </div>
-        </header>
-        <ProfileSummary times={(acts ?? []).map((r) => r.at)} />
-        <Group title="About">
+        <StudioProfile me={me} />
+        <Group title="Your details">
           <form action={updateName} className="ad-box">
             <Setting as="label" title="Name" text="Shown on cards, comments and activity to everyone on your boards.">
               <input className="ui-input ad-input" name="name" defaultValue={me.name} maxLength={80} required />

@@ -37,6 +37,7 @@ Cloudflare R2 (files) · Vercel. Services: OpenAI, ElevenLabs, YouTube Data API,
 |---|---|
 | `npm run dev` | Runs Rohtrello at http://localhost:3000 |
 | `npm run check` | Type check, unused code, secrets (about half a minute) |
+| `npm run unused` | Lists files and CSS classes nothing uses (only looks, never deletes) |
 | `npm run check:all` | The same plus a production build and the database security test |
 | `npm run db:types` | Refreshes the database types after a migration |
 
