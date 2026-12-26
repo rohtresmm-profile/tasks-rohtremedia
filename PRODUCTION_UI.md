@@ -70,6 +70,9 @@ Dubbing (owner, 2026-12-26, moved forward from P4):
 - `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
 - No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.
 
+Integrations tests (owner, 2026-12-26, moved forward from P6): "Tests" is a list like the services above it; the dubbing test opens in a
+`Dialog`. Styles: `ad-*` in the new `src/styles/admin.css` (P6 goes on there). No longer used, **kept until the owner OKs removal**: `.dt`, `.dt-*`.
+
 How the P0 parts work (needed in P1 to P4):
 - Opening and closing times come from the tokens through `data-status` in `core.css`, not from
   Floating UI's own style helper, so there is one place to change them.

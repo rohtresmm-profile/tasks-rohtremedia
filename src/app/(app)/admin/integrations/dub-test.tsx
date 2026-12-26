@@ -1,11 +1,17 @@
 "use client";
 
-// Admin → Integrations → Dubbing test (Phase 9 test, 2026-12-24). Dubs the first
-// seconds of a video with ElevenLabs so the team can hear the quality and see the
-// credits used before the Dub button is built for cards. Nothing is stored.
+// Admin → Integrations → Tests (2026-12-24; a row that opens a card since
+// 2026-12-26, so it matches the services above it). The dubbing test dubs the
+// first seconds of a video with ElevenLabs, so the team can hear the quality and
+// see the credits used. Nothing is stored. A running test carries on, and keeps
+// being checked, when the card is closed.
 import { useEffect, useRef, useState, useTransition } from "react";
 import { checkDubTest, startDubTest } from "./dub-test-actions";
-import { Select } from "@/components/ui/select";
+import { AudioPlayer } from "@/components/board/audio-player";
+import { IconChevron, IconDownload } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { Dialog } from "@/components/ui/core/dialog";
+import { Select } from "@/components/ui/core/select";
 
 const LANGS = [
   ["hi", "Hindi"], ["es", "Spanish"], ["pt", "Portuguese"], ["ar", "Arabic"], ["id", "Indonesian"], ["fr", "French"],
@@ -19,6 +25,7 @@ type Job = { id: string; lang: string; creditsBefore: number | null; startedAt: 
 type State = { status: string; error: string | null; creditsUsed: number | null; duration: number | null };
 
 export function DubTest({ ready }: { ready: boolean }) {
+  const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [lang, setLang] = useState("hi");
   const [secs, setSecs] = useState("30");
@@ -54,66 +61,87 @@ export function DubTest({ ready }: { ready: boolean }) {
   const langName = LANGS.find(([v]) => v === (job?.lang ?? lang))?.[1] ?? "";
   const elapsed = job ? Math.round((Date.now() - job.startedAt) / 1000) : 0;
 
+  const file = job ? `/api/admin/dub-test/${job.id}/${job.lang}` : "";
+  const begin = () => start(async () => {
+    setError(""); setState(null);
+    const r = await startDubTest(url, lang, Number(secs));
+    if (!r.ok) { setError(r.error); return; }
+    const j: Job = { id: r.id, lang, creditsBefore: r.creditsBefore, startedAt: Date.now(), watermark: r.watermark };
+    sessionStorage.setItem(STORE, JSON.stringify(j));
+    setJob(j);
+  });
+  const again = () => { setJob(null); setState(null); setError(""); };
+
   return (
-    <section className="prs dt">
-      <div className="prs-box">
-        <div className="prs-row dt-top">
-          <span className="prs-text"><b>Dubbing test (ElevenLabs)</b><small>Dub the start of an English video into another language and listen to it here. Checks that the link works, the quality and the credits it uses. Nothing is saved.</small></span>
+    <>
+      <div className="igt">
+        <div className="igt-row igt-headrow" aria-hidden="true">
+          <span>Test</span><span>Status</span><span>Service</span><span>Length</span><span />
         </div>
-        {!ready ? (
-          <div className="prs-row"><span className="prs-text"><b>Not ready</b><small>Save the ElevenLabs key above first (it needs Dubbing: Write).</small></span></div>
-        ) : (
+        <button type="button" className="igt-row ad-row" aria-haspopup="dialog" aria-expanded={open} data-no-loader="" onClick={() => setOpen(true)}>
+          <span className="igt-name"><b>Dubbing test</b><small>Dub the start of an English video and listen to it.</small></span>
+          <span>
+            {!ready ? <span className="status status-bad">Needs a key</span>
+              : busy ? <span className="status status-wait">Dubbing…</span>
+              : state?.status === "dubbed" ? <span className="status status-ok">Done</span>
+              : state?.status === "failed" ? <span className="status status-bad">Failed</span>
+              : <span className="igt-when">Not run yet</span>}
+          </span>
+          <span className="igt-when">ElevenLabs</span>
+          <span className="igt-when">30 s to 2 min</span>
+          <span className="igt-go" aria-hidden="true"><IconChevron size={16} /></span>
+        </button>
+      </div>
+
+      <Dialog open={open} onClose={() => setOpen(false)} title="Dubbing test"
+        description="Checks that the link works, the quality and the credits it uses. Nothing is saved."
+        footer={ready && (
           <>
-            <label className="prs-row">
-              <span className="prs-text"><b>Video link</b><small>A video from your own channel: ElevenLabs needs you to own its rights, music included.</small></span>
-              <span className="prs-field"><input className="prs-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" disabled={busy} /></span>
+            {job && !busy && <Button onClick={again}>New test</Button>}
+            <Button kind="primary" loading={pending} disabled={busy || !url.trim()} onClick={begin}>Start test dub</Button>
+          </>
+        )}>
+        {!ready ? <p className="ui-help">Save the ElevenLabs key first: open ElevenLabs in the list of services. The key needs the permission Dubbing: Write.</p> : (
+          <div className="ad-form">
+            <label className="ui-field">
+              <span>Video link</span>
+              <input className="ui-input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.youtube.com/watch?v=…" inputMode="url" autoComplete="off" spellCheck={false} disabled={busy} />
+              <small>A video from your own channel: ElevenLabs needs you to own its rights, music included.</small>
             </label>
-            <div className="prs-row">
-              <span className="prs-text"><b>Dub into</b><small>The language of the test dub.</small></span>
-              <span className="prs-field"><Select ariaLabel="Language" value={lang} onChange={setLang} disabled={busy} options={LANGS.map(([value, label]) => ({ value, label }))} /></span>
+            <div className="ad-pair">
+              <div className="ui-field">
+                <span>Dub into</span>
+                <Select ariaLabel="Language" value={lang} onChange={setLang} disabled={busy} options={LANGS.map(([value, label]) => ({ value, label }))} />
+              </div>
+              <div className="ui-field">
+                <span>Length</span>
+                <Select ariaLabel="Length" value={secs} onChange={setSecs} disabled={busy} options={LENGTHS.map(([value, label]) => ({ value, label }))} />
+              </div>
             </div>
-            <div className="prs-row">
-              <span className="prs-text"><b>Length</b><small>Dubbing is charged per minute of video, so test with a short part.</small></span>
-              <span className="prs-field"><Select ariaLabel="Length" value={secs} onChange={setSecs} disabled={busy} options={LENGTHS.map(([value, label]) => ({ value, label }))} /></span>
-            </div>
-            {error && <div className="prs-row prs-msg"><p className="field-error" role="alert">{error}</p></div>}
+            <p className="ui-help">Dubbing is charged per minute of video, so test with a short part.</p>
+            {error && <p className="ui-error" role="alert">{error}</p>}
             {job && (
-              <div className="prs-row dt-status" role="status">
+              <div className="ad-result" role="status">
                 {state?.status === "dubbed" ? (
-                  <div className="dt-result">
-                    <p className="dt-done"><span className="status status-ok">Ready</span> {langName} dub{state.duration ? ` · ${Math.round(state.duration)} s` : ""}{state.creditsUsed !== null ? ` · used ${state.creditsUsed.toLocaleString("en-IN")} credits` : ""}</p>
-                    <audio controls preload="metadata" src={`/api/admin/dub-test/${job.id}/${job.lang}`} className="dt-audio" />
-                    {job.watermark && <p className="pu-note">Made with ElevenLabs&rsquo; watermark because the account is on the free plan. Paid plans (Starter and up) dub without it.</p>}
-                    <a className="ig-link" href={`/api/admin/dub-test/${job.id}/${job.lang}`} target="_blank" rel="noreferrer">Open or download the file</a>
-                  </div>
+                  <>
+                    <p className="ad-done"><span className="status status-ok">Ready</span> {langName} dub{state.duration ? ` · ${Math.round(state.duration)} s` : ""}{state.creditsUsed !== null ? ` · used ${state.creditsUsed.toLocaleString("en-IN")} credits` : ""}</p>
+                    <AudioPlayer src={file} name={`${langName} test dub`} duration={state.duration} />
+                    {job.watermark && <p className="ui-help">Made with ElevenLabs&rsquo; watermark because the account is on the free plan. Paid plans (Starter and up) dub without it.</p>}
+                    <Button size="sm" icon={<IconDownload size={16} />} href={file} target="_blank" rel="noreferrer" prefetch={false}>Open or download the file</Button>
+                  </>
                 ) : state?.status === "failed" ? (
-                  <p className="field-error">ElevenLabs could not dub it: {state.error ?? "no reason given"}.</p>
+                  <p className="ui-error">ElevenLabs could not dub it: {state.error ?? "no reason given"}.</p>
                 ) : (
-                  <div className="dt-result">
+                  <>
                     <span className="vo-bar" aria-hidden="true"><i /></span>
-                    <p className="pu-note">Dubbing into {langName}… ElevenLabs downloads the video, separates the voice from the music, translates and re-voices it. Usually a few minutes{elapsed > 20 ? ` (running ${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")})` : ""}. You can leave this page; it carries on.</p>
-                  </div>
+                    <p className="ui-help">Dubbing into {langName}… ElevenLabs downloads the video, separates the voice from the music, translates and re-voices it. Usually a few minutes{elapsed > 20 ? ` (running ${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")})` : ""}. You can close this; it carries on.</p>
+                  </>
                 )}
               </div>
             )}
-            <div className="prs-row prs-foot">
-              {job && !busy && <button type="button" className="btn btn-light" onClick={() => { setJob(null); setState(null); setError(""); }}>New test</button>}
-              <span className="pu-grow" />
-              <button type="button" className="btn btn-primary" data-no-loader data-magnetic disabled={pending || busy || !url.trim()}
-                onClick={() => start(async () => {
-                  setError(""); setState(null);
-                  const r = await startDubTest(url, lang, Number(secs));
-                  if (!r.ok) { setError(r.error); return; }
-                  const j: Job = { id: r.id, lang, creditsBefore: r.creditsBefore, startedAt: Date.now(), watermark: r.watermark };
-                  sessionStorage.setItem(STORE, JSON.stringify(j));
-                  setJob(j);
-                })}>
-                {pending ? "Starting…" : "Start test dub"}
-              </button>
-            </div>
-          </>
+          </div>
         )}
-      </div>
-    </section>
+      </Dialog>
+    </>
   );
 }

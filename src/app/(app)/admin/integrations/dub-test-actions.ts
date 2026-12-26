@@ -37,7 +37,7 @@ async function explain(r: Response): Promise<string> {
 export async function startDubTest(url: string, lang: string, seconds: number): Promise<{ ok: true; id: string; expected: number; creditsBefore: number | null; watermark: boolean } | Fail> {
   await requireAdmin();
   const key = await integrationKey("elevenlabs");
-  if (!key) return { ok: false, error: "Save the ElevenLabs key above first." };
+  if (!key) return { ok: false, error: "Save the ElevenLabs key first." };
   const link = url.trim();
   if (!/^https:\/\/\S+$/.test(link)) return { ok: false, error: "Paste a full link that starts with https://." };
   if (!/^[a-z]{2,3}(-[A-Z]{2})?$/.test(lang)) return { ok: false, error: "Pick a language." };

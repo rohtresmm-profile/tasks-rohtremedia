@@ -1,0 +1,17 @@
+/* Rohtrello production UI: the admin panel (PRODUCTION_UI.md P6). Started early
+   with the Integrations tests (owner, 2026-12-26). Classes start with ad-. */
+
+/* A table row that opens a card: a button that looks like the link rows (.igt-row). */
+.ad-row { width: 100%; border-width: 1px 0 0; border-style: solid; border-color: var(--ui-line); background: none; font: inherit; text-align: left; cursor: pointer; }
+.ad-row:focus-visible { outline: none; border-radius: 0 0 var(--ui-r-box) var(--ui-r-box); box-shadow: inset 0 0 0 2px var(--brand); }
+@media (hover: hover) { .ad-row:hover .igt-go { color: var(--fg); transform: translateX(2px); } }
+
+/* A short form inside a card. */
+.ad-form { display: grid; gap: var(--ui-s4); }
+.ad-form .ui-input { height: var(--ui-ctl-lg); }
+.ad-form .ui-select { width: 100%; }
+.ad-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-s4); }
+.ad-result { display: grid; justify-items: start; gap: var(--ui-s3); padding-top: var(--ui-s4); border-top: 1px solid var(--ui-line); }
+.ad-result .ap-player, .ad-result .vo-bar { width: 100%; margin: 0; }
+.ad-done { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-s2); margin: 0; font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--fg); }
+@media (max-width: 520px) { .ad-pair { grid-template-columns: minmax(0, 1fr); } }
