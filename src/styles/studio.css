@@ -43,9 +43,10 @@
 .vs-side > .ui-help { max-width: 280px; text-align: center; }
 .vs-hang { display: grid; justify-items: center; width: 100%; transform-origin: 50% 0; animation: vs-swing 1400ms var(--ui-ease-out) both; }
 @keyframes vs-swing { 0% { transform: rotate(3deg); } 30% { transform: rotate(-1.8deg); } 58% { transform: rotate(0.8deg); } 80% { transform: rotate(-0.3deg); } 100% { transform: none; } }
-.vs-strap { display: block; width: 22px; height: 44px; margin-bottom: -10px; background: linear-gradient(transparent, var(--pass) 60%); transition: background-color var(--ui-dur-panel-in) ease; }
+.vs-strap { position: relative; z-index: 1; display: block; width: 22px; height: 56px; margin-bottom: -16px; background: linear-gradient(transparent, var(--pass) 50%); transition: background-color var(--ui-dur-panel-in) ease; }
 .vs-pass { position: relative; width: 100%; border: 1px solid var(--ui-line); border-radius: 16px; background: var(--surface); box-shadow: var(--ui-e2); overflow: hidden; }
-.vs-pass-top { display: grid; justify-items: center; gap: var(--ui-s3); height: 116px; padding: var(--ui-s3) var(--ui-s4); background: var(--pass); transition: background-color var(--ui-dur-panel-in) ease; }
+/* the studio name sits right under the slot, clear of the picture (which starts 48px above the edge) */
+.vs-pass-top { display: grid; align-content: start; justify-items: center; gap: var(--ui-s3); height: 124px; padding: var(--ui-s3) var(--ui-s4); background: var(--pass); transition: background-color var(--ui-dur-panel-in) ease; }
 .vs-pass-top > i { width: 44px; height: 8px; border-radius: var(--ui-r-full); background: var(--bg); box-shadow: inset 0 1px 2px rgba(17, 17, 20, 0.3); }
 .vs-pass-top > p { display: flex; align-items: center; gap: var(--ui-s2); max-width: 100%; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-help); font-weight: 600; line-height: 1; color: #fff; }
 .vs-pass-top > p > svg { flex: none; border-radius: 6px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
