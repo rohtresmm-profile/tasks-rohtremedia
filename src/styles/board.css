@@ -195,6 +195,9 @@
 .bd-crew { display: grid; gap: var(--ui-s2); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-2); }
 .bd-crew p { display: flex; align-items: center; gap: 6px; margin: 0; overflow-wrap: anywhere; }
 .bd-crew svg { flex: none; color: var(--fg-3); }
+/* skills: white with an edge, so they stand out on the grey box */
+.bd-crew .bd-chips { gap: 6px; }
+.bd-crew .ui-tag { height: 24px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-sm); background: var(--surface); color: var(--fg); }
 .bd-crew a { font-weight: 500; color: var(--fg); text-decoration: none; }
 @media (hover: hover) { .bd-crew a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .bd-log { display: grid; margin: 0; padding: 0; list-style: none; font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); }
