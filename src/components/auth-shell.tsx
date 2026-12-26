@@ -1,25 +1,34 @@
-// Shared frame for /login and /signup: logo on top, one centred card, two
-// small "cards on a board" drawings at the sides (hidden on small screens).
+// Frame of /login and /signup (owner, 2026-12-26): the form on the left, a
+// slowly turning Rohtrello object on the right, all in one screen without
+// scrolling. The frame is a layout, so the object keeps turning when you go
+// from one page to the other.
 import Link from "next/link";
+import { AuthScene } from "@/components/auth-scene";
 import { Wordmark } from "@/components/brand";
 
-export function AuthShell({ children, foot }: { children: React.ReactNode; foot?: React.ReactNode }) {
+export function AuthFrame({ children }: { children: React.ReactNode }) {
   return (
     <div className="pb-auth">
-      <div className="pb-deco" data-side="left" aria-hidden="true">
-        <b>SCRIPTING · 02</b>
-        <span><i />Best 5 comps<em>●●●○○○○</em></span>
-        <span><i data-dark="" />Patch notes<em>●○○○○○○</em></span>
+      <div className="pb-auth-side">
+        <Link href="/" className="pb-auth-logo" aria-label="Rohtrello home"><Wordmark by size={36} animated /></Link>
+        {children}
       </div>
-      <div className="pb-deco" data-side="right" aria-hidden="true">
-        <b>PUBLISHED · 06</b>
-        <span data-thumb="">5 MISTAKES</span>
-        <span>Hidden combos<em data-soon="">D-03</em></span>
-      </div>
-
-      <Link href="/" className="pb-auth-logo" aria-label="Rohtrello home"><Wordmark by size={36} /></Link>
-      <main className="pb-auth-box">{children}</main>
-      {foot}
+      <AuthScene />
     </div>
+  );
+}
+
+export function AuthBox({ title, text, tag, foot, children }: { title: string; text: string; tag?: string; foot: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <>
+      <main className="pb-auth-box">
+        <header className="pb-auth-head">
+          <h1>{title}{tag && <span className="ui-tag" data-tone="brand">{tag}</span>}</h1>
+          <p>{text}</p>
+        </header>
+        {children}
+      </main>
+      {foot}
+    </>
   );
 }

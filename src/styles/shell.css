@@ -62,8 +62,15 @@
 .sh-link > svg { box-sizing: border-box; flex: none; width: 28px; height: 28px; padding: 5px; border-radius: var(--ui-r-sm); background: var(--ui-fill-hover); }
 @media (hover: hover) { .sh-link:hover { background: color-mix(in srgb, var(--fg) 5%, transparent); color: var(--fg); } }
 .sh-link:focus-visible, .sh-ws:focus-visible { outline: none; border-radius: var(--ui-r-ctl); box-shadow: var(--ui-ring); }
-.sh-link[aria-current], .sh-link[aria-current]:hover { background: var(--brand); color: #fff; }
-.sh-link[aria-current] > svg { background: rgba(255, 255, 255, 0.2); }
+/* the red highlight glides to the page you open, as in the dock (side-nav.tsx); before
+   the page has started, the current link is simply red */
+.sh-nav-main { position: relative; isolation: isolate; }
+.sh-nav-thumb { position: absolute; z-index: -1; top: 0; left: 0; right: 0; height: var(--ui-ctl-lg); border-radius: var(--ui-r-ctl); background: var(--brand); opacity: 0;
+  transition: transform var(--ui-dur-panel-in) var(--ui-ease-out), height var(--ui-dur-panel-in) var(--ui-ease-out), opacity var(--ui-dur-pop-in) ease; }
+.sh-link > svg { transition: background-color var(--ui-dur-panel-in) ease; }
+.sh-link[data-on], .sh-link[data-on]:hover { background: transparent; color: #fff; }
+.sh-link[data-on] > svg { background: rgba(255, 255, 255, 0.2); }
+.sh-nav-main:not([data-ready]) > .sh-link[data-on] { background: var(--brand); }
 .sh-link.only-phone { display: none; }
 
 /* "← Settings": first row of a page's own side menu, edge to edge with a line

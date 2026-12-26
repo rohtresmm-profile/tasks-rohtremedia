@@ -50,5 +50,5 @@ export const requireOwner = requireAdmin;
 
 /** Only same-site paths are allowed as a "next" target after login. */
 export function safeNext(next: unknown): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/boards";
+  return typeof next === "string" && /^\/(?![\\/])/.test(next) ? next : "/boards";
 }

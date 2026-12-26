@@ -263,3 +263,31 @@ within a minute, with no redeploy.
 - Stay in the server settings (Rohtrello needs them to start): Supabase keys,
   Cloudflare R2 keys, `CRON_SECRET`, `APP_URL`.
 
+
+## 11. Google sign-in (built 2026-12-26; you do this once, Claude never creates accounts or keys)
+
+The "Continue with Google" button is on /login and /signup. It stays grey until
+Google is switched on in Supabase, then starts working within a minute (no
+redeploy). Still invite only: the database refuses any email nobody invited.
+An invited person who uses Google needs no invite code, because Google proves
+the email is theirs. Someone who already has a password can use both.
+
+1. **Google** (https://console.cloud.google.com/auth/clients/create): sign in with
+   the company account, pick or make a project, and fill in the app name and
+   support email if it asks. Then create a client:
+   - Application type: **Web application**
+   - Authorized JavaScript origins: `http://localhost:3000` and `https://rohtrello.rohtremedia.com`
+   - Authorized redirect URIs: `https://zkxjqtnhgpttdloidgwf.supabase.co/auth/v1/callback`
+     (the same address is shown on the Supabase page in step 2; copy it from there)
+   - Scopes: the basic ones only (openid, email, profile).
+2. **Supabase** → Authentication → Sign In / Providers → **Google**: switch it on,
+   paste the Client ID and the Client Secret, save. Never paste the secret in a chat.
+3. **Supabase** → Authentication → **URL Configuration** → Redirect URLs, add both:
+   - `http://localhost:3000/auth/callback`
+   - `https://rohtrello.rohtremedia.com/auth/callback`
+
+If Google shows "access blocked" for other people, the app is still in testing:
+Google Auth Platform → Audience → add them as test users, or publish the app.
+
+Code: `src/app/auth/google-actions.ts` (start), `src/app/auth/callback/route.ts`
+(return), `src/lib/invite-accept.ts` (invite check), `src/lib/google-login.ts` (is it on?).

@@ -1,4 +1,5 @@
-import { AuthShell } from "@/components/auth-shell";
+import { AuthBox } from "@/components/auth-shell";
+import { GoogleSignIn } from "@/components/google-sign-in";
 import { IconAlert, IconLock } from "@/components/icons";
 import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 import { signIn } from "./actions";
@@ -34,11 +35,10 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
   const conn = await connection();
 
   return (
-    <AuthShell foot={<p className="pb-foot" role="status"><i data-ok={conn.ok || undefined} aria-hidden="true" /> {conn.text}</p>}>
-      <header className="pb-auth-head">
-        <h1>Sign in to your boards</h1>
-        <p>Use the login the owner made for you.</p>
-      </header>
+    <AuthBox title="Sign in to your boards" text="Use the login the owner made for you."
+      foot={<p className="pb-foot" role="status"><i data-ok={conn.ok || undefined} aria-hidden="true" /> {conn.text}</p>}>
+      <GoogleSignIn next={next} />
+      <div className="pb-or"><span>or</span></div>
 
       <form action={signIn} className="pb-form">
         <input type="hidden" name="next" value={next} />
@@ -51,12 +51,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Search
           <PasswordField name="password" autoComplete="current-password" required />
         </label>
         {error && <p className="ui-error" role="alert"><IconAlert size={16} /> {error}</p>}
-        <Submit size="xl" full>Sign in</Submit>
+        <Submit full>Sign in</Submit>
       </form>
 
-      <div className="pb-or"><span>or</span></div>
-      <Button href="/signup" size="xl" full>I have an invite code</Button>
+      <Button href="/signup" full>I have an invite code</Button>
       <p className="pb-note"><IconLock size={14} /> Invite only. There is no public sign-up. Forgot your password? Ask the owner.</p>
-    </AuthShell>
+    </AuthBox>
   );
 }

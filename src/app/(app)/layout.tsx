@@ -10,7 +10,7 @@ import { SearchShortcut } from "@/components/search-shortcut";
 import { TopbarSearch } from "@/components/topbar-search";
 import { BoardSwitcher } from "@/components/shell/board-switcher";
 import { CreateBoard } from "@/components/shell/create-board";
-import { SideLink } from "@/components/side-link";
+import { SideNav } from "@/components/shell/side-nav";
 import { NavProgress } from "@/components/nav-progress";
 import { SidebarToggle } from "@/components/sidebar-toggle";
 import { requireMe } from "@/lib/auth";
@@ -48,14 +48,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
       <aside className="sidebar sh-side">
         <WorkspaceSwitcher current={ws.current} all={ws.all} isAdmin={me.isOwner} />
-        <nav className="sh-nav" aria-label="Main">
-          <SideLink href="/search" className="only-phone"><IconSearch size={18} /> Search</SideLink>
-          <SideLink href="/boards" exact><IconBoards size={18} /> Boards</SideLink>
-          <SideLink href="/planner"><IconCalendar size={18} /> Planner</SideLink>
-          <SideLink href="/templates"><IconGridView size={18} /> Templates</SideLink>
-          <SideLink href="/archived"><IconArchive size={18} /> Archived</SideLink>
-          {me.isOwner && <SideLink href="/admin"><IconPeople size={18} /> Admin panel</SideLink>}
-        </nav>
+        <SideNav label="Main" items={[
+          { href: "/search", label: "Search", icon: <IconSearch size={18} />, onlyPhone: true },
+          { href: "/boards", label: "Boards", icon: <IconBoards size={18} />, exact: true },
+          { href: "/planner", label: "Planner", icon: <IconCalendar size={18} /> },
+          { href: "/templates", label: "Templates", icon: <IconGridView size={18} /> },
+          { href: "/archived", label: "Archived", icon: <IconArchive size={18} /> },
+          ...(me.isOwner ? [{ href: "/admin", label: "Admin panel", icon: <IconPeople size={18} /> }] : []),
+        ]} />
         <div className="sh-side-label">Your boards</div>
         <nav className="sh-nav" aria-label="Your boards">
           {(boards ?? []).length === 0 && <p className="sh-none">No boards yet</p>}

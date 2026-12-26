@@ -124,6 +124,11 @@ P7 notes (public pages):
   Its demo board (`.lv-*`) still takes its styles from `theme-creator-red.css`: move those rules into `landing.css` before that file is removed.
 - No longer used, **kept until the owner OKs removal**: `.docs*`, `.dn-ico`, `.auth-*`, `.deco-*`, `.step-chip`, `.status-dot`, `.code-input`, `.join*`, `.narrow-page`, `.pw-*`, `.lede`. Check each name again.
 
+Sign-in and sidebar (owner, 2026-12-26, after P7):
+- /login and /signup live in `src/app/(auth)/` with one layout (`AuthFrame`): form left, turning object right (`auth-scene.tsx`, CSS 3D, all sizes from `--u`), one screen, no page scroll.
+- "Continue with Google" (`google-sign-in.tsx`): grey until Google is on in Supabase. Setup and code map: docs/setup.md, section 11. This is a new feature, not only UI.
+- The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock. No longer used, kept until the owner OKs removal: `src/components/side-link.tsx`.
+
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
   has the content and `useDubbing`; the bar button owns that state, so typed text and the 8-second check of running dubs survive closing it.

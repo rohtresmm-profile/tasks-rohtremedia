@@ -4,6 +4,7 @@
 // key: the allowlist table has no API access at all.
 import { redirect } from "next/navigation";
 import { MAX_ATTEMPTS, hashCode, normalizeCode, sameHash } from "@/lib/invite";
+import { joinInvitedBoards } from "@/lib/invite-accept";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 
@@ -71,15 +72,7 @@ export async function signUp(formData: FormData) {
   }
 
   // Boards the admin chose in a board's Share dialog when inviting this email.
-  const { data: pendingBoards } = await admin.from("board_invites").select("board_id, role").eq("email", email);
-  const newUserId = created?.user?.id;
-  if (newUserId && pendingBoards?.length) {
-    await admin.from("board_members").upsert(
-      pendingBoards.map((p) => ({ board_id: p.board_id, user_id: newUserId, role: p.role })),
-      { onConflict: "board_id,user_id" },
-    );
-  }
-  await admin.from("board_invites").delete().eq("email", email);
+  await joinInvitedBoards(email, created?.user?.id);
 
   const supabase = await supabaseServer();
   const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });

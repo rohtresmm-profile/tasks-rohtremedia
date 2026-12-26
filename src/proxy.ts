@@ -13,7 +13,7 @@ import { SUPABASE_CONFIGURED, SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/l
 // /api/cron checks its own secret (CRON_SECRET), /api/v1 its API keys and
 // /api/calendar its private link token (Calendar feed Power-Up),
 // so none of them is sent to /login.
-const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/api/cron", "/api/v1", "/api/calendar", "/developers"];
+const PUBLIC_PATHS = ["/login", "/signup", "/auth/signout", "/auth/callback", "/api/cron", "/api/v1", "/api/calendar", "/developers"];
 // /b/TFV.json: the whole board as JSON (admins), served by /api/boards/TFV/export.
 const BOARD_JSON = /^\/b\/([A-Za-z0-9]{1,6})\.json$/;
 const SIGNED_OUT_ONLY = ["/login", "/signup"];
