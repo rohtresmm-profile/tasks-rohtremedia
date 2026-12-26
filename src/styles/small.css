@@ -24,6 +24,9 @@
 /* the side menu slides in over the page, on phones and tablets */
 @keyframes sh-menu-in { from { opacity: 0; transform: translateX(-24px); } }
 @media (max-width: 760px) {
+  /* one column, also when the menu was closed on a computer: that setting (a cookie)
+     made the first column 0 wide, and on a phone the first column is the page itself */
+  .app, html[data-sidebar="closed"] .app { grid-template-columns: minmax(0, 1fr); }
   html[data-mnav="open"] .sidebar { animation: sh-menu-in var(--ui-dur-panel-in) var(--ui-ease-out); }
 }
 /* tablets: with the menu beside the page there was too little room left, above all
