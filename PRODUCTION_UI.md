@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P7 approved by the owner; P8 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P8 approved by the owner; left: removing the old style files** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -37,7 +37,7 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P5** | built, approved by the owner 2026-12-26 (commit `09806f8`, follow-up `d536798`) |
 | **P6** | built, approved by the owner 2026-12-26 (commit `68b246d`) |
 | **P7** | built, approved by the owner 2026-12-26 (commit `ff3f4af` and follow-ups) |
-| **P8** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. After approval: list the old style files to remove and ask the owner first |
+| **P8** | built, approved by the owner 2026-12-26 (commit `2fb84c5`, follow-up `ca72ad0`). Next: the old style files, only after the owner's OK on the list |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
