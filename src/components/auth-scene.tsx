@@ -52,7 +52,6 @@ export function AuthScene() {
           </div>
         ))}
       </div>
-      <p>Every video, from first idea to <em>published.</em></p>
     </div>
   );
 }

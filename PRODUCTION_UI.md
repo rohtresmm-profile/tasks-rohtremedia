@@ -123,7 +123,7 @@ P7 notes (public pages):
 - No longer used, **kept until the owner OKs removal**: `.docs*`, `.dn-ico`, `.auth-*`, `.deco-*`, `.step-chip`, `.status-dot`, `.code-input`, `.join*`, `.narrow-page`, `.pw-*`, `.lede`. Check each name again.
 
 Sign-in and sidebar (owner, 2026-12-26, after P7):
-- /login and /signup live in `src/app/(auth)/` with one layout (`AuthFrame`): form left, turning object right (`auth-scene.tsx`, CSS 3D, all sizes from `--u`), one screen, no page scroll.
+- /login and /signup live in `src/app/(auth)/` with one layout (`AuthFrame`): form as a card in the exact middle (owner), our line left of it, turning object right of it (`auth-scene.tsx`, CSS 3D, all sizes from `--u`), one screen, no page scroll.
 - "Continue with Google" (`google-sign-in.tsx`): grey until Google is on in Supabase. Setup and code map: docs/setup.md, section 11. This is a new feature, not only UI.
 - The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock.
 

@@ -3,13 +3,20 @@
    Classes start with pb-. The landing page has its own file, landing.css. */
 
 /* ------------------------------------------------------------ sign in, sign up
-   One screen, no scrolling: form left, turning object right. Spaces follow the
-   window's height; on a very low window only the form column scrolls. */
-.pb-auth { --g: clamp(8px, 1.8svh, 16px); display: grid; grid-template-columns: minmax(460px, 38%) minmax(0, 1fr); height: 100dvh; background: var(--surface); color: var(--fg); overflow: hidden; }
-.pb-auth-side { display: flex; flex-direction: column; align-items: center; gap: var(--g); min-width: 0; padding: clamp(16px, 3.2svh, 32px) var(--ui-s8); overflow-y: auto; }
-.pb-auth-logo { align-self: flex-start; color: var(--fg); text-decoration: none; border-radius: var(--ui-r-ctl); }
+   One screen, no scrolling: the form in the exact middle, our line left of it, the
+   turning object right of it. Spaces follow the window's height; on a very low
+   window only the form column scrolls. */
+.pb-auth { --g: clamp(8px, 1.8svh, 16px); --form: 504px; position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--form) minmax(0, 1fr); height: 100dvh; color: var(--fg); overflow: hidden;
+  background: radial-gradient(60% 60% at 50% 48%, color-mix(in srgb, var(--brand) 8%, transparent), transparent 72%), var(--bg); }
+.pb-auth::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--ui-line) 1px, transparent 1px), linear-gradient(90deg, var(--ui-line) 1px, transparent 1px); background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 48%, #000 10%, transparent 72%); opacity: 0.7; }
+.pb-auth > * { grid-row: 1; }
+.pb-auth-side { position: relative; z-index: 1; grid-column: 2; display: flex; flex-direction: column; align-items: center; gap: var(--g); min-width: 0; padding: clamp(12px, 2.4svh, 24px) var(--ui-s5); overflow-y: auto; }
+.pb-auth-line { grid-column: 1; align-self: center; justify-self: center; position: relative; max-width: calc(9em + 2 * var(--ui-s8)); margin: 0; padding: 0 var(--ui-s8); font-family: var(--font-head); font-size: clamp(28px, 2.5vw, 44px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; text-wrap: balance; }
+.pb-auth-line em { font-style: normal; color: var(--brand); }
+.pb-auth-logo { position: absolute; z-index: 2; top: clamp(16px, 3.2svh, 32px); left: var(--ui-s8); color: var(--fg); text-decoration: none; border-radius: var(--ui-r-ctl); }
 .pb-auth-logo:focus-visible, .pb-auth a:not(.ui-btn):focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 4px; }
-.pb-auth-box { display: grid; gap: var(--g); width: 100%; max-width: 400px; margin: auto 0; animation: ui-fade var(--ui-dur-panel-in) var(--ui-ease-out); }
+.pb-auth-box { display: grid; gap: var(--g); width: 100%; margin: auto 0; padding: clamp(16px, 3svh, 28px) var(--ui-s8); border: 1px solid var(--ui-line); border-radius: 16px; background: var(--surface); box-shadow: var(--ui-e2); animation: ui-fade var(--ui-dur-panel-in) var(--ui-ease-out); }
 .pb-auth-head { display: grid; gap: var(--ui-s1); }
 .pb-auth-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-s1) var(--ui-s3); margin: 0; font-size: var(--ui-text-page); font-weight: 700; line-height: var(--ui-lh-tight); letter-spacing: -0.02em; }
 .pb-auth-head h1 .ui-tag { letter-spacing: 0; }
@@ -32,15 +39,10 @@
 @media (hover: hover) { .pb-foot a:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .pb-foot i { width: 8px; height: 8px; border-radius: var(--ui-r-full); background: var(--brand); }
 .pb-foot i[data-ok] { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 20%, transparent); }
-/* the turning object: sizes come from --u, so it always fits its half */
-.pb-scene { --u: min(0.95vw, 1.55svh); position: relative; display: grid; place-items: center; min-width: 0; border-left: 1px solid var(--ui-line); perspective: calc(var(--u) * 90); overflow: hidden;
-  background: radial-gradient(60% 50% at 50% 46%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 70%), var(--bg); }
-.pb-scene::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(var(--ui-line) 1px, transparent 1px), linear-gradient(90deg, var(--ui-line) 1px, transparent 1px); background-size: 56px 56px;
-  mask-image: radial-gradient(ellipse at 50% 46%, #000 10%, transparent 68%); opacity: 0.7; }
-.pb-scene > p { position: absolute; left: 0; right: 0; bottom: clamp(20px, 5svh, 48px); margin: 0; font-family: var(--font-head); font-size: var(--ui-text-dialog); font-weight: 600; line-height: var(--ui-lh-tight); letter-spacing: -0.02em; text-align: center; color: var(--fg); }
-.pb-scene em { font-style: normal; color: var(--brand); }
+/* the turning object: sizes come from --u, so it always fits beside the form */
+.pb-scene { --u: min(calc((100vw - var(--form)) / 132), 1.55svh); position: relative; grid-column: 3; display: grid; place-items: center; min-width: 0; perspective: calc(var(--u) * 90); }
 .pb-scene :is(.pb-stage, .pb-block, .pb-bar, .pb-ring, .pb-spin, .pb-chip, .pb-chip > div) { transform-style: preserve-3d; }
-.pb-stage { position: relative; width: 0; height: 0; margin-top: calc(var(--u) * -4); transform: rotateX(calc(-8deg + var(--lean-x, 0deg))) rotateY(var(--lean-y, 0deg)); transition: transform 500ms var(--ui-ease-out); }
+.pb-stage { position: relative; width: 0; height: 0; transform: rotateX(calc(-8deg + var(--lean-x, 0deg))) rotateY(var(--lean-y, 0deg)); transition: transform 500ms var(--ui-ease-out); }
 .pb-block { --s: calc(var(--u) * 15); position: absolute; left: calc(var(--s) / -2); top: calc(var(--s) / -2); width: var(--s); height: var(--s); animation: pb-turn 11s ease-in-out infinite alternate; }
 .pb-block > i { position: absolute; inset: 0; border-radius: 27%; background: color-mix(in srgb, var(--brand) 72%, #000); transform: translateZ(calc((var(--z) - 6) * var(--u) * 0.32)); }
 .pb-block > i:nth-of-type(12) { background: linear-gradient(140deg, color-mix(in srgb, var(--brand) 86%, #fff), var(--brand) 55%); }
@@ -67,8 +69,13 @@
 @keyframes pb-spin { to { transform: rotateZ(360deg); } }
 @keyframes pb-slide { 0%, 55%, 100% { transform: none; } 68%, 84% { transform: translateX(18%); } }
 @media (max-height: 640px) { .pb-form .ui-input, .pb-auth .ui-btn { height: var(--ui-ctl-md); } }
-@media (max-width: 960px) { .pb-auth { grid-template-columns: minmax(0, 1fr); } .pb-scene { display: none; } }
-@media (max-width: 520px) { .pb-auth-side { padding-inline: var(--ui-s5); } .pb-pair { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1160px) { .pb-auth { grid-template-columns: minmax(0, 1fr) minmax(0, var(--form)) minmax(0, 1fr); } .pb-scene, .pb-auth-line { display: none; } }
+@media (max-width: 900px) { /* the logo gets its own row above the form */
+  .pb-auth { display: flex; flex-direction: column; align-items: center; padding: var(--ui-s5) var(--ui-s4) 0; }
+  .pb-auth-logo { position: relative; top: auto; left: auto; flex: none; }
+  .pb-auth-side { flex: 1; width: 100%; max-width: var(--form); min-height: 0; padding-inline: 0; }
+}
+@media (max-width: 520px) { .pb-auth-box { padding-inline: var(--ui-s5); } .pb-pair { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .pb-scene *, .pb-auth-box { animation: none; transition: none; } .pb-block { transform: rotateY(-24deg) rotateX(4deg); } }
 
 /* ------------------------------------------------------------ join a board */
