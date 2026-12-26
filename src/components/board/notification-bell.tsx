@@ -11,8 +11,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { deleteNotice, loadNotices, markRead, unreadCount, type Notice } from "@/app/(app)/notification-actions";
 import { Avatar } from "@/components/brand";
 import { IconAlert, IconBell, IconBolt, IconCheck, IconClock, IconClose } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
 import { IconButton } from "@/components/ui/core/icon-button";
-import { Popover } from "@/components/ui/popover";
+import { Popover } from "@/components/ui/core/popover";
+import { Tabs } from "@/components/ui/core/tabs";
 import { fmtAgo, fmtDateTime } from "@/lib/format";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -33,13 +35,13 @@ function sentence(n: Notice): string {
 }
 
 export function NotificationBell({ meId, initialUnread }: { meId: string; initialUnread: number }) {
-  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(initialUnread);
   const [items, setItems] = useState<Notice[] | null>(null);
   const [tab, setTab] = useState<"all" | "unread">("all");
   const [bump, setBump] = useState(false);
   const openRef = useRef(false);
-  openRef.current = Boolean(anchor);
+  openRef.current = open;
 
   const reload = useCallback(async () => {
     const r = await loadNotices();
@@ -62,12 +64,6 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
     return () => { void supabase.removeChannel(channel); };
   }, [meId, reload]);
 
-  const open = (el: HTMLElement) => {
-    if (anchor) { setAnchor(null); return; }
-    setAnchor(el);
-    void reload();
-  };
-
   const read = (n: Notice, value: boolean) => {
     setItems((cur) => cur?.map((x) => (x.id === n.id ? { ...x, read: value } : x)) ?? cur);
     setUnread((u) => Math.max(0, u + (value ? -1 : 1)));
@@ -83,84 +79,73 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
   const anyRead = (items ?? []).some((n) => n.read);
 
   return (
-    <>
-      <IconButton size="md" className="bd-bell" data-bump={bump || undefined}
-        label={unread ? `Notifications, ${unread} unread` : "Notifications"} aria-haspopup="dialog" aria-expanded={Boolean(anchor)}
-        onClick={(e) => open(e.currentTarget)}
-        icon={<>
-          <IconBell size={18} />
-          {unread > 0 && <span className="bd-badge"><CountUp value={Math.min(unread, 100)} duration={400} format={(n) => (n > 99 ? "99+" : String(n))} /></span>}
-        </>} />
-      {anchor && (
-        <Popover anchor={anchor} onClose={() => setAnchor(null)} width={400} align="end" className="nb-pop">
-          <div className="nb">
-            <header className="nb-head">
-              <b>Notifications</b>
-              <div className="seg nb-seg" role="tablist">
-                <button type="button" role="tab" aria-selected={tab === "all"} className={tab === "all" ? "is-on" : ""} onClick={() => setTab("all")}>All</button>
-                <button type="button" role="tab" aria-selected={tab === "unread"} className={tab === "unread" ? "is-on" : ""} onClick={() => setTab("unread")}>
-                  Unread{unread ? ` (${unread})` : ""}
-                </button>
-              </div>
-              <button type="button" className="icon-btn" aria-label="Close" onClick={() => setAnchor(null)}><IconClose size={15} /></button>
-            </header>
-            {/* both act instantly (the list updates at once), so no spinner: they only grey out because nothing is left to do */}
-            <div className="nb-tools" data-no-loader>
-              <button type="button" className="btn btn-light btn-sm" disabled={!unread} onClick={() => {
-                setItems((cur) => cur?.map((x) => ({ ...x, read: true })) ?? cur);
-                setUnread(0);
-                void markRead("all");
-              }}>Mark all as read</button>
-              <button type="button" className="btn btn-light btn-sm nb-clear" disabled={!anyRead} onClick={() => {
-                setItems((cur) => cur?.filter((x) => !x.read) ?? cur);
-                void deleteNotice("read");
-              }}>Clear read</button>
-            </div>
-            {items === null ? (
-              <SkeletonRows rows={4} avatar label="Loading notifications" />
-            ) : shown.length === 0 ? (
-              <div className="nb-empty">
-                <span className="nb-empty-icon" aria-hidden="true"><IconBell size={22} /></span>
-                <p>{tab === "unread" ? "No unread notifications." : "Nothing yet. You will hear here when someone adds you to a card, comments on your cards or assigns you a checklist item."}</p>
-              </div>
-            ) : (
-              <ul className="nb-list">
-                {shown.map((n) => {
-                  const cardHref = (n.kind === "dub_ready" || n.kind === "dub_failed") && n.code ? `/b/${n.code}?dubbing=1` : n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
-                  return (
-                    <li key={n.id} className={`nb-item${n.read ? "" : " is-unread"}`}>
-                      <span className="nb-who" aria-hidden="true">
-                        {n.kind === "due_soon" ? <span className="nb-sys nb-sys-due"><IconClock size={16} /></span>
-                          : n.kind === "automation_failed" || n.kind === "dub_failed" ? <span className="nb-sys nb-sys-bad"><IconBolt size={16} /></span>
-                          : <Avatar name={n.actor ?? "?"} size={34} />}
-                      </span>
-                      <div className="nb-body">
-                        <p className="nb-text">{sentence(n)}</p>
-                        {cardHref && (n.title || n.code) && (
-                          <Link href={cardHref} className="nb-card" onClick={() => { if (!n.read) read(n, true); setAnchor(null); }}>
-                            {n.number ? <span className="nb-code">{n.code}-{pad(n.number)}</span> : null}
-                            <span className="nb-title">{n.title || n.board}</span>
-                          </Link>
-                        )}
-                        {n.kind === "comment" && n.extra && <p className="nb-quote">{n.extra}</p>}
-                        {n.kind === "checklist_assign" && n.extra && <p className="nb-quote"><IconCheck size={12} /> {n.extra}</p>}
-                        {(n.kind === "automation_failed" || n.kind === "dub_failed") && n.extra && <p className="nb-quote nb-quote-bad"><IconAlert size={12} /> {n.extra}</p>}
-                        {n.kind === "due_soon" && n.due && <p className="nb-meta">Due {fmtDateTime(n.due)}</p>}
-                        <time className="nb-meta" dateTime={n.at} title={fmtDateTime(n.at)}>{fmtAgo(n.at)}</time>
-                      </div>
-                      <span className="nb-acts">
-                        <button type="button" className="nb-dot-btn" title={n.read ? "Mark as unread" : "Mark as read"} aria-label={n.read ? "Mark as unread" : "Mark as read"}
-                          onClick={() => read(n, !n.read)}><i /></button>
-                        <button type="button" className="icon-btn nb-del" title="Delete" aria-label="Delete notification" onClick={() => remove(n)}><IconClose size={13} /></button>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-        </Popover>
+    <Popover title="Notifications" size="lg" align="end" flush className="bd-notes" open={open} onOpenChange={(next) => { setOpen(next); if (next) void reload(); }}
+      trigger={
+        <IconButton size="md" className="bd-bell" data-bump={bump || undefined}
+          label={unread ? `Notifications, ${unread} unread` : "Notifications"}
+          icon={<>
+            <IconBell size={18} />
+            {unread > 0 && <span className="bd-badge"><CountUp value={Math.min(unread, 100)} duration={400} format={(n) => (n > 99 ? "99+" : String(n))} /></span>}
+          </>} />
+      }>
+      <div className="bd-notes-tools">
+        <Tabs size="sm" full label="Which notifications" value={tab} onChange={(v) => setTab(v as "all" | "unread")}
+          items={[{ value: "all", label: "All" }, { value: "unread", label: "Unread", count: unread || undefined }]} />
+        {/* both act instantly (the list updates at once), so no spinner: they only grey out because nothing is left to do */}
+        <div data-no-loader="">
+          <Button size="sm" disabled={!unread} onClick={() => {
+            setItems((cur) => cur?.map((x) => ({ ...x, read: true })) ?? cur);
+            setUnread(0);
+            void markRead("all");
+          }}>Mark all as read</Button>
+          <Button size="sm" disabled={!anyRead} onClick={() => {
+            setItems((cur) => cur?.filter((x) => !x.read) ?? cur);
+            void deleteNotice("read");
+          }}>Clear read</Button>
+        </div>
+      </div>
+      {items === null ? (
+        <div className="bd-notes-wait"><SkeletonRows rows={4} avatar label="Loading notifications" /></div>
+      ) : shown.length === 0 ? (
+        <div className="bd-notes-none">
+          <IconBell size={20} />
+          <p>{tab === "unread" ? "No unread notifications." : "Nothing yet. You will hear here when someone adds you to a card, comments on your cards or assigns you a checklist item."}</p>
+        </div>
+      ) : (
+        <ul className="bd-notes-list">
+          {shown.map((n) => {
+            const cardHref = (n.kind === "dub_ready" || n.kind === "dub_failed") && n.code ? `/b/${n.code}?dubbing=1` : n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
+            const failed = n.kind === "automation_failed" || n.kind === "dub_failed";
+            return (
+              <li key={n.id} data-unread={!n.read || undefined}>
+                <span className="bd-notes-who" aria-hidden="true">
+                  {n.kind === "due_soon" || failed
+                    ? <span className="bd-notes-sys">{failed ? <IconBolt size={18} /> : <IconClock size={18} />}</span>
+                    : <Avatar name={n.actor ?? "?"} size={32} />}
+                </span>
+                <div className="bd-notes-body">
+                  <p>{sentence(n)}</p>
+                  {cardHref && (n.title || n.code) && (
+                    <Link href={cardHref} className="bd-notes-card" onClick={() => { if (!n.read) read(n, true); setOpen(false); }}>
+                      {n.number ? <span className="bd-code">{n.code}-{pad(n.number)}</span> : null}
+                      <span>{n.title || n.board}</span>
+                    </Link>
+                  )}
+                  {n.kind === "comment" && n.extra && <p className="bd-notes-quote">{n.extra}</p>}
+                  {n.kind === "checklist_assign" && n.extra && <p className="bd-notes-quote"><IconCheck size={14} /> {n.extra}</p>}
+                  {failed && n.extra && <p className="bd-notes-quote" data-tone="bad"><IconAlert size={14} /> {n.extra}</p>}
+                  {n.kind === "due_soon" && n.due && <small>Due {fmtDateTime(n.due)}</small>}
+                  <time dateTime={n.at} title={fmtDateTime(n.at)}>{fmtAgo(n.at)}</time>
+                </div>
+                <span className="bd-notes-acts">
+                  <IconButton label={n.read ? "Mark as unread" : "Mark as read"} icon={<i className="bd-notes-dot" />} onClick={() => read(n, !n.read)} />
+                  <IconButton label="Delete notification" icon={<IconClose size={16} />} onClick={() => remove(n)} />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       )}
-    </>
+    </Popover>
   );
 }

@@ -457,7 +457,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           <span className="board-bar-gap" aria-hidden="true" />
           <BoardButtons buttons={boardButtons} canEdit={canEdit && !board.archived_at} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
-          <PowerupsButton />
+          <PowerupsButton boardId={board.id} code={board.code} canManage={canManage && !board.archived_at} />
           <DubbingButton key={board.id} boardId={board.id} langs={DUB_LANGS.map(([c, name]) => ({ code: c, name }))} />
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />

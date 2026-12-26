@@ -284,7 +284,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
                 // eslint-disable-next-line @next/next/no-img-element
                 tile={<a className="cd-tile" href={coverImg} target="_blank" rel="noopener noreferrer" aria-label="Open the cover image"><img src={coverImg} alt="" loading="lazy" referrerPolicy="no-referrer" /></a>}
                 name="Cover image (preview)" href={coverImg}
-                meta={<><span className="cd-tag" data-tone="ok">Cover</span>From the card&apos;s YouTube video until the chosen thumbnail is uploaded</>}
+                meta={<><span className="ui-tag" data-tone="ok">Cover</span>From the card&apos;s YouTube video until the chosen thumbnail is uploaded</>}
                 acts={<OpenLink outlined label="Open" name="Open the cover image" href={coverImg} target="_blank" rel="noopener noreferrer" icon={<IconExternal size={16} />} />} />
             )}
             {shownFiles.map((v) => {
@@ -292,7 +292,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
               const name = v.fileName || "Script (pasted)";
               return (
                 <CardRow key={v.id} tile={<button type="button" className="cd-tile" onClick={() => read(v)} aria-label={`Read ${name}`}>TXT</button>} name={name} onOpen={() => read(v)}
-                  meta={<><span className="cd-tag" data-tone={isCurrent ? "ok" : undefined}>{isCurrent ? "Current script" : "Old version"}</span>{scriptStats(v.body).words.toLocaleString("en-IN")} words · {v.by} · {fmtAgo(v.createdAt)}</>}
+                  meta={<><span className="ui-tag" data-tone={isCurrent ? "ok" : undefined}>{isCurrent ? "Current script" : "Old version"}</span>{scriptStats(v.body).words.toLocaleString("en-IN")} words · {v.by} · {fmtAgo(v.createdAt)}</>}
                   acts={<>
                     <IconButton outlined label="Open" aria-description={name} icon={<IconExternal size={16} />} onClick={() => read(v)} />
                     <RowMenu label={`Actions for ${name}`} items={[
@@ -321,7 +321,7 @@ export function Attachments({ cardId, code, links, scripts, editable, notify, co
 
       <Dialog open={readerOpen} onClose={() => setReaderOpen(false)} size="xl" className="cd-reader"
         title={reading?.fileName || "Script"}
-        description={reading && <><span className="cd-tag" data-tone={reading.id === current?.id ? "ok" : undefined}>{reading.id === current?.id ? "Current script" : "Old version"}</span>{code} · {scriptStats(reading.body).words.toLocaleString("en-IN")} words · about {scriptStats(reading.body).minutes} min read aloud · {fmtDateTime(reading.createdAt)}</>}
+        description={reading && <><span className="ui-tag" data-tone={reading.id === current?.id ? "ok" : undefined}>{reading.id === current?.id ? "Current script" : "Old version"}</span>{code} · {scriptStats(reading.body).words.toLocaleString("en-IN")} words · about {scriptStats(reading.body).minutes} min read aloud · {fmtDateTime(reading.createdAt)}</>}
         footer={reading && (
           <>
             <Button icon={<IconCopy size={16} />} onClick={() => void copy(reading.body, "Script copied.")}>Copy</Button>

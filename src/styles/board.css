@@ -270,15 +270,6 @@
 .bd-cal-row[data-target] .ui-input:not(:disabled, [aria-invalid="true"]) { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .bd-cal-foot { display: grid; gap: var(--ui-s2); }
 
-/* ------------------------------------------------------------ board menu: Print, export and share
-   Started early (owner, 2026-12-26); the other pages of the menu follow in P4.
-   The menu keeps room for its scrollbar on the right, so this side needs no padding. */
-.bd-export { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ui-s3); padding: var(--ui-s1) 0 var(--ui-s2) 10px; }
-.bd-export .bd-rows { margin-right: 0; }
-.bd-export .ui-row-line { margin: 0; }
-.bd-copy { display: flex; gap: var(--ui-s2); }
-.bd-copy .ui-input { flex: 1; min-width: 0; padding: 0 10px; background: var(--ui-fill-subtle); font-size: var(--ui-text-meta); text-overflow: ellipsis; }
-
 /* ------------------------------------------------------------ dubbing card
    Two panes over the board (owner, 2026-12-26): the form left, the dubs right.
    The box keeps one height, so nothing jumps while the dubs load; a long list
@@ -320,11 +311,6 @@
 .bd-dub-text > b { font-size: var(--ui-text-body); font-weight: 600; color: var(--fg); }
 .bd-dub-text > small { font-size: var(--ui-text-meta); color: var(--fg-3); }
 .bd-dub-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
-.bd-dub-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 var(--ui-s2); border-radius: 4px; background: var(--ui-fill-hover); color: var(--fg-2); font-size: var(--ui-text-meta); font-weight: 500; line-height: 1; white-space: nowrap; }
-.bd-dub-tag[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
-.bd-dub-tag[data-tone="bad"] { background: var(--bad-soft); color: var(--bad); }
-.bd-dub-tag[data-tone="wait"] { background: var(--ui-soon-soft); color: var(--ui-soon-ink); animation: bd-dub-pulse 1.6s ease-in-out infinite; }
-@keyframes bd-dub-pulse { 50% { opacity: 0.55; } }
 .bd-dub-acts { display: flex; gap: var(--ui-s2); }
 .bd-dub-item > :is(.ap-player, .ui-error, .bd-dub-confirm) { grid-column: 1 / -1; margin: 0; }
 .bd-dub-confirm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--ui-s2); padding-top: var(--ui-s3); border-top: 1px solid var(--ui-line); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg); }
@@ -353,14 +339,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bd-bell[data-bump] svg { animation: none; }
-  .bd-dub-tag[data-tone="wait"] { animation: none; }
   .bd-dub-lang:active { scale: none; }
   .bd-person:hover { translate: none; }
   :is(.bd-view, .bd-cover, .bd-swatch, .bd-lp-bar, .bd-cal-day):active { scale: none; }
   .bd-qe-menu, .bd-qe-menu[data-side="left"] { transform: none; }
 }
-
-/* Until P4: the board menu and its panels still open these pickers in
-   the old popup, whose body has almost no padding. Remove with src/components/ui/popover.tsx. */
-.pop .pop-body:has(> :is(.bd-form, .bd-ask, .bd-lp)) { padding: var(--ui-s2) var(--ui-s4) var(--ui-s4); }
-.pop .pop-body:has(> :is(.bd-ask, .bd-lp)) { padding-top: var(--ui-s4); }

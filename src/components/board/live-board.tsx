@@ -236,7 +236,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
-      if (e.key === "c" && canEdit && hovered.current && !document.querySelector(`.modal-wrap, .qe-wrap, .share-wrap, .drawer, .la, ${OVERLAY_OPEN}`)
+      if (e.key === "c" && canEdit && hovered.current && !document.querySelector(OVERLAY_OPEN)
           && !(t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName)))) {
         e.preventDefault();
         const card = hovered.current.card;
@@ -246,7 +246,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
       }
       if (e.key !== "e") return;
       if (t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName))) return;
-      if (!hovered.current || document.querySelector(`.modal-wrap, .qe-wrap, .share-wrap, .drawer, .la, ${OVERLAY_OPEN}`)) return;
+      if (!hovered.current || document.querySelector(OVERLAY_OPEN)) return;
       e.preventDefault();
       setQuick({ card: hovered.current.card, rect: hovered.current.el.getBoundingClientRect() });
     };

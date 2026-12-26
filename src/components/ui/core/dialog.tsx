@@ -24,6 +24,8 @@ export type DialogProps = {
   footer?: React.ReactNode;
   /** A question that needs an answer ("Delete for good?"): a click outside does not close it. */
   question?: boolean;
+  /** For windows with screens inside: go one screen back and return true; the window then stays open. */
+  onEsc?: () => boolean;
   className?: string;
   children?: React.ReactNode;
 };
@@ -32,10 +34,10 @@ export function Dialog(props: DialogProps) {
   return <OverlayTree><DialogBody {...props} /></OverlayTree>;
 }
 
-function DialogBody({ open, onClose, title, description, size = "md", footer, question = false, className, children }: DialogProps) {
+function DialogBody({ open, onClose, title, description, size = "md", footer, question = false, onEsc, className, children }: DialogProps) {
   const phone = usePhone();
   const nodeId = useFloatingNodeId();
-  const { refs, context } = useFloating<HTMLElement>({ nodeId, open, onOpenChange: (next) => { if (!next) onClose(); } });
+  const { refs, context } = useFloating<HTMLElement>({ nodeId, open, onOpenChange: (next, _e, why) => { if (!next && !(why === "escape-key" && onEsc?.())) onClose(); } });
   const { isMounted, status } = useTransitionStatus(context, { duration: { open: 0, close: PANEL_OUT } });
   const dismiss = useDismiss(context, {
     bubbles: TOP_ONLY,

@@ -34,7 +34,7 @@ export function CustomFieldsSection({ cardId, boardId, fields, values, people, e
 
   return (
     <Section icon={<IconFields size={18} />} title="Custom Fields" titleId="cf-title"
-      note={missing > 0 ? <span className="cd-tag" data-tone="soon">{missing} required field{missing === 1 ? "" : "s"} empty</span> : undefined}
+      note={missing > 0 ? <span className="ui-tag" data-tone="soon">{missing} required field{missing === 1 ? "" : "s"} empty</span> : undefined}
       end={canManage && (
         <Popover label="Custom fields" size="lg" align="end" trigger={<Button size="sm">Edit</Button>}>
           <WithPopup>{(popup) => <FieldsManager boardId={boardId} fields={fields} onClose={popup.close} notify={notify} />}</WithPopup>

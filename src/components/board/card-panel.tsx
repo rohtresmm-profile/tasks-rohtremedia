@@ -312,7 +312,7 @@ export function CardPanel({
                 <CompleteTick large on={complete} onToggle={editable ? toggleComplete : undefined} />
                 <h2 id="card-title">{title}</h2>
               </div>
-              {card.archived && <p><span className="cd-tag" data-tone="bad">Archived</span></p>}
+              {card.archived && <p><span className="ui-tag" data-tone="bad">Archived</span></p>}
               {editable && (
                 <div className="cd-tools" role="toolbar" aria-label="Add to this card">
                   <AddMenu trigger={<Button size="md" icon={<IconPlus size={16} />}>Add</Button>} picker={picker} cardId={card.id} repeater={card.repeaterOn} />
@@ -557,7 +557,7 @@ function DueChip({ due, complete, inDone, editable, onOpen }: {
 }) {
   if (!due) return <button type="button" className="cd-chip" data-empty="" onClick={onOpen}><IconCalendar size={16} /> Add a due date</button>;
   const tag = DUE_TAG[complete ? "done" : dueState(due, inDone)];
-  const inner = <>{fmtDateTime(due)}{tag && <span className="cd-tag" data-tone={tag[1]}>{tag[0]}</span>}</>;
+  const inner = <>{fmtDateTime(due)}{tag && <span className="ui-tag" data-tone={tag[1]}>{tag[0]}</span>}</>;
   return editable
     ? <button type="button" className="cd-chip" aria-label={`Due ${fmtDateTime(due)}${tag ? `, ${tag[0]}` : ""}. Change the due date`} onClick={onOpen}>{inner}<IconChevron size={16} className="cd-caret" /></button>
     : <span className="cd-chip">{inner}</span>;
@@ -685,7 +685,7 @@ function Description({ cardId, value, editable, busy, onSave, notify, ai }: {
       note={editing || showEditor ? <span data-bad={over || undefined}>{v.length.toLocaleString("en-IN")} characters · {bytes.toLocaleString("en-IN")} / 5,000 bytes</span> : undefined}
       end={editable ? (
         <>
-          {unsaved && <span className="cd-tag" data-tone="soon">Unsaved changes</span>}
+          {unsaved && <span className="ui-tag" data-tone="soon">Unsaved changes</span>}
           {aiButton}
           {!editing && !showEditor && <Button size="sm" aria-label="Edit description" onClick={open}>Edit</Button>}
         </>
@@ -789,7 +789,7 @@ function RenderLinks({ links, editable, busy, onAdd, onRemove }: {
       {links.length > 0 && (
         <ul className="cd-rows">
           {links.map((u, i) => (
-            <CardRow key={u} tile={logoTile(u)} name={u} href={u} meta={<>{i === 0 && links.length > 1 && <span className="cd-tag" data-tone="ok">Main</span>}Frame.io</>}
+            <CardRow key={u} tile={logoTile(u)} name={u} href={u} meta={<>{i === 0 && links.length > 1 && <span className="ui-tag" data-tone="ok">Main</span>}Frame.io</>}
               acts={<>
                 {openRow(u)}
                 {editable && <IconButton outlined label="Remove" aria-description={u} icon={<IconClose size={16} />} disabled={busy} onClick={() => onRemove(u)} />}

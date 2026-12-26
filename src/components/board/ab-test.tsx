@@ -121,8 +121,8 @@ export function AbTestDialog({ open, onClose, cardId, editable, thumbs, cover, t
                 <label className="ui-field">
                   <span className="cd-ab-label">
                     Title {L}{o === "a" ? " (required)" : ""}
-                    {aiFilled.includes(o) && <em className="cd-tag" data-tone="soon"><IconSpark size={12} /> AI draft</em>}
-                    {titleChosen === o && !dirty && <em className="cd-tag" data-tone="ok"><IconCheck size={12} /> Chosen</em>}
+                    {aiFilled.includes(o) && <em className="ui-tag" data-tone="soon"><IconSpark size={12} /> AI draft</em>}
+                    {titleChosen === o && !dirty && <em className="ui-tag" data-tone="ok"><IconCheck size={12} /> Chosen</em>}
                     <small data-bad={len > TITLE_MAX || undefined}>{len}/{TITLE_MAX}</small>
                   </span>
                   {editable ? (
@@ -164,7 +164,7 @@ function AiDescription({ s, current, editable, notify }: { s: AiSuggestion; curr
       <div className="cd-ab-desc-text">{s.description}</div>
       <div className="cd-ab-desc-foot">
         {editable && (same
-          ? <span className="cd-tag" data-tone="ok"><IconCheck size={12} /> In use</span>
+          ? <span className="ui-tag" data-tone="ok"><IconCheck size={12} /> In use</span>
           : <Button size="sm" loading={busy} onClick={use}>Use as description</Button>)}
         <Button size="sm" icon={<IconCopy size={16} />} onClick={copy}>Copy</Button>
         <small>{s.model}. Check facts before publishing.</small>
@@ -195,7 +195,7 @@ export function AbSummary({ thumbs, titles, cover, titleChosen, onOpen }: {
               </span>
               <span className="cd-pair-text">
                 {titles[o] ? <b>{titles[o]}</b> : <em>No title {o.toUpperCase()}</em>}
-                {(cover === o || titleChosen === o) && <span className="cd-tag" data-tone="ok"><IconCheck size={12} /> Ships</span>}
+                {(cover === o || titleChosen === o) && <span className="ui-tag" data-tone="ok"><IconCheck size={12} /> Ships</span>}
               </span>
             </button>
           </li>

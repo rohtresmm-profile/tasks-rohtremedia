@@ -196,10 +196,10 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
         <b title={d.title}>{d.title}</b>
         <small>{d.langName}{d.duration !== null ? ` · ${mmss(d.duration)}` : ""}{d.by ? ` · ${d.by}` : ""} · <time dateTime={d.createdAt} title={fmtDateTime(d.createdAt)}>{fmtAgo(d.createdAt)}</time></small>
         <span className="bd-dub-tags">
-          {d.status === "dubbing" && <span className="bd-dub-tag" data-tone="wait">Dubbing…</span>}
-          {d.status === "ready" && <span className="bd-dub-tag" data-tone="ok" title={d.expiresAt ? `Deleted on ${fmtDateTime(d.expiresAt)}` : undefined}>Ready{left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</span>}
-          {d.status === "failed" && <span className="bd-dub-tag" data-tone="bad" title={d.error ?? undefined}>Failed</span>}
-          {d.watermark && <span className="bd-dub-tag">With watermark</span>}
+          {d.status === "dubbing" && <span className="ui-tag" data-tone="wait">Dubbing…</span>}
+          {d.status === "ready" && <span className="ui-tag" data-tone="ok" title={d.expiresAt ? `Deleted on ${fmtDateTime(d.expiresAt)}` : undefined}>Ready{left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</span>}
+          {d.status === "failed" && <span className="ui-tag" data-tone="bad" title={d.error ?? undefined}>Failed</span>}
+          {d.watermark && <span className="ui-tag">With watermark</span>}
         </span>
       </div>
       <div className="bd-dub-acts">

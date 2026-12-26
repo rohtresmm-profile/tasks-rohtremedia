@@ -109,6 +109,20 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-select[data-open] .ui-select-caret { rotate: -90deg; }
 @media (hover: hover) { :is(.ui-input, .ui-select):hover:not(:disabled, :focus, [data-open]) { border-color: color-mix(in srgb, var(--fg) 28%, transparent); } }
 
+/* ------------------------------------------------------------ tag: a small word with a colour (Ready, Current script, Connected) */
+.ui-tag { display: inline-flex; align-items: center; gap: var(--ui-s1); flex: none; height: 20px; padding: 0 var(--ui-s2); border-radius: 4px; background: var(--ui-fill-hover); color: var(--fg-2);
+  font-size: var(--ui-text-meta); font-style: normal; font-weight: 500; line-height: 1; white-space: nowrap; }
+.ui-tag svg { color: inherit; }
+.ui-tag[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.ui-tag[data-tone="bad"] { background: var(--ui-tint); color: var(--brand); }
+.ui-tag:is([data-tone="soon"], [data-tone="wait"]) { background: var(--ui-soon-soft); color: var(--ui-soon-ink); }
+.ui-tag[data-tone="wait"] { animation: ui-wait 1.6s ease-in-out infinite; }
+@keyframes ui-wait { 50% { opacity: 0.55; } }
+
+/* ------------------------------------------------------------ copy field: something to copy and its button */
+.ui-copy { display: flex; gap: var(--ui-s2); }
+.ui-copy .ui-input { flex: 1; min-width: 0; padding: 0 10px; background: var(--ui-fill-subtle); font-size: var(--ui-text-meta); text-overflow: ellipsis; }
+
 /* ------------------------------------------------------------ overlays: layers */
 #ui-overlays { position: relative; z-index: var(--ui-z-root); font-size: var(--ui-text-body); line-height: var(--ui-lh-ui); color: var(--fg); }
 .ui-pop-pos { z-index: var(--ui-z-popover); width: max-content; outline: none; }
@@ -334,6 +348,6 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
    Durations are already 0 (tokens.css); this stops the moves themselves. */
 @media (prefers-reduced-motion: reduce) {
   :is(.ui-btn, .ui-icon-btn):active:not(:disabled) { scale: none; }
-  .ui-view[data-direction] { animation: none; }
+  .ui-view[data-direction], .ui-tag[data-tone="wait"] { animation: none; }
   .ui-pop:not([data-sheet]), .ui-dialog, .ui-tip { transform: none; }
 }

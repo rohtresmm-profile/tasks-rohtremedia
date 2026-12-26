@@ -5,10 +5,13 @@
 // board menu. Only managers and admins can change it; others just see it.
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Popover } from "@/components/ui/popover";
+import { IconLock, IconPeople } from "@/components/icons";
 import { IconButton } from "@/components/ui/core/icon-button";
-import { IconCheck, IconLock, IconPeople } from "@/components/icons";
+import { Popover } from "@/components/ui/core/popover";
+import { Row } from "@/components/ui/core/row";
 import { setBoardVisibility, type Visibility } from "@/app/(app)/b/visibility-actions";
+import { WithPopup } from "./card-parts";
+import { useMessage } from "./use-message";
 
 function IconGlobe({ size = 18 }: { size?: number }) {
   return (
@@ -31,7 +34,7 @@ export function VisibilityList({ boardId, value, workspace, canManage, onDone }:
   const [current, setCurrent] = useState<Visibility>(value);
   const [pending, start] = useTransition();
   const pick = (v: Visibility) => {
-    if (!canManage || v === current) return;
+    if (!canManage || pending || v === current) return;
     const before = current;
     setCurrent(v);
     start(async () => {
@@ -42,32 +45,25 @@ export function VisibilityList({ boardId, value, workspace, canManage, onDone }:
     });
   };
   return (
-    <div className="vis-list" role="radiogroup" aria-label="Board visibility">
-      {VIS.map((o) => (
-        <button key={o.value} type="button" role="radio" aria-checked={current === o.value} disabled={!canManage || pending}
-          className={`vis-item vis-${o.value}${current === o.value ? " is-on" : ""}`} onClick={() => pick(o.value)}>
-          <span className="vis-icon">{o.icon}</span>
-          <span className="vis-text"><b>{o.label}</b><small>{o.text(workspace)}</small></span>
-          {current === o.value && <IconCheck size={16} />}
-        </button>
-      ))}
-      {!canManage && <p className="vis-note">Only the board&apos;s managers and admins can change this.</p>}
+    <div className="bd-form">
+      <div className="bd-rows" role="group" aria-label="Board visibility">
+        {VIS.map((o) => <Row key={o.value} icon={o.icon} note={o.text(workspace)} checked={current === o.value} disabled={!canManage} onClick={() => pick(o.value)}>{o.label}</Row>)}
+      </div>
+      {!canManage && <p className="ui-help">Only the board&apos;s managers and admins can change this.</p>}
     </div>
   );
 }
 
 /** The board bar button + popup. */
 export function BoardVisibility(p: { boardId: string; value: Visibility; workspace: string; canManage: boolean }) {
-  const [el, setEl] = useState<HTMLElement | null>(null);
+  const [say, message] = useMessage();
   const now = VIS.find((o) => o.value === p.value);
   return (
     <>
-      <IconButton size="md" label={`Visibility: ${now?.label ?? p.value}`} icon={now?.icon} aria-haspopup="dialog" aria-expanded={Boolean(el)} onClick={(e) => setEl(el ? null : e.currentTarget)} />
-      {el && (
-        <Popover anchor={el} onClose={() => setEl(null)} title="Change visibility" width={340} align="end" className="vis-pop">
-          <VisibilityList {...p} onDone={(_, ok) => { if (ok) setEl(null); }} />
-        </Popover>
-      )}
+      <Popover title="Change visibility" width={340} align="end" trigger={<IconButton size="md" label={`Visibility: ${now?.label ?? p.value}`} icon={now?.icon} />}>
+        <WithPopup>{(popup) => <VisibilityList {...p} onDone={(text, ok) => { say(ok, text); if (ok) popup.close(); }} />}</WithPopup>
+      </Popover>
+      {message}
     </>
   );
 }

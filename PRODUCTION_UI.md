@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0, P1, P2 and P3 approved by the owner; P4 next** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P3 approved by the owner; P4 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -33,7 +33,7 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`) |
 | **P2** | built 2026-12-25, tested and approved by the owner 2026-12-26 (commit `a9dec2e`, follow-ups to `13d3185`) |
 | **P3** | built, tested and approved by the owner 2026-12-26 (commit `aea4cf0`, follow-up `6c31482`) |
-| **P4** | next: Opus 5.6, high. Already done early: Dubbing card, Print/export page |
+| **P4** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P5, Sonnet 5.6, medium |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -60,8 +60,7 @@ P2 notes (the board page):
 - Quick edit draws itself in `#ui-overlays`; its popups use `side` + `alignTo` so they all open level with the top of the menu.
 - Only the **bar buttons** of Share, Filter, Notifications, Visibility, Automation, Power-Ups and the board menu changed; what they open is P4.
 - The card pickers, labels panel, calendar and delete question are shared with the card window.
-  Bridge until P4 (only the board's own panels still use the old popup): `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc), and the last rule of
-  `board.css` gives old popups their padding. Remove both when the old popover is gone.
+  Bridge until P6: `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc). Remove it with the old popover.
 - `BoardStar` has `bar` for the board bar; without it the home tiles keep today's look until P5.
 - No longer used, **kept until the owner OKs removal**: old rules for `.bv-*`, `.la-*`, `.qe-*`, `.pp-*`, `.bp-*`, `.lp-*`, `.dc-*` (not
   `.dc-confirm*`, still used by delete board), `.pm-row/.pm-head`, `.pk-title/.pk-wide/.pk-covers`, `.nb-btn/.nb-badge`, `.bf-btn*/.bf-clear/.bf-count`,
@@ -83,13 +82,21 @@ P3 notes (the card window):
   `.abs*`, `.abd*`, `.ai-*`, `.cl-*`, `.cf-*` (not `.cf-badge*`, `.cf-k`, `.cf-v`: card face), `.fm-*`, `.ref-*`, `.rl-*`, `.link-input`, `.desc-*`, `.reader*`, `.feed*` (not `.feed-link`), `.lchip`,
   `.ap-*` of the Attach popup (not the audio player), `.mm-*`, `.cm-*`, `.rp-*`, `.vo-*` (not `.vo-bar`), `.yt-stat*`, `.pane-*`, `.sk-modal`, `.sk-section`. Check each name again before removing it.
 
+P4 notes (what opens from the board bar):
+- Styles: `src/styles/panels.css`, classes start with `bd-`. New shared parts: `CopyField` (`core/copy-field.tsx`), `.ui-tag` (one tag style, replaced `.cd-tag`
+  and `.bd-dub-tag`), `Dialog onEsc` (go one screen back inside a window), `useMessage()` (`board/use-message.tsx`: a toast that goes away by itself).
+- Every panel opens under its own button. Board menu = `Menu` whose pages are steps; Power-Ups, Notifications, Filter and Visibility = `Popover`; Share and Automation = `Dialog`.
+  Power-Ups no longer opens through the board menu (event `rt:open-powerups` is gone). `rt:open-share` still opens Share from the menu.
+- Filter now closes on a click outside, like every popup; the chosen filter stays on.
+- Nothing on the board uses the old `popover.tsx` / `select.tsx` any more, so the padding bridge in `board.css` was removed. Admin and settings pages still use them (P6).
+- No longer used, **kept until the owner OKs removal**: `.drawer*`, `.dm*`, `.swatch*`, `.custom-*`, `.color-pick`, `.angle-pick`, `.vis-*`, `.nb*`, `.bf*`, `.pu-*`, `.dh-*`, `.share*`, `.au*` (check `.auth*`, which is in use),
+  `.rp-*`. Check each name again before removing it.
+
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
   has the content and `useDubbing`; the bar button owns that state, so typed text and the 8-second check of running dubs survive closing it.
 - `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
 - No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.
-
-Print, export and share in the board menu (owner, 2026-12-26, moved forward from P4): `Export` and `CopyField` in `board-menu.tsx`, styles `.bd-export`, `.bd-copy`.
 
 Integrations tests (owner, 2026-12-26, moved forward from P6): "Tests" is a list like the services above it; the dubbing test opens in a
 `Dialog`. Styles: `ad-*` in the new `src/styles/admin.css` (P6 goes on there). No longer used, **kept until the owner OKs removal**: `.dt`, `.dt-*`.

@@ -44,7 +44,7 @@ export function BoardSwitcher() {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       const typing = t && (t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName));
-      if (e.key === "b" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector(`.modal-wrap, .share-wrap, .drawer, ${OVERLAY_OPEN}`)) {
+      if (e.key === "b" && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector(OVERLAY_OPEN)) {
         e.preventDefault();
         show();
       }

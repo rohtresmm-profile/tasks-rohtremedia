@@ -76,14 +76,6 @@
 button.cd-chip:disabled { cursor: default; }
 @media (hover: hover) { button.cd-plus:hover { color: var(--fg); } }
 
-/* small words with a colour: Complete, Current script, Cover, Ships */
-.cd-tag { display: inline-flex; align-items: center; gap: var(--ui-s1); flex: none; height: 20px; padding: 0 var(--ui-s2); border-radius: 4px; background: var(--ui-fill-hover); color: var(--fg-2);
-  font-size: var(--ui-text-meta); font-style: normal; font-weight: 500; line-height: 1; white-space: nowrap; }
-.cd-tag svg { color: inherit; }
-.cd-tag[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
-.cd-tag[data-tone="bad"] { background: var(--ui-tint); color: var(--brand); }
-.cd-tag[data-tone="soon"] { background: var(--ui-soon-soft); color: var(--ui-soon-ink); }
-
 /* ------------------------------------------------------------ sections */
 .cd-main { display: grid; gap: var(--ui-s4); padding: var(--ui-s4) var(--ui-s6) var(--ui-s6); }
 .cd-stack { display: grid; gap: var(--ui-s4); }
@@ -124,7 +116,7 @@ button.cd-chip:disabled { cursor: default; }
 button.cd-row-name { cursor: pointer; }
 @media (hover: hover) { :is(a, button).cd-row-name:hover { text-decoration: underline; text-underline-offset: 3px; } }
 .cd-row-text small { font-size: var(--ui-text-meta); line-height: var(--ui-lh-ui); color: var(--fg-3); overflow-wrap: anywhere; }
-.cd-row-text small .cd-tag { margin-right: 6px; }
+.cd-row-text small .ui-tag { margin-right: 6px; }
 .cd-row-acts { display: flex; gap: var(--ui-s2); }
 .cd-ask { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ui-s2); padding: var(--ui-s2) var(--ui-s2) var(--ui-s2) var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); color: var(--fg); }
 .cd-ask > span { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
@@ -303,7 +295,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
 /* ------------------------------------------------------------ script reader */
 .cd-reader.ui-dialog { height: calc(100dvh - 2 * var(--ui-s6)); }
 .cd-reader .ui-dialog-head { padding-bottom: var(--ui-s4); border-bottom: 1px solid var(--ui-line); }
-.cd-reader .ui-dialog-head .cd-tag { margin-right: var(--ui-s2); }
+.cd-reader .ui-dialog-head .ui-tag { margin-right: var(--ui-s2); }
 .cd-reader .ui-dialog-body { padding: var(--ui-s6); background: var(--bg); }
 .cd-reader-page { max-width: 760px; margin: 0 auto; padding: var(--ui-s10) var(--ui-s12); border: 1px solid var(--ui-line); border-radius: var(--ui-r-box); background: var(--surface); font-size: var(--ui-text-section); line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 
