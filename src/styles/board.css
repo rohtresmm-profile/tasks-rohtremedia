@@ -270,8 +270,64 @@
 .bd-cal-row[data-target] .ui-input:not(:disabled, [aria-invalid="true"]) { border-color: color-mix(in srgb, var(--brand) 55%, transparent); }
 .bd-cal-foot { display: grid; gap: var(--ui-s2); }
 
+/* ------------------------------------------------------------ dubbing card
+   A box over the board. Its height is fixed, so it does not jump while the
+   dubs load; the content scrolls inside. */
+@media (min-width: 768px) { .bd-dub-box.ui-dialog { height: min(800px, calc(100dvh - 2 * var(--ui-s6))); } }
+.bd-dub { display: grid; gap: var(--ui-s6); }
+.bd-dub-new { display: grid; gap: var(--ui-s4); }
+.bd-dub-source { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--ui-s3); }
+.bd-dub-new :is(.ui-input, .ui-select) { width: 100%; height: var(--ui-ctl-lg); }
+.bd-dub-langs { display: flex; flex-wrap: wrap; gap: var(--ui-s2); }
+.bd-dub-lang { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-ctl-sm); padding: 0 var(--ui-s3); border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-full);
+  background: var(--surface); color: var(--fg-2); font: inherit; font-size: var(--ui-text-help); font-weight: 500; line-height: 1; cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; transition: background-color var(--ui-dur-hover) ease, border-color var(--ui-dur-hover) ease, color var(--ui-dur-hover) ease, scale var(--ui-dur-release) var(--ui-ease-out); }
+.bd-dub-lang[aria-pressed="true"] { border-color: var(--brand); background: var(--ui-tint); color: var(--brand); }
+.bd-dub-lang:active { scale: 0.97; }
+.bd-dub-lang:focus-visible { outline: none; box-shadow: var(--ui-ring); }
+.bd-dub-ok { margin: 0; font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--ok); }
+.bd-dub-go { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s5); }
+.bd-dub-go .ui-btn { flex: none; }
+
+.bd-dub-list { display: grid; gap: var(--ui-s3); padding-top: var(--ui-s5); border-top: 1px solid var(--ui-line); }
+.bd-dub-tools { display: flex; align-items: center; justify-content: space-between; gap: var(--ui-s4); }
+.bd-dub-tools h3 { display: flex; align-items: baseline; gap: var(--ui-s2); margin: 0; font-size: var(--ui-text-section); font-weight: 600; line-height: var(--ui-lh-tight); color: var(--fg); }
+.bd-dub-tools small { font-size: var(--ui-text-help); font-weight: 400; color: var(--fg-3); }
+.bd-dub-search { position: relative; flex: 0 1 260px; min-width: 0; }
+.bd-dub-search svg { position: absolute; top: 50%; left: 11px; translate: 0 -50%; color: var(--fg-3); pointer-events: none; }
+.bd-dub-search .ui-input { padding-left: 34px; }
+.bd-dub-empty { margin: 0; padding: var(--ui-s8) var(--ui-s4); border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-r-box); font-size: var(--ui-text-body); text-align: center; color: var(--fg-3); }
+.bd-dub-table { border: 1px solid var(--ui-line); border-radius: var(--ui-r-box); }
+.bd-dub-row { display: grid; grid-template-columns: minmax(0, 1fr) 88px 52px 144px 68px; align-items: center; gap: var(--ui-s3); font-size: var(--ui-text-help); color: var(--fg-2); }
+.bd-dub-headrow { padding: 10px var(--ui-s4); font-weight: 500; color: var(--fg-3); }
+.bd-dub-item { display: grid; gap: var(--ui-s3); padding: var(--ui-s3) var(--ui-s4); border-top: 1px solid var(--ui-line); }
+.bd-dub-item .ap-player { margin: 0; }
+.bd-dub-name { display: grid; gap: 2px; min-width: 0; }
+.bd-dub-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-body); font-weight: 600; line-height: var(--ui-lh-ui); color: var(--fg); }
+.bd-dub-name small { font-size: var(--ui-text-meta); line-height: var(--ui-lh-ui); color: var(--fg-3); }
+.bd-dub-len { font-variant-numeric: tabular-nums; }
+.bd-dub-live::before { animation: bd-dub-pulse 1.2s ease-in-out infinite; }
+@keyframes bd-dub-pulse { 50% { opacity: 0.35; } }
+.bd-dub-acts { display: flex; justify-content: flex-end; gap: var(--ui-s1); }
+.bd-dub-confirm { display: flex; align-items: center; gap: var(--ui-s2); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg); }
+.bd-dub-confirm > span { flex: 1; min-width: 0; }
+@media (max-width: 767px) {
+  .bd-dub-source { grid-template-columns: minmax(0, 1fr); }
+  .bd-dub-go, .bd-dub-tools { flex-direction: column; align-items: stretch; gap: var(--ui-s3); }
+  .bd-dub-search { flex: none; }
+  .bd-dub-headrow { display: none; }
+  .bd-dub-headrow + .bd-dub-item { border-top: 0; }
+  .bd-dub-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .bd-dub-name { grid-column: 1 / -1; }
+  .bd-dub-len { display: none; }
+  .bd-dub-confirm { flex-wrap: wrap; }
+  .bd-dub-confirm > span { flex-basis: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bd-bell[data-bump] svg { animation: none; }
+  .bd-dub-live::before { animation: none; }
+  .bd-dub-lang:active { scale: none; }
   .bd-person:hover { translate: none; }
   :is(.bd-view, .bd-cover, .bd-swatch, .bd-lp-bar, .bd-cal-day):active { scale: none; }
   .bd-qe-menu, .bd-qe-menu[data-side="left"] { transform: none; }

@@ -1,8 +1,8 @@
 "use server";
 
-// Board → Dubbing page (Phase 9, 2026-12-25): dub a published English
+// Board → Dubbing card (Phase 9, 2026-12-25): dub a published English
 // YouTube video into other languages with ElevenLabs. One row per language
-// (public.dubs). The page asks refreshDubs() every few seconds while a dub
+// (public.dubs). The board asks refreshDubs() every few seconds while a dub
 // is running; when ElevenLabs is done, the audio is saved in R2 and kept 15
 // days. Needs: edit rights on the board and AI dubbing (Admin > People).
 import { requireMe } from "@/lib/auth";

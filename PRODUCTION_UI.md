@@ -58,6 +58,12 @@ P2 notes (the board page):
   `.dc-confirm*`, still used by delete board), `.pm-row/.pm-head`, `.pk-title/.pk-wide/.pk-covers`, `.nb-btn/.nb-badge`, `.bf-btn*/.bf-clear/.bf-count`,
   `.ab-board*/.ab-toast`, `.cdel-pop`, `.board-empty`. Check each name again before removing it.
 
+Dubbing (owner, 2026-12-26, moved forward from P4):
+- Dubbing opens in a card over the board (`Dialog`, size lg) on every board, not on its own page. `src/components/board/dubbing-card.tsx`
+  has the content and `useDubbing`; the bar button owns that state, so typed text and the 8-second check of running dubs survive closing it.
+- `/b/CODE?dubbing=1` opens it (notifications use this). `/b/CODE/dubbing` only sends people there. Styles: `bd-dub-*` in `board.css`.
+- No longer used, **kept until the owner OKs removal**: old rules for `.db`, `.db-*` in `theme-standard.css`.
+
 How the P0 parts work (needed in P1 to P4):
 - Opening and closing times come from the tokens through `data-status` in `core.css`, not from
   Floating UI's own style helper, so there is one place to change them.

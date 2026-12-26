@@ -126,7 +126,7 @@ export function NotificationBell({ meId, initialUnread }: { meId: string; initia
             ) : (
               <ul className="nb-list">
                 {shown.map((n) => {
-                  const cardHref = (n.kind === "dub_ready" || n.kind === "dub_failed") && n.code ? `/b/${n.code}/dubbing` : n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
+                  const cardHref = (n.kind === "dub_ready" || n.kind === "dub_failed") && n.code ? `/b/${n.code}?dubbing=1` : n.code && n.number ? `/b/${n.code}?card=${n.number}` : n.code ? `/b/${n.code}` : null;
                   return (
                     <li key={n.id} className={`nb-item${n.read ? "" : " is-unread"}`}>
                       <span className="nb-who" aria-hidden="true">

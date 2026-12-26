@@ -12,6 +12,7 @@ import { dueShort } from "@/lib/due";
 import { previewCover } from "@/lib/cover";
 import { r2Ready, viewR2 } from "@/lib/r2";
 import { aiReady } from "@/lib/ai-rewrite";
+import { DUB_LANGS } from "@/lib/dubbing";
 import type { Repeat } from "@/lib/due";
 import type { StoredFile, UploadSlot } from "@/lib/file-rules";
 
@@ -44,7 +45,7 @@ type ValueRow = {
   value_bool: boolean | null; option_id: string | null; member_id: string | null;
 };
 
-// Voice-overs (ElevenLabs) for long scripts can take a few minutes.
+// Voice-overs (ElevenLabs) for long scripts, and saving finished dubs, can take a few minutes.
 export const maxDuration = 300;
 
 type Params = Promise<{ code: string }>;
@@ -457,7 +458,7 @@ export default async function BoardPage({ params, searchParams }: { params: Para
           <BoardButtons buttons={boardButtons} canEdit={canEdit && !board.archived_at} />
           <NotificationBell meId={me.id} initialUnread={unread ?? 0} />
           <PowerupsButton />
-          <DubbingButton code={board.code} />
+          <DubbingButton key={board.id} boardId={board.id} langs={DUB_LANGS.map(([c, name]) => ({ code: c, name }))} />
           <AutomationButton boardId={board.id} boardName={board.name} meId={me.id} canManage={canManage && !board.archived_at}
             labels={boardLabels} people={cardPeople} fields={boardFields.map((f) => ({ id: f.id, name: f.name }))} />
           <BoardFilterButton boardId={board.id} labels={boardLabels} people={cardPeople} meId={me.id} />
