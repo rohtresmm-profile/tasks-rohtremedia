@@ -15,6 +15,7 @@ export const metadata = { title: "Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Overview: the numbers that matter, what needs attention, and recent changes.
+// On a computer it fits the window (.ad-fit): only a long list scrolls, in its box.
 export default async function AdminOverview({ searchParams }: { searchParams: Search }) {
   await requireAdmin(); // pages render alongside the layout, so each checks too
   const sp = await searchParams;
@@ -62,7 +63,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <div className="ad-stack">
+      <div className="ad-stack ad-fit">
         <div className="ad-stats">
           {stats.map((s) => (
             <Link key={s.label} href={s.href} className="ad-stat" data-tone={s.tone}>
@@ -72,7 +73,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
           ))}
         </div>
 
-        <div className="ad-two">
+        <div className="ad-three">
           <Group title="Needs attention" text="Things an admin usually wants to fix.">
             <div className="ad-box">
               {todo.length === 0 ? <p className="ad-none">All clear. Nothing waiting for you.</p> : (
@@ -107,16 +108,17 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
               )}
             </div>
           </Group>
-        </div>
 
-        <Group title="Recent admin activity" text="The last changes made in this panel." end={<Button size="sm" href="/admin/audit">Full audit log</Button>}>
-          <div className="ad-box">
-            <AuditList rows={log ?? []} names={names} />
-            {active.length > 0 && (
-              <p className="ad-foot">Last sign-in across the team: {fmtAgo([...auth.values()].map((a) => a.lastSignIn).filter(Boolean).sort().at(-1) ?? null)}</p>
-            )}
-          </div>
-        </Group>
+          <Group title="Recent admin activity" text="The last changes made in this panel.">
+            <div className="ad-box">
+              <AuditList rows={log ?? []} names={names} />
+              <div className="ad-foot">
+                <span>Last team sign-in: {fmtAgo([...auth.values()].map((a) => a.lastSignIn).filter(Boolean).sort().at(-1) ?? null)}</span>
+                <Button size="sm" href="/admin/audit">Full audit log</Button>
+              </div>
+            </div>
+          </Group>
+        </div>
       </div>
     </>
   );

@@ -195,9 +195,40 @@ button.ad-cell { width: 100%; padding: 0; border: 0; background: none; font: inh
 .ad-masked { -webkit-text-security: disc; text-security: disc; }
 .ad-textlink { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* ------------------------------------------------------------ the admin panel fits the window (owner, 2026-12-26)
+   Title and tabs share one row, at the same place on every admin page. A page
+   whose content is .ad-fit also ends at the bottom of the window: its boxes
+   fill the height and a long list scrolls inside its own box. Small or low
+   windows keep the normal page. */
+.ad-three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-s6); }
+.ad-three > :nth-child(3) { grid-column: 1 / -1; }
+@media (min-width: 1280px) {
+  .ad-panel { max-width: 1440px; padding: var(--ui-s5) var(--ui-s8) var(--ui-s10); }
+  .ad-top { display: flex; align-items: flex-end; gap: var(--ui-s8); margin-bottom: var(--ui-s5); box-shadow: inset 0 -1px 0 var(--ui-line-strong); }
+  .ad-top .admin-head { flex: none; margin: 0; padding-bottom: 10px; }
+  .ad-top .pg-over { display: none; }
+  .ad-top .admin-tabs { flex: 1; min-width: 0; margin: 0; box-shadow: none; }
+  .ad-three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.25fr); gap: var(--ui-s3) var(--ui-s4); }
+  .ad-three > :nth-child(3) { grid-column: auto; }
+}
+@media (min-width: 1280px) and (min-height: 600px) {
+  .ad-panel:has(> .ad-fit) { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h)); padding-bottom: var(--ui-s6); }
+  .ad-panel:has(> .ad-fit) > :not(.ad-fit) { flex: none; }
+  .ad-fit { flex: 1; min-height: 0; gap: var(--ui-s5); grid-template-rows: auto minmax(0, 1fr); }
+  /* headings share one row and boxes the next, so all three boxes start and end together */
+  .ad-fit > .ad-three { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; min-height: 0; }
+  .ad-fit .ad-group { grid-row: span 2; grid-template-rows: subgrid; min-height: 0; }
+  .ad-fit .ad-group-head { align-items: flex-start; }
+  .ad-fit .ad-box { display: flex; flex-direction: column; min-height: 0; }
+  .ad-fit .ad-box > :is(.ad-links, .ad-log, .ad-none) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .ad-fit .ad-box > .ad-log { align-content: start; }
+  .ad-fit .ad-box > .ad-none { display: grid; place-content: center; }
+  .ad-fit .ad-box > .ad-foot { flex: none; min-height: 56px; }
+}
+
 /* ------------------------------------------------------------ smaller screens (the full phone pass is P8) */
 @media (max-width: 1100px) { .ad-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 900px) { .ad-two { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 900px) { :is(.ad-two, .ad-three) { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .ad-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ad-table { min-width: 640px; }
