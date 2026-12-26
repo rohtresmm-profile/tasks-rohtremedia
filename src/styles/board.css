@@ -271,12 +271,13 @@
 .bd-cal-foot { display: grid; gap: var(--ui-s2); }
 
 /* ------------------------------------------------------------ dubbing card
-   A box over the board. Its height is fixed, so it does not jump while the
-   dubs load; the content scrolls inside. */
-@media (min-width: 768px) { .bd-dub-box.ui-dialog { height: min(800px, calc(100dvh - 2 * var(--ui-s6))); } }
-.bd-dub { display: grid; gap: var(--ui-s6); }
+   A wide, low box over the board, so the form and the first dubs show without
+   scrolling (owner, 2026-12-26). It grows with the list and scrolls only when
+   the window is full. The minimum keeps it from jumping while the dubs load. */
+@media (min-width: 768px) { .bd-dub-box.ui-dialog { --w: 1200px; min-height: min(540px, calc(100dvh - 2 * var(--ui-s6))); } }
+.bd-dub { display: grid; gap: var(--ui-s5); }
 .bd-dub-new { display: grid; gap: var(--ui-s4); }
-.bd-dub-source { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: var(--ui-s3); }
+.bd-dub-source { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--ui-s3); }
 .bd-dub-new :is(.ui-input, .ui-select) { width: 100%; height: var(--ui-ctl-lg); }
 .bd-dub-langs { display: flex; flex-wrap: wrap; gap: var(--ui-s2); }
 .bd-dub-lang { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-ctl-sm); padding: 0 var(--ui-s3); border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-full);
@@ -298,10 +299,11 @@
 .bd-dub-search .ui-input { padding-left: 34px; }
 .bd-dub-empty { margin: 0; padding: var(--ui-s8) var(--ui-s4); border: 1px dashed var(--ui-line-strong); border-radius: var(--ui-r-box); font-size: var(--ui-text-body); text-align: center; color: var(--fg-3); }
 .bd-dub-table { border: 1px solid var(--ui-line); border-radius: var(--ui-r-box); }
-.bd-dub-row { display: grid; grid-template-columns: minmax(0, 1fr) 88px 52px 144px 68px; align-items: center; gap: var(--ui-s3); font-size: var(--ui-text-help); color: var(--fg-2); }
+.bd-dub-row { display: grid; grid-template-columns: minmax(0, 1fr) 84px 52px 144px minmax(0, 380px) 68px; align-items: center; gap: var(--ui-s3); font-size: var(--ui-text-help); color: var(--fg-2); }
 .bd-dub-headrow { padding: 10px var(--ui-s4); font-weight: 500; color: var(--fg-3); }
 .bd-dub-item { display: grid; gap: var(--ui-s3); padding: var(--ui-s3) var(--ui-s4); border-top: 1px solid var(--ui-line); }
-.bd-dub-item .ap-player { margin: 0; }
+.bd-dub-audio { min-width: 0; }
+.bd-dub-audio .ap-player { margin: 0; }
 .bd-dub-name { display: grid; gap: 2px; min-width: 0; }
 .bd-dub-name b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-body); font-weight: 600; line-height: var(--ui-lh-ui); color: var(--fg); }
 .bd-dub-name small { font-size: var(--ui-text-meta); line-height: var(--ui-lh-ui); color: var(--fg-3); }
@@ -311,6 +313,13 @@
 .bd-dub-acts { display: flex; justify-content: flex-end; gap: var(--ui-s1); }
 .bd-dub-confirm { display: flex; align-items: center; gap: var(--ui-s2); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg); }
 .bd-dub-confirm > span { flex: 1; min-width: 0; }
+@media (max-width: 1099px) { /* no room beside the name: the player goes under it */
+  .bd-dub-source { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+  .bd-dub-title { grid-column: 1 / -1; }
+  .bd-dub-row { grid-template-columns: minmax(0, 1fr) 84px 52px 144px 68px; }
+  .bd-dub-item .bd-dub-audio { order: 1; grid-column: 1 / -1; }
+  .bd-dub-headrow .bd-dub-audio, .bd-dub-audio:empty { display: none; }
+}
 @media (max-width: 767px) {
   .bd-dub-source { grid-template-columns: minmax(0, 1fr); }
   .bd-dub-go, .bd-dub-tools { flex-direction: column; align-items: stretch; gap: var(--ui-s3); }

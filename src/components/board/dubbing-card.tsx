@@ -101,11 +101,11 @@ function NewDub({ dubbing, langs }: { dubbing: Dubbing; langs: DubLang[] }) {
             placeholder={!setup || published.length ? "Pick a card…" : "No Published cards yet"}
             options={published.map((c) => ({ value: c.id, label: c.title, hint: c.code }))} />
         </div>
+        <label className="ui-field bd-dub-title">
+          <span>Name</span>
+          <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The video's title (shown in the list below)" maxLength={200} />
+        </label>
       </div>
-      <label className="ui-field">
-        <span>Name</span>
-        <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="The video's title (shown in the list below)" maxLength={200} />
-      </label>
       <div className="ui-field">
         <span>Languages <small>{picked.length ? `${picked.length} picked` : "pick one or more"}</small></span>
         <div className="bd-dub-langs" role="group" aria-label="Languages">
@@ -168,7 +168,7 @@ function DubList({ dubbing: { setup, reload } }: { dubbing: Dubbing }) {
         : (
           <div className="bd-dub-table" role="table" aria-label="Dubs">
             <div className="bd-dub-row bd-dub-headrow" role="row">
-              <span role="columnheader">Name</span><span role="columnheader">Language</span><span role="columnheader">Length</span><span role="columnheader">Status</span><span aria-hidden="true" />
+              <span role="columnheader">Name</span><span role="columnheader">Language</span><span role="columnheader">Length</span><span role="columnheader">Status</span><span className="bd-dub-audio" role="columnheader">Audio</span><span aria-hidden="true" />
             </div>
             {shown.map((d) => (
               <DubRow key={d.id} d={d} confirming={confirm === d.id} busy={deleting}
@@ -199,6 +199,10 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
           {d.status === "ready" && <span className="status status-ok" title={d.expiresAt ? `Deleted on ${fmtDateTime(d.expiresAt)}` : undefined}>Ready{left !== null ? ` · ${left} ${left === 1 ? "day" : "days"} left` : ""}</span>}
           {d.status === "failed" && <span className="status status-bad" title={d.error ?? undefined}>Failed</span>}
         </span>
+        <div className="bd-dub-audio" role="cell">
+          {d.status === "failed" && d.error && <p className="ui-error">{d.error}</p>}
+          {d.status === "ready" && <AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} />}
+        </div>
         <span className="bd-dub-acts" role="cell">
           {d.status === "ready" && (
             <Tooltip label="Download" isName>
@@ -208,8 +212,6 @@ function DubRow({ d, confirming, onDelete, onCancel, onConfirm, busy }: {
           <IconButton label={`Delete ${d.langName} dub`} icon={<IconTrash size={16} />} onClick={onDelete} />
         </span>
       </div>
-      {d.status === "failed" && d.error && <p className="ui-error">{d.error}</p>}
-      {d.status === "ready" && <AudioPlayer src={`/api/dubs/${d.id}`} name={`${d.title} (${d.langName})`} duration={d.duration} />}
       {confirming && (
         <div className="bd-dub-confirm" role="alert">
           <span>Delete the {d.langName} dub of “{d.title}”? Its audio file is removed for good.</span>

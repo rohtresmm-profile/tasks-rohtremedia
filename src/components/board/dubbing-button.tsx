@@ -28,7 +28,7 @@ export function DubbingButton({ boardId, langs }: { boardId: string; langs: DubL
     <>
       <IconButton size="md" label="Dubbing" icon={<IconLanguage size={18} />} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpened(true)} />
       <Dialog open={open} onClose={close} size="lg" className="bd-dub-box" title="Dubbing"
-        description="Dub a published English video into other languages with ElevenLabs. The dubbed audio is kept for 15 days: download it and add it in YouTube Studio under Languages.">
+        description="Dub a published English video with ElevenLabs. The dubbed audio is kept for 15 days: download it and add it in YouTube Studio under Languages.">
         <DubbingCard dubbing={dubbing} langs={langs} />
       </Dialog>
     </>
