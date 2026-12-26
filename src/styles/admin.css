@@ -197,9 +197,10 @@ button.ad-cell { width: 100%; padding: 0; border: 0; background: none; font: inh
 
 /* ------------------------------------------------------------ the admin panel fits the window (owner, 2026-12-26)
    Title and tabs share one row, at the same place on every admin page. A page
-   whose content is .ad-fit also ends at the bottom of the window: its boxes
-   fill the height and a long list scrolls inside its own box. Small or low
-   windows keep the normal page. */
+   whose content is .ad-fit never gets taller than the window: its boxes are as
+   tall as the longest list, grow with the data, and stop at the bottom of the
+   window, where a long list scrolls inside its own box. Small or low windows
+   keep the normal page. */
 .ad-three { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-s6); }
 .ad-three > :nth-child(3) { grid-column: 1 / -1; }
 @media (min-width: 1280px) {
@@ -215,12 +216,13 @@ button.ad-cell { width: 100%; padding: 0; border: 0; background: none; font: inh
   .ad-panel:has(> .ad-fit) { display: flex; flex-direction: column; height: calc(100dvh - var(--topbar-h)); padding-bottom: var(--ui-s6); }
   .ad-panel:has(> .ad-fit) > :not(.ad-fit) { flex: none; }
   .ad-fit { flex: 1; min-height: 0; gap: var(--ui-s5); grid-template-rows: auto minmax(0, 1fr); }
-  /* headings share one row and boxes the next, so all three boxes start and end together */
-  .ad-fit > .ad-three { grid-template-rows: auto minmax(0, 1fr); align-items: stretch; min-height: 0; }
+  /* headings share one row and boxes the next, so all three boxes start and end
+     together; the box row is as tall as its content, up to the space left */
+  .ad-fit > .ad-three { grid-template-rows: auto minmax(0, max-content); align-content: start; align-items: stretch; min-height: 0; }
   .ad-fit .ad-group { grid-row: span 2; grid-template-rows: subgrid; min-height: 0; }
   .ad-fit .ad-group-head { align-items: flex-start; }
   .ad-fit .ad-box { display: flex; flex-direction: column; min-height: 0; }
-  .ad-fit .ad-box > :is(.ad-links, .ad-log, .ad-none) { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .ad-fit .ad-box > :is(.ad-links, .ad-log, .ad-none) { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
   .ad-fit .ad-box > .ad-log { align-content: start; }
   .ad-fit .ad-box > .ad-none { display: grid; place-content: center; }
   .ad-fit .ad-box > .ad-foot { flex: none; min-height: 56px; }

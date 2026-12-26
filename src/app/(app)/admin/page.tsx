@@ -15,7 +15,8 @@ export const metadata = { title: "Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
 
 // Overview: the numbers that matter, what needs attention, and recent changes.
-// On a computer it fits the window (.ad-fit): only a long list scrolls, in its box.
+// On a computer it fits the window (.ad-fit): the boxes grow with the data, and
+// only a long list scrolls, in its box.
 export default async function AdminOverview({ searchParams }: { searchParams: Search }) {
   await requireAdmin(); // pages render alongside the layout, so each checks too
   const sp = await searchParams;
@@ -27,7 +28,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Se
     supabase.from("boards").select("id, name, code, archived_at").order("name"),
     supabase.from("board_members").select("board_id, user_id"),
     admin.from("login_allowlist").select("email, invite_expires_at").is("claimed_at", null).not("invite_code_hash", "is", null),
-    supabase.from("admin_audit").select("id, at, actor_id, actor_label, action, target_label, details").order("at", { ascending: false }).limit(8),
+    supabase.from("admin_audit").select("id, at, actor_id, actor_label, action, target_label, details").order("at", { ascending: false }).limit(15),
     authInfo(),
   ]);
 
