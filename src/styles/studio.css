@@ -19,14 +19,16 @@
 .vs-skills { display: flex; flex-wrap: wrap; gap: var(--ui-s2); }
 .vs-skill { display: inline-flex; align-items: center; gap: 6px; height: var(--ui-ctl-md); padding: 0 var(--ui-s3) 0 10px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-full); background: var(--surface);
   color: var(--fg-2); font-size: var(--ui-text-help); font-weight: 500; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: color var(--ui-dur-hover) ease, background-color var(--ui-dur-hover) ease, border-color var(--ui-dur-hover) ease, scale var(--ui-dur-release) var(--ui-ease-out); }
+  transition: color var(--ui-dur-hover) ease, background-color var(--ui-dur-hover) ease, border-color var(--ui-dur-hover) ease; }
 .vs-skill > svg { flex: none; color: var(--fg-3); transition: color var(--ui-dur-hover) ease; }
 @media (hover: hover) { .vs-skill:hover:not(:disabled, [aria-pressed="true"]) { color: var(--fg); } }
-.vs-skill:active:not(:disabled) { scale: 0.97; }
 .vs-skill[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
 .vs-skill[aria-pressed="true"] > svg { color: #fff; }
+/* pressed: colour only; shrinking made the small text jump up and down (owner, 2026-12-26) */
+.vs-skill:active:not(:disabled) { background: var(--ui-fill-hover); }
+.vs-skill[aria-pressed="true"]:active { background: color-mix(in srgb, var(--ink) 86%, #fff); }
 .vs-skill:disabled { opacity: 0.45; cursor: not-allowed; }
-.vs-skill:focus-visible, .vs-colors > button:focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 2px; }
+.vs-skill:focus-visible, .vs-colors > button:focus-visible { outline: 2px solid var(--ui-edge-on); outline-offset: 2px; }
 
 /* a way to reach you, and who can see it, side by side */
 .vs-reach { display: grid; grid-template-columns: minmax(0, 1fr) 220px; align-items: end; gap: var(--ui-s4); }
