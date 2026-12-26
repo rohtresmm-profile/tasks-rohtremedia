@@ -42,3 +42,6 @@ AGENTS.md
 
 # local test files for the TFV demo board (never committed)
 Rohtrello test Materials/
+
+# local copies of the database, never committed
+backups/
