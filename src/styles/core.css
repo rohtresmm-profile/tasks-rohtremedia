@@ -4,8 +4,10 @@
    nothing here needs !important. See all parts at /design/components. */
 
 /* ------------------------------------------------------------ focus
-   One look for the keyboard focus: thin red line and a soft red ring. */
-:is(.ui-btn, .ui-icon-btn, .ui-select, .ui-tab, .ui-input):focus-visible {
+   One look for the keyboard focus on buttons: thin red line and a soft red
+   ring. Boxes and dropdowns also show it on a mouse click, so theirs is grey
+   (see .ui-input:focus). */
+:is(.ui-btn, .ui-icon-btn, .ui-tab):focus-visible {
   outline: 1px solid color-mix(in srgb, var(--brand) 60%, transparent); outline-offset: 0;
   border-radius: var(--ui-r-ctl); box-shadow: var(--ui-ring);
 }
@@ -92,7 +94,8 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-req { color: var(--brand); }
 .ui-kbd { display: inline-grid; place-items: center; flex: none; min-width: 20px; height: 20px; padding: 0 5px; border: 1px solid var(--ui-line-strong); border-radius: 4px;
   background: var(--surface); color: var(--fg-3); font-family: inherit; font-size: 11px; font-weight: 500; line-height: 1; }
-.ui-input:focus, .ui-select[data-open] { outline: none; border-color: var(--brand); box-shadow: var(--ui-ring); }
+.ui-input:focus, .ui-select:focus-visible, .ui-select[data-open] { outline: none; border-color: var(--ui-edge-on); box-shadow: var(--ui-ring-on); }
+.ui-input[aria-invalid="true"]:focus { border-color: var(--brand); }
 
 .ui-select {
   display: inline-flex; align-items: center; justify-content: space-between; gap: var(--ui-s2); min-width: 0; max-width: 100%;
@@ -231,11 +234,12 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-row-text > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ui-row-text small { font-size: var(--ui-text-meta); font-weight: 400; color: var(--fg-3); }
 .ui-row-end { display: inline-grid; flex: none; color: var(--fg-3); font-family: inherit; font-size: var(--ui-text-meta); }
-.ui-row-tick { display: inline-grid; flex: none; color: var(--brand); opacity: 0; scale: 0.6; transition: opacity var(--ui-dur-hover) ease, scale var(--ui-dur-release) var(--ui-ease-out); }
+.ui-row-tick { display: inline-grid; flex: none; color: var(--fg); opacity: 0; scale: 0.6; transition: opacity var(--ui-dur-hover) ease, scale var(--ui-dur-release) var(--ui-ease-out); }
 .ui-row-tick[data-on] { opacity: 1; scale: 1; }
 .ui-row[data-danger], .ui-row[data-danger] .ui-row-icon { color: var(--brand); }
 .ui-row[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
-.ui-row[data-selected] { background: var(--ui-tint); color: var(--brand); font-weight: 500; }
+/* the picked row: its tick and a firmer name; the grey fill is only for the row you are on */
+.ui-row[data-selected] { color: var(--fg); font-weight: 600; }
 .ui-row-label { padding: var(--ui-s2) 10px var(--ui-s1); font-size: var(--ui-text-meta); font-weight: 500; color: var(--fg-3); }
 .ui-row-line { height: 1px; margin: 6px 0; background: var(--ui-line); }
 

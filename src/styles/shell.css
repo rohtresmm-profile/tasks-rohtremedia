@@ -22,7 +22,7 @@
   border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-ctl); background: var(--surface); color: var(--fg-3); cursor: text;
   transition: border-color var(--ui-dur-hover) ease, box-shadow var(--ui-dur-hover) ease;
 }
-.sh-search:focus-within { border-color: var(--brand); box-shadow: var(--ui-ring); }
+.sh-search:focus-within { border-color: var(--ui-edge-on); box-shadow: var(--ui-ring-on); }
 @media (hover: hover) { .sh-search:hover:not(:focus-within) { border-color: color-mix(in srgb, var(--fg) 28%, transparent); } }
 .sh-search > svg { flex: none; }
 .sh-search input, .sh-search input:focus-visible {
@@ -197,7 +197,7 @@
 .sh-sw { height: min(640px, 100dvh - 2 * var(--ui-s6)); }
 .sh-sw-top { position: sticky; top: calc(-1 * var(--ui-s1)); z-index: 1; display: flex; align-items: center; gap: var(--ui-s2); padding: var(--ui-s1) 0 var(--ui-s3); background: var(--surface); }
 .sh-sw-search { display: flex; align-items: center; gap: var(--ui-s2); flex: 1; min-width: 0; color: var(--fg-3); cursor: text; }
-.sh-sw-search:focus-within { border-color: var(--brand); box-shadow: var(--ui-ring); }
+.sh-sw-search:focus-within { border-color: var(--ui-edge-on); box-shadow: var(--ui-ring-on); }
 .sh-sw-search svg { flex: none; }
 .sh-sw-search input, .sh-sw-search input:focus-visible { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: none; box-shadow: none; color: var(--fg); font: inherit; }
 .sh-sw-section + .sh-sw-section { margin-top: var(--ui-s5); }

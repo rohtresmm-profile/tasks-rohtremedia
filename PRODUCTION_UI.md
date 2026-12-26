@@ -385,11 +385,11 @@ dropdown, `e3` dialog/drawer. Three shadows total.
 | Primary button (red) | slightly darker red | 97% scale | soft red ring | n/a | faded red, no pointer |
 | Secondary button (white) | no colour change | 97% scale | ring | n/a | faded |
 | Icon button | **icon turns darker only, no square** | 94% scale | ring | brand colour | faded |
-| Menu row / list option | faint grey fill | none | ring inside | soft red pill + red text | faded |
+| Menu row / list option | faint grey fill | none | ring inside | black tick + firmer name, no red (owner, 2026-12-26) | faded |
 | Nav item (sidebar, settings) | faint grey fill | none | ring | soft red pill | n/a |
 | Page rows / tiles / tables | no change (owner, 2026-12-25) | none | ring | n/a | n/a |
 | Board card | unchanged (card design stays) | unchanged | ring | n/a | n/a |
-| Inputs | border a bit darker | n/a | red border + soft ring | n/a | grey fill |
+| Inputs and dropdowns | border a bit darker | n/a | grey border + soft grey ring (owner, 2026-12-26) | n/a | grey fill |
 | Tabs (pill style kept) | text darker | none | ring | white pill | faded |
 
 ### 5.7 Motion

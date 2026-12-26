@@ -218,7 +218,7 @@
 .bd-qe-title { position: relative; width: 100%; }
 .bd-qe-title textarea { display: block; width: 100%; min-height: 104px; padding: var(--ui-s3) var(--ui-s3) 30px; border: 1px solid var(--ui-line-strong); border-radius: var(--ui-r-box); outline: none; resize: none;
   background: var(--surface); box-shadow: var(--ui-e2); color: var(--fg); font: inherit; font-size: var(--ui-text-body); font-weight: 500; line-height: var(--ui-lh-ui); }
-.bd-qe-title textarea:focus { border-color: var(--brand); box-shadow: var(--ui-ring), var(--ui-e2); }
+.bd-qe-title textarea:focus { border-color: var(--ui-edge-on); box-shadow: var(--ui-ring-on), var(--ui-e2); }
 .bd-qe-title > span { position: absolute; left: var(--ui-s3); bottom: 10px; font-size: var(--ui-text-meta); color: var(--fg-3); pointer-events: none; }
 .bd-qe-menu { position: absolute; left: var(--menu-x); top: var(--menu-y); display: grid; gap: 1px; width: 208px; max-height: calc(100dvh - 2 * var(--ui-edge)); padding: 6px; overflow-y: auto; overscroll-behavior: contain;
   border: 1px solid var(--ui-line); border-radius: var(--ui-r-box); background: var(--surface); box-shadow: var(--ui-e2); transform: translateX(-4px); }

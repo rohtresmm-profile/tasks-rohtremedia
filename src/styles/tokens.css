@@ -28,6 +28,9 @@
   --ui-fill-subtle: color-mix(in srgb, var(--fg, #111114) 3%, #fff);
   --ui-tint: color-mix(in srgb, var(--brand, #d6202a) 8%, #fff);
   --ui-ring: 0 0 0 3px color-mix(in srgb, var(--brand, #d6202a) 18%, transparent);
+  /* a box you are typing in, or an open dropdown: neutral grey, never red (owner, 2026-12-26) */
+  --ui-edge-on: color-mix(in srgb, var(--fg, #111114) 48%, transparent);
+  --ui-ring-on: 0 0 0 3px color-mix(in srgb, var(--fg, #111114) 8%, transparent);
   --ui-e1: 0 1px 2px rgba(17, 17, 20, 0.06), 0 1px 1px rgba(17, 17, 20, 0.04);
   --ui-e2: 0 12px 32px -12px rgba(17, 17, 20, 0.18), 0 2px 6px -2px rgba(17, 17, 20, 0.06);
   --ui-e3: 0 24px 64px -20px rgba(17, 17, 20, 0.28), 0 4px 12px -4px rgba(17, 17, 20, 0.08);
