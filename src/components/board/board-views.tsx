@@ -289,7 +289,7 @@ function Bars({ title, rows, total }: { title: string; rows: { key: string; name
           {rows.map((r) => (
             <li key={r.key} title={`${r.name}: ${cardsText(r.n)} (${total ? Math.round((r.n / total) * 100) : 0}%)`}>
               <span className="bd-bars-name">{r.color && <i style={{ background: r.color }} />}<span>{r.name}</span></span>
-              <span className="bd-meter" data-tone={r.tone}><i style={{ width: `${(r.n / max) * 100}%` }} /></span>
+              <span className="bd-meter" data-tone={r.tone}><i style={{ width: `${(r.n / max) * 100}%`, background: r.color }} /></span>
               <span className="bd-bars-n">{r.n}</span>
             </li>
           ))}
@@ -335,15 +335,21 @@ export function DashboardView({ lists, cards, labels, people }: ViewProps) {
               <strong><CountUp value={t.n} /></strong>
               <span className="bd-tile-note">{t.note}</span>
             </div>
-            {t.tone && <span className="bd-meter" data-tone={t.tone} aria-hidden="true"><i style={{ width: `${pct(t.n)}%` }} /></span>}
+            <span className="bd-meter" data-tone={t.tone} aria-hidden="true"><i style={{ width: `${pct(t.n)}%` }} /></span>
           </div>
         ))}
       </div>
-      <div className="bd-charts">
-        <Bars title="Cards per list" rows={byList} total={total} />
-        <Bars title="Cards per due date" rows={byDue} total={total} />
-        <Bars title="Cards per member" rows={byPerson} total={total} />
-        <Bars title="Cards per label" rows={byLabel} total={total} />
+      {/* Two columns that fill up on their own, so a short box never gets stretched to a
+          tall neighbour. When both end at nearly the same height, the bottoms line up. */}
+      <div className="bd-charts" data-even={Math.abs(byList.length + byPerson.length - byDue.length - byLabel.length) <= 2 || undefined}>
+        <div>
+          <Bars title="Cards per list" rows={byList} total={total} />
+          <Bars title="Cards per member" rows={byPerson} total={total} />
+        </div>
+        <div>
+          <Bars title="Cards per due date" rows={byDue} total={total} />
+          <Bars title="Cards per label" rows={byLabel} total={total} />
+        </div>
       </div>
     </div>
   );

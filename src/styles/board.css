@@ -168,7 +168,10 @@
 .bd-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--ui-dur-panel-in) ease;
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--brand) 9%, transparent), transparent 65%); }
 @media (hover: hover) { .bd-tile:hover::after { opacity: 1; } }
-.bd-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ui-s3); }
+.bd-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--ui-s3); }
+.bd-charts > div { display: flex; flex-direction: column; gap: inherit; min-width: 0; }
+.bd-charts[data-even] { align-items: stretch; }
+.bd-charts[data-even] > div > .bd-panel:last-child { flex: 1 0 auto; }
 .bd-bars { display: grid; align-content: start; gap: var(--ui-s1); margin: 0; padding: 0 var(--ui-s4) var(--ui-s4); list-style: none; }
 .bd-bars li { display: grid; grid-template-columns: minmax(96px, 180px) minmax(0, 1fr) 32px; align-items: center; gap: var(--ui-s3); height: 32px; font-size: var(--ui-text-help); color: var(--fg); }
 .bd-bars-name { display: flex; align-items: center; gap: var(--ui-s2); min-width: 0; }
