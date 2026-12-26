@@ -45,3 +45,7 @@ Rohtrello test Materials/
 
 # local copies of the database, never committed
 backups/
+
+# Google client files hold a secret
+G-OAuth*.json
+client_secret*.json
