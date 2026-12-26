@@ -5,10 +5,11 @@
 // security decides what each person sees.
 import Link from "next/link";
 import { SlideSwap } from "@/components/page-transition";
+import { SideBack } from "@/components/shell/side-back";
 import { Avatar, Flash, LogoMark } from "@/components/brand";
 import { Sentence } from "@/components/board/comments-panel";
 import {
-  IconApps, IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconClose, IconExternal, IconEye, IconKey, IconPeople, IconSettings,
+  IconApps, IconBell, IconBoards, IconBolt, IconCheckBox, IconClock, IconExternal, IconEye, IconKey, IconPeople, IconSettings,
   IconShield, IconSpark, IconUser,
 } from "@/components/icons";
 import { currentWorkspace } from "@/lib/workspace";
@@ -514,6 +515,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   return (
     <div className="st">
       <aside className="st-nav" aria-label="Settings">
+        <SideBack href="/boards" section="Settings" to="boards" />
         <p className="st-nav-label">Personal settings</p>
         {PERSONAL.map(([id, name, icon]) => (
           <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
@@ -526,7 +528,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       </aside>
       <main className="st-main">
         <div className="st-col">
-        <Link href="/boards" className="icon-btn st-close" aria-label="Close settings" title="Close"><IconClose size={17} /></Link>
         <Flash ok={ok} error={error} />
         <SlideSwap k={tab}>{body}</SlideSwap>
         </div>

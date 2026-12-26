@@ -46,6 +46,9 @@ P1 notes (the app frame):
 - Page changes (2026-12-26): `.sh-top` has its own `view-transition-name`, so the moving page never covers the top bar. Any other bar that
   must stay on top during a page change needs the same (names must be unique on the page). Slides move 20px, less than any page padding.
 
+- Leaving a page (2026-12-26): no × on pages. A page with its own side menu starts it with `SideBack` (`src/components/shell/side-back.tsx`,
+  "← Settings"); a detail page uses `Crumbs`. × is only for popups, panels and the card window. No longer used: `.st-close`.
+
 P2 notes (the board page):
 - Styles: `src/styles/board.css`, classes start with `bd-`. Lists, card faces, "Add a card" / "Add another list" forms, background and
   dragging were not touched (board rule). `.board-bar`, `.board-bar-end`, `.board-code`, `.board-client`, `.board-role` keep their names.

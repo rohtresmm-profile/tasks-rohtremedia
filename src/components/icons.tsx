@@ -165,6 +165,9 @@ export const IconGridView = (p: P) => (
 export const IconBack = (p: P) => (
   <Svg {...p}><path d="m12.5 5-5 5 5 5" /></Svg>
 );
+export const IconArrowLeft = (p: P) => (
+  <Svg {...p}><path d="M16 10H4M9 5l-5 5 5 5" /></Svg>
+);
 export const IconTag = (p: P) => (
   <Svg {...p}><path d="M3.25 9.6V4.25a1 1 0 0 1 1-1H9.6a1 1 0 0 1 .7.3l6.4 6.4a1 1 0 0 1 0 1.4l-5.35 5.35a1 1 0 0 1-1.4 0l-6.4-6.4a1 1 0 0 1-.3-.7Z" /><circle cx="6.75" cy="6.75" r="1.1" /></Svg>
 );
