@@ -49,7 +49,7 @@
 .ad-line { flex: 1; }
 
 /* ------------------------------------------------------------ tables */
-.ad-scroll { overflow-x: auto; scrollbar-width: thin; }
+.ad-scroll { overflow-x: auto; }
 .ad-table { width: 100%; border-collapse: collapse; font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-2); }
 .ad-table th { padding: 10px var(--ui-s3); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); font-weight: 500; text-align: left; white-space: nowrap; color: var(--fg-2); }
 .ad-table td { padding: var(--ui-s3); border-top: 1px solid var(--ui-line); vertical-align: middle; }

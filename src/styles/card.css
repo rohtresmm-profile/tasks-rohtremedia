@@ -31,7 +31,7 @@
 
 .cd-body { display: grid; flex: 1 1 auto; grid-template-columns: minmax(0, 1fr) clamp(320px, 34%, 400px); min-height: 0; }
 .cd-body[data-solo] { grid-template-columns: minmax(0, 1fr); }
-.cd-left, .cd-right { position: relative; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; }
+.cd-left, .cd-right { position: relative; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .cd-left { background: var(--bg); scrollbar-gutter: stable; }
 .cd-right { display: grid; align-content: start; gap: var(--ui-s4); padding: 0 var(--ui-s3) var(--ui-s6) var(--ui-s5); border-left: 1px solid var(--ui-line);
   scrollbar-gutter: stable; }   /* nothing moves sideways when "Hide details" makes the list short */
@@ -146,7 +146,7 @@ button.cd-row-name { cursor: pointer; }
 .cd-file-btn:focus-within { border-color: var(--brand); box-shadow: var(--ui-ring); }
 
 /* ------------------------------------------------------------ description */
-.cd-text { min-height: 60px; max-height: 260px; padding: var(--ui-s3) 14px; overflow-y: auto; resize: vertical; overscroll-behavior: contain; scrollbar-width: thin; border: 1px solid var(--ui-line); border-radius: var(--ui-r-ctl);
+.cd-text { min-height: 60px; max-height: 260px; padding: var(--ui-s3) 14px; overflow-y: auto; resize: vertical; overscroll-behavior: contain; border: 1px solid var(--ui-line); border-radius: var(--ui-r-ctl);
   color: var(--fg-2); line-height: var(--ui-lh-read); white-space: pre-wrap; overflow-wrap: anywhere; }
 .cd-text[data-editable] { cursor: text; transition: border-color var(--ui-dur-hover) ease; }
 .cd-text[data-empty] { min-height: 0; resize: none; color: var(--fg-3); }
@@ -243,7 +243,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
 .cd-pair em, .cd-ab-title em { font-style: normal; color: var(--fg-3); }
 
 .cd-ab-box .ui-dialog-head { padding-bottom: var(--ui-s4); border-bottom: 1px solid var(--ui-line); }
-.cd-ab-box .ui-dialog-body { padding: var(--ui-s4) var(--ui-s3) var(--ui-s4) var(--ui-s6); scrollbar-width: thin; scrollbar-gutter: stable; }
+.cd-ab-box .ui-dialog-body { padding: var(--ui-s4) var(--ui-s3) var(--ui-s4) var(--ui-s6); scrollbar-gutter: stable; }
 .cd-ab { display: grid; gap: var(--ui-s4); outline: none; }
 .cd-ab-ai { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-s3); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-tint); }
 .cd-ab-ai-icon { display: grid; place-items: center; flex: none; width: var(--ui-ctl-md); height: var(--ui-ctl-md); border-radius: var(--ui-r-ctl); background: var(--brand); color: #fff; }

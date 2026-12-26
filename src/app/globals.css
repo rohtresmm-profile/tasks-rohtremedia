@@ -88,10 +88,6 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
 ::selection { background: color-mix(in srgb, var(--tape) 55%, transparent); }
 
-::-webkit-scrollbar { width: 10px; height: 10px; }
-::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: rgba(110, 104, 120, 0.45) padding-box; }
-::-webkit-scrollbar-track { background: transparent; }
-
 .mono-sm { font-family: var(--font-mono), ui-monospace, monospace; font-size: 12px; color: var(--fg-3); }
 .muted-sm { color: var(--fg-3); font-size: 13px; }
 .upper { text-transform: uppercase; }
@@ -1614,10 +1610,8 @@ a.card { transition: box-shadow 150ms var(--ease); } /* cards stay in place on h
 .board-page .list { max-height: calc(100vh - var(--topbar-h) - 150px); display: flex; flex-direction: column; }
 .board-page .list-cards {
   flex: 1 1 auto; min-height: 8px; overflow-y: auto; overscroll-behavior: contain;
-  scrollbar-width: thin; scrollbar-color: rgba(27, 23, 34, 0.25) transparent;
+
 }
-.board-page .list-cards::-webkit-scrollbar { width: 8px; }
-.board-page .list-cards::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: rgba(27, 23, 34, 0.25) padding-box; }
 .board-page .list-head, .board-page .add-card, .board-page .list-foot, .board-page .composer { flex: none; }
 .board-page .list.list-collapsed { max-height: none; }
 
@@ -1897,7 +1891,7 @@ label.btn { cursor: pointer; }
 .pop-head { flex: none; display: grid; grid-template-columns: 32px 1fr 32px; align-items: center; padding: 8px 8px 4px; }
 .pop-head h4 { text-align: center; font-size: 14px; font-weight: 700; color: var(--fg-2); }
 .pop-head .icon-btn { width: 32px; height: 32px; }
-.pop-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 12px; scrollbar-width: thin; }
+.pop-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 12px; }
 .pop:not(:has(.pop-head)) .pop-body { padding-top: 8px; }
 /* pickers bring their own card look; inside a popover they sit flat and the popover shows the title */
 .pop .pk { padding: 0; background: none; box-shadow: none; border-radius: 0; width: auto; }
@@ -2210,7 +2204,7 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 }
 .modal-card > .modal-top, .modal-card > .modal-cover-band { flex: none; }
 .modal-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); }
-.modal-left, .modal-right { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+.modal-left, .modal-right { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .modal-left { padding-bottom: 28px; }
 .modal-left .modal-main { padding: 18px 28px 0; }
 .modal-right { border-left: 1px solid var(--line); background: var(--surface-2); padding: 0 20px 24px; }
@@ -2250,7 +2244,7 @@ button.modal-scrim { border: 0; padding: 0; cursor: default; }
 /* Other text boxes keep their handle but can never be dragged smaller than a few lines. */
 .area { min-height: 96px; }
 /* Description (read view): a box of fixed height that scrolls inside; drag the bottom-right corner to make it taller or shorter. */
-.desc-view { max-height: 260px; min-height: 60px; overflow-y: auto; resize: vertical; overscroll-behavior: contain; scrollbar-width: thin; }
+.desc-view { max-height: 260px; min-height: 60px; overflow-y: auto; resize: vertical; overscroll-behavior: contain; }
 .desc-view:has(> em) { height: auto; min-height: 0; resize: none; overflow: visible; }
 /* Description (editor): grows with the text and can also be dragged taller or shorter (never below 6 lines). */
 .desc-editor .area { resize: vertical; }
@@ -3118,7 +3112,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
    with a yellow tick, hover is a soft paper row. */
 .rt-options { padding: 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface);
   box-shadow: 0 18px 40px -18px rgba(27, 23, 34, 0.45), 0 2px 6px -2px rgba(27, 23, 34, 0.12);
-  scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+ }
 .rt-options li { min-height: 38px; padding: 8px 10px 8px 12px; border-radius: var(--r-ctl, 10px); font-size: 14px; font-weight: 600; color: var(--fg);
   transition: background-color 120ms ease, color 120ms ease; }
 .rt-options li + li { margin-top: 2px; }
@@ -3354,7 +3348,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 .bf-head b { flex: 1; font-size: 15px; font-weight: 800; }
 .bf-head kbd { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 6px; background: var(--surface-2);
   box-shadow: inset 0 -1px 0 var(--line-strong); font: 700 11.5px var(--font-sans); color: var(--fg-2); }
-.bf-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 10px 10px; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+.bf-body { flex: 1; min-height: 0; overflow-y: auto; padding: 6px 10px 10px; }
 .bf-sec { display: grid; gap: 2px; padding: 10px 0 8px; border-bottom: 1px solid var(--line); }
 .bf-sec:last-child { border-bottom: 0; }
 .bf-label { margin: 0 4px 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-3); }
@@ -3392,9 +3386,7 @@ button.bp-more { border: 0; cursor: pointer; font: inherit; }
 /* dropdown menus: sized to the room on screen (set in select.tsx), whole rows,
    a slim inset scrollbar and a soft fade where more options are hidden */
 .rt-options { max-height: 360px; padding: 6px; overscroll-behavior: contain; scroll-padding: 6px;
-  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
-.rt-options::-webkit-scrollbar { width: 10px; }
-.rt-options::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px; background: var(--line-strong); background-clip: padding-box; }
+ }
 .rt-options.more-down { -webkit-mask-image: linear-gradient(#000 calc(100% - 28px), transparent); mask-image: linear-gradient(#000 calc(100% - 28px), transparent); }
 .rt-options.more-up { -webkit-mask-image: linear-gradient(transparent, #000 28px); mask-image: linear-gradient(transparent, #000 28px); }
 .rt-options.more-up.more-down { -webkit-mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
@@ -4034,7 +4026,7 @@ label.th-empty:hover { border-color: var(--ink); color: var(--fg); background: v
   background: var(--surface); box-shadow: 0 24px 60px rgba(27, 23, 34, 0.32), 0 0 0 1px var(--line); outline: none; animation: vt-in 220ms cubic-bezier(0.2, 0, 0, 1) both; }
 .abd-head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px 14px 22px; border-bottom: 1px solid var(--line); }
 .abd-head h3 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
-.abd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 0; overscroll-behavior: contain; scrollbar-width: thin; }
+.abd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 22px 0; overscroll-behavior: contain; }
 .abd-lead { margin: 0 0 14px; font-size: 13.5px; color: var(--fg-2); }
 .abd .ab-foot { position: sticky; bottom: 0; z-index: 2; margin: 0 -22px; padding: 12px 22px; background: var(--surface); }
 .abd .ab-desc { margin-bottom: 18px; }
@@ -4390,7 +4382,7 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 
 /* API docs, Trello-style reference (2026-12-16) */
 .docs-side { position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); padding: 20px 0 0; display: flex; flex-direction: column; min-height: 0; }
-.docs-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 40px 0; scrollbar-width: thin; scrollbar-color: var(--surface-3) transparent; }
+.docs-nav { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 8px 40px 0; }
 .docs-nav-title { margin: 14px 0 6px 12px; font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--fg-3); }
 .docs-nav-title:first-child { margin-top: 0; }
 .docs-nav-link, .docs-nav-res-row a { display: flex; align-items: center; min-height: 34px; padding: 0 12px; border-radius: var(--r-ctl); color: var(--fg-2);
@@ -4421,7 +4413,7 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 .docs-res-head p { color: var(--fg-2); margin: 0; }
 .docs-opbox { border: 1px solid var(--line-strong); border-radius: 12px; background: var(--surface); overflow: hidden; }
 .docs-opbox > p { margin: 0; padding: 9px 14px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-2); }
-.docs-opbox-list { max-height: 196px; overflow-y: auto; padding: 6px; scrollbar-width: thin; }
+.docs-opbox-list { max-height: 196px; overflow-y: auto; padding: 6px; }
 .docs-opbox-list a { display: flex; align-items: center; gap: 12px; padding: 5px 8px; border-radius: 7px; text-decoration: none !important; }
 .docs-opbox-list a:hover { background: var(--paper); }
 .docs-opbox-list code { background: none !important; padding: 0 !important; font-size: 13px !important; color: var(--ink); font-weight: 600; }
@@ -4526,17 +4518,6 @@ details.dev-board[open] .dev-chev { transform: rotate(90deg); }
 @media (min-width: 761px) and (prefers-reduced-motion: reduce) {
   .board-page, .board-page > .board-bar, .board-page .board-canvas, .board-page > .dock { transition: none; }
 }
-
-/* Board scrollbar (2026-12-16): a slim light pill that stays clear of the
-   board card's rounded corners (inbox open) instead of running edge to edge. */
-.board-page .board-canvas::-webkit-scrollbar { height: 14px; }
-.board-page .board-canvas::-webkit-scrollbar-track { margin: 0 22px; background: transparent; }
-.board-page .board-canvas::-webkit-scrollbar-thumb {
-  border: 4px solid transparent; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.32) padding-box;
-}
-.board-page .board-canvas::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.5) padding-box; }
-.board-page .board-canvas::-webkit-scrollbar-corner { background: transparent; }
 
 /* Dock sits higher (2026-12-16) so the board's bottom scrollbar stays visible
    and easy to grab under it; the board leaves room for it. */

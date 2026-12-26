@@ -132,6 +132,10 @@ Profile page (owner, 2026-12-26: "our own video studio manager, not OpenRouter")
 last changes, last 30 days as bars, name and password side by side. It must look good with little data too. Admins see every video they can open, others their own.
 `.pg-split::before` paints the side menu's white column down to the end of the page.
 
+Scroll bars and loaders (owner, 2026-12-26: one design everywhere, and no bar when a full window has room): the only scroll bar rules are in `core.css`; colours come from
+`--ui-scroll` and `--ui-scroll-hover`, set again on dark panels and on the board photo. Never write `scrollbar-width: thin` or `scrollbar-color` elsewhere (Chrome then draws the
+system's bar). Loading placeholders take `--ui-wait` / `--ui-wait-shine` from the panel they are in. The top search shows the last 8 opened boards before you type.
+
 Clean-up (owner, 2026-12-26): the unused code files are deleted (old popover, select, submit button, password input, side link, menu closer); the
 first plans are in `docs/history/`. Still there on purpose: the old style files (`globals.css`, `theme-*.css`), whose rules are mostly unused; remove
 them as one step after P8, checking each class name first.

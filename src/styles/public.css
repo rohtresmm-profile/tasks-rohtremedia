@@ -6,7 +6,7 @@
    One screen, no scrolling: form left, turning object right. Spaces follow the
    window's height; on a very low window only the form column scrolls. */
 .pb-auth { --g: clamp(8px, 1.8svh, 16px); display: grid; grid-template-columns: minmax(460px, 38%) minmax(0, 1fr); height: 100dvh; background: var(--surface); color: var(--fg); overflow: hidden; }
-.pb-auth-side { display: flex; flex-direction: column; align-items: center; gap: var(--g); min-width: 0; padding: clamp(16px, 3.2svh, 32px) var(--ui-s8); overflow-y: auto; scrollbar-width: thin; }
+.pb-auth-side { display: flex; flex-direction: column; align-items: center; gap: var(--g); min-width: 0; padding: clamp(16px, 3.2svh, 32px) var(--ui-s8); overflow-y: auto; }
 .pb-auth-logo { align-self: flex-start; color: var(--fg); text-decoration: none; border-radius: var(--ui-r-ctl); }
 .pb-auth-logo:focus-visible, .pb-auth a:not(.ui-btn):focus-visible { outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent); outline-offset: 4px; }
 .pb-auth-box { display: grid; gap: var(--g); width: 100%; max-width: 400px; margin: auto 0; animation: ui-fade var(--ui-dur-panel-in) var(--ui-ease-out); }
@@ -154,7 +154,7 @@
 .pb-res-head .pb-over { font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); color: var(--fg-3); }
 .pb-calls { min-width: 0; border: 1px solid var(--ui-line); border-radius: var(--ui-r-box); overflow: hidden; }
 .pb-calls > p { padding: 10px var(--ui-s4); background: var(--ui-fill-subtle); font-size: var(--ui-text-help); font-weight: 500; line-height: var(--ui-lh-ui); }
-.pb-calls > div { max-height: 204px; padding: 6px; overflow-y: auto; scrollbar-width: thin; }
+.pb-calls > div { max-height: 204px; padding: 6px; overflow-y: auto; }
 .pb-calls a { display: flex; align-items: center; gap: var(--ui-s3); min-height: 32px; padding: var(--ui-s1) 10px; border-radius: var(--ui-r-sm); color: var(--fg); text-decoration: none; }
 @media (hover: hover) { .pb-calls a:hover { background: var(--ui-fill-hover); } }
 .pb-op { border-top: 1px solid var(--ui-line); scroll-margin-top: 72px; }
@@ -178,7 +178,7 @@
 .pb-m[data-m="delete"] { background: var(--ui-tint); color: var(--brand); }
 
 /* code: one dark box, with or without language tabs */
-.pb-codebox { --ui-icon: rgba(255, 255, 255, 0.66); --ui-icon-hover: #fff; min-width: 0; border-radius: var(--ui-r-box); background: #16151a; color: #f1f1f4; overflow: hidden; }
+.pb-codebox { --ui-scroll: rgba(255, 255, 255, 0.24); --ui-scroll-hover: rgba(255, 255, 255, 0.42); --ui-icon: rgba(255, 255, 255, 0.66); --ui-icon-hover: #fff; min-width: 0; border-radius: var(--ui-r-box); background: #16151a; color: #f1f1f4; overflow: hidden; }
 .pb-op .pb-codebox { position: sticky; top: 72px; }
 .pb-codebox-head { display: flex; align-items: center; gap: var(--ui-s3); min-height: 44px; padding: 0 6px 0 var(--ui-s4); border-bottom: 1px solid rgba(255, 255, 255, 0.1); font-size: var(--ui-text-help); color: rgba(255, 255, 255, 0.66); }
 .pb-codebox-head > :nth-last-child(2) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -190,7 +190,7 @@
 .pb-langs button[aria-selected="true"]::after { scale: 1; }
 .pb-langs button:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.7); outline-offset: -4px; border-radius: var(--ui-r-sm); }
 @media (hover: hover) { .pb-langs button:hover { color: #fff; } }
-.pb-codebox pre { max-height: 460px; margin: 0; padding: var(--ui-s4); overflow: auto; font-size: var(--ui-text-meta); line-height: 1.65; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.24) transparent; }
+.pb-codebox pre { max-height: 460px; margin: 0; padding: var(--ui-s4); overflow: auto; font-size: var(--ui-text-meta); line-height: 1.65; }
 .pb-codebox pre code { font-size: inherit; white-space: pre; overflow-wrap: normal; }
 .pb-codebox pre code > span { display: block; }
 .pb-codebox pre code > span > i { display: inline-block; width: 28px; padding-right: var(--ui-s3); font-style: normal; text-align: right; color: rgba(255, 255, 255, 0.36); user-select: none; }

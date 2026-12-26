@@ -119,6 +119,23 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-flash[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
 .ui-flash[data-tone="bad"] { background: var(--ui-tint); color: var(--brand); }
 
+/* ------------------------------------------------------------ scroll bars: one look everywhere (owner, 2026-12-26)
+   A slim rounded bar without arrows or track. It only exists when something
+   really has to scroll. Never set scrollbar-width: thin or scrollbar-color
+   anywhere else: Chrome then draws the system's bar instead of this one. */
+*::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+*::-webkit-scrollbar-thumb { min-height: 40px; border: 3px solid transparent; border-radius: var(--ui-r-full); background: var(--ui-scroll) padding-box; }
+*::-webkit-scrollbar-thumb:hover, *::-webkit-scrollbar-thumb:active { background: var(--ui-scroll-hover) padding-box; }
+*::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+*::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--ui-scroll) transparent; } } /* Firefox */
+/* on a board photo the bar is white, on a light board background dark */
+.board-page:not(.is-light-bg) .board-canvas { --ui-scroll: rgba(255, 255, 255, 0.45); --ui-scroll-hover: rgba(255, 255, 255, 0.7); }
+.board-page .board-canvas .list { --ui-scroll: rgba(17, 17, 20, 0.2); --ui-scroll-hover: rgba(17, 17, 20, 0.38); }
+
+/* loading placeholders take their colour from the panel they are in */
+.sk { background-color: var(--ui-wait); background-image: linear-gradient(90deg, transparent 0, var(--ui-wait-shine) 50%, transparent 100%); }
+
 /* ------------------------------------------------------------ search field: magnifier in front, × at the end */
 .ui-search { position: relative; display: block; }
 .ui-search > svg { position: absolute; left: var(--ui-s3); top: 50%; translate: 0 -50%; pointer-events: none; color: var(--fg-3); }

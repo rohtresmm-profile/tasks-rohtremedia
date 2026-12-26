@@ -32,6 +32,7 @@
 .sh-search input::placeholder { color: var(--fg-3); opacity: 1; }
 .sh-search input::-webkit-search-cancel-button, .sh-search input::-webkit-search-decoration { display: none; appearance: none; }
 .sh-found { width: var(--ui-anchor-w, 100%); max-width: var(--ui-avail-w, 100vw); max-height: min(var(--ui-avail-h, 560px), 560px); }
+.sh-thumb { background-size: cover !important; background-position: center !important; }
 .sh-code { background: var(--ui-fill-hover); color: var(--fg-2); font-size: 11px; font-weight: 600; }
 .sh-none { margin: 0; padding: var(--ui-s1) 10px var(--ui-s2); font-size: var(--ui-text-help); line-height: var(--ui-lh-ui); color: var(--fg-3); }
 
@@ -119,6 +120,8 @@
   --ui-line: rgba(255, 255, 255, 0.09); --ui-line-strong: rgba(255, 255, 255, 0.16);
   --ui-fill-hover: rgba(255, 255, 255, 0.07); --ui-fill-subtle: rgba(255, 255, 255, 0.04);
   --ui-ring: 0 0 0 3px color-mix(in srgb, var(--brand) 40%, transparent);
+  --ui-scroll: rgba(255, 255, 255, 0.24); --ui-scroll-hover: rgba(255, 255, 255, 0.42);
+  --ui-wait: rgba(255, 255, 255, 0.08); --ui-wait-shine: rgba(255, 255, 255, 0.07);
   color: var(--fg);
 }
 
