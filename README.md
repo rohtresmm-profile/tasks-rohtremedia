@@ -18,7 +18,7 @@ Cloudflare R2 (files) · Vercel. Services: OpenAI, ElevenLabs, YouTube Data API,
 | `src/components/ui/core/` | The shared parts: buttons, popups, dropdowns, windows, tabs, fields |
 | `src/components/board/`, `shell/`, `admin/` | The board and card, the app frame, the admin panel |
 | `src/lib/` | Server code: access checks, storage, AI, dubbing, emails, API |
-| `src/styles/` | The new design (one file per area). The `theme-*.css` files and `globals.css` in `src/app/` are the old design and go away step by step |
+| `src/styles/` | The design, one file per area. `base.css` holds what is left of the old design: colours, the board, lists and cards |
 | `supabase/migrations/` | Every database change, in order. `supabase/tests/` holds the security test |
 | `scripts/` | `npm run check` and a small style helper |
 

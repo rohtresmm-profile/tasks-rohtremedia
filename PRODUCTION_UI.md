@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P8 approved by the owner; left: removing the old style files** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P8 approved by the owner; old style files removed, waiting for the owner's look at the board and cards** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -114,6 +114,11 @@ P6 notes (Settings and the admin panel):
 - `FormDialog` takes the server action and closes when the server has answered.
 - No longer used, **kept until the owner OKs removal**: `.st`, `.st-*`, `.prs*`, `.ps`, `.ps-*`, `.ig`, `.ig-*`, `.igt*`, `.dv-*`, `.dev-*`, `.fd*`, `.audit*`, `.stat-*` (old tiles), `.mini-*`, `.todo`, `.quick`, `.person-*`,
   `.facts`, `.people*`, `.secret*`, `.mp*`, `.ar-*`, `.dc-confirm*`, `.fa-switch`, `.flash*`, `.role-pill*`, `.status-ok/-bad/-wait`. Check each name again before removing it.
+
+Old style files removed (owner said yes, 2026-12-26):
+- The 8 files (`globals.css`, seven `theme-*.css`, 733 KB) became `src/styles/base.css` (215 KB): only rules whose classes occur in the
+  code, in the same order. Checked by script: 2,052 used selectors before and after, identical and in the same order; no variable or
+  animation lost. The old files are in Git before this commit. Notes below that name those files describe the time before.
 
 P8 notes (phones and tablets):
 - `src/styles/small.css`, loaded last: the frame (`100dvh`, notch and home bar), the side menu that slides over the page up to 1023px

@@ -1,30 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, DM_Sans } from "next/font/google";
 import { cookies } from "next/headers";
-import "./globals.css";
-// Theme "RohTre Bold" (new-ui-rohtrello branch, 2026-12-16). Loaded after
-// globals.css so its colours, fonts and motion win. Remove this import to get
-// the classic look back (also kept on branch default-theme-rohtrello).
-import "./theme-rohtre-bold.css";
-// Theme "Creator Red" (attempt 6, 2026-12-16, owner's pick): clean light
-// grey and white, bright red for actions and the logo, charcoal chrome; on
-// top of RohTre Bold. Remove this import to get RohTre Bold back.
-// Sandstone is kept as tag theme-sandstone-2026-12-16.
-import "./theme-creator-red.css";
-// OpenRouter-style interface layer (2026-12-16): shapes, borders, spacing and
-// motion like openrouter.ai, keeping our colours and fonts.
-import "./theme-or.css";
 import { PressLoader } from "@/components/press-loader";
 import { TabSlider } from "@/components/tab-slider";
 import { Motion } from "@/components/motion";
-import "./theme-unify.css";
-// The UI standard (docs/ui-standard.md): tokens and shared rules, loaded last.
-import "./theme-standard.css";
-// Phone layout (max-width 760px only); desktop is untouched.
-import "./theme-mobile.css";
-import "./theme-hover.css";
-import "../styles/tokens.css"; // production UI tokens (PRODUCTION_UI.md); only --ui-* names, no visual change yet
-import "../styles/core.css"; // production UI parts (src/components/ui/core); only .ui-* classes, no old screen uses them yet
+// The order matters: a later file wins.
+import "../styles/base.css"; // colours, base elements, the board with its lists and cards
+import "../styles/tokens.css"; // production UI tokens (PRODUCTION_UI.md): the --ui-* names
+import "../styles/core.css"; // production UI parts (src/components/ui/core): the .ui-* classes
 import "../styles/shell.css"; // production UI app frame: top bar, sidebar, dock, inbox, board switcher (.sh-* classes)
 import "../styles/board.css"; // production UI board page: bar, views, list menu, quick edit, card pickers (.bd-* classes)
 import "../styles/panels.css"; // production UI board panels: menu, share, filter, notifications, power-ups, automation (.bd-* classes)

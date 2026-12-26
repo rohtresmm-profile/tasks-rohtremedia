@@ -3,7 +3,7 @@
 // Rohtrello card flight (owner, 2026-12-19): while a card is dragged it
 // swings with the speed of your hand, like a real card held at the top,
 // and settles to a small resting tilt when you stop. The angle is written
-// to the CSS variable --drag-tilt on <html>; theme-standard.css uses it.
+// to the CSS variable --drag-tilt on <html>; src/styles/base.css uses it.
 import { useCallback, useEffect, useRef } from "react";
 
 const REST = 1.5;  // resting tilt in degrees

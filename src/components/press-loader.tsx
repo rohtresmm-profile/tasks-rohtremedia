@@ -3,7 +3,7 @@
 // Spinner on the button you pressed, everywhere in Rohtrello (2026-12-17).
 // Most buttons turn disabled while their save/delete/share runs. This watches
 // the button that was just pressed: if it turns disabled within a moment, it
-// is working, so it gets data-loading="true" (a spinner, see theme-unify.css).
+// is working, so it gets data-loading="true" (a spinner, see src/styles/base.css).
 // The spinner stops when the button is enabled again, leaves the page, or the
 // area around it changes (the comment appears, the popup updates). That last
 // rule covers Save buttons that stay greyed out after saving because nothing

@@ -2,7 +2,7 @@
 
 // Fades a block up into view the first time it scrolls into the window.
 // Without JavaScript (or with reduced motion) the block is simply shown:
-// see .reveal in globals.css.
+// see .reveal in src/styles/base.css.
 import { useEffect, useRef, useState } from "react";
 
 export function Reveal({ children, className = "", delay = 0, as: Tag = "div" }: {

@@ -398,7 +398,7 @@ export function LiveBoard({ boardId, code, lists: serverLists, cards: serverCard
         // Card drags auto-scroll the board sideways (owner, 2026-12-19). The drag
         // library supports only one scroll box per list, so for the length of a
         // card drag the lists' own scrolling is clipped (position kept) and the
-        // board is the scroll box it moves and keeps measured. See theme-standard.css.
+        // board is the scroll box it moves and keeps measured. See src/styles/base.css.
         onBeforeCapture={(b) => { if (cards.some((c) => c.id === b.draggableId)) document.documentElement.classList.add("rt-card-drag"); }}
         onDragStart={() => { dragQuietUntil.current = Date.now() + 60_000; sway.start(); }}
         onDragEnd={(r) => { dragQuietUntil.current = Date.now() + 900; document.documentElement.classList.remove("rt-card-drag"); onDragEnd(r); }}>

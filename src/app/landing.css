@@ -2,7 +2,7 @@
    Landing page v5 (2026-12-17), "lz-" prefix. Designli-style motion page in
    our own look: Creator Red (#d6202a), charcoal, Bricolage Grotesque headings
    and DM Sans text. The board demo inside it keeps its "lv-" styles from
-   theme-creator-red.css. Everything that moves stops for reduced motion.
+   src/styles/base.css. Everything that moves stops for reduced motion.
    ===================================================================== */
 .lz {
   --lz-ink: #111114;

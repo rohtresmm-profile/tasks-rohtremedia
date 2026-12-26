@@ -3,7 +3,8 @@
 # Rohtrello: working rules
 
 - **UI standard:** every page, popup, panel or component you add or change
-  must follow `docs/ui-standard.md` (tokens in `src/app/theme-standard.css`).
+  must follow `docs/ui-standard.md` (tokens in
+  `src/styles/tokens.css`).
   Check the change against its checklist before calling the work done, and
   fix any mismatch yourself without being asked. No separate polish pass
   should ever be needed.
@@ -19,5 +20,5 @@
   perceived-speed rules (skeletons not spinners, held image space, blur-up,
   optimistic updates). How each is done: the Motion, Typography and Perceived
   speed sections of `docs/ui-standard.md`.
-- New UI rules go into `theme-standard.css` (or use its tokens in
-  `theme-unify.css`); never add raw sizes, radii or colours.
+- New UI rules go into the file of their area in `src/styles/` with the
+  `--ui-*` tokens; never into `base.css`, and never raw sizes, radii or colours.
