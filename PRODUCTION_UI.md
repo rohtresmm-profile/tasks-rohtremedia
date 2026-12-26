@@ -127,9 +127,10 @@ Sign-in and sidebar (owner, 2026-12-26, after P7):
 - "Continue with Google" (`google-sign-in.tsx`): grey until Google is on in Supabase. Setup and code map: docs/setup.md, section 11. This is a new feature, not only UI.
 - The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock.
 
-Profile page (owner, 2026-12-26: "our own video studio manager, not OpenRouter"): `settings/studio-profile.tsx`, styles in `src/styles/studio.css` (`vs-`). Clapperboard with the
-person, production line (stage counts), next up, what you made, work rhythm as a sound track. Admins see every video they can open, others their own. `.pg-split::before` paints the
-side menu's white column down to the end of the page.
+Profile page (owner, 2026-12-26: "our own video studio manager, not OpenRouter"): `settings/studio-profile.tsx`, styles in `src/styles/studio.css` (`vs-`, loaded after
+`admin.css`). Second version, the owner disliked the first (clapperboard stripes, empty year track, zeros): channel-style header, four numbers, production line as stops, next up,
+last changes, last 30 days as bars, name and password side by side. It must look good with little data too. Admins see every video they can open, others their own.
+`.pg-split::before` paints the side menu's white column down to the end of the page.
 
 Clean-up (owner, 2026-12-26): the unused code files are deleted (old popover, select, submit button, password input, side link, menu closer); the
 first plans are in `docs/history/`. Still there on purpose: the old style files (`globals.css`, `theme-*.css`), whose rules are mostly unused; remove

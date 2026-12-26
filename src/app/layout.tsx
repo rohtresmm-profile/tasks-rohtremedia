@@ -31,8 +31,8 @@ import "../styles/panels.css"; // production UI board panels: menu, share, filte
 import "../styles/card.css"; // production UI opened card: window, sections, A/B test, reader, comments (.cd-* classes)
 import "../styles/pages.css"; // production UI app pages: Home, Templates, Archived, Search, Planner (.pg-* classes)
 import "../styles/public.css"; // production UI public pages: sign in, sign up, join a board, API docs (.pb-* classes)
-import "../styles/studio.css"; // production UI profile page, our video studio (.vs-* classes)
 import "../styles/admin.css"; // production UI admin panel (.ad-* classes)
+import "../styles/studio.css"; // production UI profile page, our video studio (.vs-* classes)
 
 // Fonts (owner's choice 2026-12-16, RohTre Bold theme), both SIL Open Font License:
 // - DM Sans: all text, buttons, numbers (--font-sans; replaced Hanken Grotesk on 2026-12-16, owner's call)

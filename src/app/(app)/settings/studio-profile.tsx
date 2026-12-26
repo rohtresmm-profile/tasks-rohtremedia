@@ -1,25 +1,28 @@
 // Settings → Profile, as a page of our own video studio (owner, 2026-12-26):
-// a slate with who you are, the production line with every open video at its
-// stage, what is next, what you made, and your work rhythm drawn like the sound
-// track of a video. All real data; row-level security decides what is visible.
-// Admins run the studio, so they see every video on the boards they can open;
-// everyone else sees the videos they are on or made. Styles: src/styles/studio.css.
+// a channel-style header with who you are, four numbers, the production line,
+// what is next, what you did last, and a month of work. All real data;
+// row-level security decides what is visible. Admins run the studio, so they
+// see every video on the boards they can open; everyone else sees the videos
+// they are on or made. Styles: src/styles/studio.css.
 import Link from "next/link";
 import { Avatar } from "@/components/brand";
-import { IconAudio, IconChevron, IconFilm, IconImage, IconPlay, IconScript, IconTitle, IconUpload } from "@/components/icons";
+import { Sentence } from "@/components/board/comments-panel";
+import { IconAlert, IconCheck, IconChevron, IconClock, IconFilm, IconPlay } from "@/components/icons";
 import { CountUp } from "@/components/ui/count-up";
 import { Group, RoleTag } from "@/components/ui/core/setting";
+import { activityParts, type Part } from "@/lib/activity";
 import type { Me } from "@/lib/auth";
 import { cardCode } from "@/lib/card-code";
 import { previewCover } from "@/lib/cover";
 import { dueShort, dueState, istParts } from "@/lib/due";
-import { fmtDate } from "@/lib/format";
+import { fmtAgo, fmtDate, fmtDateTime } from "@/lib/format";
 import { r2Ready, viewR2 } from "@/lib/r2";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const DAY = 86_400_000;
-const WEEKS = 53;
-const NEXT = 4;
+const NEXT = 4;    // videos in "Next up"
+const RECENT = 5;  // rows in "Last changes"
+const SPAN = 30;   // days in the chart
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-IN")} ${n === 1 ? one : many}`;
 
@@ -28,16 +31,15 @@ type Video = {
   id: string; number: number; title: string; due: string | null; complete: boolean; chosen: string | null; url: string | null;
   code: string; board: string; stage: string; kind: Stage["kind"];
 };
-type Act = { action: string; at: string; data: unknown };
 
 /** Everything this person did in the last year. The database gives at most 1,000 rows at a time. */
-async function yearOfWork(supabase: Awaited<ReturnType<typeof supabaseServer>>, id: string): Promise<Act[]> {
-  const since = new Date(Date.now() - (WEEKS * 7 + 1) * DAY).toISOString();
-  const all: Act[] = [];
+async function yearOfWork(supabase: Awaited<ReturnType<typeof supabaseServer>>, id: string): Promise<string[]> {
+  const since = new Date(Date.now() - 366 * DAY).toISOString();
+  const all: string[] = [];
   for (let page = 0; page < 20; page++) {
-    const { data } = await supabase.from("activity").select("action, at, data").eq("actor_id", id).gte("at", since)
+    const { data } = await supabase.from("activity").select("at").eq("actor_id", id).gte("at", since)
       .order("at", { ascending: false }).order("id", { ascending: false }).range(page * 1000, page * 1000 + 999);
-    all.push(...(data ?? []));
+    all.push(...(data ?? []).map((a) => a.at));
     if ((data?.length ?? 0) < 1000) break;
   }
   return all;
@@ -53,10 +55,12 @@ export async function StudioProfile({ me }: { me: Me }) {
     const ids = (on ?? []).map((r) => r.card_id);
     q = ids.length ? q.or(`created_by.eq.${me.id},id.in.(${ids.join(",")})`) : q.eq("created_by", me.id);
   }
-  const [{ data: cards }, { data: lists }, { data: boards }, acts, { data: profile }] = await Promise.all([
+  const [{ data: cards }, { data: lists }, { data: boards }, { data: recent }, times, { data: profile }] = await Promise.all([
     q,
     supabase.from("lists").select("id, board_id, name, kind, position").is("archived_at", null),
     supabase.from("boards").select("id, code, name").is("archived_at", null).eq("is_template", false),
+    supabase.from("activity").select("id, action, data, at, boards(code, name), cards(number)").eq("actor_id", me.id)
+      .order("at", { ascending: false }).order("id", { ascending: false }).limit(RECENT),
     yearOfWork(supabase, me.id),
     supabase.from("profiles").select("created_at").eq("id", me.id).maybeSingle(),
   ]);
@@ -85,6 +89,14 @@ export async function StudioProfile({ me }: { me: Me }) {
   const line = [...stages.values()].sort((a, b) => a.order - b.order || a.name.localeCompare(b.name));
   const open = videos.filter((v) => !v.complete && v.kind !== "done");
   const next = open.slice(0, NEXT);
+  const now = Date.now();
+  const due = (v: Video) => (v.due ? new Date(v.due).getTime() : Infinity);
+  const numbers: [string, number, React.ReactNode, string?][] = [
+    ["Open videos", open.length, <IconFilm key="i" size={16} />],
+    ["Due this week", open.filter((v) => due(v) >= now && due(v) < now + 7 * DAY).length, <IconClock key="i" size={16} />],
+    ["Late", open.filter((v) => due(v) < now).length, <IconAlert key="i" size={16} />, "bad"],
+    ["Published", videos.filter((v) => v.kind === "done").length, <IconCheck key="i" size={16} />],
+  ];
 
   // thumbnails: the uploaded one, else the picture of the published YouTube video
   const { data: files } = next.length && r2Ready()
@@ -98,38 +110,42 @@ export async function StudioProfile({ me }: { me: Me }) {
 
   return (
     <>
-      <header className="vs-slate">
-        <div className="vs-clap" aria-hidden="true"><i /><i /></div>
-        <div className="vs-slate-body">
-          <Avatar name={me.name || me.email} size={64} />
+      <header className="vs-head">
+        <div className="vs-banner" aria-hidden="true" />
+        <div className="vs-head-body">
+          <span className="vs-face"><Avatar name={me.name || me.email} size={88} /></span>
           <div className="vs-who">
-            <h1>{me.name || "No name yet"}</h1>
-            <p>{me.email} <RoleTag role={me.isOwner ? "admin" : "member"} /></p>
+            <h1>{me.name || "No name yet"} <RoleTag role={me.isOwner ? "admin" : "member"} /></h1>
+            <p>{me.email}</p>
           </div>
-          <dl className="ad-facts">
-            <div><dt>Boards</dt><dd>{(boards ?? []).length}</dd></div>
-            <div><dt>Open videos</dt><dd>{open.length}</dd></div>
-            <div><dt>In the studio since</dt><dd>{fmtDate(profile?.created_at)}</dd></div>
-          </dl>
+          <p className="vs-since">{plural((boards ?? []).length, "board")} · In the studio since {fmtDate(profile?.created_at)}</p>
         </div>
       </header>
 
+      <div className="vs-numbers">
+        {numbers.map(([name, n, icon, tone]) => (
+          <div key={name} className="ad-stat" data-tone={n > 0 ? tone : undefined}><span>{icon} {name}</span><strong><CountUp value={n} /></strong></div>
+        ))}
+      </div>
+
       <Group title={me.isOwner ? "Studio production line" : "Your production line"}
-        text={me.isOwner ? "Every video on your boards, at the stage it is in now." : "The videos you are on or made, at the stage they are in now."}>
+        text={me.isOwner ? "How many videos are at each stage, on all your boards." : "How many of your videos are at each stage."}>
         {line.length === 0 ? <div className="ad-box"><p className="ad-none">No boards yet. The stages of your first board show up here.</p></div> : (
-          <ol className="ad-box vs-line">
-            {line.map((s) => (
-              <li key={s.name} data-kind={s.kind} data-on={s.n > 0 || undefined} aria-label={`${s.name}: ${plural(s.n, "video")}`}>
-                <span>{s.name}</span>
-                <strong><CountUp value={s.n} /></strong>
-              </li>
-            ))}
-          </ol>
+          <div className="vs-line-box">
+            <ol className="vs-line">
+              {line.map((s) => (
+                <li key={s.name} data-kind={s.kind} data-on={s.n > 0 || undefined} aria-label={`${s.name}: ${plural(s.n, "video")}`}>
+                  <b>{s.n}</b>
+                  <p title={s.name}>{s.name}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         )}
       </Group>
 
       <div className="vs-two">
-        <Group title="Next up" text="Videos that are not finished, the soonest due first.">
+        <Group title="Next up" text="Unfinished videos, the soonest due first.">
           <div className="ad-box">
             {next.length === 0 ? <p className="ad-none">All clear. No unfinished video is waiting.</p> : (
               <ul className="vs-next">
@@ -153,81 +169,76 @@ export async function StudioProfile({ me }: { me: Me }) {
             )}
           </div>
         </Group>
-        <Made acts={acts} />
+
+        <Group title="Last changes" text="What you did most recently.">
+          <div className="ad-box">
+            {!recent?.length ? <p className="ad-none">Nothing yet. What you do on a board shows up here.</p> : (
+              <ol className="ad-log">
+                {recent.map((r) => {
+                  const b = r.boards as unknown as { code: string; name: string } | null;
+                  const n = (r.cards as unknown as { number: number } | null)?.number;
+                  const code = b?.code ?? "";
+                  const card: Part = n ? { text: cardCode(code, n), href: `/b/${code}?card=${n}` } : "a card";
+                  return (
+                    <li key={r.id}>
+                      <i aria-hidden="true" />
+                      <div><p><b>You</b> <Sentence parts={activityParts(r.action, r.data, card, code)} /></p></div>
+                      <time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
+          </div>
+        </Group>
       </div>
 
-      <Rhythm acts={acts} />
+      <Work times={times} />
     </>
   );
 }
 
-/** What this person produced in the last 12 months, counted from the activity log. */
-function Made({ acts }: { acts: Act[] }) {
-  const d = (a: Act) => (a.data && typeof a.data === "object" ? a.data : {}) as Record<string, unknown>;
-  const file = (a: Act, slot: string) => (a.action === "file.add" || a.action === "file.replaced") && String(d(a).slot ?? "").startsWith(slot);
-  const count = (is: (a: Act) => boolean) => acts.reduce((n, a) => n + (is(a) ? 1 : 0), 0);
-  const items: [string, number, React.ReactNode][] = [
-    ["Titles", count((a) => a.action === "card.titles" || a.action === "card.rename"), <IconTitle key="i" size={18} />],
-    ["Scripts", count((a) => a.action === "card.script_add"), <IconScript key="i" size={18} />],
-    ["Thumbnails", count((a) => file(a, "thumb")), <IconImage key="i" size={18} />],
-    ["Voice-overs", count((a) => file(a, "audio") || a.action === "card.voiceover"), <IconAudio key="i" size={18} />],
-    ["Final renders", count((a) => a.action === "card.render" && Boolean(d(a).host)), <IconFilm key="i" size={18} />],
-    ["Published", count((a) => a.action === "card.published" && Boolean(d(a).host)), <IconUpload key="i" size={18} />],
-  ];
-  return (
-    <Group title="What you made" text="Added by you in the last 12 months.">
-      <dl className="ad-box vs-made">
-        {items.map(([name, n, icon]) => <div key={name} data-on={n > 0 || undefined}>{icon}<dt>{name}</dt><dd><CountUp value={n} /></dd></div>)}
-      </dl>
-    </Group>
-  );
-}
-
-/** A year of work as a sound track: one bar a week, taller = busier, and a playhead at today. Days follow India time. */
-function Rhythm({ acts }: { acts: Act[] }) {
+/** The last 30 days as bars, with the numbers of the whole year above. Days follow India time. */
+function Work({ times }: { times: string[] }) {
   const perDay = new Map<string, number>();
-  for (const a of acts) { const k = istParts(a.at).date; perDay.set(k, (perDay.get(k) ?? 0) + 1); }
-  const today = new Date(`${istParts(new Date().toISOString()).date}T00:00:00Z`);
-  const start = today.getTime() - ((WEEKS - 1) * 7 + ((today.getUTCDay() + 6) % 7)) * DAY; // a Monday
+  for (const t of times) { const k = istParts(t).date; perDay.set(k, (perDay.get(k) ?? 0) + 1); }
+  const today = new Date(`${istParts(new Date().toISOString()).date}T00:00:00Z`).getTime();
+  const on = (t: number) => perDay.get(new Date(t).toISOString().slice(0, 10)) ?? 0;
 
-  const weeks = Array.from({ length: WEEKS }, (_, i) => ({ from: new Date(start + i * 7 * DAY), n: 0 }));
-  let best = 0, run = 0, total = 0, active = 0, last7 = 0;
-  for (let t = start; t <= today.getTime(); t += DAY) {
-    const n = perDay.get(new Date(t).toISOString().slice(0, 10)) ?? 0;
-    weeks[Math.floor((t - start) / (7 * DAY))].n += n;
+  let best = 0, run = 0, active = 0, last7 = 0;
+  for (let t = today - 365 * DAY; t <= today; t += DAY) {
+    const n = on(t);
     run = n ? run + 1 : 0;
     best = Math.max(best, run);
-    total += n;
     if (n) active++;
-    if (today.getTime() - t < 7 * DAY) last7 += n;
+    if (today - t < 7 * DAY) last7 += n;
   }
-  const max = Math.max(1, ...weeks.map((w) => w.n));
-  const day = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-  const months = weeks.flatMap((w, i) => (i === 0 || w.from.getUTCMonth() !== weeks[i - 1].from.getUTCMonth() ? [{ col: i + 1, name: MONTHS[w.from.getUTCMonth()] }] : []));
-  if (months.length > 1 && months[1].col - months[0].col < 3) months.shift();
-  if (months.length && WEEKS - months[months.length - 1].col < 2) months.pop(); // no room before the edge
+  const days = Array.from({ length: SPAN }, (_, i) => { const t = today - (SPAN - 1 - i) * DAY; return { t, n: on(t) }; });
+  const max = Math.max(1, ...days.map((d) => d.n));
+  const name = (t: number) => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
 
   const facts: [string, number, string][] = [
     ["Last 7 days", last7, last7 === 1 ? "action" : "actions"],
     ["Longest streak", best, best === 1 ? "day" : "days"],
     ["Active days", active, "in 12 months"],
-    ["Total", total, total === 1 ? "action" : "actions"],
+    ["Total", times.length, times.length === 1 ? "action" : "actions"],
   ];
   return (
-    <Group title="Your work rhythm" text="A year of your work, one bar a week. The taller the bar, the busier the week."
+    <Group title="Your last 30 days" text="How much you did each day."
       end={<Link href="/settings?tab=activity" className="ad-more" transitionTypes={["nav-forward"]}>View full activity <IconChevron size={16} /></Link>}>
-      <div className="ad-box ad-pad vs-rhythm">
+      <div className="vs-work">
         <dl className="ad-facts" data-big="">
           {facts.map(([label, n, unit]) => <div key={label}><dt>{label}</dt><dd><CountUp value={n} /> <small>{unit}</small></dd></div>)}
         </dl>
-        <div className="vs-wave" role="img" aria-label={`${plural(total, "action")} on ${plural(active, "day")} in the last 12 months`}>
-          {weeks.map((w) => (
-            <span key={w.from.getTime()} data-on={w.n > 0 || undefined} title={`Week of ${day(w.from)}: ${plural(w.n, "action")}`}>
-              <i style={{ height: w.n ? `${Math.max(12, Math.round((w.n / max) * 100))}%` : undefined }} />
-            </span>
+        <div className="vs-bars" role="img" aria-label={`Last 30 days: ${days.filter((d) => d.n).map((d) => `${name(d.t)} ${d.n}`).join(", ") || "nothing yet"}`}>
+          {days.map((d, i) => (
+            <div key={d.t} data-on={d.n > 0 || undefined} title={`${name(d.t)}: ${plural(d.n, "action")}`}>
+              <p>{d.n > 0 ? d.n : ""}</p>
+              <i style={{ height: d.n ? `${Math.max(6, Math.round((d.n / max) * 96))}px` : undefined }} />
+              <small>{i === SPAN - 1 ? "Today" : (SPAN - 1 - i) % 5 === 0 ? name(d.t) : ""}</small>
+            </div>
           ))}
         </div>
-        <div className="vs-months" aria-hidden="true">{months.map((m) => <span key={m.col} style={{ gridColumn: `${m.col} / span 3` }}>{m.name}</span>)}<b>Today</b></div>
       </div>
     </Group>
   );

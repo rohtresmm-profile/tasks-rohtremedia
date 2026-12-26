@@ -77,28 +77,38 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     body = (
       <>
         <StudioProfile me={me} />
-        <Group title="Your details">
-          <form action={updateName} className="ad-box">
-            <Setting as="label" title="Name" text="Shown on cards, comments and activity to everyone on your boards.">
-              <input className="ui-input ad-input" name="name" defaultValue={me.name} maxLength={80} required />
-            </Setting>
-            <Setting title="Email" text="Only shown to people on the same boards and to admins. An admin can change it.">
-              <span className="ad-value">{me.email}</span>
-            </Setting>
-            <div className="ad-set" data-end=""><Submit size="md">Save name</Submit></div>
-          </form>
-        </Group>
-        <Group title="Password">
-          <form action={changePassword} className="ad-box">
-            <Setting as="label" title="New password" text="At least 12 characters. You stay signed in on this device.">
-              <span className="ad-input"><PasswordField name="password" autoComplete="new-password" minLength={12} required /></span>
-            </Setting>
-            <Setting as="label" title="Repeat it" text="Type the same password again.">
-              <span className="ad-input"><PasswordField name="repeat" autoComplete="new-password" minLength={12} required /></span>
-            </Setting>
-            <div className="ad-set" data-end=""><Submit size="md">Change password</Submit></div>
-          </form>
-        </Group>
+        <div className="vs-pair">
+          <Group title="Your details">
+            <form action={updateName} className="vs-form">
+              <label className="ui-field">
+                <span>Name</span>
+                <input className="ui-input" name="name" defaultValue={me.name} maxLength={80} required />
+                <small>Shown on cards, comments and activity to everyone on your boards.</small>
+              </label>
+              <label className="ui-field">
+                <span>Email</span>
+                <input className="ui-input" value={me.email} disabled readOnly />
+                <small>Only shown to people on the same boards and to admins. An admin can change it.</small>
+              </label>
+              <Submit size="md">Save name</Submit>
+            </form>
+          </Group>
+          <Group title="Password">
+            <form action={changePassword} className="vs-form">
+              <label className="ui-field">
+                <span>New password</span>
+                <PasswordField name="password" autoComplete="new-password" minLength={12} required />
+                <small>At least 12 characters. You stay signed in on this device.</small>
+              </label>
+              <label className="ui-field">
+                <span>Repeat it</span>
+                <PasswordField name="repeat" autoComplete="new-password" minLength={12} required />
+                <small>Type the same password again.</small>
+              </label>
+              <Submit size="md">Change password</Submit>
+            </form>
+          </Group>
+        </div>
       </>
     );
   }
