@@ -286,6 +286,10 @@ the email is theirs. Someone who already has a password can use both.
    - `http://localhost:3000/auth/callback`
    - `https://rohtrello.rohtremedia.com/auth/callback`
 
+If the browser shows "HTTP ERROR 431" on localhost: too many cookies from other
+local projects. `npm run dev` already allows more (scripts/dev.mjs); restart it, or
+delete the cookies of localhost.
+
 If Google shows "access blocked" for other people, the app is still in testing:
 Google Auth Platform → Audience → add them as test users, or publish the app.
 

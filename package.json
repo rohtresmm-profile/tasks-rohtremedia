@@ -3,9 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "next dev",
+    "dev": "node scripts/dev.mjs dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node scripts/dev.mjs start",
     "sb": "supabase",
     "db:push:dry": "supabase db push --remote --dry-run",
     "db:types": "supabase gen types typescript --remote --schema public > src/lib/database.types.ts",
