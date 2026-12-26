@@ -1,24 +1,49 @@
-# Rohtrello by RohTre Media (tasks.rohtremedia.com)
+# Rohtrello by RohTre Media
 
-Video task boards for RohTre Media (tasks.rohtremedia.com): boards per client,
-lists as stages, one fixed YouTube video card per video, files on Cloudflare R2,
-cards deleted 15 days after Done, and an API for our automations.
+Video production boards for RohTre Media: boards per client or channel, lists as
+stages, one card per video. Invite only. Live address (not deployed yet):
+https://rohtrello.rohtremedia.com
 
-- Plan: `RESEARCH_REPORT.md`, `PROJECT_DEVELOPMENT.md`, `BUILD_PROMPT.md`
-- Setup: `docs/setup.md`
-- Stack: Next.js 16 · Supabase · Cloudflare R2 · Vercel
-- API (planned endpoints, built in Phase 7): `docs/api.md`
+Stack: Next.js 16 · React 19 · Supabase (database, login, live updates) ·
+Cloudflare R2 (files) · Vercel. Services: OpenAI, ElevenLabs, YouTube Data API, Resend.
 
-## Status (2026-11-30)
+## Where things are
 
-| Phase | What | Status |
-|---|---|---|
-| 1-2 | Foundation, invite-only logins, roles | Done |
-| 3 | Live boards, lists, cards, drag and drop, search | Done |
-| 4 | The video card and the Ready gate | Done |
-| 4.5 | Trello-style shell: dock, Switch boards, Create board, board menu, card quick-edit, labels, members, due dates, Inbox, Planner | Built, migrations applied; awaiting manual test |
-| 4.6 | Trello-style cards and lists: one Attachments section (links with YouTube and Frame.io titles, scripts), checklists, list menu (colour, pin, sort, copy, move), card header and ⋯ menu, complete tick, calendar, archive with Undo | Done; migrations applied |
-| 4.7 | Labels (30 colours, edit, delete with Undo, colourblind mode), custom fields (Text, Dropdown, Member, Date, Checkbox, Number), comments and activity | Built. 4.7A migration applied; 4.7B and 4.7C migrations (`20261201130000_custom_fields.sql`, `20261201140000_comments_activity.sql`) waiting for approval. Phase 4 is complete once they are applied and tested |
-| 5 | File uploads (Cloudflare R2) | Next |
-| 6 | 15-day clean-up | Core built early: complete, Done or archived cards (and archived lists) are deleted after 15 days by an hourly database job; Keep extends twice. Digest and ZIP export remain |
-| 7-11 | API and webhooks, automations, UI polish, Trello importer, pilot | Later |
+| Folder or file | What |
+|---|---|
+| `src/app/(app)/` | Every signed-in page: home, boards, planner, templates, archived, search, settings, admin |
+| `src/app/(auth)/`, `src/app/auth/` | Sign in, sign up, Google sign-in, sign out |
+| `src/app/page.tsx`, `src/app/developers/` | Landing page and API documentation |
+| `src/app/api/` | REST API (`v1`), scheduled jobs, files, calendar feed |
+| `src/components/ui/core/` | The shared parts: buttons, popups, dropdowns, windows, tabs, fields |
+| `src/components/board/`, `shell/`, `admin/` | The board and card, the app frame, the admin panel |
+| `src/lib/` | Server code: access checks, storage, AI, dubbing, emails, API |
+| `src/styles/` | The new design (one file per area). The `theme-*.css` files and `globals.css` in `src/app/` are the old design and go away step by step |
+| `supabase/migrations/` | Every database change, in order. `supabase/tests/` holds the security test |
+| `scripts/` | `npm run check` and a small style helper |
+
+## Guides
+
+- `PRODUCTION_UI.md`: the new design, its rules and the state of every phase (read this first)
+- `docs/setup.md`: keys and services, Google sign-in included
+- `docs/deploy.md`: going live
+- `docs/api.md`: the API
+- `docs/ui-standard.md`: motion, typography and speed rules
+- `docs/history/`: the first plan and research (November 2026), kept for reference
+
+## Commands
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Runs Rohtrello at http://localhost:3000 |
+| `npm run check` | Type check, unused code, secrets (about half a minute) |
+| `npm run check:all` | The same plus a production build and the database security test |
+| `npm run db:types` | Refreshes the database types after a migration |
+
+## Status (2026-12-26)
+
+Built: boards, cards, files, the 15-day clean-up, API and webhooks, automations,
+Power-Ups, notifications, daily digest, AI titles, voice-over, dubbing, admin
+panel, Google sign-in (to be switched on).
+
+Open: the last design phase (phones and tablets), the Trello importer, and going live.

@@ -1,7 +1,6 @@
 "use client";
 
-// Dropdown field (PRODUCTION_UI.md 5.8). Same props as the old
-// src/components/ui/select.tsx, so a screen only changes its import.
+// Dropdown field (PRODUCTION_UI.md 5.8).
 // - In a form: give it a `name` and it submits like a normal select.
 // - For instant actions: `value` + `onChange`.
 // - Keyboard: Enter, Space or an arrow opens; arrows, Home, End and letters

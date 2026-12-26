@@ -1,6 +1,6 @@
 import "server-only";
 
-// "Download card (ZIP)" (Phase 6, PROJECT_DEVELOPMENT.md section 5, point 8):
+// "Download card (ZIP)" (Phase 6, docs/history/PROJECT_DEVELOPMENT.md section 5, point 8):
 // every stored file of a card plus a text file of every field, so a card can
 // be kept outside Rohtrello before the 15-day rule deletes it.
 //

@@ -7,7 +7,7 @@ import { NEXT_COOKIE } from "@/lib/google-login";
 import { acceptGoogleLogin } from "@/lib/invite-accept";
 import { supabaseServer } from "@/lib/supabase/server";
 
-const NOT_INVITED = "That Google account is not invited. Use the email your invite was sent to, or ask the owner.";
+const NOT_INVITED = "That Google account is not invited, or its invite has expired. Use the email your invite was sent to, or ask the owner.";
 
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;

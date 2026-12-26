@@ -107,7 +107,7 @@ Open http://localhost:3000. The status page should say **"Reachable, and the key
   copy / delete the invite link, change roles, remove people.
 - Invite links look like `/invite/b/<32-char token>/<board-name>`; a signed-in
   person confirms on a "Join board" page. Links never create logins.
-- Themed dropdown `src/components/ui/select.tsx` replaces every native select.
+- Themed dropdown `src/components/ui/core/select.tsx` replaces every native select.
 - App switcher (four squares): rohtremedia.com, vault.rohtremedia.com,
   seller.rohtremedia.com, with their own icons in `public/apps/`.
 
@@ -139,7 +139,7 @@ their card, and removed or replaced files queued for deletion.
    Without it the browser cannot upload ("The upload was blocked").
 5. Bucket -> **Settings** -> **Object lifecycle rules** -> add: prefix `boards/`,
    delete objects **45 days** after upload (safety net for leftovers; see
-   PROJECT_DEVELOPMENT.md section 5. Check it against real production times first).
+   docs/history/PROJECT_DEVELOPMENT.md section 5. Check it against real production times first).
 6. Restart `npm run dev`. Open a card: Thumbnails, Voice-over, Copyright check
    and Attachments now accept files.
 

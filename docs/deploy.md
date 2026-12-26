@@ -22,6 +22,7 @@ the code points at localhost except the local-development fallback.
 ## 3. Supabase (Authentication → URL Configuration)
 - Site URL: `https://rohtrello.rohtremedia.com`
 - Redirect URLs: `https://rohtrello.rohtremedia.com/**` (keep `http://localhost:3000/**` for development).
+- Google sign-in: the Google client also needs the live address, see `docs/setup.md` section 11.
 
 ## 4. Cloudflare R2 (bucket → Settings → CORS policy)
 - Add `https://rohtrello.rohtremedia.com` to `AllowedOrigins` next to

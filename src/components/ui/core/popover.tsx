@@ -3,7 +3,7 @@
 // A small box attached to a button (PRODUCTION_UI.md 5.8). Two ways to use it:
 //   <Popover trigger={<Button>Labels</Button>} title="Labels">…</Popover>
 //   <Popover anchor={buttonElement} onClose={…} title="Labels">…</Popover>
-// The second keeps the props of the old src/components/ui/popover.tsx.
+// The second is for popups opened from somewhere else than their own button.
 // Inside it, usePopup() gives close(), go("step") and back(); see steps.tsx.
 import { useInteractions, useRole } from "@floating-ui/react";
 import { OverlayTree } from "./floating";

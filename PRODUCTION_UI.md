@@ -44,7 +44,7 @@ P1 notes (the app frame):
 - New shared parts: `Toast`, `OVERLAY_OPEN` (keyboard shortcuts b, c, e, f stay quiet while a new popup is open), `footer` on
   popups, and `media`, `end`, `radio`, `newTab` on `MenuItem`.
 - Dock and inbox stay graphite: they re-set the colour names, so shared parts inside turn light by themselves.
-- No longer used, **kept until the owner OKs removal**: `src/components/menu-closer.tsx`, and the old rules for `.sw-*`, `.dk-*`,
+- No longer used, **kept until the owner OKs removal**: the old rules for `.sw-*`, `.dk-*`,
   `.side-link`, `.side-board`, `.topbar-search`, `.topbar-create`, `.topbar-menu`, `.ts-*`, `.apps-*`, `.ws-*`, `.cb-pop`,
   `.inbox-head/item/foot`, `.board-toast`, `.menu-pop`. Check each name again before removing it.
 
@@ -63,7 +63,6 @@ P2 notes (the board page):
 - Quick edit draws itself in `#ui-overlays`; its popups use `side` + `alignTo` so they all open level with the top of the menu.
 - Only the **bar buttons** of Share, Filter, Notifications, Visibility, Automation, Power-Ups and the board menu changed; what they open is P4.
 - The card pickers, labels panel, calendar and delete question are shared with the card window.
-  Bridge until P6: `src/components/ui/popover.tsx` treats `#ui-overlays` as inside (click and Esc). Remove it with the old popover.
 - `BoardStar` has `bar` for the board bar; without it the home tiles keep today's look until P5.
 - No longer used, **kept until the owner OKs removal**: old rules for `.bv-*`, `.la-*`, `.qe-*`, `.pp-*`, `.bp-*`, `.lp-*`, `.dc-*` (not
   `.dc-confirm*`, still used by delete board), `.pm-row/.pm-head`, `.pk-title/.pk-wide/.pk-covers`, `.nb-btn/.nb-badge`, `.bf-btn*/.bf-clear/.bf-count`,
@@ -112,7 +111,6 @@ P6 notes (Settings and the admin panel):
 - `.admin-head`, `.admin-tabs`, `.admin-tab` keep their names and today's look (gliding red line, page change). The API documentation button keeps `btn-ai-box`. `Crumbs` keeps its old styles.
 - Integrations: "Server setting" is a grey tag now (it works, so it is not a warning). Results of a key test stay on the page until the next try.
 - `FormDialog` takes the server action and closes when the server has answered.
-- Nothing uses `src/components/ui/popover.tsx` and `src/components/ui/select.tsx` any more: **delete them once the owner OKs it.** `submit-button.tsx` and `password-input.tsx` are unused since P7: same question.
 - No longer used, **kept until the owner OKs removal**: `.st`, `.st-*`, `.prs*`, `.ps`, `.ps-*`, `.ig`, `.ig-*`, `.igt*`, `.dv-*`, `.dev-*`, `.fd*`, `.audit*`, `.stat-*` (old tiles), `.mini-*`, `.todo`, `.quick`, `.person-*`,
   `.facts`, `.people*`, `.secret*`, `.mp*`, `.ar-*`, `.dc-confirm*`, `.fa-switch`, `.flash*`, `.role-pill*`, `.status-ok/-bad/-wait`. Check each name again before removing it.
 
@@ -127,7 +125,11 @@ P7 notes (public pages):
 Sign-in and sidebar (owner, 2026-12-26, after P7):
 - /login and /signup live in `src/app/(auth)/` with one layout (`AuthFrame`): form left, turning object right (`auth-scene.tsx`, CSS 3D, all sizes from `--u`), one screen, no page scroll.
 - "Continue with Google" (`google-sign-in.tsx`): grey until Google is on in Supabase. Setup and code map: docs/setup.md, section 11. This is a new feature, not only UI.
-- The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock. No longer used, kept until the owner OKs removal: `src/components/side-link.tsx`.
+- The main sidebar links are `shell/side-nav.tsx`: one red highlight glides to the opened page, like the dock.
+
+Clean-up (owner, 2026-12-26): the unused code files are deleted (old popover, select, submit button, password input, side link, menu closer); the
+first plans are in `docs/history/`. Still there on purpose: the old style files (`globals.css`, `theme-*.css`), whose rules are mostly unused; remove
+them as one step after P8, checking each class name first.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`

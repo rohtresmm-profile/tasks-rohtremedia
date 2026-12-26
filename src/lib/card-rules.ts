@@ -2,7 +2,7 @@
 // the server actions (the real check). The database checks the same limits
 // again (migrations 20261128120000 and 20261130150000).
 //
-// Sources (verified, see RESEARCH_REPORT.md):
+// Sources (verified, see docs/history/RESEARCH_REPORT.md):
 // - YouTube title: max 100 characters, no < or > (developers.google.com/youtube/v3/docs/videos)
 // - YouTube description: max 5,000 characters and 5,000 bytes (same page; support.google.com/youtube/answer/57404)
 // - Frame.io share links: forms seen 2026-11-30 on a real link from the owner
