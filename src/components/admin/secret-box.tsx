@@ -2,6 +2,7 @@
 // where the admin needs it, for five minutes after it was made (see showOnce
 // in src/lib/admin-tools.ts).
 import { readSecret, type Secret } from "@/lib/admin-tools";
+import { IconCheck } from "@/components/icons";
 import { CopySecret } from "./copy-secret";
 
 const TEXT: Record<Secret["kind"], { title: string; what: string; note: string }> = {
@@ -28,15 +29,15 @@ export async function SecretBox() {
   if (!s) return null;
   const t = TEXT[s.kind];
   return (
-    <div className="secret" role="status">
-      <p className="secret-title">{t.title} for <b>{s.who}</b>{s.email ? ` (${s.email})` : ""}</p>
-      <div className="secret-value">
-        <code className={s.kind === "apikey" || s.kind === "webhook" ? "secret-long" : undefined}>{s.value}</code>
+    <div className="ad-secret" role="status">
+      <p><IconCheck size={18} /> {t.title} for <b>{s.who}</b>{s.email ? ` (${s.email})` : ""}</p>
+      <div>
+        <code data-long={s.kind === "apikey" || s.kind === "webhook" ? "" : undefined}>{s.value}</code>
         <CopySecret value={s.value} what={t.what} />
       </div>
-      <p className="secret-note">
+      <small>
         {t.note} This box disappears in a few minutes and the {t.what} is not stored anywhere readable{s.kind === "webhook" ? " in the app" : ""}.
-      </p>
+      </small>
     </div>
   );
 }

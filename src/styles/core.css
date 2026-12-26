@@ -109,6 +109,16 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
 .ui-select[data-open] .ui-select-caret { rotate: -90deg; }
 @media (hover: hover) { :is(.ui-input, .ui-select):hover:not(:disabled, :focus, [data-open]) { border-color: color-mix(in srgb, var(--fg) 28%, transparent); } }
 
+/* ------------------------------------------------------------ password field: an eye at the end */
+.ui-secret { position: relative; display: block; }
+.ui-secret .ui-input { padding-right: 40px; }
+.ui-secret .ui-icon-btn { position: absolute; right: 2px; top: 50%; translate: 0 -50%; }
+
+/* ------------------------------------------------------------ what a form said, at the top of the page */
+.ui-flash { margin: 0 0 var(--ui-s5); padding: 10px var(--ui-s4); border-radius: var(--ui-r-ctl); font-size: var(--ui-text-body); font-weight: 500; line-height: var(--ui-lh-ui); overflow-wrap: anywhere; animation: ui-fade var(--ui-dur-panel-in) var(--ui-ease-out); }
+.ui-flash[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
+.ui-flash[data-tone="bad"] { background: var(--ui-tint); color: var(--brand); }
+
 /* ------------------------------------------------------------ search field: magnifier in front, × at the end */
 .ui-search { position: relative; display: block; }
 .ui-search > svg { position: absolute; left: var(--ui-s3); top: 50%; translate: 0 -50%; pointer-events: none; color: var(--fg-3); }
@@ -120,7 +130,8 @@ textarea.ui-input { height: auto; min-height: 88px; padding: var(--ui-s2) var(--
   font-size: var(--ui-text-meta); font-style: normal; font-weight: 500; line-height: 1; white-space: nowrap; }
 .ui-tag svg { color: inherit; }
 .ui-tag[data-tone="ok"] { background: var(--ok-soft); color: var(--ok); }
-.ui-tag[data-tone="bad"] { background: var(--ui-tint); color: var(--brand); }
+.ui-tag[data-tone="ink"] { background: var(--ink); color: #fff; }
+.ui-tag:is([data-tone="bad"], [data-tone="brand"]) { background: var(--ui-tint); color: var(--brand); }
 .ui-tag:is([data-tone="soon"], [data-tone="wait"]) { background: var(--ui-soon-soft); color: var(--ui-soon-ink); }
 .ui-tag[data-tone="wait"] { animation: ui-wait 1.6s ease-in-out infinite; }
 @keyframes ui-wait { 50% { opacity: 0.55; } }

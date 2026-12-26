@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0 to P4 approved by the owner; P5 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0 to P5 approved by the owner; P6 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -34,7 +34,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P2** | built 2026-12-25, tested and approved by the owner 2026-12-26 (commit `a9dec2e`, follow-ups to `13d3185`) |
 | **P3** | built, tested and approved by the owner 2026-12-26 (commit `aea4cf0`, follow-up `6c31482`) |
 | **P4** | built, approved by the owner 2026-12-26 (commit `808a9eb`) |
-| **P5** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P6, Sonnet 5.6, high |
+| **P5** | built, approved by the owner 2026-12-26 (commit `09806f8`, follow-up `d536798`) |
+| **P6** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P7, Sonnet 5.6, medium |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
@@ -101,6 +102,18 @@ P5 notes (Home, Templates, Archived, Search, Planner; `/account` is only a redir
 - `.planner-page` and `.planner` keep their names: the old files place the inbox and the dock around them.
 - No longer used, **kept until the owner OKs removal**: `.bh-*`, `.tg*`, `.arch*`, `.as`, `.as-*`, `.planner-*` (not `.planner-page`), `.pn-*`, `.star-btn`, `.empty` (`.lede`, `.page-inner` and `.eyebrow` stay: the design sheet, invite and
   admin pages use them). Check each name again before removing it.
+
+P6 notes (Settings and the admin panel):
+- Styles: `src/styles/admin.css`, classes start with `ad-`; the page frame and side menu are the `pg-` ones from P5 (Settings is a `.pg-split` too).
+- Building blocks in `src/components/ui/core/`: `setting.tsx` (`Group` = heading + box, `Setting` = words left, control right, `PageHead`, `RoleTag`), `submit.tsx`
+  (`Submit` = the button of a server form, with its spinner), `password-field.tsx`. Tables: `.ad-box.ad-scroll > table.ad-table`; `tr data-link` makes the whole row open its first link,
+  `td data-over` keeps a button in that row clickable.
+- `.admin-head`, `.admin-tabs`, `.admin-tab` keep their names and today's look (gliding red line, page change). The API documentation button keeps `btn-ai-box`. `Crumbs` keeps its old styles.
+- Integrations: "Server setting" is a grey tag now (it works, so it is not a warning). Results of a key test stay on the page until the next try.
+- `FormDialog` takes the server action and closes when the server has answered.
+- Nothing uses `src/components/ui/popover.tsx` and `src/components/ui/select.tsx` any more: **delete them once the owner OKs it.** `submit-button.tsx` and `password-input.tsx` go after P7.
+- No longer used, **kept until the owner OKs removal**: `.st`, `.st-*`, `.prs*`, `.ps`, `.ps-*`, `.ig`, `.ig-*`, `.igt*`, `.dv-*`, `.dev-*`, `.fd*`, `.audit*`, `.stat-*` (old tiles), `.mini-*`, `.todo`, `.quick`, `.person-*`,
+  `.facts`, `.people*`, `.secret*`, `.mp*`, `.ar-*`, `.dc-confirm*`, `.fa-switch`, `.flash*`, `.role-pill*`, `.status-ok/-bad/-wait`. Check each name again before removing it.
 
 Dubbing (owner, 2026-12-26, moved forward from P4):
 - Dubbing opens in a card over the board (`Dialog`, form left, dubs right, one fixed height) on every board, not on its own page. `src/components/board/dubbing-card.tsx`

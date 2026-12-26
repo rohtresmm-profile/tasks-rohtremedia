@@ -60,7 +60,7 @@ export function tint(seed: string): string {
 export function Flash({ ok, error }: { ok?: string; error?: string }) {
   if (!ok && !error) return null;
   return (
-    <div className={`flash ${error ? "flash-bad" : "flash-ok"}`} role={error ? "alert" : "status"}>
+    <div className="ui-flash" data-tone={error ? "bad" : "ok"} role={error ? "alert" : "status"}>
       {error || ok}
     </div>
   );

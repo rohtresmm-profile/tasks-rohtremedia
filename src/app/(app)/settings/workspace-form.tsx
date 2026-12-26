@@ -5,12 +5,15 @@
 // functions check who may do it; this only shows the controls.
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { useMessage } from "@/components/board/use-message";
+import { Button } from "@/components/ui/core/button";
+import { Setting } from "@/components/ui/core/setting";
 import { deleteWorkspace, renameWorkspace } from "@/app/(app)/workspace-actions";
 
 export function WorkspaceForm({ id, name, canRename, canDelete }: { id: string; name: string; canRename: boolean; canDelete: boolean }) {
   const router = useRouter();
   const [v, setV] = useState(name);
-  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [say, message] = useMessage();
   const [asking, setAsking] = useState(false);
   const [typed, setTyped] = useState("");
   const [pending, start] = useTransition();
@@ -18,47 +21,46 @@ export function WorkspaceForm({ id, name, canRename, canDelete }: { id: string; 
 
   return (
     <>
-      {canRename && (
-        <form className="form" onSubmit={(e) => {
-          e.preventDefault();
-          start(async () => {
-            const r = await renameWorkspace(id, clean);
-            setMsg(r.ok ? { ok: true, text: "Workspace renamed." } : { ok: false, text: r.error });
-            if (r.ok) router.refresh();
-          });
-        }}>
-          <label className="field"><span>Workspace name</span>
-            <input value={v} onChange={(e) => { setV(e.target.value); setMsg(null); }} maxLength={60} required />
-          </label>
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary" disabled={pending || !clean || clean === name}>Save name</button>
-          </div>
-        </form>
-      )}
-      {msg && <p className={msg.ok ? "st-ok" : "st-err"} role="status">{msg.text}</p>}
-      {canDelete && (
-        <div className="st-danger">
-          <div className="st-row-text">
-            <b>Delete this workspace</b>
-            <span>Deletes the workspace and every board in it, with their lists, cards, comments and files, for everyone. It cannot be undone.</span>
-          </div>
-          {asking ? (
-            <div className="st-actions st-confirm">
-              <input className="pk-search" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Type ${name} to confirm`}
+      <div className="ad-box">
+        {canRename && (
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            start(async () => {
+              const r = await renameWorkspace(id, clean);
+              say(r.ok, r.ok ? "Workspace renamed." : r.error);
+              if (r.ok) router.refresh();
+            });
+          }}>
+            <Setting title="Workspace name" text="Shown in the sidebar and on everyone's home page.">
+              <span className="ad-ctl">
+                <input className="ui-input ad-input" value={v} onChange={(e) => setV(e.target.value)} maxLength={60} required aria-label="Workspace name" />
+                <Button kind="primary" size="md" type="submit" loading={pending && !asking} disabled={!clean || clean === name}>Save name</Button>
+              </span>
+            </Setting>
+          </form>
+        )}
+        {canDelete && (
+          <Setting title="Delete this workspace" text="Deletes the workspace and every board in it, with their lists, cards, comments and files, for everyone. It cannot be undone.">
+            {!asking && <Button size="md" risky onClick={() => setAsking(true)}>Delete workspace</Button>}
+          </Setting>
+        )}
+        {canDelete && asking && (
+          <Setting title={<>Type {name} to confirm</>}>
+            <span className="ad-ctl">
+              <input className="ui-input ad-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={name}
                 aria-label="Workspace name to confirm" autoComplete="off" spellCheck={false} autoFocus />
-              <button type="button" className="btn btn-danger btn-sm" disabled={pending || typed.trim().toLowerCase() !== name.trim().toLowerCase()} onClick={() => start(async () => {
+              <Button size="md" onClick={() => { setAsking(false); setTyped(""); }}>Cancel</Button>
+              <Button kind="danger" size="md" loading={pending} disabled={typed.trim().toLowerCase() !== name.trim().toLowerCase()} onClick={() => start(async () => {
                 const r = await deleteWorkspace(id, typed);
-                if (!r.ok) { setMsg({ ok: false, text: r.error }); setAsking(false); return; }
+                if (!r.ok) { say(false, r.error); setAsking(false); return; }
                 router.push("/boards");
                 router.refresh();
-              })}>{pending ? "Deleting…" : "Yes, delete it"}</button>
-              <button type="button" className="btn btn-light btn-sm" onClick={() => { setAsking(false); setTyped(""); }}>Cancel</button>
-            </div>
-          ) : (
-            <button type="button" className="btn btn-light btn-sm st-del" onClick={() => setAsking(true)}>Delete workspace</button>
-          )}
-        </div>
-      )}
+              })}>Yes, delete it</Button>
+            </span>
+          </Setting>
+        )}
+      </div>
+      {message}
     </>
   );
 }

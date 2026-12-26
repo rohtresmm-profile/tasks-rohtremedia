@@ -6,11 +6,11 @@ import { requireAdmin } from "@/lib/auth";
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   await requireAdmin();
   return (
-    <div className="page-inner admin">
+    <div className="pg">
       <div className="admin-head">
         <div>
-          <p className="eyebrow">Admin panel</p>
-          <h1>Manage Rohtrello</h1>
+          <p className="pg-over">Admin panel</p>
+          <h1 className="pg-title">Manage Rohtrello</h1>
         </div>
       </div>
       <nav className="admin-tabs" aria-label="Admin sections">

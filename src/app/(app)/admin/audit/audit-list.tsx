@@ -45,17 +45,17 @@ function extra(details: Json): string {
 
 // names: the current name of each person, so old rows written as "Owner" show who it was.
 export function AuditList({ rows, names }: { rows: AuditRow[]; names?: Map<string, string> }) {
-  if (rows.length === 0) return <p className="muted-sm">Nothing yet. Changes made in the admin panel show up here.</p>;
+  if (rows.length === 0) return <p className="ad-none">Nothing yet. Changes made in the admin panel show up here.</p>;
   return (
-    <ol className="audit">
+    <ol className="ad-log">
       {rows.map((r) => {
         const more = extra(r.details);
         return (
           <li key={r.id}>
-            <span className={`audit-dot audit-${r.action.split(".")[0]}${/\.(delete|suspend|cancel|member_remove|remove_admin)$/.test(r.action) ? " audit-danger" : ""}`} />
-            <div className="audit-text">
+            <i data-tone={/\.(delete|suspend|cancel|member_remove|remove_admin)$/.test(r.action) ? "bad" : undefined} aria-hidden="true" />
+            <div>
               <p><b>{(r.actor_id && names?.get(r.actor_id)) || r.actor_label || "Someone"}</b> {WORDS[r.action] ?? fallback(r.action)} <b>{r.target_label}</b></p>
-              {more && <p className="audit-more">{more}</p>}
+              {more && <small>{more}</small>}
             </div>
             <time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time>
           </li>

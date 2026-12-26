@@ -1,5 +1,5 @@
 import { Crumbs } from "@/components/ui/crumbs";
-import { Select } from "@/components/ui/select";
+import { Select } from "@/components/ui/core/select";
 import { FeatureSwitch } from "./feature-switch";
 import { ROLE_OPTIONS } from "@/lib/roles";
 import { notFound } from "next/navigation";
@@ -12,7 +12,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import {
   addMember, deletePerson, reactivatePerson, removeMember, setAdmin, setTempPassword, suspendPerson, updatePerson,
 } from "../../actions";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Group, RoleTag, Setting } from "@/components/ui/core/setting";
+import { Submit } from "@/components/ui/core/submit";
 
 export const metadata = { title: "Person · Admin" };
 type Params = Promise<{ id: string }>;
@@ -45,180 +46,150 @@ export default async function PersonPage({ params, searchParams }: { params: Par
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
       <Crumbs href="/admin/users" parent="People" current={person.name || person.email} />
 
-      <section className="panel person-head">
-        <Avatar name={person.name || person.email} size={56} />
-        <div className="person-head-text">
-          <h2>{person.name || "No name yet"} {self && <span className="muted-sm">(you)</span>}</h2>
-          <p className="muted-sm">{person.email}</p>
-          <div className="pill-row">
-            {person.is_owner ? <span className="role-pill role-pill-dark">Admin</span> : <span className="role-pill role-client">Member</span>}
-            {person.suspended_at ? <span className="status status-bad">Suspended {fmtAgo(person.suspended_at)}</span> : <span className="status status-ok">Active</span>}
-          </div>
-        </div>
-        <dl className="facts">
-          <div><dt>Last sign-in</dt><dd>{fmtAgo(info?.lastSignIn)}</dd></div>
-          <div><dt>Joined</dt><dd>{fmtDateTime(person.created_at)}</dd></div>
-          <div><dt>Boards</dt><dd>{person.is_owner ? "All (admin)" : onBoards.length}</dd></div>
-        </dl>
-      </section>
-
       <SecretBox />
 
       {/* One column of grouped boxes, a row per setting: text left, control
           right (OpenRouter-style settings, owner 2026-12-25). */}
-      <div className="prs">
-        <section className="prs-group">
-          <h2 className="prs-title">Details</h2>
-          <form action={updatePerson} className="prs-box">
-            <input type="hidden" name="user_id" value={person.id} />
-            <label className="prs-row">
-              <span className="prs-text"><b>Name</b><small>Shown on boards, cards and comments.</small></span>
-              <input className="prs-input" name="name" defaultValue={person.name} maxLength={80} required />
-            </label>
-            <label className="prs-row">
-              <span className="prs-text"><b>Email</b><small>The address they sign in with.</small></span>
-              <input className="prs-input" name="email" type="email" defaultValue={person.email} required />
-            </label>
-            <div className="prs-row prs-foot">
-              <SubmitButton className="btn btn-primary" data-magnetic="">Save details</SubmitButton>
-            </div>
-          </form>
+      <div className="ad-stack">
+        <section className="ad-box ad-pad ad-who">
+          <Avatar name={person.name || person.email} size={56} />
+          <div className="ad-who-text">
+            <h2>{person.name || "No name yet"}{self && " (you)"}</h2>
+            <p>{person.email}</p>
+            <p>
+              <RoleTag role={person.is_owner ? "admin" : "member"} />
+              <span className="ui-tag" data-tone={person.suspended_at ? "bad" : "ok"}>{person.suspended_at ? `Suspended ${fmtAgo(person.suspended_at)}` : "Active"}</span>
+            </p>
+          </div>
+          <dl className="ad-facts">
+            <div><dt>Last sign-in</dt><dd>{fmtAgo(info?.lastSignIn)}</dd></div>
+            <div><dt>Joined</dt><dd>{fmtDateTime(person.created_at)}</dd></div>
+            <div><dt>Boards</dt><dd>{person.is_owner ? "All (admin)" : onBoards.length}</dd></div>
+          </dl>
         </section>
 
-        <section className="prs-group">
-          <h2 className="prs-title">Feature access</h2>
-          <p className="prs-sub">AI features cost money per use, so they stay off until you switch them on for a person.</p>
-          <ul className="prs-box">
-            {person.is_owner ? (
-              <li className="prs-row"><span className="prs-text"><b>Every feature</b><small>Admins always have every feature.</small></span></li>
-            ) : ([
+        <Group title="Details">
+          <form action={updatePerson} className="ad-box">
+            <input type="hidden" name="user_id" value={person.id} />
+            <Setting as="label" title="Name" text="Shown on boards, cards and comments.">
+              <input className="ui-input ad-input" name="name" defaultValue={person.name} maxLength={80} required />
+            </Setting>
+            <Setting as="label" title="Email" text="The address they sign in with.">
+              <input className="ui-input ad-input" name="email" type="email" defaultValue={person.email} required />
+            </Setting>
+            <div className="ad-set" data-end=""><Submit size="md">Save details</Submit></div>
+          </form>
+        </Group>
+
+        <Group title="Feature access" text="AI features cost money per use, so they stay off until you switch them on for a person.">
+          <ul className="ad-box">
+            {person.is_owner ? <Setting as="li" title="Every feature" text="Admins always have every feature." /> : ([
               ["ai", "AI writing", "Generate titles and descriptions from the thumbnails and the script.", person.ai_access],
               ["dub", "AI dubbing", "Dub published videos into other languages on each board's Dubbing page.", person.dub_access],
             ] as const).map(([key, name, note, on]) => (
-              <li key={key} className="prs-row">
-                <span className="prs-text"><b>{name}</b><small>{note}</small></span>
+              <Setting key={key} as="li" title={name} text={note}>
                 <FeatureSwitch userId={person.id} feature={key} name={name} on={on} disabled={Boolean(person.suspended_at)} />
-              </li>
+              </Setting>
             ))}
           </ul>
-        </section>
+        </Group>
 
-        <section className="prs-group">
-          <h2 className="prs-title">Board access</h2>
-          <p className="prs-sub">{person.is_owner
-            ? "Admins can open every board. Add them to a board to show them as a member."
-            : "They only see the boards listed here. Manager runs the board, Editor works on cards, Client views and approves."}</p>
-          <ul className="prs-box">
-            {onBoards.length === 0 && (
-              <li className="prs-row"><span className="prs-text"><b>No boards yet</b><small>Add them to a board below.</small></span></li>
-            )}
+        <Group title="Board access" text={person.is_owner
+          ? "Admins can open every board. Add them to a board to show them as a member."
+          : "They only see the boards listed here. Manager runs the board, Editor works on cards, Client views and approves."}>
+          <ul className="ad-box">
+            {onBoards.length === 0 && <Setting as="li" title="No boards yet" text="Add them to a board below." />}
             {onBoards.map((m) => {
               const b = boardById.get(m.board_id)!;
               return (
-                <li key={m.board_id} className="prs-row">
-                  <span className="board-chip" style={{ background: tint(b.code) }}>{b.code.slice(0, 2)}</span>
-                  <span className="prs-text"><b>{b.name}{b.archived_at ? " (archived)" : ""}</b><small>{b.code}</small></span>
-                  <div className="prs-ctl">
-                    <form action={addMember} className="prs-ctl">
+                <Setting key={m.board_id} as="li" title={`${b.name}${b.archived_at ? " (archived)" : ""}`} text={b.code}
+                  media={<span className="ad-board" style={{ background: tint(b.code) }} aria-hidden="true">{b.code.slice(0, 2)}</span>}>
+                  <div className="ad-ctl">
+                    <form action={addMember}>
                       <input type="hidden" name="board_id" value={b.id} />
                       <input type="hidden" name="user_id" value={person.id} />
                       <input type="hidden" name="back" value={back} />
                       <Select name="role" defaultValue={m.role} ariaLabel={`Role on ${b.name}`} options={ROLE_OPTIONS} size="sm" />
-                      <SubmitButton className="btn btn-primary btn-sm" data-magnetic="">Save</SubmitButton>
+                      <Submit kind="secondary" size="sm">Save</Submit>
                     </form>
                     <form action={removeMember}>
                       <input type="hidden" name="board_id" value={b.id} />
                       <input type="hidden" name="user_id" value={person.id} />
                       <input type="hidden" name="back" value={back} />
-                      <SubmitButton className="btn btn-light btn-sm adm-remove" data-magnetic="">Remove</SubmitButton>
+                      <Submit kind="secondary" size="sm" risky>Remove</Submit>
                     </form>
                   </div>
-                </li>
+                </Setting>
               );
             })}
             {freeBoards.length > 0 && (
-              <li className="prs-row prs-add">
-                <form action={addMember} className="prs-ctl prs-grow">
+              <li className="ad-set">
+                <form action={addMember} className="ad-ctl" data-grow="">
                   <input type="hidden" name="user_id" value={person.id} />
                   <input type="hidden" name="back" value={back} />
-                  <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="rt-grow" size="sm"
+                  <Select name="board_id" placeholder="Add to a board…" ariaLabel="Board" className="ad-grow" size="sm"
                     options={freeBoards.map((b) => ({ value: b.id, label: b.name, hint: b.code }))} />
                   <Select name="role" defaultValue="editor" ariaLabel="Role" options={ROLE_OPTIONS} size="sm" />
-                  <SubmitButton className="btn btn-primary btn-sm" data-magnetic="">Add</SubmitButton>
+                  <Submit size="sm">Add</Submit>
                 </form>
               </li>
             )}
           </ul>
-        </section>
+        </Group>
 
-        <section className="prs-group">
-          <h2 className="prs-title">Account</h2>
-          <ul className="prs-box">
-            <li className="prs-row">
-              <span className="prs-text"><b>Password</b><small>Forgot their password? Make a temporary one, send it privately, and they change it after signing in.</small></span>
+        <Group title="Account">
+          <ul className="ad-box">
+            <Setting as="li" title="Password" text="Forgot their password? Make a temporary one, send it privately, and they change it after signing in.">
               <form action={setTempPassword}>
                 <input type="hidden" name="user_id" value={person.id} />
-                <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Make temporary password</SubmitButton>
+                <Submit kind="secondary" size="md">Make temporary password</Submit>
               </form>
-            </li>
+            </Setting>
             {!self && (
-              <li className="prs-row">
-                <span className="prs-text">
-                  <b>{person.suspended_at ? "Suspended" : "Suspend"}</b>
-                  <small>{person.suspended_at
-                    ? "They cannot sign in or see any board. Their boards, cards and history are kept."
-                    : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}</small>
-                </span>
+              <Setting as="li" title={person.suspended_at ? "Suspended" : "Suspend"} text={person.suspended_at
+                ? "They cannot sign in or see any board. Their boards, cards and history are kept."
+                : "Blocks sign-in and all board access at once, without deleting anything. You can undo it."}>
                 {person.suspended_at ? (
                   <form action={reactivatePerson}>
                     <input type="hidden" name="user_id" value={person.id} />
-                    <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Reactivate</SubmitButton>
+                    <Submit kind="secondary" size="md">Reactivate</Submit>
                   </form>
                 ) : person.is_owner ? (
-                  <small className="prs-note">Remove admin rights first to suspend an admin.</small>
+                  <span className="ad-value" data-note="">Remove admin rights first to suspend an admin.</span>
                 ) : (
                   <form action={suspendPerson}>
                     <input type="hidden" name="user_id" value={person.id} />
-                    <SubmitButton className="btn btn-light adm-remove" data-magnetic="">Suspend</SubmitButton>
+                    <Submit kind="secondary" size="md">Suspend</Submit>
                   </form>
                 )}
-              </li>
+              </Setting>
             )}
             {!self && (
-              <li className="prs-row">
-                <span className="prs-text"><b>Admin rights</b><small>Admins see every board and can use this panel. Keep this to very few people.</small></span>
+              <Setting as="li" title="Admin rights" text="Admins see every board and can use this panel. Keep this to very few people.">
                 <form action={setAdmin}>
                   <input type="hidden" name="user_id" value={person.id} />
                   <input type="hidden" name="admin" value={person.is_owner ? "0" : "1"} />
-                  <SubmitButton className="btn btn-light adm-remove" data-magnetic="" disabled={Boolean(person.suspended_at)}>
-                    {person.is_owner ? "Remove admin rights" : "Make admin"}
-                  </SubmitButton>
+                  <Submit kind="secondary" size="md" disabled={Boolean(person.suspended_at)}>{person.is_owner ? "Remove admin rights" : "Make admin"}</Submit>
                 </form>
-              </li>
+              </Setting>
             )}
-            {self && (
-              <li className="prs-row"><span className="prs-text"><b>This is you</b><small>You cannot suspend, demote or delete your own login here.</small></span></li>
-            )}
+            {self && <Setting as="li" title="This is you" text="You cannot suspend, demote or delete your own login here." />}
           </ul>
-        </section>
+        </Group>
 
         {!self && !person.is_owner && (
-          <section className="prs-group">
-            <h2 className="prs-title">Danger zone</h2>
-            <form action={deletePerson} className="prs-box prs-danger">
+          <Group title="Danger zone">
+            <form action={deletePerson} className="ad-box" data-danger="">
               <input type="hidden" name="user_id" value={person.id} />
-              <div className="prs-row">
-                <span className="prs-text"><b>Delete login</b><small>Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough.</small></span>
-              </div>
-              <label className="prs-row">
-                <span className="prs-text"><b>Confirm</b><small>Type <strong>{person.email}</strong> to confirm.</small></span>
-                <span className="prs-ctl">
-                  <input className="prs-input" name="confirm" autoComplete="off" required aria-label="Type the email to confirm" />
-                  <SubmitButton className="btn btn-danger" data-magnetic="">Delete login</SubmitButton>
+              <Setting title="Delete login" text="Removes the login and all their board access for good. Cards they made stay. This cannot be undone; suspending is usually enough." />
+              <Setting as="label" title="Confirm" text={<>Type <strong>{person.email}</strong> to confirm.</>}>
+                <span className="ad-ctl">
+                  <input className="ui-input ad-input" name="confirm" autoComplete="off" required aria-label="Type the email to confirm" />
+                  <Submit kind="danger" size="md">Delete login</Submit>
                 </span>
-              </label>
+              </Setting>
             </form>
-          </section>
+          </Group>
         )}
       </div>
     </>

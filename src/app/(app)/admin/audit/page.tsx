@@ -1,5 +1,6 @@
 import { requireAdmin } from "@/lib/auth";
-import Link from "next/link";
+import { Button } from "@/components/ui/core/button";
+import { Group } from "@/components/ui/core/setting";
 import { supabaseServer } from "@/lib/supabase/server";
 import { AuditList } from "./audit-list";
 
@@ -26,19 +27,17 @@ export default async function AuditPage({ searchParams }: { searchParams: Search
   const pages = Math.max(1, Math.ceil(total / PER_PAGE));
 
   return (
-    <section className="panel">
-      <header className="panel-head">
-        <h2>Audit log <span className="count">{total}</span></h2>
-        <p>Who changed what in the admin panel. Passwords and invite codes are never written here.</p>
-      </header>
-      <AuditList rows={data ?? []} names={names} />
-      {pages > 1 && (
-        <nav className="pager" aria-label="Pages">
-          {page > 1 ? <Link href={`/admin/audit?page=${page - 1}`} className="btn btn-light btn-sm">Newer</Link> : <span />}
-          <span className="muted-sm">Page {page} of {pages}</span>
-          {page < pages ? <Link href={`/admin/audit?page=${page + 1}`} className="btn btn-light btn-sm">Older</Link> : <span />}
-        </nav>
-      )}
-    </section>
+    <Group title="Audit log" count={total} text="Who changed what in the admin panel. Passwords and invite codes are never written here.">
+      <div className="ad-box">
+        <AuditList rows={data ?? []} names={names} />
+        {pages > 1 && (
+          <nav className="ad-foot" aria-label="Pages">
+            {page > 1 ? <Button size="sm" href={`/admin/audit?page=${page - 1}`}>Newer</Button> : <span />}
+            <span>Page {page} of {pages}</span>
+            {page < pages ? <Button size="sm" href={`/admin/audit?page=${page + 1}`}>Older</Button> : <span />}
+          </nav>
+        )}
+      </div>
+    </Group>
   );
 }

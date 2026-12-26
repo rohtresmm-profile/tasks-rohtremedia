@@ -4,7 +4,8 @@ import { Avatar, Flash } from "@/components/brand";
 import { daysUntil, fmtDate } from "@/lib/format";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { cancelInvite, invitePerson, resendInvite } from "../actions";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Group, Setting } from "@/components/ui/core/setting";
+import { Submit } from "@/components/ui/core/submit";
 
 export const metadata = { title: "Invites · Admin" };
 type Search = Promise<Record<string, string | string[] | undefined>>;
@@ -27,58 +28,47 @@ export default async function InvitesPage({ searchParams }: { searchParams: Sear
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
       <SecretBox />
-      <div className="two-col">
-        <section className="panel">
-          <header className="panel-head">
-            <h2>Invite a person</h2>
-            <p>They get a one-time code and create their own login at /signup. The code runs out after 7 days and stops after 5 wrong tries.</p>
-          </header>
-          <form action={invitePerson} className="form">
+      <div className="ad-stack">
+        <Group title="Invite a person" text="They get a one-time code and create their own login at /signup. The code runs out after 7 days and stops after 5 wrong tries.">
+          <form action={invitePerson} className="ad-box">
             <input type="hidden" name="back" value="/admin/invites" />
-            <label className="field"><span>Name</span><input name="name" maxLength={80} required /></label>
-            <label className="field"><span>Email</span><input name="email" type="email" required /></label>
-            <div className="form-actions"><SubmitButton className="btn btn-primary">Create invite code</SubmitButton></div>
+            <Setting as="label" title="Name"><input className="ui-input ad-input" name="name" maxLength={80} required /></Setting>
+            <Setting as="label" title="Email"><input className="ui-input ad-input" name="email" type="email" required /></Setting>
+            <div className="ad-foot">
+              <span>After they sign up, add them to boards from People.</span>
+              <Submit size="md">Create invite code</Submit>
+            </div>
           </form>
-          <p className="hint">After they sign up, add them to boards from People.</p>
-        </section>
+        </Group>
 
-        <section className="panel">
-          <header className="panel-head">
-            <h2>Waiting to sign up <span className="count">{invites.length}</span></h2>
-            <p>Lost or expired code? Make a new one; the old code stops working.</p>
-          </header>
-          {invites.length === 0 ? (
-            <p className="muted-sm">No open invites.</p>
-          ) : (
-            <ul className="people people-flat">
-              {invites.map((i) => {
-                const left = daysUntil(i.invite_expires_at);
-                const expired = left !== null && left <= 0;
-                const locked = i.failed_attempts >= 5;
-                return (
-                  <li key={i.email}>
-                    <Avatar name={i.invited_name || i.email} size={30} />
-                    <div className="people-text">
-                      <strong>{i.invited_name || i.email}</strong>
-                      <span>{i.email} · sent {fmtDate(i.added_at)}</span>
-                    </div>
-                    {expired ? <span className="status status-bad">Expired</span>
-                      : locked ? <span className="status status-bad">Locked</span>
-                      : <span className="status status-ok">{left} day{left === 1 ? "" : "s"} left</span>}
+        <Group title="Waiting to sign up" count={invites.length} text="Lost or expired code? Make a new one; the old code stops working.">
+          <ul className="ad-box">
+            {invites.length === 0 && <li className="ad-none">No open invites.</li>}
+            {invites.map((i) => {
+              const left = daysUntil(i.invite_expires_at);
+              const expired = left !== null && left <= 0;
+              const locked = i.failed_attempts >= 5;
+              return (
+                <Setting key={i.email} as="li" media={<Avatar name={i.invited_name || i.email} size={32} />}
+                  title={i.invited_name || i.email} text={`${i.email} · sent ${fmtDate(i.added_at)}`}>
+                  <div className="ad-ctl">
+                    {expired ? <span className="ui-tag" data-tone="bad">Expired</span>
+                      : locked ? <span className="ui-tag" data-tone="bad">Locked</span>
+                      : <span className="ui-tag" data-tone="ok">{left} day{left === 1 ? "" : "s"} left</span>}
                     <form action={resendInvite}>
                       <input type="hidden" name="email" value={i.email} />
-                      <SubmitButton className="btn btn-light btn-sm">New code</SubmitButton>
+                      <Submit kind="secondary" size="sm">New code</Submit>
                     </form>
                     <form action={cancelInvite}>
                       <input type="hidden" name="email" value={i.email} />
-                      <SubmitButton className="btn-text">Cancel</SubmitButton>
+                      <Submit kind="secondary" size="sm" risky>Cancel</Submit>
                     </form>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
+                  </div>
+                </Setting>
+              );
+            })}
+          </ul>
+        </Group>
       </div>
     </>
   );

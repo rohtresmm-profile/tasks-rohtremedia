@@ -51,29 +51,29 @@ export function ProfileSummary({ times }: { times: string[] }) {
   ];
 
   return (
-    <section className="ps">
-      <header className="ps-head">
-        <h3>Your activity</h3>
-        <Link href="/settings?tab=activity" className="ps-more" transitionTypes={["nav-forward"]}>View full activity <IconChevron size={14} /></Link>
+    <section className="ad-box ad-pad ad-year">
+      <header className="ad-year-head">
+        <h2>Your activity</h2>
+        <Link href="/settings?tab=activity" className="ad-more" transitionTypes={["nav-forward"]}>View full activity <IconChevron size={16} /></Link>
       </header>
-      <dl className="ps-stats">
+      <dl className="ad-facts" data-big="">
         {stats.map(([label, n, unit]) => (
           <div key={label}><dt>{label}</dt><dd><CountUp value={n} /> <small>{unit}</small></dd></div>
         ))}
       </dl>
-      <div className="ps-map" role="img" aria-label={`${total} actions on ${activeDays} days in the last 12 months`}>
-        <div className="ps-months" aria-hidden="true">
+      <div className="ad-year-map" role="img" aria-label={`${total} actions on ${activeDays} days in the last 12 months`}>
+        <div className="ad-year-months" aria-hidden="true">
           {months.map((m) => <span key={`${m.col}-${m.label}`} style={{ gridColumn: `${m.col} / span 4` }}>{m.label}</span>)}
         </div>
-        <div className="ps-days" aria-hidden="true"><span>M</span><span /><span>W</span><span /><span>F</span><span /><span /></div>
-        <div className="ps-grid" aria-hidden="true">
+        <div className="ad-year-week" aria-hidden="true"><span>M</span><span /><span>W</span><span /><span>F</span><span /><span /></div>
+        <div className="ad-year-days" aria-hidden="true">
           {days.map((x) => (
-            <i key={x.k} className={x.future ? "is-future" : `l${level(x.n)}`}
+            <i key={x.k} data-n={x.future ? "future" : level(x.n)}
               title={x.future ? undefined : `${x.n} ${x.n === 1 ? "action" : "actions"} · ${x.d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" })}`} />
           ))}
         </div>
       </div>
-      <p className="ps-legend" aria-hidden="true">Less <i className="l0" /><i className="l1" /><i className="l2" /><i className="l3" /><i className="l4" /> More</p>
+      <p className="ad-year-key" aria-hidden="true">Less {[0, 1, 2, 3, 4].map((n) => <i key={n} data-n={n} />)} More</p>
     </section>
   );
 }

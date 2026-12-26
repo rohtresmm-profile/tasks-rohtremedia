@@ -74,23 +74,29 @@ export function DubTest({ ready }: { ready: boolean }) {
 
   return (
     <>
-      <div className="igt">
-        <div className="igt-row igt-headrow" aria-hidden="true">
-          <span>Test</span><span>Status</span><span>Service</span><span>Length</span><span />
-        </div>
-        <button type="button" className="igt-row ad-row" aria-haspopup="dialog" aria-expanded={open} data-no-loader="" onClick={() => setOpen(true)}>
-          <span className="igt-name"><b>Dubbing test</b><small>Dub the start of an English video and listen to it.</small></span>
-          <span>
-            {!ready ? <span className="status status-bad">Needs a key</span>
-              : busy ? <span className="status status-wait">Dubbing…</span>
-              : state?.status === "dubbed" ? <span className="status status-ok">Done</span>
-              : state?.status === "failed" ? <span className="status status-bad">Failed</span>
-              : <span className="igt-when">Not run yet</span>}
-          </span>
-          <span className="igt-when">ElevenLabs</span>
-          <span className="igt-when">30 s to 2 min</span>
-          <span className="igt-go" aria-hidden="true"><IconChevron size={16} /></span>
-        </button>
+      <div className="ad-box ad-scroll">
+        <table className="ad-table">
+          <thead><tr><th>Test</th><th>Status</th><th>Service</th><th>Length</th><th aria-label="Open" /></tr></thead>
+          <tbody>
+            <tr data-link="">
+              <td>
+                <button type="button" className="ad-cell" aria-haspopup="dialog" aria-expanded={open} data-no-loader="" onClick={() => setOpen(true)}>
+                  <span><b>Dubbing test</b><small>Dub the start of an English video and listen to it.</small></span>
+                </button>
+              </td>
+              <td>
+                {!ready ? <span className="ui-tag" data-tone="bad">Needs a key</span>
+                  : busy ? <span className="ui-tag" data-tone="wait">Dubbing…</span>
+                  : state?.status === "dubbed" ? <span className="ui-tag" data-tone="ok">Done</span>
+                  : state?.status === "failed" ? <span className="ui-tag" data-tone="bad">Failed</span>
+                  : "Not run yet"}
+              </td>
+              <td>ElevenLabs</td>
+              <td>30 s to 2 min</td>
+              <td data-end=""><span className="ad-go"><IconChevron size={16} /></span></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
       <Dialog open={open} onClose={() => setOpen(false)} title="Dubbing test"
@@ -124,7 +130,7 @@ export function DubTest({ ready }: { ready: boolean }) {
               <div className="ad-result" role="status">
                 {state?.status === "dubbed" ? (
                   <>
-                    <p className="ad-done"><span className="status status-ok">Ready</span> {langName} dub{state.duration ? ` · ${Math.round(state.duration)} s` : ""}{state.creditsUsed !== null ? ` · used ${state.creditsUsed.toLocaleString("en-IN")} credits` : ""}</p>
+                    <p className="ad-done"><span className="ui-tag" data-tone="ok">Ready</span> {langName} dub{state.duration ? ` · ${Math.round(state.duration)} s` : ""}{state.creditsUsed !== null ? ` · used ${state.creditsUsed.toLocaleString("en-IN")} credits` : ""}</p>
                     <AudioPlayer src={file} name={`${langName} test dub`} duration={state.duration} />
                     {job.watermark && <p className="ui-help">Made with ElevenLabs&rsquo; watermark because the account is on the free plan. Paid plans (Starter and up) dub without it.</p>}
                     <Button size="sm" icon={<IconDownload size={16} />} href={file} target="_blank" rel="noreferrer" prefetch={false}>Open or download the file</Button>

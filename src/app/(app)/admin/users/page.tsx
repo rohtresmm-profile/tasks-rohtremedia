@@ -2,6 +2,9 @@ import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 import { Avatar, Flash } from "@/components/brand";
 import { IconChevron, IconSearch } from "@/components/icons";
+import { Button } from "@/components/ui/core/button";
+import { RoleTag } from "@/components/ui/core/setting";
+import { Tabs } from "@/components/ui/core/tabs";
 import { authInfo } from "@/lib/admin-tools";
 import { fmtAgo, fmtDate } from "@/lib/format";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -42,60 +45,40 @@ export default async function UsersPage({ searchParams }: { searchParams: Search
   return (
     <>
       <Flash ok={typeof sp.ok === "string" ? sp.ok : ""} error={typeof sp.error === "string" ? sp.error : ""} />
-      <div className="toolbar">
-        <form className="search-box" action="/admin/users">
+      <div className="ad-bar">
+        <form className="ui-search" action="/admin/users" role="search">
           <IconSearch size={16} />
-          <input name="q" defaultValue={q} placeholder="Search by name or email" aria-label="Search people" />
+          <input className="ui-input" name="q" defaultValue={q} placeholder="Search by name or email" aria-label="Search people" />
           {filter !== "all" && <input type="hidden" name="filter" value={filter} />}
         </form>
-        <div className="seg" role="tablist" aria-label="Filter">
-          {FILTERS.map((f) => (
-            <Link
-              key={f.key}
-              href={`/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(f.key !== "all" ? { filter: f.key } : {}) })}`}
-              className={filter === f.key ? "is-on" : ""}
-            >
-              {f.label}
-            </Link>
-          ))}
-        </div>
-        <Link href="/admin/invites" className="btn btn-dark btn-sm toolbar-end">Invite a person</Link>
+        <Tabs label="Filter" value={filter} items={FILTERS.map((f) => ({
+          value: f.key, label: f.label,
+          href: `/admin/users?${new URLSearchParams({ ...(q ? { q } : {}), ...(f.key !== "all" ? { filter: f.key } : {}) })}`,
+        }))} />
+        <Button kind="primary" size="md" href="/admin/invites">Invite a person</Button>
       </div>
 
-      <div className="table-wrap panel">
-        <table className="table">
+      <div className="ad-box ad-scroll">
+        <table className="ad-table">
           <thead>
-            <tr>
-              <th>Person</th>
-              <th>Role</th>
-              <th>Boards</th>
-              <th>Last sign-in</th>
-              <th>Joined</th>
-              <th>Status</th>
-              <th aria-label="Open" />
-            </tr>
+            <tr><th>Person</th><th>Role</th><th>Boards</th><th>Last sign-in</th><th>Joined</th><th>Status</th><th aria-label="Open" /></tr>
           </thead>
           <tbody>
-            {rows.length === 0 && (
-              <tr><td colSpan={7} className="table-empty">Nobody matches. Try another search or filter.</td></tr>
-            )}
+            {rows.length === 0 && <tr><td colSpan={7} className="ad-none">Nobody matches. Try another search or filter.</td></tr>}
             {rows.map((p) => (
-              <tr key={p.id} className="row-link">
+              <tr key={p.id} data-link="">
                 <td>
-                  <Link href={`/admin/users/${p.id}`} className="person-cell" transitionTypes={["nav-forward"]}>
+                  <Link href={`/admin/users/${p.id}`} className="ad-cell" transitionTypes={["nav-forward"]}>
                     <Avatar name={p.name || p.email} size={32} />
-                    <span>
-                      <strong>{p.name || "No name yet"}</strong>
-                      <em>{p.email}</em>
-                    </span>
+                    <span><b>{p.name || "No name yet"}</b><small>{p.email}</small></span>
                   </Link>
                 </td>
-                <td>{p.is_owner ? <span className="role-pill role-pill-dark">Admin</span> : <span className="role-pill role-pill-soft">Member</span>}</td>
-                <td className="cell-text">{p.is_owner ? "All" : boardCount.get(p.id) ?? 0}</td>
-                <td className="cell-text">{fmtAgo(auth.get(p.id)?.lastSignIn)}</td>
-                <td className="cell-text">{fmtDate(p.created_at)}</td>
-                <td>{p.suspended_at ? <span className="status status-bad">Suspended</span> : <span className="status status-ok">Active</span>}</td>
-                <td className="cell-go"><IconChevron size={16} /></td>
+                <td><RoleTag role={p.is_owner ? "admin" : "member"} /></td>
+                <td>{p.is_owner ? "All" : boardCount.get(p.id) ?? 0}</td>
+                <td>{fmtAgo(auth.get(p.id)?.lastSignIn)}</td>
+                <td>{fmtDate(p.created_at)}</td>
+                <td><span className="ui-tag" data-tone={p.suspended_at ? "bad" : "ok"}>{p.suspended_at ? "Suspended" : "Active"}</span></td>
+                <td data-end=""><span className="ad-go"><IconChevron size={16} /></span></td>
               </tr>
             ))}
           </tbody>

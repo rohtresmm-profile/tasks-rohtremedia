@@ -12,16 +12,23 @@ export default async function IntegrationPage({ params }: { params: Promise<{ pr
   if (!isProvider(provider)) notFound();
   const info = (await loadIntegrations()).find((i) => i.provider === provider)!;
   return (
-    <section className="ig">
+    <>
       <Crumbs href="/admin/integrations" parent="Integrations" current={info.name} />
-      <header className="ig-top">
-        <h2>{info.name} <IntegrationStatus info={info} short /></h2>
-        <p>
-          {info.what}
-          {info.updatedAt && <> · Changed by {info.updatedBy ?? "an admin"} <time dateTime={info.updatedAt} title={fmtDateTime(info.updatedAt)}>{fmtAgo(info.updatedAt)}</time></>}
-        </p>
-      </header>
-      <IntegrationCard info={info} />
-    </section>
+      <div className="ad-stack">
+        <header className="ad-who">
+          <div className="ad-who-text">
+            <h2>{info.name}</h2>
+            <p>
+              <IntegrationStatus info={info} />
+              <span>
+                {info.what}
+                {info.updatedAt && <> · Changed by {info.updatedBy ?? "an admin"} <time dateTime={info.updatedAt} title={fmtDateTime(info.updatedAt)}>{fmtAgo(info.updatedAt)}</time></>}
+              </span>
+            </p>
+          </div>
+        </header>
+        <IntegrationCard info={info} />
+      </div>
+    </>
   );
 }

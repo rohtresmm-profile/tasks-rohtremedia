@@ -3,6 +3,7 @@
 // Applications, AI settings) and the current Workspace (Settings, Boards,
 // Members, Automations), and the chosen section in a centred column. Everything shown here is real data from Rohtrello; row-level
 // security decides what each person sees.
+import { Fragment } from "react";
 import Link from "next/link";
 import { SlideSwap } from "@/components/page-transition";
 import { SideBack } from "@/components/shell/side-back";
@@ -15,7 +16,6 @@ import {
 import { currentWorkspace } from "@/lib/workspace";
 import { WorkspaceForm } from "./workspace-form";
 import { ActivityRange } from "./activity-range";
-import { PasswordInput } from "@/components/password-input";
 import { activityParts, type Part } from "@/lib/activity";
 import { requireMe } from "@/lib/auth";
 import { cardCode } from "@/lib/card-code";
@@ -27,7 +27,10 @@ import { PatternsToggle } from "./display-toggle";
 import { DigestToggle } from "./digest-toggle";
 import { emailReady } from "@/lib/digest";
 import { aiReady } from "@/lib/ai-rewrite";
-import { SubmitButton } from "@/components/ui/submit-button";
+import { Button } from "@/components/ui/core/button";
+import { PasswordField } from "@/components/ui/core/password-field";
+import { Group, PageHead, RoleTag, Setting } from "@/components/ui/core/setting";
+import { Submit } from "@/components/ui/core/submit";
 import { ProfileSummary } from "./profile-summary";
 
 export const metadata = { title: "Settings" };
@@ -36,23 +39,22 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 type Tab = "profile" | "activity" | "cards" | "notifications" | "display" | "applications" | "ai"
   | "workspace" | "boards" | "members" | "automations";
 const PERSONAL: [Tab, string, React.ReactNode][] = [
-  ["profile", "Profile and visibility", <IconUser key="i" size={17} />],
-  ["activity", "Activity", <IconClock key="i" size={17} />],
-  ["cards", "Cards", <IconCheckBox key="i" size={17} />],
-  ["notifications", "Notifications", <IconBell key="i" size={17} />],
-  ["display", "Display", <IconEye key="i" size={17} />],
-  ["applications", "Applications", <IconApps key="i" size={17} />],
-  ["ai", "AI settings", <IconSpark key="i" size={17} />],
+  ["profile", "Profile and visibility", <IconUser key="i" size={18} />],
+  ["activity", "Activity", <IconClock key="i" size={18} />],
+  ["cards", "Cards", <IconCheckBox key="i" size={18} />],
+  ["notifications", "Notifications", <IconBell key="i" size={18} />],
+  ["display", "Display", <IconEye key="i" size={18} />],
+  ["applications", "Applications", <IconApps key="i" size={18} />],
+  ["ai", "AI settings", <IconSpark key="i" size={18} />],
 ];
 const WORKSPACE: [Tab, string, React.ReactNode, boolean][] = [
-  ["workspace", "Settings", <IconSettings key="i" size={17} />, false],
-  ["boards", "Boards", <IconBoards key="i" size={17} />, false],
-  ["members", "Members", <IconPeople key="i" size={17} />, false],
-  ["automations", "Automations", <IconBolt key="i" size={17} />, false],
+  ["workspace", "Settings", <IconSettings key="i" size={18} />, false],
+  ["boards", "Boards", <IconBoards key="i" size={18} />, false],
+  ["members", "Members", <IconPeople key="i" size={18} />, false],
+  ["automations", "Automations", <IconBolt key="i" size={18} />, false],
 ];
 const WS_KIND: Record<string, string> = { company: "Company workspace", team: "Team workspace", personal: "Personal workspace · only you" };
 const RULE_KIND: Record<string, string> = { schedule: "Scheduled", due: "Due date", card_button: "Card button", board_button: "Board button" };
-const ROLE_NAME: Record<string, string> = { manager: "Manager", editor: "Editor", client: "Client", admin: "Admin" };
 const titleOf = (c: { title_a: string | null; title_b: string | null; title_c: string | null; title_chosen: string | null }) =>
   (c.title_chosen === "b" ? c.title_b : c.title_chosen === "c" ? c.title_c : c.title_a) || c.title_a || "Untitled";
 
@@ -78,42 +80,36 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       .gte("at", new Date(Date.now() - 372 * 86_400_000).toISOString()).order("at", { ascending: false }).limit(10000);
     body = (
       <>
-        <header className="ps-who">
+        <header className="ad-who">
           <Avatar name={display} size={56} />
-          <div>
-            <h2>{me.name || "No name yet"}</h2>
-            <p>{me.email} <span className={`role-pill ${me.isOwner ? "role-admin" : "role-client"}`}>{me.isOwner ? "Admin" : "Member"}</span></p>
+          <div className="ad-who-text">
+            <h1>{me.name || "No name yet"}</h1>
+            <p>{me.email} <RoleTag role={me.isOwner ? "admin" : "member"} /></p>
           </div>
         </header>
         <ProfileSummary times={(acts ?? []).map((r) => r.at)} />
-        <section className="prs-group">
-          <h3 className="prs-title">About</h3>
-          <form action={updateName} className="prs-box">
-            <label className="prs-row">
-              <span className="prs-text"><b>Name</b><small>Shown on cards, comments and activity to everyone on your boards.</small></span>
-              <input className="prs-input" name="name" defaultValue={me.name} maxLength={80} required />
-            </label>
-            <div className="prs-row">
-              <span className="prs-text"><b>Email</b><small>Only shown to people on the same boards and to admins. An admin can change it.</small></span>
-              <span className="ps-value">{me.email}</span>
-            </div>
-            <div className="prs-row prs-foot"><SubmitButton className="btn btn-primary" data-magnetic="">Save name</SubmitButton></div>
+        <Group title="About">
+          <form action={updateName} className="ad-box">
+            <Setting as="label" title="Name" text="Shown on cards, comments and activity to everyone on your boards.">
+              <input className="ui-input ad-input" name="name" defaultValue={me.name} maxLength={80} required />
+            </Setting>
+            <Setting title="Email" text="Only shown to people on the same boards and to admins. An admin can change it.">
+              <span className="ad-value">{me.email}</span>
+            </Setting>
+            <div className="ad-set" data-end=""><Submit size="md">Save name</Submit></div>
           </form>
-        </section>
-        <section className="prs-group">
-          <h3 className="prs-title">Password</h3>
-          <form action={changePassword} className="prs-box">
-            <label className="prs-row">
-              <span className="prs-text"><b>New password</b><small>At least 12 characters. You stay signed in on this device.</small></span>
-              <span className="prs-field"><PasswordInput name="password" autoComplete="new-password" minLength={12} required /></span>
-            </label>
-            <label className="prs-row">
-              <span className="prs-text"><b>Repeat it</b><small>Type the same password again.</small></span>
-              <span className="prs-field"><PasswordInput name="repeat" autoComplete="new-password" minLength={12} required /></span>
-            </label>
-            <div className="prs-row prs-foot"><SubmitButton className="btn btn-primary" data-magnetic="">Change password</SubmitButton></div>
+        </Group>
+        <Group title="Password">
+          <form action={changePassword} className="ad-box">
+            <Setting as="label" title="New password" text="At least 12 characters. You stay signed in on this device.">
+              <span className="ad-input"><PasswordField name="password" autoComplete="new-password" minLength={12} required /></span>
+            </Setting>
+            <Setting as="label" title="Repeat it" text="Type the same password again.">
+              <span className="ad-input"><PasswordField name="repeat" autoComplete="new-password" minLength={12} required /></span>
+            </Setting>
+            <div className="ad-set" data-end=""><Submit size="md">Change password</Submit></div>
           </form>
-        </section>
+        </Group>
       </>
     );
   }
@@ -142,14 +138,12 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     const moreHref = `/settings?tab=activity&${custom ? `from=${from}&to=${to}` : `range=${range}`}&show=${show + PAGE}`;
     body = (
       <>
-        <Head title="Activity" text="What you did, on every board." />
-        <div className="st-toolbar">
-          <span className="st-muted">{total.toLocaleString("en-IN")} {total === 1 ? "action" : "actions"}</span>
+        <PageHead title="Activity" text="What you did, on every board.">
           <ActivityRange range={custom ? "" : range} from={custom ? from : ""} to={custom ? to : ""} label={label} />
-        </div>
-        <section className="st-card">
-          {!data?.length ? <p className="st-empty">Nothing in this time frame.</p> : (
-            <ol className="st-feed">
+        </PageHead>
+        <section className="ad-box" aria-label={`${label}: ${total.toLocaleString("en-IN")} ${total === 1 ? "action" : "actions"}`}>
+          {!data?.length ? <p className="ad-none">Nothing in this time frame.</p> : (
+            <ol className="ad-log">
               {data.map((r) => {
                 const b = r.boards as unknown as { code: string; name: string } | null;
                 const n = (r.cards as unknown as { number: number } | null)?.number;
@@ -157,20 +151,23 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
                 const card: Part = n ? { text: cardCode(code, n), href: `/b/${code}?card=${n}` } : "a card";
                 return (
                   <li key={r.id}>
-                    <span className="st-dot" aria-hidden="true" />
+                    <i aria-hidden="true" />
                     <div>
                       <p><b>You</b> <Sentence parts={activityParts(r.action, r.data, card, code)} /></p>
-                      <span className="st-meta">{b ? <Link href={`/b/${code}`}>{b.name}</Link> : null}{b ? " · " : ""}<time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time></span>
+                      {b && <small><Link href={`/b/${code}`}>{b.name}</Link></small>}
                     </div>
+                    <time dateTime={r.at} title={fmtDateTime(r.at)}>{fmtAgo(r.at)}</time>
                   </li>
                 );
               })}
             </ol>
           )}
-          {total > (data?.length ?? 0) && (
-            <div className="st-more">
-              <span className="st-muted">Showing {(data?.length ?? 0).toLocaleString("en-IN")} of {total.toLocaleString("en-IN")}</span>
-              <Link href={moreHref} scroll={false} prefetch={false} className="btn btn-light btn-sm">Load more</Link>
+          {total > 0 && (
+            <div className="ad-foot">
+              <span>{total > (data?.length ?? 0)
+                ? `Showing ${(data?.length ?? 0).toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")} actions`
+                : `${total.toLocaleString("en-IN")} ${total === 1 ? "action" : "actions"}`}</span>
+              {total > (data?.length ?? 0) && <Button size="sm" href={moreHref} scroll={false} prefetch={false}>Load more</Button>}
             </div>
           )}
         </section>
@@ -188,20 +185,20 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       .sort((a, b) => (a.due_at ?? "9") < (b.due_at ?? "9") ? -1 : 1);
     body = (
       <>
-        <Head title="Cards" text="Cards you are a member of, soonest due first." />
-        <section className="st-card st-flush">
-          {!cards.length ? <p className="st-empty">You are not on any open card.</p> : (
-            <table className="table st-table">
+        <PageHead title="Cards" text="Cards you are a member of, soonest due first." />
+        <section className="ad-box ad-scroll">
+          {!cards.length ? <p className="ad-none">You are not on any open card.</p> : (
+            <table className="ad-table">
               <thead><tr><th>Card</th><th>Board</th><th>List</th><th>Due</th></tr></thead>
               <tbody>
                 {cards.map((c) => (
-                  <tr key={c.id}>
-                    <td><Link href={`/b/${c.boards?.code}?card=${c.number}`} className="st-card-link">
-                      <span className="st-code">{cardCode(c.boards?.code ?? "", c.number)}</span> {titleOf(c)}
-                    </Link>{c.completed_at && <span className="st-tag st-tag-ok">Complete</span>}</td>
+                  <tr key={c.id} data-link="">
+                    <td><Link href={`/b/${c.boards?.code}?card=${c.number}`} className="ad-cell">
+                      <span><b><span className="ad-mono">{cardCode(c.boards?.code ?? "", c.number)}</span>{titleOf(c)}</b></span>
+                    </Link></td>
                     <td>{c.boards?.name}</td>
-                    <td>{c.lists?.name}</td>
-                    <td>{c.due_at ? dueShort(c.due_at) : <span className="st-muted">None</span>}</td>
+                    <td>{c.lists?.name}{c.completed_at && <> <span className="ui-tag" data-tone="ok">Complete</span></>}</td>
+                    <td>{c.due_at ? dueShort(c.due_at) : "None"}</td>
                   </tr>
                 ))}
               </tbody>
@@ -220,33 +217,31 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     ]);
     body = (
       <>
-        <Head title="Notifications" text="What reaches your bell, and keeping it tidy." />
-        <section className="st-card">
-          <div className="st-stats">
-            <div><b>{unread ?? 0}</b><span>Unread</span></div>
-            <div><b>{total ?? 0}</b><span>In total</span></div>
+        <PageHead title="Notifications" text="What reaches your bell, and keeping it tidy." />
+        <div className="ad-box">
+          <Setting title="Your bell" text={`${unread ?? 0} unread · ${total ?? 0} in total`}>
+            <div className="ad-ctl">
+              <form action={readAllNotices}><Submit kind="secondary" size="sm" disabled={!unread}>Mark all as read</Submit></form>
+              <form action={clearReadNotices}><Submit kind="secondary" size="sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</Submit></form>
+            </div>
+          </Setting>
+        </div>
+        <Group title="Email">
+          <div className="ad-box"><DigestToggle on={prefs?.digest_email ?? true} connected={await emailReady()} canTest={me.isOwner} /></div>
+        </Group>
+        <Group title="You are notified when">
+          <div className="ad-box">
+            <ul className="ad-bullets">
+              <li>someone adds you to a card</li>
+              <li>someone comments on a card you are on</li>
+              <li>someone assigns you a checklist item</li>
+              <li>someone adds you to a board</li>
+              <li>a card you are on is due within 24 hours</li>
+              <li>one of your automation rules could not run</li>
+            </ul>
+            <p className="ad-text">Never about your own actions. Read notifications are removed after 60 days. New ones arrive live in the bell on any board.</p>
           </div>
-          <div className="st-actions">
-            <form action={readAllNotices}><SubmitButton className="btn btn-light btn-sm" disabled={!unread}>Mark all as read</SubmitButton></form>
-            <form action={clearReadNotices}><SubmitButton className="btn btn-light btn-sm" disabled={(total ?? 0) === (unread ?? 0)}>Clear read</SubmitButton></form>
-          </div>
-        </section>
-        <section className="st-card">
-          <h3>Email</h3>
-          <DigestToggle on={prefs?.digest_email ?? true} connected={await emailReady()} canTest={me.isOwner} />
-        </section>
-        <section className="st-card">
-          <h3>You are notified when</h3>
-          <ul className="st-list">
-            <li>someone adds you to a card</li>
-            <li>someone comments on a card you are on</li>
-            <li>someone assigns you a checklist item</li>
-            <li>someone adds you to a board</li>
-            <li>a card you are on is due within 24 hours</li>
-            <li>one of your automation rules could not run</li>
-          </ul>
-          <p className="st-hint">Never about your own actions. Read notifications are removed after 60 days. New ones arrive live in the bell on any board.</p>
-        </section>
+        </Group>
       </>
     );
   }
@@ -255,19 +250,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     const { data: prefs } = await supabase.from("profiles").select("label_patterns").eq("id", me.id).maybeSingle();
     body = (
       <>
-        <Head title="Display" text="How boards look for you. Saved on your profile, on every device." />
-        <section className="st-card"><PatternsToggle on={Boolean(prefs?.label_patterns)} /></section>
-        <section className="st-card">
-          <h3>Keyboard shortcuts</h3>
-          <dl className="st-keys">
-            <dt><kbd>/</kbd></dt><dd>Search cards</dd>
-            <dt><kbd>B</kbd></dt><dd>Switch boards</dd>
-            <dt><kbd>F</kbd></dt><dd>Filter the cards on a board</dd>
-            <dt><kbd>E</kbd></dt><dd>Quick edit the card under the pointer</dd>
-            <dt><kbd>C</kbd></dt><dd>Archive the card under the pointer</dd>
-            <dt><kbd>Esc</kbd></dt><dd>Close the open panel</dd>
+        <PageHead title="Display" text="How boards look for you. Saved on your profile, on every device." />
+        <div className="ad-box"><PatternsToggle on={Boolean(prefs?.label_patterns)} /></div>
+        <Group title="Keyboard shortcuts">
+          <dl className="ad-box ad-pad ad-keys">
+            {[["/", "Search cards"], ["B", "Switch boards"], ["F", "Filter the cards on a board"], ["E", "Quick edit the card under the pointer"],
+              ["C", "Archive the card under the pointer"], ["Esc", "Close the open panel"]].map(([k, what]) => (
+              <Fragment key={k}><dt><kbd className="ui-kbd">{k}</kbd></dt><dd>{what}</dd></Fragment>
+            ))}
           </dl>
-        </section>
+        </Group>
       </>
     );
   }
@@ -280,36 +272,33 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     ];
     body = (
       <>
-        <Head title="Applications" text="Tools that work with Rohtrello: the REST API, webhooks, n8n and AI agents." />
-        <section className="st-card">
-          <h3>API and webhooks</h3>
-          <p className="st-hint">Bots and tools (n8n, upload-post, Python scripts, AI agents) read and change cards with an API key, and hear about changes through signed webhooks. Every change goes through the same rules as the app.</p>
-          <div className="st-actions">
-            {me.isOwner
-              ? <Link href="/admin/developers" className="btn btn-primary btn-sm"><IconKey size={15} /> API keys and webhooks</Link>
-              : <span className="st-muted">API keys are made by an admin. Ask one if a tool needs access.</span>}
-            <Link href="/developers" className="btn-ai btn-ai-sm btn-ai-box" target="_blank">API documentation <IconExternal size={14} /></Link>
+        <PageHead title="Applications" text="Tools that work with Rohtrello: the REST API, webhooks, n8n and AI agents." />
+        <Group title="API and webhooks">
+          <div className="ad-box">
+            <p className="ad-text">Bots and tools (n8n, upload-post, Python scripts, AI agents) read and change cards with an API key, and hear about changes through signed webhooks. Every change goes through the same rules as the app.</p>
+            <div className="ad-foot">
+              {me.isOwner
+                ? <Button kind="primary" size="sm" href="/admin/developers" icon={<IconKey size={16} />}>API keys and webhooks</Button>
+                : <span>API keys are made by an admin. Ask one if a tool needs access.</span>}
+              <Link href="/developers" className="btn-ai btn-ai-sm btn-ai-box" target="_blank">API documentation <IconExternal size={14} /></Link>
+            </div>
           </div>
-        </section>
-        <section className="st-card">
-          <h3>Links Rohtrello understands</h3>
-          <ul className="st-apps">
-            <li><b>Frame.io</b><span>Final render links on a card, checked when saved</span></li>
-            <li><b>YouTube</b><span>Published links and reference videos</span></li>
-            <li><b>Google Drive, Dropbox and others</b><span>Any link as a card attachment</span></li>
+        </Group>
+        <Group title="Links Rohtrello understands">
+          <ul className="ad-box">
+            <Setting as="li" title="Frame.io" text="Final render links on a card, checked when saved" />
+            <Setting as="li" title="YouTube" text="Published links and reference videos" />
+            <Setting as="li" title="Google Drive, Dropbox and others" text="Any link as a card attachment" />
           </ul>
-        </section>
+        </Group>
         {me.isOwner && (
-          <section className="st-card">
-            <h3>Connected services</h3>
-            <p className="st-hint">Set on the server (Vercel environment variables). Only admins see this.</p>
-            <ul className="st-apps">
+          <Group title="Connected services" text="Set on the server (Vercel environment variables). Only admins see this.">
+            <ul className="ad-box">
               {services.map(([n, d, on]) => (
-                <li key={n}><b>{n}</b><span>{d}</span>
-                  {on ? <span className="st-tag st-tag-ok">Connected</span> : <span className="st-tag st-tag-bad">Not set</span>}</li>
+                <Setting key={n} as="li" title={n} text={d}><span className="ui-tag" data-tone={on ? "ok" : "bad"}>{on ? "Connected" : "Not set"}</span></Setting>
               ))}
             </ul>
-          </section>
+          </Group>
         )}
       </>
     );
@@ -322,23 +311,21 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     ];
     body = (
       <>
-        <Head title="AI settings" text="Which AI features you can use. Everyone can use Rohtrello for their own tasks; AI features are switched on per person by an admin." />
-        <section className="st-card">
-          <ul className="st-apps">
-            {rows.map(([n, d, on]) => (
-              <li key={n}><b>{n}</b><span>{d}</span>
-                {on ? <span className="st-tag st-tag-ok">On for you</span> : <span className="st-tag">Off</span>}</li>
-            ))}
-          </ul>
-          <p className="st-hint">{me.isOwner
-            ? "Admins always have every AI feature. Switch them on or off for other people in Admin → People."
-            : "Need an AI feature? Ask an admin to switch it on for you."}</p>
-          {me.isOwner && <div className="st-actions"><Link href="/admin/users" className="btn btn-light btn-sm">Manage access</Link></div>}
-        </section>
-        <section className="st-card">
-          <h3>How your data is used</h3>
-          <p className="st-hint">Only the card text needed for a request (titles, description, script) is sent to OpenAI when you press Generate. Nothing is sent in the background.</p>
-        </section>
+        <PageHead title="AI settings" text="Which AI features you can use. Everyone can use Rohtrello for their own tasks; AI features are switched on per person by an admin." />
+        <div className="ad-box">
+          {rows.map(([n, d, on]) => (
+            <Setting key={n} title={n} text={d}><span className="ui-tag" data-tone={on ? "ok" : undefined}>{on ? "On for you" : "Off"}</span></Setting>
+          ))}
+          <div className="ad-foot">
+            <span>{me.isOwner
+              ? "Admins always have every AI feature. Switch them on or off for other people in Admin → People."
+              : "Need an AI feature? Ask an admin to switch it on for you."}</span>
+            {me.isOwner && <Button size="sm" href="/admin/users">Manage access</Button>}
+          </div>
+        </div>
+        <Group title="How your data is used">
+          <div className="ad-box"><p className="ad-text">Only the card text needed for a request (titles, description, script) is sent to OpenAI when you press Generate. Nothing is sent in the background.</p></div>
+        </Group>
       </>
     );
   }
@@ -355,55 +342,47 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     const owns = me.isOwner || ws?.role === "owner";
     body = (
       <>
-        <Head title="Workspace settings" text={`How ${wsName} works. Switch workspace from the menu at the top of the sidebar.`} />
-        <section className="st-card st-profile">
-          {isCompany ? <LogoMark size={64} /> : <Avatar name={wsName} size={64} />}
-          <div>
-            <b>{wsName}</b>
-            <span>{WS_KIND[ws?.kind ?? "company"]}</span>
-          </div>
-        </section>
-        <section className="st-card">
-          <div className="st-stats">
-            <div><b>{boards ?? 0}</b><span>Open boards</span></div>
-            <div><b>{people ?? 0}</b><span>Members</span></div>
-            <div><b>{rules ?? 0}</b><span>Automations you can see</span></div>
-          </div>
+        <PageHead title="Workspace settings" text={`How ${wsName} works. Switch workspace from the menu at the top of the sidebar.`} />
+        <section className="ad-box ad-pad ad-who">
+          {isCompany ? <LogoMark size={56} /> : <Avatar name={wsName} size={56} />}
+          <div className="ad-who-text"><h2>{wsName}</h2><p>{WS_KIND[ws?.kind ?? "company"]}</p></div>
+          <dl className="ad-facts">
+            <div><dt>Open boards</dt><dd>{boards ?? 0}</dd></div>
+            <div><dt>Members</dt><dd>{people ?? 0}</dd></div>
+            <div><dt>Automations you can see</dt><dd>{rules ?? 0}</dd></div>
+          </dl>
         </section>
         {ws && ws.kind !== "personal" && owns && (
-          <section className="st-card">
-            <h3>Name</h3>
-            <WorkspaceForm id={ws.id} name={ws.name} canRename canDelete={ws.kind === "team"} />
-          </section>
+          <Group title="Name"><WorkspaceForm id={ws.id} name={ws.name} canRename canDelete={ws.kind === "team"} /></Group>
         )}
-        {isCompany && <section className="st-card">
-          <h3>Visibility</h3>
-          <div className="st-row"><div className="st-row-text"><b><IconShield size={14} /> Private, invite only</b>
-            <span>Only people the admin invites can sign in. Each person sees only the boards they are on; admins see every board.</span></div>
-            {me.isOwner && <Link href="/admin/invites" className="btn btn-light btn-sm">Invites</Link>}</div>
-        </section>}
-        {ws?.kind === "personal" && (
-          <section className="st-card">
-            <h3>Visibility</h3>
-            <div className="st-row"><div className="st-row-text"><b><IconShield size={14} /> Only you</b>
-              <span>Boards here are yours. Share a board from its Share button to work on it with someone.</span></div></div>
-          </section>
-        )}
-        <section className="st-card">
-          <h3>The 15-day rule</h3>
-          <div className="st-row"><div className="st-row-text"><b>Finished cards are deleted after 15 days</b>
-            <span>The clock starts when a card is marked complete, reaches a Done list or is archived. Managers can keep a card 15 more days, twice. Archived lists follow the same rule.</span></div></div>
-        </section>
-        {me.isOwner && (
-          <section className="st-card">
-            <h3>Admin</h3>
-            <div className="st-actions">
-              <Link href="/admin" className="btn btn-primary btn-sm">Admin panel</Link>
-              <Link href="/admin/users" className="btn btn-light btn-sm">People</Link>
-              <Link href="/admin/boards" className="btn btn-light btn-sm">Boards</Link>
-              <Link href="/admin/audit" className="btn btn-light btn-sm">Audit log</Link>
+        {(isCompany || ws?.kind === "personal") && (
+          <Group title="Visibility">
+            <div className="ad-box">
+              {isCompany && (
+                <Setting title={<><IconShield size={16} /> Private, invite only</>} text="Only people the admin invites can sign in. Each person sees only the boards they are on; admins see every board.">
+                  {me.isOwner && <Button size="sm" href="/admin/invites">Invites</Button>}
+                </Setting>
+              )}
+              {ws?.kind === "personal" && (
+                <Setting title={<><IconShield size={16} /> Only you</>} text="Boards here are yours. Share a board from its Share button to work on it with someone." />
+              )}
             </div>
-          </section>
+          </Group>
+        )}
+        <Group title="The 15-day rule">
+          <div className="ad-box">
+            <Setting title="Finished cards are deleted after 15 days" text="The clock starts when a card is marked complete, reaches a Done list or is archived. Managers can keep a card 15 more days, twice. Archived lists follow the same rule." />
+          </div>
+        </Group>
+        {me.isOwner && (
+          <Group title="Admin">
+            <div className="ad-box ad-pad ad-ctl">
+              <Button kind="primary" size="md" href="/admin">Admin panel</Button>
+              <Button size="md" href="/admin/users">People</Button>
+              <Button size="md" href="/admin/boards">Boards</Button>
+              <Button size="md" href="/admin/audit">Audit log</Button>
+            </div>
+          </Group>
         )}
       </>
     );
@@ -417,22 +396,22 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     ]);
     body = (
       <>
-        <Head title="Boards" text={`Boards in ${wsName} that you can open, with your role on each.`} />
-        <section className="st-card st-flush">
-          {!boards?.length ? <p className="st-empty">No boards yet.</p> : (
-            <table className="table st-table">
+        <PageHead title="Boards" text={`Boards in ${wsName} that you can open, with your role on each.`} />
+        <section className="ad-box ad-scroll">
+          {!boards?.length ? <p className="ad-none">No boards yet.</p> : (
+            <table className="ad-table">
               <thead><tr><th>Board</th><th>Client</th><th>People</th><th>Your role</th><th aria-label="Open" /></tr></thead>
               <tbody>
                 {boards.map((b) => {
                   const team = (members ?? []).filter((m) => m.board_id === b.id);
                   const mine = team.find((m) => m.user_id === me.id)?.role ?? (me.isOwner ? "admin" : "");
                   return (
-                    <tr key={b.id}>
-                      <td><Link href={`/b/${b.code}`} className="st-card-link"><span className="st-code">{b.code}</span> {b.name}</Link></td>
-                      <td>{b.client_name || <span className="st-muted">None</span>}</td>
+                    <tr key={b.id} data-link="">
+                      <td><Link href={`/b/${b.code}`} className="ad-cell"><span><b><span className="ad-mono">{b.code}</span>{b.name}</b></span></Link></td>
+                      <td>{b.client_name || "None"}</td>
                       <td>{team.length}</td>
-                      <td>{mine && <span className={`role-pill role-${mine}`}>{ROLE_NAME[mine] ?? mine}</span>}</td>
-                      <td className="st-right">{me.isOwner && <Link href={`/admin/boards/${b.id}`} className="btn btn-light btn-sm">Manage</Link>}</td>
+                      <td>{mine && <RoleTag role={mine} />}</td>
+                      <td data-end="" data-over="">{me.isOwner && <Button size="sm" href={`/admin/boards/${b.id}`}>Manage</Button>}</td>
                     </tr>
                   );
                 })}
@@ -456,17 +435,17 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     const people = (ws && ws.kind !== "company" ? inWs : (allPeople ?? []) as P[]).sort((a, b) => (a.name || a.email).localeCompare(b.name || b.email));
     body = (
       <>
-        <Head title="Members" text={me.isOwner ? `Everyone in ${wsName}. Change access in the Admin panel.` : `People in ${wsName}.`} />
-        <section className="st-card st-flush">
-          <table className="table st-table">
+        <PageHead title="Members" text={me.isOwner ? `Everyone in ${wsName}. Change access in the Admin panel.` : `People in ${wsName}.`} />
+        <section className="ad-box ad-scroll">
+          <table className="ad-table">
             <thead><tr><th>Person</th><th>Role</th><th>Boards</th><th aria-label="Open" /></tr></thead>
             <tbody>
               {people.map((p) => (
                 <tr key={p.id}>
-                  <td><span className="st-person"><Avatar name={p.name || p.email} size={28} /><span><b>{p.name || "No name"}</b><small>{p.email}</small></span></span></td>
-                  <td>{p.suspended_at ? <span className="st-tag st-tag-bad">Suspended</span> : <span className={`role-pill ${p.is_owner ? "role-admin" : "role-client"}`}>{p.is_owner ? "Admin" : "Member"}</span>}</td>
+                  <td><span className="ad-cell"><Avatar name={p.name || p.email} size={32} /><span><b>{p.name || "No name"}</b><small>{p.email}</small></span></span></td>
+                  <td>{p.suspended_at ? <span className="ui-tag" data-tone="bad">Suspended</span> : <RoleTag role={p.is_owner ? "admin" : "member"} />}</td>
                   <td>{(members ?? []).filter((m) => m.user_id === p.id).length}</td>
-                  <td className="st-right">{me.isOwner && <Link href={`/admin/users/${p.id}`} className="btn btn-light btn-sm">Manage</Link>}</td>
+                  <td data-end="">{me.isOwner && <Button size="sm" href={`/admin/users/${p.id}`}>Manage</Button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -481,23 +460,23 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
     type T = { type?: string; name?: string };
     body = (
       <>
-        <Head title="Automations" text="Rules, schedules and buttons on every board you can open. Open a board's lightning button to change them." />
-        <section className="st-card st-flush">
-          {!data?.length ? <p className="st-empty">No automations yet. Open a board and press the lightning button to make one.</p> : (
-            <table className="table st-table">
+        <PageHead title="Automations" text="Rules, schedules and buttons on every board you can open. Open a board's lightning button to change them." />
+        <section className="ad-box ad-scroll">
+          {!data?.length ? <p className="ad-none">No automations yet. Open a board and press the lightning button to make one.</p> : (
+            <table className="ad-table">
               <thead><tr><th>Board</th><th>Kind</th><th>Status</th><th>Runs</th><th>Last run</th></tr></thead>
               <tbody>
                 {data.map((r) => {
                   const t = r.trigger as unknown as T;
                   const b = r.boards as unknown as { code: string; name: string } | null;
                   return (
-                    <tr key={r.id}>
-                      <td><Link href={`/b/${b?.code}`} className="st-card-link">{b?.name}</Link></td>
-                      <td>{RULE_KIND[t?.type ?? ""] ?? "Rule"}{t?.name ? <span className="st-muted"> · {t.name}</span> : null}</td>
-                      <td>{r.last_error ? <span className="st-tag st-tag-bad" title={r.last_error}>Problem</span>
-                        : r.enabled ? <span className="st-tag st-tag-ok">On</span> : <span className="st-tag">Off</span>}</td>
+                    <tr key={r.id} data-link="">
+                      <td><Link href={`/b/${b?.code}`} className="ad-cell"><span><b>{b?.name}</b></span></Link></td>
+                      <td>{RULE_KIND[t?.type ?? ""] ?? "Rule"}{t?.name ? ` · ${t.name}` : null}</td>
+                      <td data-over="">{r.last_error ? <span className="ui-tag" data-tone="bad" title={r.last_error}>Problem</span>
+                        : r.enabled ? <span className="ui-tag" data-tone="ok">On</span> : <span className="ui-tag">Off</span>}</td>
                       <td>{r.run_count}</td>
-                      <td>{r.last_run_at ? <time dateTime={r.last_run_at} title={fmtDateTime(r.last_run_at)}>{fmtAgo(r.last_run_at)}</time> : <span className="st-muted">Never</span>}</td>
+                      <td>{r.last_run_at ? <time dateTime={r.last_run_at} title={fmtDateTime(r.last_run_at)}>{fmtAgo(r.last_run_at)}</time> : "Never"}</td>
                     </tr>
                   );
                 })}
@@ -512,35 +491,27 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   // 09 Slide direction: a tab further down slides in from the right, one higher up from the left
   const order = [...PERSONAL.map((t) => t[0]), ...WORKSPACE.filter((t) => !t[3] || me.isOwner).map((t) => t[0])] as string[];
   const dir = (id: string): ("nav-forward" | "nav-back")[] => [order.indexOf(id) >= order.indexOf(tab) ? "nav-forward" : "nav-back"];
-  return (
-    <div className="st">
-      <aside className="st-nav" aria-label="Settings">
-        <SideBack href="/boards" section="Settings" to="boards" />
-        <p className="st-nav-label">Personal settings</p>
-        {PERSONAL.map(([id, name, icon]) => (
-          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
-        ))}
-        <p className="st-nav-label">Workspace</p>
-        <p className="st-ws">{!ws || ws.kind === "company" ? <LogoMark size={22} /> : <Avatar name={wsName} size={22} />} {wsName}</p>
-        {WORKSPACE.filter((t) => !t[3] || me.isOwner).map(([id, name, icon]) => (
-          <Link key={id} href={`/settings?tab=${id}`} className={`st-link${tab === id ? " is-on" : ""}`} aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
-        ))}
-      </aside>
-      <main className="st-main">
-        <div className="st-col">
-        <Flash ok={ok} error={error} />
-        <SlideSwap k={tab}>{body}</SlideSwap>
-        </div>
-      </main>
-    </div>
+  const item = ([id, name, icon]: [Tab, string, React.ReactNode, boolean?]) => (
+    <Link key={id} href={`/settings?tab=${id}`} className="pg-nav-item" aria-current={tab === id ? "page" : undefined} transitionTypes={dir(id)}>{icon} {name}</Link>
   );
-}
-
-function Head({ title, text }: { title: string; text: string }) {
   return (
-    <header className="st-head">
-      <h1>{title}</h1>
-      <p>{text}</p>
-    </header>
+    <div className="pg-split">
+      <aside className="pg-side" aria-label="Settings">
+        <SideBack href="/boards" section="Settings" to="boards" />
+        <nav className="pg-nav" aria-label="Settings">
+          <p className="pg-nav-label">Personal settings</p>
+          {PERSONAL.map((t) => item(t))}
+          <p className="pg-nav-label">Workspace</p>
+          <p className="pg-nav-ws">{!ws || ws.kind === "company" ? <LogoMark size={20} /> : <Avatar name={wsName} size={20} />} {wsName}</p>
+          {WORKSPACE.filter((t) => !t[3] || me.isOwner).map((t) => item(t))}
+        </nav>
+      </aside>
+      <div className="pg-main">
+        <div className="pg-col">
+          <Flash ok={ok} error={error} />
+          <SlideSwap k={tab}><div className="ad-stack">{body}</div></SlideSwap>
+        </div>
+      </div>
+    </div>
   );
 }
