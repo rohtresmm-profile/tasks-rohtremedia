@@ -1,6 +1,6 @@
 # Rohtrello: Production UI
 
-Status: **P0, P1 and P2 approved by the owner; P3 built, waiting for the owner's test** (2026-12-26). Branch: `production-ui` (made from
+Status: **P0, P1, P2 and P3 approved by the owner; P4 next** (2026-12-26). Branch: `production-ui` (made from
 `dev` at commit `6da2c7b`; local only, not pushed).
 Each phase starts only after the owner has tested the one before and says go.
 
@@ -32,7 +32,8 @@ ui-ux-pro-max skill for UI decisions. Follow only this document.
 | **P0** `src/components/ui/core/`: button, icon-button, tooltip, floating, popup, steps, popover, menu, select, dialog, drawer, tabs, switch; `src/styles/core.css`; test page `/design/components` | built 2026-12-25, type check clean, tested and approved by the owner 2026-12-25 |
 | **P1** | built, tested and approved by the owner 2026-12-25 (commit `710ecaf`) |
 | **P2** | built 2026-12-25, tested and approved by the owner 2026-12-26 (commit `a9dec2e`, follow-ups to `13d3185`) |
-| **P3** | built 2026-12-26, type check clean, not seen in a browser yet; waiting for the owner's test. Next after approval: P4, Opus 5.6, high |
+| **P3** | built, tested and approved by the owner 2026-12-26 (commit `aea4cf0`, follow-up `6c31482`) |
+| **P4** | next: Opus 5.6, high. Already done early: Dubbing card, Print/export page |
 
 P1 notes (the app frame):
 - Styles: `src/styles/shell.css`, classes start with `sh-`. The names `.topbar`, `.sidebar`, `.dock`, `.inbox` stay on the four
