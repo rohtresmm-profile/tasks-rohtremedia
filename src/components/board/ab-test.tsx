@@ -81,7 +81,7 @@ export function AbTestDialog({ open, onClose, cardId, editable, thumbs, cover, t
   const discard = () => { setDraft(titles); setAiFilled([]); };
 
   return (
-    <Dialog open={open} onClose={onClose} size="lg" title="A/B test"
+    <Dialog open={open} onClose={onClose} size="lg" className="cd-ab-box" title="A/B test"
       description="Test and compare your thumbnails and titles. Prepare up to 3 pairs here, then set the test in YouTube Studio (Test & Compare)."
       footer={editable && (
         <>
@@ -126,7 +126,7 @@ export function AbTestDialog({ open, onClose, cardId, editable, thumbs, cover, t
                     <small data-bad={len > TITLE_MAX || undefined}>{len}/{TITLE_MAX}</small>
                   </span>
                   {editable ? (
-                    <textarea className="ui-input" value={draft[o]} rows={3} maxLength={TITLE_MAX + 20} placeholder={`Add title ${L}`} aria-label={`Title ${L}`} aria-invalid={Boolean(problems[o]) || undefined}
+                    <textarea className="ui-input" value={draft[o]} rows={2} maxLength={TITLE_MAX + 20} placeholder={`Add title ${L}`} aria-label={`Title ${L}`} aria-invalid={Boolean(problems[o]) || undefined}
                       onChange={(e) => setDraft({ ...draft, [o]: e.target.value.replace(/\n/g, " ") })} />
                   ) : (
                     <span className="cd-ab-title">{titles[o] || <em>No title {L}</em>}</span>

@@ -33,7 +33,8 @@
 .cd-body[data-solo] { grid-template-columns: minmax(0, 1fr); }
 .cd-left, .cd-right { position: relative; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--ui-line-strong) transparent; }
 .cd-left { background: var(--bg); scrollbar-gutter: stable; }
-.cd-right { display: grid; align-content: start; gap: var(--ui-s4); padding: 0 var(--ui-s5) var(--ui-s6); border-left: 1px solid var(--ui-line); }
+.cd-right { display: grid; align-content: start; gap: var(--ui-s4); padding: 0 var(--ui-s3) var(--ui-s6) var(--ui-s5); border-left: 1px solid var(--ui-line);
+  scrollbar-gutter: stable; }   /* nothing moves sideways when "Hide details" makes the list short */
 
 /* the loading outline */
 .cd-layer[aria-busy] .cd-right { padding-top: var(--ui-s5); }
@@ -241,7 +242,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
 .cd-thumb-add small { font-size: var(--ui-text-meta); }
 .cd-thumb-box { display: grid; align-content: start; gap: var(--ui-s2); min-width: 0; }
 .cd-thumb-box[data-drop] .cd-thumb { box-shadow: 0 0 0 2px var(--brand); }
-.cd-thumb-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; }
+.cd-thumb-foot { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .cd-thumb-foot > small { flex: 1 1 90px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--ui-text-meta); color: var(--fg-3); }
 
 .cd-pair { display: grid; grid-template-columns: 144px minmax(0, 1fr); align-items: center; gap: var(--ui-s4); width: 100%; padding: var(--ui-s2); border: 1px solid var(--ui-line); border-radius: 10px; background: var(--surface); color: var(--fg); text-align: left; cursor: pointer; }
@@ -249,16 +250,23 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
 .cd-pair b { font-weight: 600; line-height: var(--ui-lh-ui); overflow-wrap: anywhere; }
 .cd-pair em, .cd-ab-title em { font-style: normal; color: var(--fg-3); }
 
+.cd-ab-box .ui-dialog-head { padding-bottom: var(--ui-s4); border-bottom: 1px solid var(--ui-line); }
+.cd-ab-box .ui-dialog-body { padding: var(--ui-s4) var(--ui-s3) var(--ui-s4) var(--ui-s6); scrollbar-width: thin; scrollbar-gutter: stable; }
 .cd-ab { display: grid; gap: var(--ui-s4); outline: none; }
 .cd-ab-ai { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-s3); padding: var(--ui-s3); border-radius: var(--ui-r-ctl); background: var(--ui-tint); }
 .cd-ab-ai-icon { display: grid; place-items: center; flex: none; width: var(--ui-ctl-md); height: var(--ui-ctl-md); border-radius: var(--ui-r-ctl); background: var(--brand); color: #fff; }
 .cd-ab-ai p { flex: 1 1 220px; margin: 0; font-size: var(--ui-text-help); color: var(--fg-2); }
 .cd-ab-ai b { display: block; font-size: var(--ui-text-body); font-weight: 600; color: var(--fg); }
 .cd-ab-rows { display: grid; gap: var(--ui-s3); margin: 0; padding: 0; list-style: none; }
-.cd-ab-rows > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--ui-s4); padding: var(--ui-s3); border: 1px solid var(--ui-line); border-radius: 10px; }
+/* thumbnail left; right the title and, level with the picture's bottom, its file line and buttons */
+.cd-ab-rows > li { display: grid; grid-template: "thumb title" 1fr "thumb foot" auto / 232px minmax(0, 1fr); gap: var(--ui-s2) var(--ui-s4); padding: var(--ui-s3); border: 1px solid var(--ui-line); border-radius: 10px; }
+.cd-ab-rows .cd-thumb-box { display: contents; }
+.cd-ab-rows .cd-thumb { grid-area: thumb; align-self: start; }
+.cd-ab-rows .ui-field { grid-area: title; }
+.cd-ab-rows :is(.cd-thumb-foot, .cd-ask) { grid-area: foot; }
 .cd-ab-rows > li[data-chosen] { border-color: var(--ok); }
 .cd-ab-rows .ui-field { align-content: start; }
-.cd-ab-rows textarea.ui-input { font-size: var(--ui-text-body); font-weight: 500; }
+.cd-ab-rows textarea.ui-input { min-height: 60px; resize: none; field-sizing: content; font-size: var(--ui-text-body); font-weight: 500; }
 .cd-ab-label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 20px; }
 .cd-ab-label small { margin-left: auto; font-variant-numeric: tabular-nums; }
 .cd-ab-label small[data-bad] { color: var(--brand); }
@@ -339,7 +347,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
 .cd-clock-acts { display: flex; flex-wrap: wrap; gap: var(--ui-s2); }
 
 /* ------------------------------------------------------------ right column */
-.cd-side-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--ui-s2); min-height: 60px; margin: 0 calc(-1 * var(--ui-s5)); padding: var(--ui-s3) var(--ui-s5); background: var(--surface); }
+.cd-side-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--ui-s2); min-height: 60px; margin: 0 calc(-1 * var(--ui-s3)) 0 calc(-1 * var(--ui-s5)); padding: var(--ui-s3) var(--ui-s3) var(--ui-s3) var(--ui-s5); background: var(--surface); }
 .cd-side-head > svg { flex: none; color: var(--fg-2); }
 .cd-side-head h3 { flex: 1; }
 .cd-side-group { display: grid; gap: var(--ui-s2); }
@@ -385,7 +393,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
   .cd { width: 100%; border-radius: 0; }
   .cd-body, .cd-body[data-solo] { display: block; overflow-y: auto; overscroll-behavior: contain; }
   .cd-left, .cd-right { overflow: visible; }
-  .cd-right { border-left: 0; border-top: 1px solid var(--ui-line); }
+  .cd-right { padding-right: var(--ui-s5); border-left: 0; border-top: 1px solid var(--ui-line); }
   .cd-side-head { position: static; }
   .cd-dock { margin: var(--ui-s2) auto calc(var(--ui-s2) + env(safe-area-inset-bottom)); }
 }
@@ -399,7 +407,7 @@ label.cd-thumb-add { cursor: pointer; transition: border-color var(--ui-dur-hove
   .cd-bar { padding: 0 var(--ui-s4); }
   .cd-sec { padding: var(--ui-s3); }
   .cd-sec-note { order: 3; flex-basis: 100%; white-space: normal; }
-  .cd-ab-rows > li { grid-template-columns: minmax(0, 1fr); }
+  .cd-ab-rows > li { grid-template: "thumb" auto "foot" auto "title" auto / minmax(0, 1fr); }
   .cd-pair { grid-template-columns: 112px minmax(0, 1fr); gap: var(--ui-s3); }
   .cd-reader .ui-dialog-body { padding: var(--ui-s3); }
   .cd-reader-page { padding: var(--ui-s5); }
